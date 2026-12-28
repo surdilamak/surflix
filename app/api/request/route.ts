@@ -25,6 +25,7 @@ import { notifyNewRequest } from '@/lib/telegram';
 import { getYear } from '@/lib/utils';
 import { getViewer } from '@/lib/viewer-session';
 import { guestForViewer } from '@/lib/viewer-guest';
+import { DUPLICATE_BLOCK_STATUSES } from '@/lib/notifications';
 
 type ErrorCode = 'alreadyAvailable' | 'alreadyProcessing' | 'alreadyRequested' | 'needsLogin' | 'invalid' | 'rateLimited';
 
@@ -34,7 +35,7 @@ function fail(code: ErrorCode, error: string, status: number, extra: Record<stri
 }
 
 /** Surflix statuses that mean a request for this title is still open (not rejected, failed or done). */
-const OPEN_STATUSES = ['PENDING_ADMIN', 'APPROVED', 'ON_SCHEDULE', 'PROCESSING'];
+const OPEN_STATUSES = DUPLICATE_BLOCK_STATUSES;
 
 const requestSchema = z.object({
   // the name is no longer taken from the form: it comes from the signed-in account
@@ -108,6 +109,8 @@ export async function POST(req: NextRequest) {
     return fail('alreadyRequested', 'An open request for this title already exists.', 409, {
       requestId: existing.id,
       mine: existing.guestId === guest.id,
+      // the client may offer "Notify me when it's ready" (POST /api/follow); never auto-followed
+      canFollow: existing.guestId !== guest.id,
     });
   }
 

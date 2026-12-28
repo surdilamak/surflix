@@ -4,18 +4,23 @@
  *
  *  - 'available'  Jellyseerr status 5 or 4 -> Watch (watchHref deep-links into Jellyfin when the
  *                 library snapshot knows the item, otherwise the Jellyfin home)
- *  - 'processing' Jellyseerr status 3 -> Downloading (disabled)
- *  - 'requested'  Jellyseerr status 2, or an open Surflix request from anyone -> Already requested (disabled)
+ *  - 'mine'       the signed-in viewer has an open Surflix request on it -> You requested this (link to My requests)
+ *  - 'follow'     someone else has an open Surflix request -> Notify me when it's ready / You'll be notified
+ *  - 'processing' Jellyseerr status 3 without a Surflix request -> Downloading (disabled)
+ *  - 'requested'  Jellyseerr status 2 without a Surflix request -> Already requested (disabled)
  *  - 'none'       -> Request
  *  - 'checking'   while the open-request lookup runs, so a Request button does not flash first
  *
+ * The open-request lookup (GET /api/requests/open) runs again when the viewer signs in or out,
+ * because `following` and `mine` depend on who is looking.
  * The server blocks the same duplicates (POST /api/request), this only keeps people from trying.
  */
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAppConfig } from './use-app-config';
 import { watchUrl } from '@/lib/jellyfin';
+import { useViewer } from '@/components/connections/viewer-provider';
 import type { JellyseerrMediaItem } from '@/lib/jellyseerr';
 
 // Jellyseerr media status (see JELLYSEERR_STATUS in lib/jellyseerr.ts; not imported so the server
@@ -25,12 +30,31 @@ const PROCESSING = 3;
 const PARTIALLY_AVAILABLE = 4;
 const AVAILABLE = 5;
 
-export type TitleState = 'checking' | 'available' | 'processing' | 'requested' | 'none';
+export type TitleState = 'checking' | 'available' | 'mine' | 'follow' | 'processing' | 'requested' | 'none';
 
-export function useTitleState(item: JellyseerrMediaItem | null, active = true): { state: TitleState; watchHref: string } {
+interface OpenInfo {
+  open: boolean;
+  following: boolean;
+  mine: boolean;
+}
+
+export interface TitleStateResult {
+  state: TitleState;
+  /** state from Jellyseerr alone (used for the Request improvement button while downloading) */
+  base: 'available' | 'processing' | 'requested' | 'none';
+  watchHref: string;
+  /** the signed-in viewer follows this title (only meaningful in the 'follow' state) */
+  following: boolean;
+  setFollowing: (on: boolean) => void;
+  /** run the open-request lookup again (e.g. after the server said the request is gone) */
+  recheck: () => void;
+}
+
+export function useTitleState(item: JellyseerrMediaItem | null, active = true): TitleStateResult {
   const config = useAppConfig();
+  const viewer = useViewer();
   const status = item?.mediaInfo?.status;
-  const base: TitleState =
+  const base: TitleStateResult['base'] =
     status === AVAILABLE || status === PARTIALLY_AVAILABLE
       ? 'available'
       : status === PROCESSING
@@ -39,24 +63,26 @@ export function useTitleState(item: JellyseerrMediaItem | null, active = true): 
           ? 'requested'
           : 'none';
 
-  const [openRequest, setOpenRequest] = useState<boolean | null>(null);
+  const [info, setInfo] = useState<OpenInfo | null>(null);
   const [jellyfinId, setJellyfinId] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
   const id = item?.id;
   const type = item?.mediaType;
+  const viewerStatus = viewer.status;
 
-  // Not in Jellyseerr's queue: ask Surflix whether someone already requested it
+  // Not on Surflix yet: ask whether someone (or this viewer) has an open request, and whether they follow it
   useEffect(() => {
-    setOpenRequest(null);
-    if (!active || !id || !type || base !== 'none') return;
+    setInfo(null);
+    if (!active || !id || !type || base === 'available' || viewerStatus === 'loading') return;
     let cancelled = false;
     fetch(`/api/requests/open?type=${type}&id=${id}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : { open: false }))
-      .then((d) => !cancelled && setOpenRequest(!!d.open))
-      .catch(() => !cancelled && setOpenRequest(false));
+      .then((d) => !cancelled && setInfo({ open: !!d.open, following: !!d.following, mine: !!d.mine }))
+      .catch(() => !cancelled && setInfo({ open: false, following: false, mine: false }));
     return () => {
       cancelled = true;
     };
-  }, [id, type, base, active]);
+  }, [id, type, base, active, viewerStatus, tick]);
 
   // Available: find the Jellyfin item for a deep link
   useEffect(() => {
@@ -74,8 +100,20 @@ export function useTitleState(item: JellyseerrMediaItem | null, active = true): 
     };
   }, [id, type, base, active]);
 
-  const state: TitleState = base !== 'none' ? base : openRequest === null ? 'checking' : openRequest ? 'requested' : 'none';
+  const setFollowing = useCallback((on: boolean) => setInfo((i) => (i ? { ...i, following: on } : i)), []);
+  const recheck = useCallback(() => setTick((n) => n + 1), []);
+
+  const state: TitleState =
+    base === 'available'
+      ? 'available'
+      : info === null
+        ? 'checking'
+        : info.mine
+          ? 'mine'
+          : info.open
+            ? 'follow'
+            : base;
   const home = config?.jellyfinUrl || '#';
   const watchHref = jellyfinId && config?.jellyfinUrl ? watchUrl(jellyfinId, config.jellyfinUrl, config.jellyfinServerId) : home;
-  return { state, watchHref };
+  return { state, base, watchHref, following: !!info?.following, setFollowing, recheck };
 }

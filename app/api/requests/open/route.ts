@@ -7,10 +7,11 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { getViewer } from '@/lib/viewer-session';
+import { findGuestForViewer } from '@/lib/viewer-guest';
+import { DUPLICATE_BLOCK_STATUSES as OPEN_STATUSES } from '@/lib/notifications';
 
 export const dynamic = 'force-dynamic';
-
-const OPEN_STATUSES = ['PENDING_ADMIN', 'APPROVED', 'ON_SCHEDULE', 'PROCESSING'];
 
 export async function GET(req: NextRequest) {
   const type = req.nextUrl.searchParams.get('type');
@@ -24,9 +25,28 @@ export async function GET(req: NextRequest) {
       select: { status: true },
       orderBy: { requestedAt: 'desc' },
     });
-    return NextResponse.json({ open: !!row, status: row?.status ?? null });
+    // For a signed-in viewer: do they follow the title, and is the open request theirs?
+    let following = false;
+    let mine = false;
+    const viewer = await getViewer().catch(() => null);
+    if (viewer && row) {
+      const guest = await findGuestForViewer(viewer); // read-only: no guest row is created or touched
+      const [f, own] = guest ? await Promise.all([
+        prisma.titleFollow.findUnique({
+          where: { guestId_tmdbId_mediaType: { guestId: guest.id, tmdbId: id, mediaType: type } },
+          select: { id: true },
+        }),
+        prisma.request.findFirst({
+          where: { guestId: guest.id, tmdbId: id, mediaType: type, status: { in: OPEN_STATUSES } },
+          select: { id: true },
+        }),
+      ]) : [null, null];
+      following = !!f;
+      mine = !!own;
+    }
+    return NextResponse.json({ open: !!row, status: row?.status ?? null, following, mine });
   } catch (err) {
     console.error('[GET /api/requests/open]', (err as Error).message);
-    return NextResponse.json({ open: false, status: null }, { status: 500 });
+    return NextResponse.json({ open: false, status: null, following: false, mine: false }, { status: 500 });
   }
 }

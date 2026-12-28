@@ -1,10 +1,13 @@
 /**
  * Home Page (/) — Request-first with library stats + upcoming section
+ *
+ * Deep link: /?open=<movie|tv>:<tmdbId> opens that title's detail modal (used by inbox notifications and
+ * pushes, see .planning/api/API-CONTRACT.md), then the param is removed from the URL.
  */
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { JellyseerrMediaItem } from '@/lib/jellyseerr';
 import { PosterCard } from '@/components/ui/poster-card';
 import { DetailModal } from '@/components/ui/detail-modal';
@@ -119,6 +122,29 @@ export default function HomePage() {
   function handleSearchSubmit() {
     if (query.trim().length >= 2) {
       router.push(`/browse?q=${encodeURIComponent(query.trim())}`);
+    }
+  }
+
+  async function openFromLink(type: 'movie' | 'tv', id: number) {
+    try {
+      const res = await fetch(`/api/detail?type=${type}&id=${id}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const d = await res.json();
+      openDetail({
+        id,
+        mediaType: type,
+        title: type === 'movie' ? d.title : undefined,
+        name: type === 'tv' ? d.title : undefined,
+        overview: d.overview,
+        posterPath: d.posterPath,
+        backdropPath: d.backdropPath,
+        releaseDate: type === 'movie' ? d.releaseDate : undefined,
+        firstAirDate: type === 'tv' ? d.releaseDate : undefined,
+        voteAverage: d.voteAverage,
+        mediaInfo: d.mediaInfo,
+      });
+    } catch {
+      setToast({ message: t('hub.open.error'), variant: 'error' });
     }
   }
 
@@ -271,6 +297,9 @@ export default function HomePage() {
         )}
       </div>
 
+      <Suspense fallback={null}>
+        <OpenParam onOpen={openFromLink} />
+      </Suspense>
       <DetailModal
         item={selectedItem}
         open={detailOpen}
@@ -283,4 +312,26 @@ export default function HomePage() {
       <Toast message={toast?.message || ''} variant={toast?.variant} open={!!toast} onClose={() => setToast(null)} />
     </>
   );
+}
+
+/** Reads ?open=<movie|tv>:<id> once per value, hands it to the page, then drops it from the URL. */
+function OpenParam({ onOpen }: { onOpen: (type: 'movie' | 'tv', id: number) => void }) {
+  const params = useSearchParams();
+  const value = params.get('open');
+  const handled = useRef<string | null>(null);
+  useEffect(() => {
+    if (!value) {
+      handled.current = null; // the param was cleaned up; the same link may be followed again later
+      return;
+    }
+    if (handled.current === value) return;
+    handled.current = value;
+    const m = /^(movie|tv):(\d+)$/.exec(value);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('open');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    if (m) onOpen(m[1] as 'movie' | 'tv', Number(m[2]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+  return null;
 }

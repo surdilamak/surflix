@@ -64,3 +64,54 @@ export function pickNotifLang(p: NotifPayload, lang: NotifLang): NotifPayload {
   const { i18n: _drop, ...rest } = p;
   return t ? { ...rest, title: t.title, body: t.body } : rest;
 }
+
+// ── Inbox notifications (lib/notifications.ts) ──────────────────────────────────────────
+
+/** Inbox item types. Marfy renders these; keep in step with .planning/api/API-CONTRACT.md. */
+export type NotificationType =
+  | 'request_approved'
+  | 'request_rejected'
+  | 'request_processing'
+  | 'request_partial'
+  | 'request_available'
+  | 'request_failed'
+  | 'follow_available'
+  | 'follow_cancelled';
+
+const STATUS_TO_TYPE: Record<string, NotificationType> = {
+  ON_SCHEDULE: 'request_approved',
+  APPROVED: 'request_approved',
+  REJECTED: 'request_rejected',
+  PROCESSING: 'request_processing',
+  PARTIALLY_AVAILABLE: 'request_partial',
+  AVAILABLE: 'request_available',
+  FAILED: 'request_failed',
+};
+
+export function notificationTypeForStatus(status: string): NotificationType | null {
+  return STATUS_TO_TYPE[status] ?? null;
+}
+
+/** Text for an inbox item in both languages (also used as the push payload). */
+export function buildInboxText(opts: {
+  type: NotificationType;
+  title: string;
+  note?: string | null;
+  url: string;
+  tag: string;
+}): NotifPayload {
+  const { type, title, note, url, tag } = opts;
+  if (type === 'follow_cancelled') {
+    const en = { title: `${title} is not coming for now`, body: 'The request was closed. You can request it again later.' };
+    const id = { title: `${title} belum jadi ditambahkan`, body: 'Request-nya ditutup. Kamu bisa request lagi nanti.' };
+    return { title: id.title, body: id.body, url, tag, i18n: { en, id } };
+  }
+  if (type === 'follow_available') {
+    const en = { title: `🎬 ${title} is ready`, body: 'A title you follow is ready to watch on Surflix.' };
+    const id = { title: `🎬 ${title} sudah siap`, body: 'Judul yang kamu ikuti sudah siap ditonton di Surflix.' };
+    return { title: id.title, body: id.body, url, tag, i18n: { en, id } };
+  }
+  const status = Object.keys(STATUS_TO_TYPE).find((s) => STATUS_TO_TYPE[s] === type && s !== 'APPROVED')!;
+  const base = buildStatusChangeNotif({ title, status, adminNote: note })!;
+  return { ...base, url, tag };
+}

@@ -64,6 +64,9 @@
 .rq-btn-secondary { background: var(--rq-raised); color: #fff; }
 .rq-btn-secondary:hover { background: var(--rq-raised-hover); }
 .rq-btn-secondary:disabled { opacity: 0.4; }
+/* "You'll be notified": a status shaped like a button (not clickable; Unfollow sits next to it) */
+.rq-follow-on, .rq-follow-on:hover { background: var(--rq-raised); cursor: default; }
+.rq-follow-on:active { transform: none; }
 
 /* Footer: same pattern as .ref-footer - pushed to the bottom by flex, top spacing
    from the spacing scale, not a loose Tailwind utility. */

@@ -221,3 +221,8 @@ export function useViewer(): ViewerCtx {
   if (!v) throw new Error('useViewer must be used inside <ViewerProvider>');
   return v;
 }
+
+/** Same as useViewer, but null outside a ViewerProvider (for shared chrome such as the portal bar). */
+export function useViewerOptional(): ViewerCtx | null {
+  return useContext(Ctx);
+}

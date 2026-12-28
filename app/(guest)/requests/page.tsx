@@ -4,7 +4,8 @@
  * The guestId comes from the signed-in account (useViewer, from /api/viewer) and falls back to the one
  * saved in localStorage by an earlier request on this browser. We wait for the viewer to resolve before
  * deciding there is no history, so a signed-in visitor on a new device never sees "No requests yet" first.
- * Polling-based silent refresh + browser Notification when status changes.
+ * Polling-based silent refresh + browser Notification when status changes (signed-out guests only;
+ * for a signed-in viewer the NotifyBell covers it).
  */
 'use client';
 
@@ -47,10 +48,14 @@ export default function RequestsPage() {
   const guestId = (viewer.status === 'in' && viewer.guestId) || localGuestId;
   const guestName = (viewer.status === 'in' && viewer.name) || localName;
   const ready = bootstrapped && viewer.status !== 'loading';
+  // 'loading' counts as signed in, so a change seen before /api/viewer resolves cannot fire twice
+  const signedIn = viewer.status !== 'out';
 
   const handleStatusChanges = useCallback(
     (changes: { request: PolledRequest; previousStatus: string }[]) => {
       if (typeof window === 'undefined') return;
+      // signed in: the bell in the portal bar announces these (inbox, toast, push), so stay quiet here
+      if (signedIn) return;
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
       for (const { request, previousStatus } of changes) {
@@ -81,7 +86,7 @@ export default function RequestsPage() {
         }
       }
     },
-    [lang]
+    [lang, signedIn]
   );
 
   const { requests, loading, refresh } = useRequestPolling({

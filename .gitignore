@@ -22,3 +22,4 @@ jellyfin-plugin/**/obj/
 
 # Geekystudio team handoff files (briefs, reports, reviews)
 .planning/
+.geeky/

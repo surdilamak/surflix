@@ -11,8 +11,7 @@ import { prisma } from '@/lib/db';
 import { jellyseerr } from '@/lib/jellyseerr';
 import { requireAdmin } from '@/lib/session';
 import { sendApprovalNotification } from '@/lib/email';
-import { sendPushToGuest } from '@/lib/push';
-import { buildStatusChangeNotif } from '@/lib/notif-messages';
+import { notifyRequestStatus } from '@/lib/notifications';
 
 const schema = z.object({
   requestId: z.string().cuid(),
@@ -100,16 +99,7 @@ export async function POST(req: NextRequest) {
   }).catch((err) => console.error('[Email notify failed]', err));
 
   // 6. Web Push (fire and forget)
-  const pushPayload = buildStatusChangeNotif({
-    title: updated.title,
-    status: 'ON_SCHEDULE',
-    previousStatus: 'PENDING_ADMIN',
-  });
-  if (pushPayload) {
-    sendPushToGuest(updated.guestId, pushPayload).catch((err) =>
-      console.error('[Push notify failed]', err)
-    );
-  }
+  await notifyRequestStatus(updated, 'ON_SCHEDULE');
 
   return NextResponse.json({ success: true, request: updated });
 }

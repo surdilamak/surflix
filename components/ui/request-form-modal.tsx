@@ -16,6 +16,7 @@ import { JellyseerrMediaItem } from '@/lib/jellyseerr';
 import { useLang } from '@/components/connections/lang-provider';
 import { useViewer } from '@/components/connections/viewer-provider';
 import { SignInGate, ViewerNameField } from './viewer-gate';
+import { FollowButton } from './follow-button';
 
 interface RequestFormModalProps {
   item: JellyseerrMediaItem | null;
@@ -40,6 +41,9 @@ export function RequestFormModal({ item, open, onClose, onSuccess }: RequestForm
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showNoteField, setShowNoteField] = useState(false);
+  // 409 alreadyRequested: 'follow' = someone else's open request (offer Notify me), 'mine' = the viewer's own
+  const [duplicate, setDuplicate] = useState<null | 'follow' | 'mine'>(null);
+  const [following, setFollowing] = useState(false);
 
   useEffect(() => {
     if (open && typeof window !== 'undefined') {
@@ -56,6 +60,8 @@ export function RequestFormModal({ item, open, onClose, onSuccess }: RequestForm
       setShowNoteField(false);
       setLoading(false);
       setError(null);
+      setDuplicate(null);
+      setFollowing(false);
     }
   }, [open]);
 
@@ -93,6 +99,12 @@ export function RequestFormModal({ item, open, onClose, onSuccess }: RequestForm
       if (res.status === 401) {
         setLoading(false);
         viewer.openLogin('request');
+        return;
+      }
+
+      if (res.status === 409 && data.code === 'alreadyRequested' && (data.canFollow || data.mine)) {
+        setDuplicate(data.canFollow ? 'follow' : 'mine');
+        setLoading(false);
         return;
       }
 
@@ -209,6 +221,33 @@ export function RequestFormModal({ item, open, onClose, onSuccess }: RequestForm
           </div>
         )}
 
+        {duplicate && (
+          <div role="alert" className="flex items-start gap-2 rounded-rq bg-rq-raised p-3">
+            <Icons.Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white" aria-hidden="true" />
+            <p className="rq-small text-white">
+              {duplicate === 'mine' ? (
+                <>
+                  {t('hub.err.alreadyRequestedMine')}{' '}
+                  <a href="/requests" className="underline underline-offset-4">{t('hub.nav.requests')}</a>
+                </>
+              ) : (
+                t(following ? 'hub.follow.followingHint' : 'hub.err.alreadyRequestedFollow')
+              )}
+            </p>
+          </div>
+        )}
+
+        {duplicate === 'follow' && (item.mediaType === 'movie' || item.mediaType === 'tv') && (
+          <FollowButton
+            tmdbId={item.id}
+            mediaType={item.mediaType}
+            title={item.title || item.name || ''}
+            posterPath={item.posterPath}
+            following={following}
+            onChange={setFollowing}
+          />
+        )}
+
         {error && (
           <div role="alert" className="flex items-start gap-2 rounded-rq bg-rq-raised p-3">
             <Icons.AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rq-red" aria-hidden="true" />
@@ -216,6 +255,7 @@ export function RequestFormModal({ item, open, onClose, onSuccess }: RequestForm
           </div>
         )}
 
+        {!duplicate && (
         <button
           type="button"
           onClick={handleSubmit}
@@ -231,6 +271,7 @@ export function RequestFormModal({ item, open, onClose, onSuccess }: RequestForm
             t('hub.form.submit')
           )}
         </button>
+        )}
 
         <p className="text-center text-xs text-rq-muted">
           {t('hub.form.cookie')}

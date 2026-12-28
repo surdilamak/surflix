@@ -1,7 +1,7 @@
 # BACKLOG.md — Surflix
 
 > Things deliberately deferred. Ordered from most impactful. Update this file whenever something gets done or added.
-> Last updated: 2026-12-28 (UX review, 11 major fixes, dependency updates).
+> Last updated: 2026-12-28 (Notify me, notification bell, AVAILABLE reconcile).
 
 ## 🔴 Quick follow-ups (after the last deploy)
 
@@ -42,6 +42,18 @@
 ### Working order proven correct for new titles
 
 `Sync library` (admin) → `export-library.js` on prod → copy to the repo → **align `dev.db` with `connections-live.json` first** (otherwise the export wipes out audit decisions — 32 statuses once differed) → write the curation → `build-connections.js` → import into dev.db → `export-connections.js` → `build-sagas.js`. The builder rejects text longer than **220 characters**.
+
+## ✅ Done 2026-12-28 (Notify me, notification bell, AVAILABLE reconcile)
+- **Notify me.** When a title already has an open request from someone else, signed-in visitors get "Notify me when it's ready" instead of Request (`components/ui/follow-button.tsx`, `POST/DELETE /api/follow`, table `TitleFollow`). Followers get the same "ready" notification as the requester; if the request is rejected or fails and no other open request remains, they get one `follow_cancelled` item and the follow closes (following again re-arms it).
+- **Bell + inbox** in the shared PortalBar on all three sites, phones included (`components/notify-bell.tsx`, `GET /api/notifications`, `POST /api/notifications/read`, table `Notification`). It holds every update to the visitor's own requests (approved, rejected, downloading, available, failed) plus followed titles. Every item also goes out as Web Push when the browser is subscribed. Text EN + ID.
+- **In an open tab:** polling every 60 s while visible; a new item shows a toast and a soft Web Audio chime (only after the visitor has interacted with the page; mute switch in the panel). Mute, the "seen" marker and a short claim token are parent-domain cookies (`lib/notif-pref.ts`), so muting carries across sites and only one tab announces each item. When a focused tab shows the toast, the service worker skips the OS notification; if no tab answers within 3 s the OS notification shows as before.
+- **Deep link** `/?open=<movie|tv>:<tmdbId>` on the Hub home opens that title's detail modal.
+- **Statuses now reach AVAILABLE without the webhook, for movies:** Sync library ends with a reconcile (`lib/notifications.ts`: `markAvailable`, shared with the Jellyseerr webhook, idempotent via an atomic status flip and a unique `dedupeKey`). TV is left to the webhook on purpose: Surflix does not store which seasons were asked for, and a series is in Jellyfin as soon as its first episode lands. Requests that were already AVAILABLE produce no notification, so the first sync does not flood anyone.
+- **Webhook** logs a reason on 401/400/"No matching request" (no secrets). Admin reject only works from PENDING_ADMIN (400 otherwise). Push never blocks a response (fire-and-forget, 5 s timeout).
+- **Schema:** `TitleFollow` and `Notification`, additions only; production applies them with `prisma db push` at container start (Dockerfile CMD).
+- **Not verified locally** (no signed-in session, no VAPID, no Seerr): real HTTP routes with a session, a real push, the push -> page handshake, a real Seerr event, the chime on a real device, `/trending` hero with the follow states. Check on prod after deploy: follow a title someone else requested, approve it, then Sync library once it is in Jellyfin.
+- [ ] `Notification` and `TitleFollow` have no retention and are not moved when a guest is merged (`Guest.mergedIntoId`).
+- [ ] The tab that wins the claim may be a hidden one, so the toast can show in a background tab (the OS notification still covers the focused one when push is on).
 
 ## ✅ Done 2026-12-28 (UX review, 11 major fixes, dependency updates)
 - **UX review** of landing, Request Hub, Reference and admin: 28 findings (11 major, 13 minor, 4 polish). The full table lives outside the repo in `.planning/design/UX-REVIEW.md` (ignored); the open minor/polish items are listed below.

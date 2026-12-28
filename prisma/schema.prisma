@@ -38,6 +38,8 @@ model Guest {
   remarks      Remark[]
   magicTokens  MagicToken[]
   pushSubscriptions PushSubscription[]
+  follows      TitleFollow[]
+  notifications Notification[]
 
   @@index([email])
   @@index([mergedIntoId])
@@ -295,4 +297,47 @@ model WatchLaterList {
   jellyfinUserId String   @id
   playlistId     String
   createdAt      DateTime @default(now())
+}
+
+// =====================================================
+// TITLE FOLLOW: "Notify me when it's ready" on a title that already has an open request
+// =====================================================
+model TitleFollow {
+  id         String    @id @default(cuid())
+  guestId    String
+  tmdbId     Int
+  mediaType  String    // "movie" | "tv"
+  title      String
+  posterPath String?
+  createdAt  DateTime  @default(now())
+  notifiedAt DateTime? // set once the "ready" notification went out; a re-follow clears it
+
+  guest Guest @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@unique([guestId, tmdbId, mediaType])
+  @@index([tmdbId, mediaType])
+}
+
+// =====================================================
+// NOTIFICATION: in-app inbox item per guest (also sent as Web Push)
+// dedupeKey makes delivery idempotent (e.g. "req:<id>:AVAILABLE", "follow:<id>:AVAILABLE")
+// =====================================================
+model Notification {
+  id         String    @id @default(cuid())
+  guestId    String
+  type       String    // see lib/notifications.ts NotificationType
+  tmdbId     Int
+  mediaType  String
+  title      String    // media title
+  posterPath String?
+  note       String?   // e.g. admin rejection reason
+  url        String
+  dedupeKey  String?   @unique
+  createdAt  DateTime  @default(now())
+  readAt     DateTime?
+
+  guest Guest @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@index([guestId, readAt])
+  @@index([guestId, createdAt])
 }

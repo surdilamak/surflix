@@ -3,7 +3,8 @@
  * Apple TV+ / Plex style
  *
  * The primary action uses the same title state as the detail modal (useTitleState): Watch for a title
- * already on Surflix, a disabled "Downloading" / "Already requested" while it is on its way, Request otherwise.
+ * already on Surflix, "Notify me" when someone else requested it, "You requested this" when the viewer did,
+ * a disabled "Downloading" / "Already requested" while it is on its way outside Surflix, Request otherwise.
  */
 'use client';
 
@@ -14,6 +15,7 @@ import { JellyseerrMediaItem } from '@/lib/jellyseerr';
 import { useLang } from '@/components/connections/lang-provider';
 import { WatchLink } from '@/components/connections/watch-link';
 import { useTitleState } from '@/lib/hooks/use-title-state';
+import { FollowButton } from './follow-button';
 
 interface HeroProps {
   item: JellyseerrMediaItem;
@@ -30,7 +32,7 @@ export function Hero({ item, rank = 1, onRequest, onDetail }: HeroProps) {
   const backdrop = tmdbImage(item.backdropPath, 'original');
   const rating = item.voteAverage ? item.voteAverage.toFixed(1) : null;
   const mediaTypeLabel = item.mediaType === 'movie' ? t('hub.type.movie') : t('hub.poster.series');
-  const { state, watchHref } = useTitleState(item);
+  const { state, watchHref, following, setFollowing, recheck } = useTitleState(item);
 
   return (
     <div className="relative h-[240px] w-full overflow-hidden rounded-rq md:h-[280px]">
@@ -72,7 +74,7 @@ export function Hero({ item, rank = 1, onRequest, onDetail }: HeroProps) {
               </>
             )}
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {state === 'available' ? (
               <WatchLink href={watchHref} className="rq-btn rq-btn-primary" signInText={t('viewer.watchSignin')}>
                 <span className="flex items-center gap-1.5">
@@ -80,6 +82,24 @@ export function Hero({ item, rank = 1, onRequest, onDetail }: HeroProps) {
                   {t('hub.detail.watch')}
                 </span>
               </WatchLink>
+            ) : state === 'mine' ? (
+              <a href="/requests" className="rq-btn rq-btn-secondary">
+                <span className="flex items-center gap-1.5">
+                  <Icons.Clock className="h-4 w-4" aria-hidden="true" />
+                  {t('hub.follow.mine')}
+                </span>
+              </a>
+            ) : state === 'follow' && (item.mediaType === 'movie' || item.mediaType === 'tv') ? (
+              <FollowButton
+                layout="inline"
+                tmdbId={item.id}
+                mediaType={item.mediaType}
+                title={title}
+                posterPath={item.posterPath}
+                following={following}
+                onChange={setFollowing}
+                onGone={recheck}
+              />
             ) : state === 'processing' ? (
               <button type="button" disabled className="rq-btn rq-btn-secondary">
                 <span className="flex items-center gap-1.5">

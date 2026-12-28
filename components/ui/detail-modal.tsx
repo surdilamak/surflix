@@ -2,7 +2,8 @@
  * Detail Modal v6: native <dialog> (HubDialog) so it is a real modal for keyboard and screen readers
  * (focus trap, Escape, focus return, labelled by the title).
  * - Phones (< 768px): bottom sheet. Larger: centered. Both are pure CSS (request.css .rq-dialog--sheet).
- * - The primary action follows useTitleState: Watch / Downloading / Already requested / Request.
+ * - The primary action follows useTitleState: Watch / You requested this / Notify me / Downloading /
+ *   Already requested / Request.
  */
 'use client';
 
@@ -13,6 +14,7 @@ import { useTitleState } from '@/lib/hooks/use-title-state';
 import { WatchLink } from '@/components/connections/watch-link';
 import { Icons } from './icons';
 import { HubDialog } from './hub-dialog';
+import { FollowButton } from './follow-button';
 import { ReferenceSection } from '@/components/connections/reference-section';
 import { JellyseerrMediaItem } from '@/lib/jellyseerr';
 import { useLang } from '@/components/connections/lang-provider';
@@ -110,9 +112,11 @@ function ModalContent({
   loadingDetail,
 }: any) {
   const { t } = useLang();
-  const { state, watchHref } = useTitleState(item, open);
+  const { state, base, watchHref, following, setFollowing, recheck } = useTitleState(item, open);
   const isAvailable = state === 'available';
   const isProcessing = state === 'processing';
+  // downloading in Jellyseerr, whichever button is shown (Request improvement stays offered)
+  const isDownloading = base === 'processing';
 
   return (
     <>
@@ -158,6 +162,34 @@ function ModalContent({
                 {t('hub.detail.watch')}
               </span>
             </WatchLink>
+          ) : state === 'mine' ? (
+            <>
+              <a href="/requests" className="rq-btn rq-btn-secondary w-full" aria-describedby="rq-detail-mine">
+                <span className="inline-flex items-center justify-center gap-1.5">
+                  <Icons.Clock className="h-4 w-4" aria-hidden="true" />
+                  {t('hub.follow.mine')}
+                </span>
+              </a>
+              <p id="rq-detail-mine" className="rq-small text-center text-rq-muted">
+                {t('hub.follow.mineHint')}
+              </p>
+            </>
+          ) : state === 'follow' ? (
+            <>
+              <FollowButton
+                tmdbId={item.id}
+                mediaType={item.mediaType}
+                title={title}
+                posterPath={item.posterPath}
+                following={following}
+                onChange={setFollowing}
+                onGone={recheck}
+                describedBy="rq-detail-follow"
+              />
+              <p id="rq-detail-follow" className="rq-small text-center text-rq-muted">
+                {t(following ? 'hub.follow.followingHint' : 'hub.follow.hint')}
+              </p>
+            </>
           ) : isProcessing ? (
             <button type="button" disabled className="rq-btn rq-btn-secondary w-full">
               <span className="inline-flex items-center justify-center gap-1.5">
@@ -193,7 +225,7 @@ function ModalContent({
 
           {/* Secondary CTA: Request Improvement — for films that are already AVAILABLE/PROCESSING.
               Use case: asking for subtitles, quality complaints, missing episodes, etc. */}
-          {(isAvailable || isProcessing) && onRequestImprovement && (
+          {(isAvailable || isDownloading) && onRequestImprovement && (
             <button
               type="button"
               onClick={() => onRequestImprovement(item)}

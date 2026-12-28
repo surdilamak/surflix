@@ -67,7 +67,8 @@ export async function sendPushToGuest(guestId: string, payload: NotifPayload): P
             endpoint: sub.endpoint,
             keys: { p256dh: sub.p256dh, auth: sub.auth },
           },
-          body
+          body,
+          { timeout: 5000 }
         );
         await prisma.pushSubscription.update({
           where: { id: sub.id },

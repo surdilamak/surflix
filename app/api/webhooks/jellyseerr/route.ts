@@ -3,7 +3,7 @@
  *
  * Webhook receiver from Jellyseerr.
  * Setup in Jellyseerr: Settings → Notifications → Webhook
- *   URL: https://request.surdilamak.my.id/api/webhooks/jellyseerr
+ *   URL: https://request.surflix.my.id/api/webhooks/jellyseerr
  *   Auth Header: Bearer <WEBHOOK_SECRET>
  *
  * Events we listen to:
@@ -15,28 +15,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { sendAvailableNotification } from '@/lib/email';
 import { notifyRequestFailed } from '@/lib/telegram';
-import { sendPushToGuest } from '@/lib/push';
-import { buildStatusChangeNotif } from '@/lib/notif-messages';
+import { ACTIVE_STATUSES, markAvailable, notifyRequestStatus } from '@/lib/notifications';
 import { scheduleLibrarySync } from '@/lib/library-sync';
 
 async function pushIfChanged(
-  request: { guestId: string; title: string; adminNote?: string | null },
+  request: { id: string; guestId: string; tmdbId: number; mediaType: string; title: string; posterPath?: string | null; adminNote?: string | null },
   newStatus: string,
   prevStatus: string
 ) {
   if (newStatus === prevStatus) return;
-  const payload = buildStatusChangeNotif({
-    title: request.title,
-    status: newStatus,
-    previousStatus: prevStatus,
-    adminNote: request.adminNote ?? null,
-  });
-  if (!payload) return;
-  try {
-    await sendPushToGuest(request.guestId, payload);
-  } catch (err) {
-    console.warn('[Webhook] push failed:', (err as Error).message);
-  }
+  await notifyRequestStatus(request, newStatus, request.adminNote ?? null);
 }
 
 export async function POST(req: NextRequest) {
@@ -45,6 +33,7 @@ export async function POST(req: NextRequest) {
   const secret = process.env.WEBHOOK_SECRET;
   // Without a secret, "Bearer undefined" would get through: reject everything if it isn't set.
   if (!secret || authHeader !== `Bearer ${secret}`) {
+    console.warn(`[Webhook] 401: ${!secret ? 'WEBHOOK_SECRET is not set on the server' : authHeader ? 'Authorization header does not match' : 'missing Authorization header'}`);
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -52,6 +41,7 @@ export async function POST(req: NextRequest) {
   try {
     payload = await req.json();
   } catch {
+    console.warn('[Webhook] 400: body is not valid JSON');
     return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
   }
 
@@ -59,6 +49,7 @@ export async function POST(req: NextRequest) {
   const media = payload.media;
 
   if (!event || !media) {
+    console.warn(`[Webhook] 400: missing ${!event ? 'notification_type' : 'media'} (keys: ${Object.keys(payload ?? {}).join(',')})`);
     return NextResponse.json({ error: 'Missing event/media' }, { status: 400 });
   }
 
@@ -83,12 +74,13 @@ export async function POST(req: NextRequest) {
     where: {
       tmdbId,
       mediaType,
-      status: { in: ['APPROVED', 'ON_SCHEDULE', 'PROCESSING', 'PARTIALLY_AVAILABLE'] },
+      status: { in: ACTIVE_STATUSES },
     },
     include: { guest: true },
   });
 
   if (requests.length === 0) {
+    console.log(`[Webhook] ${event}: no active request for ${mediaType}:${tmdbId} (ignored)`);
     return NextResponse.json({ message: 'No matching request' });
   }
 
@@ -112,18 +104,16 @@ export async function POST(req: NextRequest) {
       break;
 
     case 'MEDIA_AVAILABLE':
-      for (const r of requests) {
-        await prisma.request.update({
-          where: { id: r.id },
-          data: { status: 'AVAILABLE', availableAt: new Date() },
-        });
+      // Same shared function as the library-sync reconcile: status + inbox + push exactly once
+      const flippedIds = new Set(await markAvailable({ tmdbId, mediaType }, { requestIds: requests.map((r) => r.id) }));
+      // E-mail only the requests this call actually flipped (a racing sync may have done it already)
+      for (const r of requests.filter((x) => flippedIds.has(x.id))) {
         sendAvailableNotification({
           to: r.guest.email,
           guestName: r.guest.name,
           title: r.title,
           mediaType: r.mediaType as 'movie' | 'tv',
         }).catch(console.error);
-        await pushIfChanged(r, 'AVAILABLE', r.status);
       }
       break;
 

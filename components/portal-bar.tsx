@@ -4,6 +4,8 @@
  * The bar sticks to the top (sticky) on all pages.
  * On phones: site pill + hamburger button; the hamburger menu holds local links, language, and
  * a link to the Surflix home. Colors via --pb-bg / --pb-ink so it blends into each site's dark surface.
+ * Signed in, a notification bell (components/notify-bell.tsx) sits before the account entry; it stays
+ * in the bar on phones (next to the hamburger) because it is the "there is an update" signal.
  */
 'use client';
 
@@ -12,6 +14,7 @@ import { usePathname } from 'next/navigation';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { useLang } from '@/components/connections/lang-provider';
+import { NotifyBell } from '@/components/notify-bell';
 import './portal-bar.css';
 
 export type PortalSite = 'hub' | 'reference';
@@ -123,6 +126,8 @@ export function PortalBar({
         </nav>
 
         <LangPills className="pb-lang" onChange={onLangChange} />
+
+        <NotifyBell />
 
         {account}
 

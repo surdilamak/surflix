@@ -7,6 +7,7 @@
  */
 
 import { prisma } from '@/lib/db';
+import { reconcileAvailableFromLibrary } from '@/lib/notifications';
 
 const DIRTY = /\.(mkv|mp4)|1080p|BluRay|WEB-?DL|WEBRip|x26[45]|MIRCrew|PSArips|Encoded|Dolby|GalaxyRG|RMZ|RARBG|YAWN|\[|\{|\(\d{4}\)|^[A-Za-z0-9]+(\.[A-Za-z0-9]+){3,}/i;
 
@@ -75,7 +76,15 @@ export async function syncLibraryFromJellyfin() {
     had ? updated++ : created++;
   }
 
-  return { total: seen.size, created, updated };
+  // Requests that are still "active" but whose title is now in the library become AVAILABLE
+  let reconciled = 0;
+  try {
+    reconciled = (await reconcileAvailableFromLibrary()).updated;
+  } catch (err) {
+    console.warn('[LibrarySync] reconcile failed:', (err as Error).message);
+  }
+
+  return { total: seen.size, created, updated, reconciled };
 }
 
 // ── Auto-sync (triggered by the Jellyseerr MEDIA_AVAILABLE webhook) ──────────────────────

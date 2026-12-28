@@ -36,3 +36,14 @@ export async function guestForViewer(
   const email = `guest-${Date.now()}-${Math.random().toString(36).substring(2, 8)}@cookie.local`;
   return prisma.guest.create({ data: { ...common, email, jellyfinUserId: viewer.userId } });
 }
+
+/**
+ * Read-only counterpart of guestForViewer for GET routes: finds the viewer's canonical Guest by account id.
+ * Never creates or updates anything. Returns null when the account has no Guest yet.
+ */
+export async function findGuestForViewer(viewer: { userId: string }) {
+  const linked = await prisma.guest.findUnique({ where: { jellyfinUserId: viewer.userId } });
+  if (!linked) return null;
+  const canonicalId = (await resolveCanonicalGuestId(linked.id)) ?? linked.id;
+  return canonicalId === linked.id ? linked : prisma.guest.findUnique({ where: { id: canonicalId } });
+}
