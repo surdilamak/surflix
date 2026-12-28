@@ -48,6 +48,14 @@ export async function POST(req: NextRequest) {
   const event = payload.notification_type;
   const media = payload.media;
 
+  // Seerr's "Test" button sends TEST_NOTIFICATION without a media object. Answer 200 so the test reads as
+  // successful in Seerr (it treats any non-2xx as failed) and leave a trace in the log and EventLog.
+  if (!media && /test/i.test(String(event ?? ''))) {
+    console.log('[Webhook] test notification received, auth OK');
+    await prisma.eventLog.create({ data: { type: `jellyseerr.${event}`, payload: JSON.stringify(payload) } });
+    return NextResponse.json({ ok: true, test: true });
+  }
+
   if (!event || !media) {
     console.warn(`[Webhook] 400: missing ${!event ? 'notification_type' : 'media'} (keys: ${Object.keys(payload ?? {}).join(',')})`);
     return NextResponse.json({ error: 'Missing event/media' }, { status: 400 });
