@@ -37,6 +37,8 @@ export default function HomePage() {
   const { t } = useLang();
 
   const [query, setQuery] = useState('');
+  // set when Search is tried with fewer than 2 letters; the hint shows until the query is long enough
+  const [triedShort, setTriedShort] = useState(false);
   const [guestName, setGuestName] = useState<string | null>(null);
 
   const [trending, setTrending] = useState<JellyseerrMediaItem[]>([]);
@@ -52,7 +54,7 @@ export default function HomePage() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [remarkOpen, setRemarkOpen] = useState(false);
-  const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error' } | null>(null);
+  const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error'; action?: { label: string; href: string } } | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -125,6 +127,8 @@ export default function HomePage() {
   function handleSearchSubmit() {
     if (query.trim().length >= 2) {
       router.push(`/browse?q=${encodeURIComponent(query.trim())}`);
+    } else {
+      setTriedShort(true);
     }
   }
 
@@ -164,8 +168,8 @@ export default function HomePage() {
 
   function handleRequestSuccess() {
     setRequestOpen(false);
-    setToast({ message: t('hub.toast.requestSent'), variant: 'success' });
-    setTimeout(() => setToast(null), 4500);
+    // the Toast closes itself (longer while it carries the Track it link)
+    setToast({ message: t('hub.toast.requestSent'), variant: 'success', action: { label: t('hub.toast.track'), href: '/requests' } });
     setTimeout(loadMostRequested, 1500);
   }
 
@@ -180,6 +184,8 @@ export default function HomePage() {
     setToast({ message: t('hub.toast.noteSent'), variant: 'success' });
     setTimeout(() => setToast(null), 4500);
   }
+
+  const showMinHint = triedShort && query.trim().length < 2;
 
   const greeting = guestName ? t('hub.home.hi', { name: guestName.split(' ')[0] }) : t('hub.home.title');
   const subtitle = guestName ? t('hub.home.subHi') : t('hub.home.sub');
@@ -207,17 +213,24 @@ export default function HomePage() {
                 onKeyDown={(e) => e.key === 'Enter' && handleSearchSubmit()}
                 placeholder={t('hub.search.placeholder')}
                 aria-label={t('hub.search.label')}
+                aria-describedby={showMinHint ? 'rq-search-min' : undefined}
                 className="rq-input rq-input--search w-full placeholder:text-rq-muted"
               />
               <button
+                type="button"
                 onClick={handleSearchSubmit}
-                disabled={query.trim().length < 2}
+                // not `disabled`: a tap must still reach handleSearchSubmit so the hint can explain itself
+                aria-disabled={query.trim().length < 2}
                 className="rq-btn rq-btn-primary absolute right-1.5 top-1/2 min-h-11! -translate-y-1/2 gap-2"
               >
                 {t('hub.search.go')}
                 <Icons.ArrowRight className="h-4 w-4" />
               </button>
             </div>
+            {/* one letter: say why Search is not doing anything instead of staying silent */}
+            {showMinHint && (
+              <p id="rq-search-min" className="rq-small mt-2 text-rq-muted">{t('hub.search.min')}</p>
+            )}
           </div>
 
           {hasStats && stats && (
@@ -313,7 +326,7 @@ export default function HomePage() {
       />
       <RequestFormModal item={selectedItem} open={requestOpen} onClose={() => setRequestOpen(false)} onSuccess={handleRequestSuccess} />
       <RemarkFormModal item={selectedItem} open={remarkOpen} onClose={() => setRemarkOpen(false)} onSuccess={handleRemarkSuccess} />
-      <Toast message={toast?.message || ''} variant={toast?.variant} open={!!toast} onClose={() => setToast(null)} />
+      <Toast message={toast?.message || ''} variant={toast?.variant} action={toast?.action} duration={toast?.action ? 8000 : 4500} open={!!toast} onClose={() => setToast(null)} />
     </>
   );
 }

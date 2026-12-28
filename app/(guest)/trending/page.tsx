@@ -29,7 +29,7 @@ export default function TrendingPage() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [remarkOpen, setRemarkOpen] = useState(false);
-  const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error' } | null>(null);
+  const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error'; action?: { label: string; href: string } } | null>(null);
 
   useEffect(() => {
     loadTrending(1, false);
@@ -75,8 +75,8 @@ export default function TrendingPage() {
 
   function handleRequestSuccess() {
     setRequestOpen(false);
-    setToast({ message: t('hub.toast.requestSent'), variant: 'success' });
-    setTimeout(() => setToast(null), 4500);
+    // the Toast closes itself (longer while it carries the Track it link)
+    setToast({ message: t('hub.toast.requestSent'), variant: 'success', action: { label: t('hub.toast.track'), href: '/requests' } });
   }
 
   function handleRemarkClick(item: JellyseerrMediaItem) {
@@ -95,6 +95,7 @@ export default function TrendingPage() {
     return (
       <>
         <div className="rq-wrap pt-6 md:pt-8">
+          <h1 className="rq-h1 mb-4 md:mb-6">{t('hub.nav.trending')}</h1>
           <HeroSkeleton />
         </div>
         <div className="rq-wrap py-6 md:py-8">
@@ -106,7 +107,8 @@ export default function TrendingPage() {
 
   if (error || items.length === 0) {
     return (
-      <div className="rq-wrap py-10">
+      <div className="rq-wrap py-6 md:py-8">
+        <h1 className="rq-h1">{t('hub.nav.trending')}</h1>
         <EmptyState
           icon="AlertCircle"
           title={t('hub.trending.errorTitle')}
@@ -122,6 +124,11 @@ export default function TrendingPage() {
   return (
     <>
       <div className="rq-wrap pt-6 md:pt-8">
+        {/* stable page title (UX-24); the #1 title in the hero below is an h2 */}
+        <div className="mb-4 flex items-baseline justify-between gap-4 md:mb-6">
+          <h1 className="rq-h1">{t('hub.nav.trending')}</h1>
+          <span className="rq-small text-rq-muted">{t('hub.trending.items', { n: items.length })}</span>
+        </div>
         <Hero
           item={hero}
           rank={1}
@@ -131,10 +138,7 @@ export default function TrendingPage() {
       </div>
 
       <div className="rq-wrap py-6 md:py-8">
-        <div className="mb-3 flex items-center justify-between md:mb-4">
-          <h2 className="rq-h2">{t('hub.sec.trending')}</h2>
-          <span className="rq-small text-rq-muted">{t('hub.trending.items', { n: items.length })}</span>
-        </div>
+        <h2 className="rq-h2 mb-3 md:mb-4">{t('hub.trending.rest')}</h2>
 
         <div className="rq-posters">
           {rest.map((item) => (
@@ -193,7 +197,7 @@ export default function TrendingPage() {
 
       <Toast
         message={toast?.message || ''}
-        variant={toast?.variant}
+        variant={toast?.variant} action={toast?.action} duration={toast?.action ? 8000 : 4500}
         open={!!toast}
         onClose={() => setToast(null)}
       />

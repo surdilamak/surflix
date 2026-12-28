@@ -1,6 +1,10 @@
 /**
- * Request Hub links (desktop) — sit inside PortalBar, on one line with the logo and site pills.
- * Home / Trending / Library / Browse / My Requests (on phones they move to the PortalBar hamburger menu).
+ * Request Hub links. Two shapes:
+ *  - TopNav: inside PortalBar on one line with the logo and site pills (desktop), and in the hamburger
+ *    menu on phones. Home / Trending / Library / Browse / My Requests.
+ *  - PhoneNav: phones only, a compact second row under the bar with the three most-used links
+ *    (Home / Browse / My requests), so they are reachable without the hamburger.
+ * Both show the number of the visitor's open requests on My Requests (pendingCount from the guest layout).
  */
 'use client';
 
@@ -16,8 +20,25 @@ const tabs = [
   { href: '/requests', key: 'hub.nav.requests' },
 ];
 
+const phoneTabs = [
+  { href: '/', key: 'hub.nav.home' },
+  { href: '/browse', key: 'hub.nav.browse' },
+  { href: '/requests', key: 'hub.nav.requests' },
+];
+
 interface TopNavProps {
   pendingCount?: number;
+}
+
+function Count({ n }: { n: number }) {
+  const { t } = useLang();
+  if (n <= 0) return null;
+  return (
+    <>
+      <span className="pb-count" aria-hidden="true">{n > 99 ? '99+' : n}</span>
+      <span className="sr-only">{t('hub.nav.openCount', { n })}</span>
+    </>
+  );
 }
 
 export function TopNav({ pendingCount = 0 }: TopNavProps) {
@@ -26,18 +47,28 @@ export function TopNav({ pendingCount = 0 }: TopNavProps) {
 
   return (
     <nav className="pb-nav pb-nav--long" aria-label={t('hub.name')}>
-      {tabs.map((tab) => {
-        const active = pathname === tab.href;
-        const showBadge = tab.href === '/requests' && pendingCount > 0;
-        return (
-          <Link key={tab.href} href={tab.href} aria-current={active ? 'page' : undefined}>
-            {t(tab.key)}
-            {showBadge && (
-              <span className="ml-2 rounded-rq bg-rq-accent px-1.5 text-xs font-semibold text-rq-bg">{pendingCount}</span>
-            )}
-          </Link>
-        );
-      })}
+      {tabs.map((tab) => (
+        <Link key={tab.href} href={tab.href} aria-current={pathname === tab.href ? 'page' : undefined}>
+          {t(tab.key)}
+          {tab.href === '/requests' && <Count n={pendingCount} />}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export function PhoneNav({ pendingCount = 0 }: TopNavProps) {
+  const pathname = usePathname();
+  const { t } = useLang();
+
+  return (
+    <nav className="pb-row" aria-label={t('hub.nav.quick')}>
+      {phoneTabs.map((tab) => (
+        <Link key={tab.href} href={tab.href} aria-current={pathname === tab.href ? 'page' : undefined}>
+          {t(tab.key)}
+          {tab.href === '/requests' && <Count n={pendingCount} />}
+        </Link>
+      ))}
     </nav>
   );
 }

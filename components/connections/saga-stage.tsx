@@ -58,6 +58,7 @@ export function SagaStage({
   const viewRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
+  const zoomRef = useRef<HTMLDivElement>(null);
 
   const loc = lang === 'id' ? 'id' : 'en';
   const index = useCallback((e: SagaEntry) => (mode === 'story' ? e.story : e.rel), [mode]);
@@ -106,23 +107,37 @@ export function SagaStage({
     return el.offsetWidth + 40;
   }, []);
 
+  /**
+   * Height of the stage that the path may use. When the panel sits below the stage (phones), the zoom
+   * controls float over the bottom of the stage; that strip is kept free so they never cover a card or
+   * its caption (UX-18). With the floating panel (desktop) the stage is tall enough and nothing changes.
+   */
+  const usableH = useCallback(() => {
+    const view = viewRef.current;
+    if (!view) return 0;
+    if (insetOf() > 0) return view.clientHeight;
+    const zoom = zoomRef.current;
+    const gutter = zoom ? view.clientHeight - zoom.offsetTop + 8 : 0;
+    return Math.max(0, view.clientHeight - gutter);
+  }, [insetOf]);
+
   const clamp = useCallback((c: { x: number; y: number; k: number }) => {
     const view = viewRef.current;
     if (!view) return c;
     const vw = view.clientWidth - insetOf();
-    const vh = view.clientHeight;
+    const vh = usableH();
     const w = world.w * c.k;
     const h = world.h * c.k;
     c.x = w <= vw ? (vw - w) / 2 : Math.min(0, Math.max(vw - w, c.x));
     c.y = h <= vh ? (vh - h) / 2 : Math.min(0, Math.max(vh - h, c.y));
     return c;
-  }, [world, insetOf]);
+  }, [world, insetOf, usableH]);
 
   const fitK = useCallback(() => {
     const view = viewRef.current;
     if (!view) return 1;
-    return Math.max(MIN_K, Math.min(1, (view.clientWidth - insetOf()) / world.w, view.clientHeight / world.h));
-  }, [world, insetOf]);
+    return Math.max(MIN_K, Math.min(1, (view.clientWidth - insetOf()) / world.w, usableH() / world.h));
+  }, [world, insetOf, usableH]);
 
   const settle = useCallback(() => {
     setZoomPct(Math.round(cam.current.k * 100));
@@ -169,11 +184,11 @@ export function SagaStage({
       const kk = Math.max(MIN_K, Math.min(MAX_K, k ?? Math.max(cam.current.k, 0.85)));
       glide({
         x: (view.clientWidth - insetOf()) / 2 - (cardX(e) + CW / 2) * kk,
-        y: view.clientHeight / 2 - (cardY(e) + RAIL) * kk,
+        y: usableH() / 2 - (cardY(e) + RAIL) * kk,
         k: kk,
       });
     },
-    [cardX, cardY, glide, insetOf]
+    [cardX, cardY, glide, insetOf, usableH]
   );
 
   const zoomBy = useCallback(
@@ -184,11 +199,11 @@ export function SagaStage({
       const cx = (view.clientWidth - insetOf()) / 2;
       glide({
         x: cx - (cx - cam.current.x) * (k / cam.current.k),
-        y: view.clientHeight / 2 - (view.clientHeight / 2 - cam.current.y) * (k / cam.current.k),
+        y: usableH() / 2 - (usableH() / 2 - cam.current.y) * (k / cam.current.k),
         k,
       });
     },
-    [glide, insetOf]
+    [glide, insetOf, usableH]
   );
 
   const reset = useCallback(() => {
@@ -222,7 +237,7 @@ export function SagaStage({
         return;
       }
       tween.current = null;
-      const tall = world.h * cam.current.k > view.clientHeight + 1;
+      const tall = world.h * cam.current.k > usableH() + 1;
       cam.current = clamp({
         ...cam.current,
         x: cam.current.x - ev.deltaX - (tall ? 0 : ev.deltaY),
@@ -310,7 +325,7 @@ export function SagaStage({
         else {
           // start from the beginning of the path at a still-readable size; the ⤢ button shows everything
           // short sagas are scaled up to fill the stage; long ones stay at reading size
-          const k0 = Math.min(1.6, Math.max(1, Math.min((view.clientWidth * 0.86) / world.w, (view.clientHeight * 0.86) / world.h)));
+          const k0 = Math.min(1.6, Math.max(1, Math.min((view.clientWidth * 0.86) / world.w, (usableH() * 0.86) / world.h)));
           cam.current = clamp({ x: 0, y: 0, k: k0 });
           apply();
           settle();
@@ -480,7 +495,7 @@ export function SagaStage({
 
             <p className="ref-stage-hint">{t('tl.hint')}</p>
 
-            <div className="ref-saga-zoom">
+            <div className="ref-saga-zoom" ref={zoomRef}>
               <button type="button" onClick={() => zoomBy(1 / 1.35)} aria-label={t('tl.zoomOut')}>
                 −
               </button>

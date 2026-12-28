@@ -49,17 +49,17 @@ export function Footer() {
               </span>
             </p>
             {jellyfinUrl && (
-              <a href={jellyfinUrl} target="_blank" rel="noopener" className="rq-small inline-flex items-center gap-1.5 py-2 text-white hover:text-white">
+              <a href={jellyfinUrl} target="_blank" rel="noopener" className="rq-small inline-flex min-h-11 items-center gap-1.5 text-white hover:text-white">
                 {t('hub.footer.open')}
                 <Icons.ArrowUpRight className="h-4 w-4" />
               </a>
             )}
             {/* Legal pages are owned by the apex: homeHref() points to surflix.my.id from
                 any subdomain, so there is no redirect. */}
-            <nav className="rq-small flex flex-wrap gap-x-4 gap-y-1 text-rq-muted md:justify-end">
-              <a href={homeHref('/terms')} className="py-2 hover:text-white">{t('hub.footer.terms')}</a>
-              <a href={homeHref('/privacy')} className="py-2 hover:text-white">{t('hub.footer.privacy')}</a>
-              <a href="mailto:admin@surflix.my.id" className="py-2 hover:text-white">{t('hub.footer.contact')}</a>
+            <nav className="rq-small flex flex-wrap gap-x-4 text-rq-muted md:justify-end">
+              <a href={homeHref('/terms')} className="inline-flex min-h-11 items-center hover:text-white">{t('hub.footer.terms')}</a>
+              <a href={homeHref('/privacy')} className="inline-flex min-h-11 items-center hover:text-white">{t('hub.footer.privacy')}</a>
+              <a href="mailto:admin@surflix.my.id" className="inline-flex min-h-11 items-center hover:text-white">{t('hub.footer.contact')}</a>
             </nav>
           </div>
         </div>

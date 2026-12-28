@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
   try {
     body = schema.parse(await req.json());
   } catch {
-    return NextResponse.json({ error: 'Input gak valid' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
   }
 
   try {
@@ -37,6 +37,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, summary });
   } catch (err: any) {
     console.error('[POST /api/admin/connections/generate]', err.message);
-    return NextResponse.json({ error: err.message || 'Gagal generate' }, { status: 500 });
+    return NextResponse.json({ error: err.message || 'Generation failed' }, { status: 500 });
   }
 }

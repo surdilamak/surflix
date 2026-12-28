@@ -9,6 +9,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getViewer } from '@/lib/viewer-session';
 import { findGuestForViewer } from '@/lib/viewer-guest';
+import { runNotificationHousekeeping } from '@/lib/notifications';
 import { buildInboxText, pickNotifLang, type NotificationType } from '@/lib/notif-messages';
 
 export const dynamic = 'force-dynamic';
@@ -16,6 +17,8 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: NextRequest) {
   const viewer = await getViewer();
   if (!viewer) return NextResponse.json({ error: 'Sign in required.', code: 'needsLogin' }, { status: 401 });
+
+  void runNotificationHousekeeping(); // at most once a day per process, never blocks or throws
 
   const cursor = req.nextUrl.searchParams.get('cursor') || undefined;
   const limit = Math.min(Math.max(Number(req.nextUrl.searchParams.get('limit')) || 20, 1), 50);

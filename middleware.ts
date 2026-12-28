@@ -10,6 +10,8 @@
  * - reference.surflix.my.id (film reference map portal, separate from the Request Hub)
  *
  * Apex other than '/': redirected with 308 to the host that owns it (see the reason below).
+ * /landing/* and (on request.*) /referensi/*: redirected to the host that owns them (UX-26);
+ * exception: /referensi/galaxy (any query) stays on request.* for the admin preview.
  * Legal (/terms, /privacy): live only on the apex; subdomains are redirected there.
  *
  * Pass-through hostnames (render Request Hub or other routes normally):
@@ -63,6 +65,32 @@ export function middleware(request: NextRequest) {
   // here so it lives in code and is read together with the other host rules.
   if (apex && hostname.startsWith('www.')) {
     return NextResponse.redirect(`${proto}://${apex}${pathname}${request.nextUrl.search}`, 308);
+  }
+
+  // UX-26: server-rendered links are built before the browser host is known, so they can come out as
+  // /landing/<page> or /referensi/<page> and 404 or land on the wrong host until hydration fixes them.
+  // Send them to the host that owns the page instead of relying on the client.
+  //   /landing/<rest>   -> apex /<rest> (the landing is only the apex home; /landing itself is internal)
+  //   /referensi/<rest> on the Request Hub -> reference.<apex>/<rest>
+  if (pathname === '/landing' || pathname.startsWith('/landing/')) {
+    const rest = pathname.slice('/landing'.length) || '/';
+    if (apex) return NextResponse.redirect(`${proto}://${apex}${rest}${request.nextUrl.search}`, 308);
+    if (rest !== '/') {
+      const url = request.nextUrl.clone();
+      url.pathname = rest;
+      return NextResponse.redirect(url, 308);
+    }
+  }
+  if (
+    apex &&
+    hostname.startsWith('request.') &&
+    (pathname === '/referensi' || pathname.startsWith('/referensi/')) &&
+    // The admin Galaxy preview only works on this host (admin cookie), and the admin button has no query,
+    // so the whole /referensi/galaxy path (any query) stays here.
+    pathname !== '/referensi/galaxy'
+  ) {
+    const rest = pathname.slice('/referensi'.length) || '/';
+    return NextResponse.redirect(`${proto}://reference.${apex}${rest}${request.nextUrl.search}`, 308);
   }
 
   // Legal pages live only on the apex. From any subdomain, send them there —

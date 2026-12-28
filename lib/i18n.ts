@@ -123,6 +123,7 @@ const en: Dict = {
 
   // search
   'search.label': 'Search the Surflix library',
+  'search.placeholderShort': 'e.g. Blade Runner',
   'search.none': 'Nothing in the library matches that.',
   'search.unmapped': 'No map yet',
   'search.connections': '{n} connections',
@@ -131,6 +132,8 @@ const en: Dict = {
   // sheet
   'sheet.heading': 'Titles with the most trails',
   'sheet.caption': 'Each row starts with a title and runs through everything it connects to. Point at a poster to see why.',
+  'sheet.captionTouch': 'Each row starts with a title and runs through everything it connects to. Tap a poster to see why, tap it again to open it.',
+  'sheet.tapAgain': 'Tap again to open.',
   'sheet.film': '{title}{year}. {n} connections. Open its map.',
   'sheet.open': 'Open map →',
   'sheet.meta': '{n} connections',
@@ -394,6 +397,7 @@ const id: Dict = {
   'hero.hover': '{n} koneksi',
 
   'search.label': 'Cari di library Surflix',
+  'search.placeholderShort': 'mis. Blade Runner',
   'search.none': 'Tidak ada judul di library yang cocok.',
   'search.unmapped': 'Belum ada peta',
   'search.connections': '{n} koneksi',
@@ -401,6 +405,8 @@ const id: Dict = {
 
   'sheet.heading': 'Judul dengan jejak terbanyak',
   'sheet.caption': 'Tiap baris dimulai dari satu judul dan berlanjut ke semua yang terhubung dengannya. Arahkan ke poster untuk tahu alasannya.',
+  'sheet.captionTouch': 'Tiap baris dimulai dari satu judul dan berlanjut ke semua yang terhubung dengannya. Ketuk poster untuk tahu alasannya, ketuk sekali lagi untuk membukanya.',
+  'sheet.tapAgain': 'Ketuk lagi untuk membuka.',
   'sheet.film': '{title}{year}. {n} koneksi. Buka petanya.',
   'sheet.open': 'Buka peta →',
   'sheet.meta': '{n} koneksi',

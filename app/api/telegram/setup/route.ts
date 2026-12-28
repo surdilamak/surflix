@@ -26,7 +26,7 @@ export async function GET() {
   if (!isConfigured()) {
     return NextResponse.json({
       configured: false,
-      message: 'TELEGRAM_BOT_TOKEN dan TELEGRAM_ADMIN_CHAT_ID belum di-set di .env',
+      message: 'TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT_ID are not set in .env',
     });
   }
 
@@ -49,7 +49,7 @@ export async function POST() {
     return NextResponse.json(
       {
         success: false,
-        error: 'Telegram bot belum dikonfigurasi. Set TELEGRAM_BOT_TOKEN dan TELEGRAM_ADMIN_CHAT_ID di .env.',
+        error: 'Telegram bot is not configured. Set TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT_ID in .env.',
       },
       { status: 400 }
     );
@@ -79,6 +79,6 @@ export async function POST() {
   return NextResponse.json({
     success: true,
     webhookUrl: webhookUrl.replace(WEBHOOK_SECRET, '***'),
-    message: 'Webhook registered. Telegram akan kirim updates ke endpoint ini.',
+    message: 'Webhook registered. Telegram will send updates to this endpoint.',
   });
 }

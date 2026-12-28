@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
   try {
     body = schema.parse(await req.json());
   } catch {
-    return NextResponse.json({ error: 'Input gak valid' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
   }
 
   // Atomic: only a PENDING_ADMIN request can be rejected (a double click or stale tab changes nothing)
@@ -37,8 +37,8 @@ export async function POST(req: NextRequest) {
   });
   if (res.count === 0) {
     const exists = await prisma.request.findUnique({ where: { id: body.requestId }, select: { id: true } });
-    if (!exists) return NextResponse.json({ error: 'Request gak ditemukan' }, { status: 404 });
-    return NextResponse.json({ error: 'Request ini bukan lagi PENDING_ADMIN' }, { status: 400 });
+    if (!exists) return NextResponse.json({ error: 'Request not found' }, { status: 404 });
+    return NextResponse.json({ error: 'This request is no longer PENDING_ADMIN' }, { status: 400 });
   }
   const updated = await prisma.request.findUniqueOrThrow({ where: { id: body.requestId }, include: { guest: true } });
 

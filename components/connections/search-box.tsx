@@ -4,7 +4,7 @@
  */
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { posterUrl } from '@/lib/jellyfin';
@@ -45,6 +45,7 @@ export function SearchBox({
   const [active, setActive] = useState(-1);
   const [loading, setLoading] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
+  const inputId = useId();
 
   useEffect(() => {
     const term = q.trim();
@@ -112,7 +113,12 @@ export function SearchBox({
   return (
     <div ref={boxRef} className={`ref-search ref-search--${variant}`}>
       <div className="ref-search-row">
+        {/* a real (visually hidden) label: the placeholder is only an example and disappears on typing */}
+        <label htmlFor={inputId} className="ref-sr">
+          {t('search.label')}
+        </label>
         <input
+          id={inputId}
           type="search"
           value={q}
           onChange={(e) => {
@@ -121,8 +127,8 @@ export function SearchBox({
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={onKey}
-          placeholder={placeholder ?? t('hero.placeholder')}
-          aria-label={t('search.label')}
+          // the compact box is narrow on phones (film page): a short example that is never cut off
+          placeholder={placeholder ?? t(variant === 'compact' ? 'search.placeholderShort' : 'hero.placeholder')}
           role="combobox"
           aria-expanded={showPanel}
           aria-controls="ref-search-list"

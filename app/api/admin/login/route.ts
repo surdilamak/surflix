@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   try {
     body = schema.parse(await req.json());
   } catch {
-    return NextResponse.json({ error: 'Input gak valid' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
   }
 
   const admin = await prisma.admin.findUnique({
@@ -38,12 +38,12 @@ export async function POST(req: NextRequest) {
   });
 
   if (!admin) {
-    return NextResponse.json({ error: 'Username atau password salah' }, { status: 401 });
+    return NextResponse.json({ error: 'Wrong username or password' }, { status: 401 });
   }
 
   const valid = await bcrypt.compare(body.password, admin.passwordHash);
   if (!valid) {
-    return NextResponse.json({ error: 'Username atau password salah' }, { status: 401 });
+    return NextResponse.json({ error: 'Wrong username or password' }, { status: 401 });
   }
 
   // Update last login

@@ -10,6 +10,7 @@ import { cn, tmdbImage, getYear, jellyseerrStatusLabel } from '@/lib/utils';
 import { Icons } from './icons';
 import { JellyseerrMediaItem } from '@/lib/jellyseerr';
 import { useLang } from '@/components/connections/lang-provider';
+import { useRequested } from '@/lib/hooks/use-requested';
 
 interface PosterCardProps {
   item: JellyseerrMediaItem;
@@ -26,20 +27,15 @@ export function PosterCard({ item, onClick, size = 'md', showProgress, progress 
   const year = getYear(date);
   const poster = tmdbImage(item.posterPath, 'w342');
   const rating = item.voteAverage ? item.voteAverage.toFixed(1) : null;
-  const status = jellyseerrStatusLabel(item.mediaInfo?.status);
+  const jsStatus = jellyseerrStatusLabel(item.mediaInfo?.status).variant;
+  // just requested from this browser: show "Requested" at once (the server agrees after a reload)
+  const justRequested = useRequested(item.mediaType, item.id);
+  const variant = jsStatus === 'none' && justRequested ? 'pending' : jsStatus;
 
-  // Available titles stay at full strength: the "In Surflix" badge carries the
-  // state, and dimming made them read as disabled (caption contrast < 4.5:1).
-  const isDimmed = status.variant === 'processing';
-
+  // No card is dimmed: a badge carries every state (In Surflix / Downloading / Requested), so captions
+  // keep full contrast and nothing reads as disabled.
   return (
-    <button
-      onClick={onClick}
-      className={cn(
-        'group text-left transition-opacity',
-        isDimmed && 'opacity-60 hover:opacity-90'
-      )}
-    >
+    <button type="button" onClick={onClick} className="group text-left">
       <div
         className={cn(
           'relative overflow-hidden rounded-rq bg-rq-surface transition-transform group-hover:scale-[1.02] group-active:scale-[0.98]',
@@ -61,13 +57,19 @@ export function PosterCard({ item, onClick, size = 'md', showProgress, progress 
         )}
 
         {/* Status badge top-right */}
-        {status.variant === 'available' && (
+        {variant === 'available' && (
           <div className="absolute left-2 top-2 rq-badge rq-badge-available">
             <Icons.Check className="h-2.5 w-2.5" />
             <span>{t('hub.poster.inSurflix')}</span>
           </div>
         )}
-        {status.variant === 'pending' && (
+        {variant === 'processing' && !showProgress && (
+          <div className="absolute left-2 top-2 rq-badge rq-badge-processing">
+            <Icons.Download className="h-2.5 w-2.5" />
+            <span>{t('hub.poster.downloading')}</span>
+          </div>
+        )}
+        {variant === 'pending' && (
           <div className="absolute left-2 top-2 rq-badge rq-badge-pending">
             <Icons.Clock className="h-2.5 w-2.5" />
             <span>{t('hub.poster.pending')}</span>
@@ -91,7 +93,7 @@ export function PosterCard({ item, onClick, size = 'md', showProgress, progress 
         )}
 
         {/* Request hint (bottom-right, subtle) */}
-        {status.variant === 'none' && (
+        {variant === 'none' && (
           <div className="absolute bottom-2 right-2 hidden items-center gap-1 rounded-rq bg-rq-accent px-2 py-1 text-xs font-medium text-rq-bg group-hover:flex">
             <Icons.Plus className="h-3 w-3" />
             <span>{t('hub.poster.request')}</span>

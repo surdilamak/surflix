@@ -182,7 +182,7 @@ export function RemarkFormModal({ item, open, onClose, onSuccess }: RemarkFormMo
                 type="button"
                 key={k}
                 onClick={() => applySuggestion(t(`hub.remark.${k}v`))}
-                className="rounded-rq bg-rq-raised px-3 min-h-10 inline-flex items-center text-xs text-rq-muted transition-colors hover:bg-[#2e2e33] hover:text-white"
+                className="rounded-rq bg-rq-raised px-3 min-h-10 pointer-coarse:min-h-11 inline-flex items-center text-xs text-rq-muted transition-colors hover:bg-[#2e2e33] hover:text-white"
               >
                 {t(`hub.remark.${k}`)}
               </button>

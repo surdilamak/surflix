@@ -29,6 +29,21 @@ function normalize(name) {
   return name.trim().toLowerCase();
 }
 
+/**
+ * Move Notification + TitleFollow rows from a merged duplicate to the canonical guest.
+ * Follows are deduped on (guestId, tmdbId, mediaType): the canonical's row wins. Mirrors moveGuestRows in lib/guest.ts.
+ */
+async function moveNotificationsAndFollows(fromId, toId) {
+  await prisma.$transaction(async (tx) => {
+    await tx.notification.updateMany({ where: { guestId: fromId }, data: { guestId: toId } });
+    const have = new Set((await tx.titleFollow.findMany({ where: { guestId: toId } })).map((f) => `${f.mediaType}:${f.tmdbId}`));
+    for (const f of await tx.titleFollow.findMany({ where: { guestId: fromId } })) {
+      if (have.has(`${f.mediaType}:${f.tmdbId}`)) await tx.titleFollow.delete({ where: { id: f.id } });
+      else await tx.titleFollow.update({ where: { id: f.id }, data: { guestId: toId } });
+    }
+  });
+}
+
 async function main() {
   console.log(`\n🔧 Surflix · Guest Merge Migration ${DRY_RUN ? '(DRY RUN)' : ''}\n`);
 
@@ -84,6 +99,7 @@ async function main() {
             data: { mergedIntoId: canonical.id },
           }),
         ]);
+        await moveNotificationsAndFollows(dup.id, canonical.id);
       }
 
       mergedGuests++;

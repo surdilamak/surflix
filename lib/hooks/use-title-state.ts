@@ -5,7 +5,8 @@
  *  - 'available'  Jellyseerr status 5 or 4, or the title is in the LibraryTitle snapshot (`inLibrary` from
  *                 GET /api/requests/open; the snapshot wins over Jellyseerr) -> Watch (watchHref deep-links
  *                 into Jellyfin when the snapshot knows the item, otherwise the Jellyfin home)
- *  - 'mine'       the signed-in viewer has an open Surflix request on it -> You requested this (link to My requests)
+ *  - 'mine'       the signed-in viewer has an open Surflix request on it, or just requested it from this
+ *                 browser (useRequested) -> You requested this (link to My requests)
  *  - 'follow'     someone else has an open Surflix request -> Notify me when it's ready / You'll be notified
  *  - 'processing' Jellyseerr status 3 without a Surflix request -> Downloading (disabled)
  *  - 'requested'  Jellyseerr status 2 without a Surflix request -> Already requested (disabled)
@@ -22,6 +23,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAppConfig } from './use-app-config';
 import { watchUrl } from '@/lib/jellyfin';
 import { useViewer } from '@/components/connections/viewer-provider';
+import { useRequested } from './use-requested';
 import type { JellyseerrMediaItem } from '@/lib/jellyseerr';
 
 // Jellyseerr media status (see JELLYSEERR_STATUS in lib/jellyseerr.ts; not imported so the server
@@ -115,10 +117,15 @@ export function useTitleState(item: JellyseerrMediaItem | null, active = true): 
   const setFollowing = useCallback((on: boolean) => setInfo((i) => (i ? { ...i, following: on } : i)), []);
   const recheck = useCallback(() => setTick((n) => n + 1), []);
 
+  // requested from this browser a moment ago: no need to wait for the lookup (or a reload) to say so
+  const justRequested = useRequested(type, id);
+
   const state: TitleState =
     base === 'available'
       ? 'available'
-      : info === null
+      : justRequested
+        ? 'mine'
+        : info === null
         ? 'checking'
         : info.mine
           ? 'mine'

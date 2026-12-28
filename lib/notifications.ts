@@ -7,7 +7,7 @@
  */
 
 import { prisma } from './db';
-import { resolveCanonicalGuestId } from './guest';
+import { resolveCanonicalGuestId, sweepMergedGuestRows } from './guest';
 import { sendPushToGuest } from './push';
 import { buildInboxText, notificationTypeForStatus, type NotificationType } from './notif-messages';
 
@@ -223,4 +223,48 @@ export async function reconcileAvailableFromLibrary(): Promise<{ checked: number
     await prisma.eventLog.create({ data: { type: 'library.reconcile', payload: JSON.stringify({ checked: active.length, updated }) } });
   }
   return { checked: active.length, updated };
+}
+
+// ── Retention + housekeeping ─────────────────────────────────────────────────────────────
+export const READ_RETENTION_DAYS = 90;
+export const UNREAD_RETENTION_DAYS = 180;
+const DAY_MS = 86_400_000;
+
+/** Delete read notifications older than 90 days and unread ones older than 180 days (read: 90 days after readAt; unread: 180 days after createdAt). */
+export async function purgeOldNotifications(now: Date = new Date()): Promise<{ read: number; unread: number }> {
+  const readCutoff = new Date(now.getTime() - READ_RETENTION_DAYS * DAY_MS);
+  const unreadCutoff = new Date(now.getTime() - UNREAD_RETENTION_DAYS * DAY_MS);
+  const read = await prisma.notification.deleteMany({ where: { readAt: { lt: readCutoff } } });
+  const unread = await prisma.notification.deleteMany({ where: { readAt: null, createdAt: { lt: unreadCutoff } } });
+  return { read: read.count, unread: unread.count };
+}
+
+let lastHousekeeping = 0;
+let running: Promise<void> | null = null;
+
+/**
+ * Cheap, at most once a day per server process: sweep rows of merged guests, then purge old notifications.
+ * Never throws; called from GET /api/notifications (fire and forget) and at the end of library sync (force).
+ * Only one run at a time per process: a second caller reuses the run in flight.
+ */
+export function runNotificationHousekeeping(force = false): Promise<void> {
+  if (running) return running;
+  const now = Date.now();
+  if (!force && now - lastHousekeeping < DAY_MS) return Promise.resolve();
+  lastHousekeeping = now;
+  running = (async () => {
+    try {
+      await sweepMergedGuestRows();
+    } catch (err) {
+      console.warn('[Notifications] merged-guest sweep failed:', (err as Error).message);
+    }
+    try {
+      await purgeOldNotifications();
+    } catch (err) {
+      console.warn('[Notifications] purge failed:', (err as Error).message);
+    }
+  })().finally(() => {
+    running = null;
+  });
+  return running;
 }

@@ -17,6 +17,7 @@ import { useLang } from '@/components/connections/lang-provider';
 import { useViewer } from '@/components/connections/viewer-provider';
 import { SignInGate, ViewerNameField } from './viewer-gate';
 import { FollowButton } from './follow-button';
+import { markRequested } from '@/lib/hooks/use-requested';
 
 interface RequestFormModalProps {
   item: JellyseerrMediaItem | null;
@@ -120,6 +121,8 @@ export function RequestFormModal({ item, open, onClose, onSuccess }: RequestForm
         guestId: data.guestId,
       }));
 
+      // every surface showing this title switches to "You requested this" without a reload
+      markRequested(item.mediaType, item.id);
       onSuccess();
     } catch (err) {
       setError(t('hub.remark.network'));
@@ -184,7 +187,7 @@ export function RequestFormModal({ item, open, onClose, onSuccess }: RequestForm
                   type="button"
                   key={k}
                   onClick={() => applySuggestion(t(`hub.form.${k}v`))}
-                  className="rounded-rq bg-rq-raised px-3 min-h-10 inline-flex items-center text-xs text-rq-muted transition-colors hover:bg-[#2e2e33] hover:text-white"
+                  className="rounded-rq bg-rq-raised px-3 min-h-10 pointer-coarse:min-h-11 inline-flex items-center text-xs text-rq-muted transition-colors hover:bg-[#2e2e33] hover:text-white"
                 >
                   {t(`hub.form.${k}`)}
                 </button>

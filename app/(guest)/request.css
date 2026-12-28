@@ -103,7 +103,7 @@
 .rq-btn-primary { background: var(--rq-accent); color: #0d0d0f; font-weight: 600; }
 .rq-btn-primary:hover { background: var(--rq-accent-hover); }
 .rq-btn-primary:active { background: var(--rq-accent-active); }
-.rq-btn-primary:disabled { background: var(--rq-raised); color: var(--rq-muted); }
+.rq-btn-primary:disabled, .rq-btn-primary[aria-disabled='true'] { background: var(--rq-raised); color: var(--rq-muted); }
 .rq-btn-secondary { background: var(--rq-raised); color: #fff; }
 .rq-btn-secondary:hover { background: var(--rq-raised-hover); }
 .rq-btn-secondary:disabled { opacity: 0.4; }
@@ -170,3 +170,9 @@ textarea.rq-input { padding-block: 12px; }
 .rq-page-in { animation: rq-page-in 0.22s cubic-bezier(0.23, 1, 0.32, 1); }
 @keyframes rq-page-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .rq-page-in { animation: none; } }
+
+/* Toast (components/ui/toast.tsx): on phones it sits at the bottom of the screen, above the thumb, so it
+   never covers the sticky bar and its menu button (Arka D4). Desktop keeps it top centre. */
+@media (max-width: 767px) {
+  .rq-toast-wrap { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+}

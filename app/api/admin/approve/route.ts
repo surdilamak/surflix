@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   try {
     body = schema.parse(await req.json());
   } catch (err) {
-    return NextResponse.json({ error: 'Input gak valid' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
   }
 
   // 1. Get request
@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
   });
 
   if (!request) {
-    return NextResponse.json({ error: 'Request gak ditemukan' }, { status: 404 });
+    return NextResponse.json({ error: 'Request not found' }, { status: 404 });
   }
 
   if (request.status !== 'PENDING_ADMIN') {
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
   } catch (err: any) {
     console.error('[Approve] Jellyseerr create request failed:', err.message);
     return NextResponse.json(
-      { error: 'Gagal forward ke Jellyseerr. Cek log Jellyseerr.' },
+      { error: 'Failed to forward to Jellyseerr. Check the Jellyseerr logs.' },
       { status: 502 }
     );
   }

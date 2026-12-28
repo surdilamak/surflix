@@ -70,6 +70,15 @@ export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; on
   const cam = useRef({ x: 0, y: 0, k: 1, rot: 0 });
   const fitK = useRef(1);
   const size = useRef({ w: 0, h: 0, dpr: 1 });
+  /**
+   * The sky is drawn under the intro copy (top left) and the footer controls (bottom left). `ox/oy` shift the
+   * centre of the sky into the free area (eased towards `tx/ty`), and `boxes` are the copy's rectangles,
+   * which labels never land on (UX-19).
+   */
+  const free = useRef({ ox: 0, oy: 0, tx: 0, ty: 0, boxes: [] as Array<[number, number, number, number]> });
+  const measureRef = useRef<() => void>(() => {});
+  const introRef = useRef<HTMLDivElement>(null);
+  const footRef = useRef<HTMLDivElement>(null);
   const selRef = useRef<number | null>(null);
   const hovRef = useRef<number | null>(null);
   const dirty = useRef(true);
@@ -201,6 +210,66 @@ export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; on
     const font = getComputedStyle(wrap).fontFamily;
     setTouch(window.matchMedia('(pointer: coarse)').matches);
 
+    /** where the copy sits, and so where the free sky is. Returns the size (px) the whole sky should fit in. */
+    const measure = () => {
+      const { w, h } = size.current;
+      const wr = wrap.getBoundingClientRect();
+      const boxes: Array<[number, number, number, number]> = [];
+      for (const el of [introRef.current, footRef.current]) {
+        if (!el || el.offsetParent === null) continue; // hidden (phones, while a title is selected)
+        // the children, not the box: empty width next to a short line should not block labels
+        for (const c of Array.from(el.children)) {
+          const r = c.getBoundingClientRect();
+          if (r.width && r.height) boxes.push([r.left - wr.left - 8, r.top - wr.top - 6, r.right - wr.left + 8, r.bottom - wr.top + 6]);
+        }
+      }
+      let tx = 0;
+      let ty = 0;
+      let fitSize = Math.min(w, h);
+      const ir = introRef.current?.offsetParent ? introRef.current.getBoundingClientRect() : null;
+      const fr = footRef.current?.offsetParent ? footRef.current.getBoundingClientRect() : null;
+      // stacked = copy above the sky and controls below it (phones, tablets, any portrait screen)
+      const stacked = !(w >= 900 && w > h);
+      if (stacked) wrap.dataset.stack = '';
+      else delete wrap.dataset.stack;
+      if (stacked) {
+        // the copy and the controls sit on a scrim the full width of the stage (referensi.css), so labels
+        // keep out of those whole bands, not only out of the text lines
+        if (ir) boxes.push([0, 0, w, ir.bottom - wr.top + 8]);
+        if (fr) boxes.push([0, fr.top - wr.top - 8, w, h]);
+      }
+      free.current.boxes = boxes;
+      if (selRef.current === null && ir) {
+        if (!stacked) {
+          // wide: the copy is a column on the left, so the sky centres in the space to its right
+          const left = ir.right - wr.left + 24;
+          tx = left / 2;
+          fitSize = Math.min(w - left, h);
+        } else {
+          // stacked: the sky centres in the band between the copy and the controls and is sized to it, so
+          // its dense core is not drawn under the text (Arka D2). The core is about two thirds of the fit
+          // size, so 1.5x the band keeps it inside; the thin outskirts run under the scrims, panning brings
+          // them out.
+          const top = ir.bottom - wr.top;
+          const bottom = fr ? wr.bottom - fr.top : 0;
+          ty = (top - bottom) / 2;
+          const band = h - top - bottom;
+          fitSize = Math.min(w, Math.max(band * 1.5, 300));
+        }
+      }
+      free.current.tx = tx;
+      free.current.ty = ty;
+      return fitSize;
+    };
+    measureRef.current = () => {
+      // the fit follows the free area (it changes once the copy has settled or wraps differently); a camera
+      // still at the old fit zooms along, one the visitor has moved keeps its zoom
+      const k = measure() / 2150;
+      if (Math.abs(cam.current.k - fitK.current) < 1e-6 && !tween.current) cam.current.k = k;
+      fitK.current = k;
+      requestDraw();
+    };
+
     const resize = () => {
       const w = wrap.clientWidth;
       const h = wrap.clientHeight;
@@ -209,13 +278,49 @@ export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; on
       canvas.height = Math.round(h * dpr);
       size.current = { w, h, dpr };
       const first = fitK.current === 1 && cam.current.k === 1;
-      fitK.current = Math.min(w, h) / 2150;
-      if (first) cam.current = { x: 0, y: 0, k: fitK.current, rot: 0 };
+      fitK.current = measure() / 2150;
+      if (first) {
+        cam.current = { x: 0, y: 0, k: fitK.current, rot: 0 };
+        // start centred in the free area instead of sliding there
+        free.current.ox = free.current.tx;
+        free.current.oy = free.current.ty;
+      }
       requestDraw();
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
+    // the copy fades and slides in; measure again once it has settled
+    const settleTimer = window.setTimeout(() => measureRef.current(), 1200);
+
+    // screen point the camera looks at: the middle of the free sky, not of the canvas
+    const cx = () => size.current.w / 2 + free.current.ox;
+    const cy = () => size.current.h / 2 + free.current.oy;
+    /** shorten a label to maxW px with an ellipsis (ctx.font must already be set) */
+    const fitText = (text: string, maxW: number) => {
+      if (ctx.measureText(text).width <= maxW) return text;
+      let lo = 0;
+      let hi = text.length;
+      while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (ctx.measureText(text.slice(0, mid).trimEnd() + '…').width <= maxW) lo = mid;
+        else hi = mid - 1;
+      }
+      return text.slice(0, lo).trimEnd() + '…';
+    };
+    const overCopy = (b: [number, number, number, number]) =>
+      free.current.boxes.some((p) => b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]);
+    /** a rounded plate in the sky colour behind a label: readable over the dense core, unlike a thin halo */
+    const plate = (b: [number, number, number, number], alpha: number) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = BG;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(b[0], b[1], b[2] - b[0], b[3] - b[1], 4);
+      else ctx.rect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+      ctx.fill();
+      ctx.restore();
+    };
 
     const toScreen = (wx: number, wy: number): [number, number] => {
       const c = Math.cos(cam.current.rot);
@@ -223,13 +328,13 @@ export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; on
       const rx = wx * c - wy * sn;
       const ry = wx * sn + wy * c;
       return [
-        (rx - cam.current.x) * cam.current.k + size.current.w / 2,
-        (ry - cam.current.y) * cam.current.k + size.current.h / 2,
+        (rx - cam.current.x) * cam.current.k + cx(),
+        (ry - cam.current.y) * cam.current.k + cy(),
       ];
     };
     const toWorld = (sx: number, sy: number): [number, number] => [
-      (sx - size.current.w / 2) / cam.current.k + cam.current.x,
-      (sy - size.current.h / 2) / cam.current.k + cam.current.y,
+      (sx - cx()) / cam.current.k + cam.current.x,
+      (sy - cy()) / cam.current.k + cam.current.y,
     ];
     const screenR = (deg: number) => radiusOf(deg) * Math.max(0.75, Math.min(2.4, Math.sqrt(cam.current.k * 1.4)));
 
@@ -320,31 +425,7 @@ export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; on
         ctx.globalAlpha = 1;
       }
 
-      // cluster names: appear when zooming out, disappear when zooming in (opposite of title labels)
       const groupAlpha = focus !== null ? 0 : Math.max(0, Math.min(1, (fitK.current * 2.4 - k) / (fitK.current * 1.5)));
-      if (groupAlpha > 0.03) {
-        ctx.save();
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = `600 ${Math.round(14 + 4 * groupAlpha)}px ${font}`;
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = BG;
-        // names that overlap each other are skipped (greedy), same as title labels
-        const taken: Array<[number, number, number, number]> = [];
-        for (const g of groupsRef.current) {
-          const [x, y] = toScreen(g.x, g.y);
-          if (x < 40 || x > w - 40 || y < 20 || y > h - 20) continue;
-          const tw = ctx.measureText(g.label).width;
-          const box: [number, number, number, number] = [x - tw / 2 - 6, y - 12, x + tw / 2 + 6, y + 12];
-          if (taken.some((p) => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1])) continue;
-          taken.push(box);
-          ctx.globalAlpha = 0.55 * groupAlpha;
-          ctx.strokeText(g.label, x, y);
-          ctx.fillStyle = '#fff';
-          ctx.fillText(g.label, x, y);
-        }
-        ctx.restore();
-      }
 
       // dots
       for (let i = 0; i < nodes.length; i++) {
@@ -378,6 +459,33 @@ export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; on
         ctx.stroke();
       }
 
+      // cluster names: appear when zooming out, disappear when zooming in (opposite of title labels).
+      // Drawn after the dots, on a plate, so no dot crosses them (Arka D2).
+      if (groupAlpha > 0.03) {
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `600 ${Math.round(14 + 4 * groupAlpha)}px ${font}`;
+        // names that overlap each other, the copy, or the edge are skipped (greedy), same as title labels
+        const taken: Array<[number, number, number, number]> = [];
+        for (const g of groupsRef.current) {
+          const [x, y] = toScreen(g.x, g.y);
+          const label = fitText(g.label, Math.min(220, w - 32));
+          const tw = ctx.measureText(label).width;
+          if (x - tw / 2 < 12 || x + tw / 2 > w - 12 || y < 20 || y > h - 20) continue;
+          const box: [number, number, number, number] = [x - tw / 2 - 6, y - 12, x + tw / 2 + 6, y + 12];
+          if (taken.some((p) => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1])) continue;
+          if (overCopy(box)) continue;
+          taken.push(box);
+          // a plate in the sky colour, then near-white text: readable over coloured dots
+          plate(box, 0.86 * groupAlpha);
+          ctx.globalAlpha = 0.92 * groupAlpha;
+          ctx.fillStyle = '#fff';
+          ctx.fillText(label, x, y);
+        }
+        ctx.restore();
+      }
+
       // labels (greedy, no overlap).
       // While cluster names are showing, title labels are held back — otherwise
       // both pile up on the same dot.
@@ -394,20 +502,31 @@ export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; on
       }
       ctx.font = `600 12px ${font}`;
       ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
       const placed: Array<[number, number, number, number]> = [];
       for (const i of cands) {
         const [x, y] = toScreen(nodes[i][7], nodes[i][8]);
         if (x < -10 || x > w + 10 || y < -10 || y > h + 10) continue;
-        const label = nodes[i][2];
-        const tw = ctx.measureText(label).width;
-        const lx = x + screenR(nodes[i][5]) + 6;
-        const box: [number, number, number, number] = [lx - 2, y - 8, lx + tw + 2, y + 8];
+        const r = screenR(nodes[i][5]);
+        // long titles are cut with an ellipsis; a label that would run off the right edge goes on the
+        // left of its dot, and is cut to the room there is if it still does not fit
+        let label = fitText(nodes[i][2], 180);
+        let tw = ctx.measureText(label).width;
+        let lx = x + r + 6;
+        if (lx + tw > w - 8) {
+          if (x - r - 6 - tw >= 8) lx = x - r - 6 - tw;
+          else {
+            label = fitText(label, Math.max(0, w - 8 - lx));
+            tw = ctx.measureText(label).width;
+          }
+        }
+        if (!label || label === '…') continue;
+        const box: [number, number, number, number] = [lx - 4, y - 9, lx + tw + 4, y + 9];
         if (i !== focus && placed.some((p) => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1])) continue;
+        if (i !== focus && overCopy(box)) continue;
         placed.push(box);
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = BG;
-        ctx.strokeText(label, lx, y);
-        ctx.fillStyle = i === focus ? '#fff' : '#d4d8e4';
+        plate(box, 0.82);
+        ctx.fillStyle = i === focus ? '#fff' : '#e3e6ee';
         ctx.fillText(label, lx, y);
       }
     };
@@ -439,6 +558,14 @@ export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; on
         dirty.current = true;
         if (p >= 1) tween.current = null;
       }
+      // ease the sky's centre towards the free area (it moves when a title is selected or the copy resizes)
+      const f = free.current;
+      if (Math.abs(f.tx - f.ox) > 0.5 || Math.abs(f.ty - f.oy) > 0.5) {
+        const a = reducedMotion ? 1 : 0.12;
+        f.ox += (f.tx - f.ox) * a;
+        f.oy += (f.ty - f.oy) * a;
+        dirty.current = true;
+      }
       if (dirty.current) {
         dirty.current = false;
         draw();
@@ -458,8 +585,8 @@ export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; on
       const k = Math.max(fitK.current * 0.7, Math.min(fitK.current * 16, cam.current.k * factor));
       cam.current.k = k;
       // keep the dot under the cursor in place
-      cam.current.x = wx - (sx - size.current.w / 2) / k;
-      cam.current.y = wy - (sy - size.current.h / 2) / k;
+      cam.current.x = wx - (sx - cx()) / k;
+      cam.current.y = wy - (sy - cy()) / k;
       tween.current = null;
       requestDraw();
     };
@@ -557,6 +684,7 @@ export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; on
 
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(settleTimer);
       ro.disconnect();
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
@@ -569,6 +697,12 @@ export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; on
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [input]);
+
+  // the copy changes size when a title is selected, filters change or the viewer signs in: measure again
+  useEffect(() => {
+    const id = requestAnimationFrame(() => measureRef.current());
+    return () => cancelAnimationFrame(id);
+  }, [selected, listView, off, viewer.status, input]);
 
   const node = selected !== null ? nodes[selected] : null;
   const neighbours = useMemo(() => {
@@ -589,7 +723,7 @@ export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; on
     <div ref={wrapRef} className="ref-galaxy" data-sel={selected !== null ? '' : undefined} data-list={listView ? '' : undefined}>
       <canvas ref={canvasRef} aria-label={t('galaxy.h1')} className={input ? 'is-ready' : undefined} hidden={listView} />
 
-      <div className="ref-galaxy-intro">
+      <div className="ref-galaxy-intro" ref={introRef}>
         <h1 className="ref-display">
           <span className="ref-line"><span>{t('galaxy.h1')}</span></span>
         </h1>
@@ -608,7 +742,7 @@ export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; on
         </div>
       </div>
 
-      <div className="ref-galaxy-foot">
+      <div className="ref-galaxy-foot" ref={footRef}>
         {input && rels.length > 0 && (
           <div className="ref-galaxy-rels" role="group" aria-label={t('galaxy.filter')}>
             {rels.map((r) => (

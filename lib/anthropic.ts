@@ -32,7 +32,7 @@ function isConfigured() {
  */
 async function complete(params: { system: string; user: string; maxTokens?: number }): Promise<string> {
   if (!isConfigured()) {
-    throw new Error('ANTHROPIC_API_KEY belum di-set');
+    throw new Error('ANTHROPIC_API_KEY is not set');
   }
 
   const res = await fetch(API_URL, {

@@ -58,7 +58,7 @@ export async function GET(req: NextRequest) {
     limit: sp.get('limit') ?? undefined,
   });
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Parameter gak valid' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid parameters' }, { status: 400 });
   }
   const { status, sourceTmdbId, film, confidence, limit } = parsed.data;
 
@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
   try {
     body = actionSchema.parse(await req.json());
   } catch {
-    return NextResponse.json({ error: 'Input gak valid' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
   }
 
   if (body.action === 'bulk-approve') {

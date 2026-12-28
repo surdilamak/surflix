@@ -9,7 +9,7 @@
  */
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
@@ -46,6 +46,7 @@ export function PortalBar({
   account,
   accountPanel,
   onLangChange,
+  phoneNav,
 }: {
   /** the site the visitor is on; leave out on the landing page, where no site pill is active */
   current?: PortalSite;
@@ -56,6 +57,8 @@ export function PortalBar({
   accountPanel?: React.ReactNode;
   /** the site's local links (Home/Trending…, All maps/Galaxy) sitting on the same line */
   nav?: React.ReactNode;
+  /** phones only: a compact second row with the site's most-used links (outside the hamburger) */
+  phoneNav?: React.ReactNode;
 }) {
   const { homeHref, hubHref, referenceHref } = usePortal();
   const config = useAppConfig();
@@ -67,8 +70,46 @@ export function PortalBar({
   const [scrolled, setScrolled] = useState(false);
   const streaming = config?.jellyfinUrl || 'https://streaming.surflix.my.id';
 
+  // phones: the second row (phoneNav) slides away while scrolling down and comes back on any scroll up or
+  // near the top, so the sticky bar is 48px shorter while reading (Arka D3). It never hides while
+  // focus is inside it or the menu is open. The CSS only acts on it at <=767px.
+  const [rowHidden, setRowHidden] = useState(false);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const openRef = useRef(open);
+  // Collapsing the row shrinks the sticky bar, so the page moves up 48px and the browser's scroll
+  // anchoring answers with a scroll event of its own (upwards). Scroll events during the collapse
+  // (0.22s) are not the visitor's, so they only move the reference point.
+  const rowHiddenRef = useRef(false);
+  const rowSettle = useRef(0);
+  const rowToggle = useRef((h: boolean) => {
+    if (h === rowHiddenRef.current) return;
+    rowHiddenRef.current = h;
+    rowSettle.current = performance.now() + 320;
+    setRowHidden(h);
+  });
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    openRef.current = open;
+  }, [open]);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const toggle = rowToggle.current;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      if (performance.now() < rowSettle.current) {
+        lastY = y;
+        return;
+      }
+      const dy = y - lastY;
+      if (y <= 48) toggle(false);
+      else if (dy > 6) {
+        const focusInRow = !!rowRef.current?.contains(document.activeElement);
+        if (!focusInRow && !openRef.current) toggle(true);
+      } else if (dy < -6) toggle(false);
+      // small jitters (momentum, address bar) do not move the reference point, so they never toggle the row
+      if (Math.abs(dy) > 6 || y <= 48) lastY = y;
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -100,7 +141,13 @@ export function PortalBar({
   ];
 
   return (
-    <div className="pb-bar" data-open={open ? '' : undefined} data-scrolled={scrolled ? '' : undefined}>
+    <div
+      className="pb-bar"
+      data-open={open ? '' : undefined}
+      data-scrolled={scrolled ? '' : undefined}
+      data-row={phoneNav ? '' : undefined}
+      data-row-hidden={phoneNav && rowHidden && !open ? '' : undefined}
+    >
       <div className="pb-in">
         <a href={homeHref('/')} className="pb-logo" aria-label={t('pb.home')}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -121,6 +168,15 @@ export function PortalBar({
               {...(it.external ? { target: '_blank', rel: 'noopener' } : {})}
             >
               {it.label}
+              {it.external && (
+                <>
+                  {/* Streaming opens Jellyfin in a new tab: say so, visually and to screen readers */}
+                  <svg className="pb-ext" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                    <path d="M3 1.5h5.5V7M8.5 1.5L1.5 8.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span className="pb-sr">{t('pb.newTab')}</span>
+                </>
+              )}
             </a>
           ))}
         </nav>
@@ -148,6 +204,13 @@ export function PortalBar({
           </svg>
         </button>
       </div>
+
+      {phoneNav && (
+        // focus moving into the row (Tab from the bar) brings it back first
+        <div className="pb-row-wrap" ref={rowRef} onFocus={() => rowToggle.current(false)}>
+          <div className="pb-row-in">{phoneNav}</div>
+        </div>
+      )}
 
       {open && (
         <>

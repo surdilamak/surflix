@@ -90,7 +90,7 @@ function BrowseInner() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [remarkOpen, setRemarkOpen] = useState(false);
-  const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error' } | null>(null);
+  const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error'; action?: { label: string; href: string } } | null>(null);
 
   const heading = (() => {
     if (urlQuery) return t('hub.browse.search', { q: urlQuery });
@@ -246,8 +246,8 @@ function BrowseInner() {
 
   function handleRequestSuccess() {
     setRequestOpen(false);
-    setToast({ message: t('hub.toast.requestSent'), variant: 'success' });
-    setTimeout(() => setToast(null), 4500);
+    // the Toast closes itself (longer while it carries the Track it link)
+    setToast({ message: t('hub.toast.requestSent'), variant: 'success', action: { label: t('hub.toast.track'), href: '/requests' } });
   }
 
   function handleRemarkClick(item: JellyseerrMediaItem) {
@@ -292,14 +292,20 @@ function BrowseInner() {
           onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
           placeholder={t('hub.search.placeholder')}
           aria-label={t('hub.search.label')}
+          aria-describedby={query.trim().length === 1 ? 'rq-browse-min' : undefined}
           className="rq-input rq-input--lead w-full"
         />
         {query && (
+          // 44px hit area around a small visual chip
           <button
+            type="button"
             onClick={() => { setQuery(''); setShowSuggestions(false); }}
-            className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-rq bg-rq-raised text-rq-muted hover:text-white"
+            aria-label={t('hub.search.clear')}
+            className="group/clear absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-rq-muted hover:text-white"
           >
-            <Icons.X className="h-3 w-3" />
+            <span className="flex h-6 w-6 items-center justify-center rounded-rq bg-rq-raised">
+              <Icons.X className="h-3 w-3" aria-hidden="true" />
+            </span>
           </button>
         )}
 
@@ -343,6 +349,9 @@ function BrowseInner() {
           </div>
         )}
       </div>
+      {query.trim().length === 1 && (
+        <p id="rq-browse-min" className="rq-small -mt-1 mb-3 text-rq-muted">{t('hub.search.min')}</p>
+      )}
 
       {/* Type filter chips */}
       <div className="mb-3 flex flex-wrap gap-2">
@@ -476,7 +485,7 @@ function BrowseInner() {
 
       <Toast
         message={toast?.message || ''}
-        variant={toast?.variant}
+        variant={toast?.variant} action={toast?.action} duration={toast?.action ? 8000 : 4500}
         open={!!toast}
         onClose={() => setToast(null)}
       />
@@ -493,7 +502,7 @@ function FilterChip({
     <button
       onClick={onClick}
       className={cn(
-        'inline-flex min-h-10 items-center gap-2 rounded-rq px-3.5 text-[13px] font-medium transition-colors',
+        'inline-flex min-h-10 pointer-coarse:min-h-11 items-center gap-2 rounded-rq px-3.5 text-[13px] font-medium transition-colors',
         active
           ? 'bg-rq-accent text-rq-bg'
           : 'bg-rq-surface text-rq-muted hover:bg-rq-raised hover:text-white'

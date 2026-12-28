@@ -35,7 +35,7 @@ export function Hero({ item, rank = 1, onRequest, onDetail }: HeroProps) {
   const { state, watchHref, following, setFollowing, recheck } = useTitleState(item);
 
   return (
-    <div className="relative h-[240px] w-full overflow-hidden rounded-rq md:h-[280px]">
+    <div className="relative h-[264px] w-full overflow-hidden rounded-rq md:h-[280px]">
       {/* Backdrop */}
       {backdrop ? (
         <Image
@@ -53,18 +53,18 @@ export function Hero({ item, rank = 1, onRequest, onDetail }: HeroProps) {
       {/* Gradient overlays */}
       <div className="absolute inset-0 bg-rq-bg/60" />
 
-      {/* Rank badge */}
-      <div className="absolute left-4 top-4 z-10 md:left-6 md:top-6 flex items-center gap-1.5 rounded-rq bg-rq-raised px-3 py-1 rq-small font-medium text-white">
-        <Icons.Flame className="h-3 w-3 text-rq-accent" />
-        <span>{t('hub.trending.rank', { n: rank })}</span>
-      </div>
-
-      {/* Content */}
+      {/* Content: rank, title, meta and actions as one block on the bottom edge. The rank used to sit in
+          the top corner, which left an empty band between it and the title on wide screens (Arka N4).
+          The title is an h2: the page's h1 is the stable "Trending" heading above the hero (UX-24). */}
       <div className="absolute inset-x-0 bottom-0 z-10 p-4 md:p-6">
         <div className="max-w-xl">
-          <h1 className="mb-1 rq-title text-white">
+          <p className="rq-small mb-3 inline-flex items-center gap-1.5 rounded-rq bg-rq-raised px-3 py-1 font-medium text-white">
+            <Icons.Flame className="h-3 w-3 text-rq-accent" aria-hidden="true" />
+            <span>{t('hub.trending.rank', { n: rank })}</span>
+          </p>
+          <h2 className="mb-1 rq-title text-white">
             {title}
-          </h1>
+          </h2>
           <p className="rq-small mb-4 text-white/80">
             {year} · {mediaTypeLabel}
             {rating && (

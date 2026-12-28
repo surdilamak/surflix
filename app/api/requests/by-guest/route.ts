@@ -1,6 +1,8 @@
 /**
  * GET /api/requests/by-guest?id=<guestId>
  *
+ * GET /api/requests/by-guest?id=<guestId>&count=open  ->  { open: number }  (no list, no writes)
+ *
  * Get list of requests by guestId (from cookie/localStorage).
  * No auth — guestId itself is the proof of ownership.
  *
@@ -24,6 +26,13 @@ export async function GET(req: NextRequest) {
     const canonicalId = await resolveCanonicalGuestId(id);
     if (!canonicalId) {
       return NextResponse.json({ requests: [], guest: null });
+    }
+
+    if (searchParams.get('count') === 'open') {
+      const open = await prisma.request.count({
+        where: { guestId: canonicalId, status: { in: ['PENDING_ADMIN', 'APPROVED', 'ON_SCHEDULE', 'PROCESSING'] } },
+      });
+      return NextResponse.json({ open });
     }
 
     await touchGuestLang(canonicalId, req.cookies.get('surflix_lang')?.value);

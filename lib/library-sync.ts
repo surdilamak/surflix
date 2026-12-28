@@ -7,7 +7,7 @@
  */
 
 import { prisma } from '@/lib/db';
-import { reconcileAvailableFromLibrary } from '@/lib/notifications';
+import { reconcileAvailableFromLibrary, runNotificationHousekeeping } from '@/lib/notifications';
 
 const DIRTY = /\.(mkv|mp4)|1080p|BluRay|WEB-?DL|WEBRip|x26[45]|MIRCrew|PSArips|Encoded|Dolby|GalaxyRG|RMZ|RARBG|YAWN|\[|\{|\(\d{4}\)|^[A-Za-z0-9]+(\.[A-Za-z0-9]+){3,}/i;
 
@@ -83,6 +83,8 @@ export async function syncLibraryFromJellyfin() {
   } catch (err) {
     console.warn('[LibrarySync] reconcile failed:', (err as Error).message);
   }
+
+  await runNotificationHousekeeping(true);
 
   return { total: seen.size, created, updated, reconciled };
 }

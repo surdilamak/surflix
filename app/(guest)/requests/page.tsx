@@ -158,12 +158,6 @@ export default function RequestsPage() {
           >
             <Icons.RefreshCw className="h-4 w-4" />
           </button>
-          {/* Reset only forgets this browser's history; for an account it would come straight back */}
-          {viewer.status !== 'in' && (
-            <button type="button" onClick={handleReset} className="rq-small inline-flex min-h-11 items-center rounded-rq px-3 text-rq-muted hover:bg-rq-surface hover:text-white">
-              {t('hub.requests.reset')}
-            </button>
-          )}
         </div>
       </div>
 
@@ -190,6 +184,21 @@ export default function RequestsPage() {
           {requests.map((r) => (
             <RequestRowItem key={r.id} request={r} />
           ))}
+        </div>
+      )}
+
+      {/* Signed out only: this list lives in this browser. Forgetting it is destructive, so it sits at the
+          end, away from Refresh, and says what it does. Hidden for an account: the history would come back. */}
+      {viewer.status === 'out' && ready && (
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <p className="rq-small text-rq-muted">{t('hub.requests.forgetHint')}</p>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="rq-small inline-flex min-h-11 items-center font-medium text-white underline underline-offset-4 hover:text-rq-accent"
+          >
+            {t('hub.requests.reset')}
+          </button>
         </div>
       )}
     </div>

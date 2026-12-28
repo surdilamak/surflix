@@ -28,7 +28,7 @@ export function PosterGridSkeleton({ count = 8, row = false }: { count?: number;
 
 export function HeroSkeleton() {
   return (
-    <div className="relative h-[240px] w-full overflow-hidden rounded-rq bg-rq-surface md:h-[280px] animate-pulse">
+    <div className="relative h-[264px] w-full overflow-hidden rounded-rq bg-rq-surface md:h-[280px] animate-pulse">
       <div className="absolute inset-x-0 bottom-0 p-5 md:p-7">
         <div className="h-7 w-2/3 rounded-rq bg-rq-raised" />
         <div className="mt-2 h-3 w-1/3 rounded-rq bg-rq-raised" />

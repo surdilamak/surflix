@@ -84,7 +84,7 @@ async function handleCallbackQuery(callbackQuery: any) {
   });
 
   if (!request) {
-    await answerCallbackQuery(callbackQuery.id, 'Request gak ketemu');
+    await answerCallbackQuery(callbackQuery.id, 'Request not found');
     return NextResponse.json({ ok: false });
   }
 
@@ -92,7 +92,7 @@ async function handleCallbackQuery(callbackQuery: any) {
   if (request.status !== 'PENDING_ADMIN') {
     await answerCallbackQuery(
       callbackQuery.id,
-      `Udah di-${request.status === 'REJECTED' ? 'reject' : 'approve'} sebelumnya`
+      `Already ${request.status === 'REJECTED' ? 'rejected' : 'approved'}`
     );
     return NextResponse.json({ ok: true });
   }
@@ -228,7 +228,7 @@ async function handleRemarkAction(
   });
 
   if (!remark) {
-    await answerCallbackQuery(callbackQuery.id, 'Remark gak ketemu');
+    await answerCallbackQuery(callbackQuery.id, 'Remark not found');
     return NextResponse.json({ ok: false });
   }
 
@@ -236,11 +236,11 @@ async function handleRemarkAction(
 
   // Idempotent: if already resolved, it can't be "downgraded" to reviewed
   if (remark.status === 'RESOLVED' && newStatus === 'REVIEWED') {
-    await answerCallbackQuery(callbackQuery.id, 'Udah resolved sebelumnya');
+    await answerCallbackQuery(callbackQuery.id, 'Already resolved');
     return NextResponse.json({ ok: true });
   }
   if (remark.status === newStatus) {
-    await answerCallbackQuery(callbackQuery.id, `Udah di-${newStatus.toLowerCase()}`);
+    await answerCallbackQuery(callbackQuery.id, `Marked ${newStatus.toLowerCase()}`);
     return NextResponse.json({ ok: true });
   }
 

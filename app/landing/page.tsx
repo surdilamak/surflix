@@ -248,7 +248,11 @@ export default async function LandingPage({ searchParams }: { searchParams?: Pro
                     <small>{demo?.year ?? 2024}</small>
                   </span>
                 </div>
-                <div className="lp-ui-field">Maya</div>
+                {/* the name comes from the account (read only since 2026-11-09), not a free text field */}
+                <div className="lp-ui-who">
+                  <span className="lp-ui-avatar" aria-hidden="true">M</span>
+                  <span>{t('lp.hub.ui.as', { name: 'Maya' })}</span>
+                </div>
                 <div className="lp-ui-btn">{t('lp.hub.ui.request')}</div>
               </div>
             </div>

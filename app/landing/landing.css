@@ -230,7 +230,9 @@
 .lp-ui-film b { display: block; font-size: var(--step-body); font-weight: 600; line-height: 1.2; }
 .lp-ui-film small { font-size: var(--step-small); color: #6b6b73; }
 .lp-ui--dark .lp-ui-film small { color: var(--accent); font-weight: 600; }
-.lp-ui-field { padding: 9px 11px; border: 1px solid #d3d3da; border-radius: 8px; } /* taste-skill-ignore */
+.lp-ui-who { display: flex; align-items: center; gap: 8px; padding: 6px 11px 6px 6px; border-radius: 8px; background: #ececf0; color: #4a4a52; }
+.lp-ui-who > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* one line, even in a narrow card (Arka D6) */
+.lp-ui-avatar { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; }
 .lp-ui-btn { padding: 9px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-weight: 600; text-align: center; }
 .lp-ui-bar { height: 8px; overflow: hidden; border-radius: 999px; background: #2e2e33; }
 .lp-ui-bar i { display: block; height: 100%; background: var(--accent); }
@@ -470,11 +472,30 @@
   .lp-credit { order: 3; flex-basis: 100%; }
 }
 
+/* 641-900: the illustration card is only ~170px wide here, so it gives up some inner padding, and the
+   account chip drops its avatar and may wrap to two lines: an ellipsis would cut "Signed in as Maya" down
+   to "Signed i…" (Arka D6) */
+@media (min-width: 641px) and (max-width: 900px) {
+  .lp-ui { padding: 10px; gap: 8px; }
+  .lp-ui-who { padding: 6px 8px; }
+  .lp-ui-who .lp-ui-avatar { display: none; }
+  .lp-ui-who > span:last-child { white-space: normal; }
+}
 @media (prefers-reduced-motion: reduce) {
   .lp-root *, .lp-root *::before, .lp-root *::after { animation: none !important; transition: none !important; }
   .lp-js [data-reveal] { opacity: 1; transform: none; }
   .lp-js .lp-mosaic[data-shutter] .lp-pic { clip-path: none; }
   .lp-js .lp-mosaic[data-shutter] .lp-pic img { transform: none; }
+}
+
+/* Touch targets on coarse pointers (UX-21): footer and hero-panel text links get a 44px hit area.
+   The panel's top margin shrinks by the same amount the links grow, so the panel keeps its rhythm. */
+@media (pointer: coarse) {
+  .lp-foot-cols a, .lp-foot-cols .lp-link-btn { display: flex; align-items: center; min-height: 44px; padding: 0; }
+  .lp-foot-cols h3 { margin-bottom: 0; }
+  .lp-panel-links { margin-top: 12px; row-gap: 0; }
+  .lp-panel-links a { display: inline-flex; align-items: center; min-height: 44px; }
+  .lp-credit a { display: inline-block; padding: 12px 0; margin: -12px 0; } /* 40px hit area inside running text */
 }
 
 /* ── CTA for the three sites: one shape, arrow at the end ── */

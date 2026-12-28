@@ -168,6 +168,11 @@
 .ref-run-open { justify-self: end; font-size: var(--step-small); font-weight: 600; white-space: nowrap; transition: transform 0.2s var(--ease); }
 .ref-run-open:hover { transform: translateX(4px); }
 .ref-run + .ref-run { margin-top: 36px; }
+/* touch: the reason of the tapped poster, right under its row (contact-sheet.tsx) */
+.ref-run-why { grid-column: 2 / 3; max-width: 60ch; margin: 0; font-size: var(--step-small); line-height: 1.45; animation: ref-fade 0.3s var(--ease); }
+.ref-run-why b { font-weight: 800; }
+.ref-run-why .ref-mark { margin-right: 6px; }
+.ref-run-why-hint { color: var(--muted); }
 .ref-run-title { font-size: var(--step-body); font-weight: 600; line-height: 1.2; }
 .ref-run-title a { display: inline-block; transition: transform 0.2s var(--ease); }
 .ref-run-title a:hover { transform: translateX(4px); }
@@ -267,6 +272,7 @@
   .ref-run-title { grid-area: title; }
   .ref-run-open { grid-area: open; }
   .ref-run .ref-frames { grid-area: frames; }
+  .ref-run-why { grid-column: 1 / -1; }
   .ref-frames { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
   .ref-frames .ref-frame { height: auto; width: 100%; }
   .ref-frame--src { margin-right: 0; }
@@ -560,13 +566,39 @@
 .ref-galaxy-rels { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; pointer-events: auto; }
 .ref-galaxy-rels button {
   display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px;
-  border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.08);
+  /* solid, not see-through: the sky's dots must not show through the chips (Arka D2) */
+  border: 0; border-radius: 999px; background: color-mix(in srgb, var(--field-1-ink) 10%, var(--field-1));
   font: inherit; font-size: 13px; font-weight: 600; color: var(--field-1-muted);
   cursor: pointer; transition: background 0.2s, color 0.2s, opacity 0.2s;
 }
-.ref-galaxy-rels button[aria-pressed='true'] { background: rgba(255, 255, 255, 0.16); color: var(--field-1-ink); }
+.ref-galaxy-rels button[aria-pressed='true'] { background: color-mix(in srgb, var(--field-1-ink) 18%, var(--field-1)); color: var(--field-1-ink); }
 .ref-galaxy-rels button[aria-pressed='false'] .ref-mark { opacity: 0.3; }
-.ref-galaxy-rels button:hover { background: rgba(255, 255, 255, 0.22); }
+.ref-galaxy-rels button:hover { background: color-mix(in srgb, var(--field-1-ink) 24%, var(--field-1)); }
+/* Stacked layout (copy above the sky, controls below; set by galaxy.tsx on phones, tablets and portrait
+   screens): the copy and the controls each sit on a scrim in the sky colour, the full width of the stage,
+   fading out towards the sky. The sky itself is fitted into the band between them (Arka D2). */
+.ref-galaxy[data-stack] .ref-galaxy-intro::before,
+.ref-galaxy[data-stack] .ref-galaxy-foot::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  left: calc(var(--margin) * -1); width: 100vw;
+}
+.ref-galaxy[data-stack] .ref-galaxy-intro::before {
+  top: -64px; bottom: -24px;
+  background: linear-gradient(to bottom, var(--field-1) calc(100% - 24px), transparent);
+}
+.ref-galaxy[data-stack] .ref-galaxy-foot::before {
+  top: -24px; bottom: -32px;
+  background: linear-gradient(to top, var(--field-1) calc(100% - 24px), transparent);
+}
+.ref-galaxy[data-stack][data-list] .ref-galaxy-foot::before { display: none; }
+/* stacked tablets too: one scrolling row of filters (as on phones), so the controls leave the sky room */
+.ref-galaxy[data-stack] .ref-galaxy-foot { right: var(--margin); }
+.ref-galaxy[data-stack] .ref-galaxy-rels {
+  flex-wrap: nowrap; overflow-x: auto; max-width: calc(100% + var(--margin) * 2);
+  margin-inline: calc(var(--margin) * -1); padding-inline: var(--margin); scrollbar-width: none;
+}
+.ref-galaxy[data-stack] .ref-galaxy-rels::-webkit-scrollbar { display: none; }
+.ref-galaxy[data-stack] .ref-galaxy-rels button { flex: none; }
 .ref-galaxy-rels .ref-mark { width: 9px; height: 9px; margin-right: 8px; }
 .ref-galaxy-rels-all { background: none !important; text-decoration: underline; text-underline-offset: 4px; }
 
@@ -787,3 +819,26 @@
 .ref-error p { max-width: 56ch; font-size: var(--step-body); line-height: 1.5; color: var(--field-1-muted); }
 .ref-error-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 
+
+/* visually hidden, still read by screen readers (search label) */
+.ref-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Touch targets on coarse pointers (UX-21): text links and small chips get a 44px hit area. The extra
+   height is padding around the same text, so nothing moves on desktop (fine pointer). */
+.ref-saga-head .ref-back a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (pointer: coarse) {
+  .ref-galaxy-rels button { min-height: 44px; padding: 0 14px; }
+  .ref-galaxy-acts { gap: 24px; margin-top: 0 !important; }
+  .ref-galaxy-acts button { display: inline-flex; align-items: center; min-height: 44px; }
+  .ref-footer nav { gap: 0 24px; }
+  .ref-footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .ref-run-title a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
+  .ref-saga-step button { min-height: 44px; }
+  .ref-run-open { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
+  .ref-saga-seg button { min-height: 44px; }
+  .ref-saga-zoom button { width: 44px; height: 44px; }
+  /* the A-Z index has 900+ rows: a full 44px each would make it four times longer, so rows get a
+     32px hit area (above the 24px WCAG 2.5.8 minimum) instead */
+  .ref-index-group li { padding: 0; }
+  .ref-index-group li a { display: block; padding: 6px 0; }
+}

@@ -30,10 +30,10 @@
   min-height: 56px; padding: 4px var(--pb-pad, 16px);
 }
 .pb-bar a, .pb-bar button { color: inherit; text-decoration: none; font: inherit; }
-.pb-logo { display: inline-flex; align-items: center; min-height: 44px; }
+.pb-logo { display: inline-flex; align-items: center; min-height: 44px; flex: none; } /* the brand mark never shrinks (Arka D1) */
 .pb-bar .pb-wordmark { display: none; height: 24px; width: auto; }
 .pb-bar .pb-mark { display: block; height: 24px; width: auto; }
-.pb-name { display: none; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.pb-name { display: none; flex: none; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
 
 /* local links (Home/Trending…, All maps/Galaxy) */
 .pb-bar .pb-nav { display: none; gap: 2px; align-items: center; margin-left: 8px; }
@@ -56,6 +56,8 @@
   transition: background 0.18s, color 0.18s;
 }
 .pb-switch a:hover { color: var(--pb-ink, #fff); }
+.pb-ext { flex: none; margin-left: 4px; opacity: 0.8; }
+.pb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pb-switch a[aria-current='page'] { background: var(--pb-accent, #ff5200); color: #0d0d0f; font-weight: 600; }
 .pb-full { display: none; }
 
@@ -83,10 +85,45 @@
   .pb-short { display: none; }
   .pb-full { display: inline; }
 }
-/* narrow tablet: long local links move to their own line */
-@media (min-width: 768px) and (max-width: 1179px) {
-  .pb-in { flex-wrap: wrap; row-gap: 0; }
-  .pb-bar .pb-nav--long { order: 5; flex-basis: 100%; margin: 0 -12px 8px; }
+/* narrow laptop: long local links (the Request Hub's five, plus the My requests badge) move to their own
+   line. Up to 1279px they cannot share one row with the logo, the portal name, the site pill and a
+   signed-in account without crushing the logo (Arka D1). 768-1023 is handled below for every site. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .pb-in:has(> .pb-nav--long) { flex-wrap: wrap; row-gap: 0; }
+  .pb-bar .pb-in > .pb-nav--long { order: 5; flex-basis: 100%; margin: 0 -12px 8px; }
+}
+/* 1280-1439 with the long links on one row: the site pill uses its short label (the portal name next to the
+   logo already says "Request Hub") and a signed-in account shows as its avatar, the name stays readable to
+   screen readers. Measured at 1280, signed in, Indonesian: 17px of slack. */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .pb-in:has(> .pb-nav--long) { gap: 12px; }
+  .pb-in:has(> .pb-nav--long) .pb-short { display: inline; }
+  .pb-in:has(> .pb-nav--long) .pb-full { display: none; }
+  .pb-in:has(> .pb-nav--long) > .pb-account .pb-account-name {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .pb-in:has(> .pb-nav--long) > .pb-account .pb-account-btn--user > svg { display: none; }
+  .pb-in:has(> .pb-nav--long) > .pb-account .pb-account-btn--user { padding: 0 4px; }
+}
+/* 1440-1599: everything is full size again; a long account name is capped so it cannot push the row over */
+@media (min-width: 1440px) and (max-width: 1599px) {
+  .pb-in:has(> .pb-nav--long) > .pb-account .pb-account-name { max-width: 88px; }
+}
+/* 768-1023: exactly two rows on every site. Row 1 = logo, site pill (short labels), language, bell and
+   the account as an avatar; row 2 = the local links. The portal name is dropped here because the active
+   site pill already says it. Without this the bar wrapped to three rows (Arka N3). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pb-in { flex-wrap: wrap; row-gap: 8px; }
+  .pb-name { display: none; }
+  .pb-short { display: inline; }
+  .pb-full { display: none; }
+  .pb-bar .pb-in > .pb-nav { order: 5; flex-basis: 100%; margin: 0 -12px; }
+  /* account as an avatar: the name stays readable to screen readers (visually hidden, not removed) */
+  .pb-in > .pb-account .pb-account-name {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .pb-in > .pb-account .pb-account-btn--user > svg { display: none; }
+  .pb-in > .pb-account .pb-account-btn--user { padding: 0 4px; }
 }
 /* phone: site pill + hamburger; logo, name, local links, and language move into the menu */
 .pb-burger {
@@ -103,7 +140,8 @@
   }
   .pb-bar .pb-logo, .pb-name, .pb-in > .pb-nav, .pb-in > .pb-lang { display: none; }
   .pb-switch { margin-left: 0; flex: 1; justify-content: space-between; }
-  .pb-switch a { flex: 1; padding: 0 8px; font-size: 13px; min-height: 40px; }
+  .pb-switch a { flex: 1; padding: 0 4px; font-size: 13px; min-height: 40px; }
+  .pb-ext { width: 8px; height: 8px; margin-left: 3px; } /* keeps the pill inside 360px screens */
   .pb-burger { display: inline-flex; }
   .pb-scrim {
     display: block; position: fixed; inset: 0; z-index: 1; border: 0; padding: 0; cursor: default;
@@ -122,7 +160,57 @@
   .pb-lang--panel { display: inline-flex; }
   .pb-home-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--pb-muted, #a3a3ab); }
 }
+/* 360 and below: the arrow goes, the hidden "(opens in a new tab)" stays, so the pills keep their side room (Arka D7) */
+@media (max-width: 360px) {
+  .pb-ext { display: none; }
+}
+/* phone: the site's most-used links as a compact second row under the bar (Request Hub: Home, Browse,
+   My requests), so they do not hide behind the hamburger. Same 8px-radius tabs as the desktop links,
+   which keeps them apart from the round site pill above. */
+.pb-row { display: none; }
+.pb-row-wrap { display: contents; }
+@media (max-width: 767px) {
+  .pb-bar[data-row] .pb-in { padding-bottom: 4px; }
+  /* the row collapses (grid 1fr -> 0fr) while scrolling down; the sticky bar shrinks with it (Arka D3).
+     The links stay focusable: focus moving in reopens the row (portal-bar.tsx). */
+  .pb-row-wrap {
+    display: grid; grid-template-rows: 1fr; position: relative; z-index: 2;
+    transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pb-row-in { min-height: 0; overflow: hidden; }
+  .pb-bar[data-row-hidden] .pb-row-wrap { grid-template-rows: 0fr; }
+  .pb-bar[data-row][data-row-hidden] .pb-in { padding-bottom: 16px; } /* the same bar height as a site without the row */
+  .pb-bar[data-row] .pb-in { transition: padding-bottom 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+  .pb-row {
+    position: relative; z-index: 2; display: flex; gap: 4px;
+    padding: 4px var(--pb-pad, 16px) 8px; /* 4px on top keeps the focus ring inside the clip */
+  }
+  .pb-row a {
+    flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 0 8px; border-radius: 8px;
+    color: var(--pb-muted, #a3a3ab); font-size: 14px; white-space: nowrap;
+    transition: background 0.18s, color 0.18s;
+  }
+  .pb-row a[aria-current='page'] { color: var(--pb-ink, #fff); background: var(--pb-raised, #232327); font-weight: 600; }
+  .pb-bar[data-open] .pb-row { display: none; }
+  .pb-bar[data-row] .pb-toast-wrap { top: calc(env(safe-area-inset-top, 0px) + 140px); } /* below the second row */
+  .pb-bar[data-row][data-row-hidden] .pb-toast-wrap { top: calc(env(safe-area-inset-top, 0px) + 92px); }
+}
+.pb-count {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+  background: var(--pb-accent, #ff5200); color: #0d0d0f; font-size: 12px; font-weight: 700; line-height: 1;
+}
+.pb-nav .pb-count { margin-left: 8px; }
+
+/* coarse pointers: the site pill, language buttons and local links reach 44px (UX-21) */
+@media (pointer: coarse) {
+  .pb-bar .pb-switch a { min-height: 44px; }
+  .pb-bar .pb-lang button { min-width: 44px; min-height: 44px; }
+  .pb-nav a { min-height: 44px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .pb-row a, .pb-row-wrap, .pb-bar[data-row] .pb-in { transition: none; }
   .pb-switch a, .pb-lang button, .pb-nav a, .pb-bar::before { transition: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
