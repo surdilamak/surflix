@@ -7,6 +7,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { jellyseerr } from '@/lib/jellyseerr';
+import { markOnSurflix } from '@/lib/library-overlay';
 
 // Per-page cache
 const cache = new Map<number, { data: any; expiresAt: number }>();
@@ -18,7 +19,9 @@ export async function GET(req: NextRequest) {
 
   const cached = cache.get(page);
   if (cached && cached.expiresAt > Date.now()) {
-    return NextResponse.json(cached.data, { headers: { 'X-Cache': 'HIT' } });
+    // Overlay after the cache, so a fresh library sync shows up immediately
+    const data = { ...cached.data, results: await markOnSurflix(cached.data.results) };
+    return NextResponse.json(data, { headers: { 'X-Cache': 'HIT' } });
   }
 
   try {
@@ -38,7 +41,10 @@ export async function GET(req: NextRequest) {
 
     cache.set(page, { data: response, expiresAt: Date.now() + CACHE_TTL });
 
-    return NextResponse.json(response, { headers: { 'X-Cache': 'MISS' } });
+    return NextResponse.json(
+      { ...response, results: await markOnSurflix(results) },
+      { headers: { 'X-Cache': 'MISS' } },
+    );
   } catch (err: any) {
     console.error('[Trending API] Error:', err.message);
     return NextResponse.json({ error: 'Gagal load trending' }, { status: 500 });

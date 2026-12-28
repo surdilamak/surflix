@@ -109,7 +109,7 @@ export default function RequestsPage() {
   if (ready && !guestId) {
     const signedOut = viewer.status !== 'in';
     return (
-      <div className="rq-wrap rq-narrow flex min-h-[60vh] flex-col items-center justify-center">
+      <div className="rq-wrap flex min-h-[60vh] flex-col items-center justify-center">
         <div className="text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-rq bg-rq-surface">
             <Icons.ListChecks className="h-6 w-6 text-rq-accent" aria-hidden="true" />
@@ -170,8 +170,8 @@ export default function RequestsPage() {
       {guestId && requests.length > 0 && <NotificationToggle guestId={guestId} />}
 
       {loading || !ready ? (
-        <div className="space-y-2" aria-busy="true">
-          {Array.from({ length: 3 }).map((_, i) => (
+        <div className="rq-request-list" aria-busy="true">
+          {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="h-24 animate-pulse rounded-rq bg-rq-surface" />
           ))}
         </div>
@@ -186,7 +186,7 @@ export default function RequestsPage() {
           }}
         />
       ) : (
-        <div className="space-y-2">
+        <div className="rq-request-list">
           {requests.map((r) => (
             <RequestRowItem key={r.id} request={r} />
           ))}

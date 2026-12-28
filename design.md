@@ -238,6 +238,8 @@ Global edge margin for Reference: `--margin: clamp(16px, 2.2vw, 32px)` — 16px 
 | Request Hub | `rq-wrap` 1280px | same |
 | Reference | full | `--margin` |
 
+**Request Hub poster columns (`.rq-posters`, `app/(guest)/request.css`, 2026-12-28).** Every Hub poster grid (home rows, `/trending`, `/browse`, `/library`, the skeletons) uses one column count. A column is added wherever one more ≈176px poster plus the 8px gap fits in the content width: 2 columns below 520px, then 3 at 520, 4 at 768, 5 at 960, 6 at 1152, 7 at 1344, 8 at 1528, and one more every 184px up to 14 at 2632. That keeps posters about 165–200px wide at any screen size. `.rq-posters--row` shows exactly one full row (six titles on phones). These steps are the only poster scale. Do not add a fifteenth step or a one-off `grid-cols-*`: extend this list by the same 184px rule. `/requests` follows a separate rule: one reading column (48rem) below 1280px, and two card columns from margin to margin at 1280px and up (`.rq-request-list`).
+
 ### Vertical rhythm — overhauled 2026-10-23
 
 Previously the vertical rhythm of Reference was written as **14 `clamp()` pairs, each born on its own**: 160/100, 100/120, 160/160, 104/80, 96, 88/0, 72, 40… No two pages breathed the same, and `clamp()` at mid viewports produced values like **86.4px and 100.8px** — violating the 4px grid enforced elsewhere.

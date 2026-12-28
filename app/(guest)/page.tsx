@@ -24,6 +24,9 @@ interface MostRequestedItem extends JellyseerrMediaItem {
   requestCount?: number;
 }
 
+/** Titles kept per home row: enough to fill the widest row in request.css (.rq-posters, 14 columns). */
+const ROW_MAX = 14;
+
 interface LibraryStats {
   moviesCount: number;
   seriesCount: number;
@@ -74,7 +77,7 @@ export default function HomePage() {
       const res = await fetch('/api/trending?page=1');
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
-      setTrending((data.results || []).slice(0, 6));
+      setTrending((data.results || []).slice(0, ROW_MAX));
     } catch {
       setTrending([]);
       setTrendingError(true);
@@ -100,7 +103,7 @@ export default function HomePage() {
       const res = await fetch('/api/upcoming');
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
-      setUpcoming((data.results || []).slice(0, 6));
+      setUpcoming((data.results || []).slice(0, ROW_MAX));
     } catch {
       setUpcoming([]);
       setUpcomingError(true);
@@ -183,7 +186,8 @@ export default function HomePage() {
 
   const hasStats = !!stats && (stats.moviesCount > 0 || stats.seriesCount > 0);
 
-  const gridCls = 'grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-6';
+  // One full row per section (request.css .rq-posters--row); up to 14 titles so wide screens fill it
+  const gridCls = 'rq-posters rq-posters--row';
 
   return (
     <>
@@ -247,7 +251,7 @@ export default function HomePage() {
           <section className="mb-10 md:mb-12">
             <h2 className="rq-h2 mb-3">{t('hub.sec.mostRequested')}</h2>
             <div className={gridCls}>
-              {mostRequested.slice(0, 6).map((item) => (
+              {mostRequested.slice(0, ROW_MAX).map((item) => (
                 <PosterCard key={`${item.mediaType}-${item.id}`} item={item} onClick={() => openDetail(item)} />
               ))}
             </div>
@@ -263,7 +267,7 @@ export default function HomePage() {
             </a>
           </div>
           {loadingTrending ? (
-            <PosterGridSkeleton count={6} />
+            <PosterGridSkeleton count={ROW_MAX} row />
           ) : trendingError ? (
             <SectionError onRetry={loadTrending} />
           ) : (
@@ -283,7 +287,7 @@ export default function HomePage() {
               <span className="rq-small text-rq-muted">{t('hub.sec.notReleased')}</span>
             </div>
             {loadingUpcoming ? (
-              <PosterGridSkeleton count={6} />
+              <PosterGridSkeleton count={ROW_MAX} row />
             ) : upcomingError ? (
               <SectionError onRetry={loadUpcoming} />
             ) : (

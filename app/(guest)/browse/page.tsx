@@ -410,7 +410,7 @@ function BrowseInner() {
       ) : (
         <>
           <p className="rq-small mb-3 text-rq-muted">{t('hub.browse.results', { n: filtered.length })}</p>
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-6">
+          <div className="rq-posters">
             {filtered.map((item) => (
               <PosterCard
                 key={`${item.mediaType}-${item.id}`}

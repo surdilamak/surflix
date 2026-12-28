@@ -136,7 +136,7 @@ export default function TrendingPage() {
           <span className="rq-small text-rq-muted">{t('hub.trending.items', { n: items.length })}</span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-6">
+        <div className="rq-posters">
           {rest.map((item) => (
             <PosterCard
               key={`${item.mediaType}-${item.id}`}

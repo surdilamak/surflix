@@ -11,6 +11,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { jellyseerr } from '@/lib/jellyseerr';
+import { markOnSurflix } from '@/lib/library-overlay';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -44,7 +45,7 @@ export async function GET(req: NextRequest) {
     }
 
     return NextResponse.json({
-      results: data.results || [],
+      results: await markOnSurflix(data.results || []),
       page: data.page,
       totalPages: data.totalPages,
       hasMore: (data.page || 1) < (data.totalPages || 1),

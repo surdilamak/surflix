@@ -4,10 +4,15 @@
  * Return: aggregate request count per film/series.
  * Status: APPROVED, PROCESSING, AVAILABLE (everything that has ever been approved).
  * Min 2 requests to make the list.
+ *
+ * Each item carries a Jellyseerr-shaped mediaInfo.status so PosterCard shows the same badge as on the
+ * other rows: 5 when a request for it reached AVAILABLE (4 for PARTIALLY_AVAILABLE), and 5 whenever the
+ * title is in the LibraryTitle snapshot (markOnSurflix, applied after the cache).
  */
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { markOnSurflix } from '@/lib/library-overlay';
 
 // Must be dynamic: without this Next freezes the result at build time (no Jellyseerr/DB)
 export const dynamic = 'force-dynamic';
@@ -18,7 +23,7 @@ const CACHE_TTL = 10 * 60 * 1000;
 
 export async function GET() {
   if (cache && cache.expiresAt > Date.now()) {
-    return NextResponse.json(cache.data);
+    return NextResponse.json({ results: await markOnSurflix(cache.data.results) });
   }
 
   try {
@@ -55,6 +60,14 @@ export async function GET() {
         });
         if (!req) return null;
 
+        // Has any request for this title reached the library? (badge without waiting for a sync)
+        const done = await prisma.request.findFirst({
+          where: { tmdbId: g.tmdbId, mediaType: g.mediaType, status: { in: ['AVAILABLE', 'PARTIALLY_AVAILABLE'] } },
+          orderBy: { status: 'asc' }, // 'AVAILABLE' sorts before 'PARTIALLY_AVAILABLE'
+          select: { status: true },
+        });
+        const mediaStatus = done ? (done.status === 'AVAILABLE' ? 5 : 4) : undefined;
+
         return {
           id: req.tmdbId,
           mediaType: req.mediaType,
@@ -67,16 +80,17 @@ export async function GET() {
           firstAirDate: req.mediaType === 'tv' ? req.releaseDate : undefined,
           voteAverage: req.rating,
           requestCount: g._count.id,
+          mediaInfo: mediaStatus ? { id: 0, tmdbId: req.tmdbId, status: mediaStatus } : undefined,
         };
       })
     );
 
-    const filtered = results.filter((r) => r !== null);
+    const filtered = results.filter((r): r is NonNullable<typeof r> => r !== null);
 
     const response = { results: filtered };
     cache = { data: response, expiresAt: Date.now() + CACHE_TTL };
 
-    return NextResponse.json(response);
+    return NextResponse.json({ results: await markOnSurflix(filtered) });
   } catch (err: any) {
     console.error('[Most Requested API] Error:', err.message);
     return NextResponse.json({ results: [] });

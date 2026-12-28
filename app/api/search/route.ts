@@ -16,6 +16,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { jellyseerr, JellyseerrMediaItem } from '@/lib/jellyseerr';
+import { markOnSurflix } from '@/lib/library-overlay';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 // Max persons we expand (1 expand = 1 extra API call, latency tradeoff)
@@ -80,7 +81,7 @@ export async function GET(req: NextRequest) {
       ]);
       const merged = [...movies.results, ...tv.results].slice(0, RESULT_LIMIT);
       return NextResponse.json({
-        results: merged,
+        results: await markOnSurflix(merged),
         page,
         totalPages: Math.max(movies.totalPages, tv.totalPages),
       });
@@ -137,7 +138,7 @@ export async function GET(req: NextRequest) {
     });
 
     return NextResponse.json({
-      results: merged.slice(0, RESULT_LIMIT),
+      results: await markOnSurflix(merged.slice(0, RESULT_LIMIT)),
       page: data.page,
       totalPages: data.totalPages,
     });

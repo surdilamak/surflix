@@ -30,7 +30,50 @@
 /* Content width: nav, page, and footer share one column so their edges line up */
 /* Content width: same as Reference (full, 16–32px margin). Nav, page, and footer share one column. */
 .rq-wrap { width: 100%; margin-inline: auto; padding-inline: var(--rq-margin); }
-.rq-wrap.rq-narrow { max-width: 48rem; }
+.rq-wrap.rq-narrow { max-width: 48rem; margin-inline: 0; } /* a reading column that starts at the page margin, like every other Hub page */
+/* /requests: one reading column up to 1279px; from 1280px the page spans margin to margin and the
+   request cards sit in two columns, so the right side of a wide screen is not a void. */
+.rq-request-list { display: grid; gap: var(--rq-gap); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1280px) {
+  .rq-wrap.rq-narrow { max-width: none; }
+  .rq-request-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/*
+ * Poster grid: one column count for every Hub poster grid and home row, so sections line up and posters
+ * stay roughly 160-220px wide instead of stretching six columns across a 2560px screen.
+ * Breakpoints are where one more ~176px column (+8px gap) fits in the content width
+ * (viewport minus 2 x --rq-margin, i.e. 0.956vw below 1455px, vw - 64px above).
+ * Measured poster widths: 375 -> 167, 768 -> 177, 1024 -> 188, 1280 -> 197, 1440 -> 190, 1920 -> 178, 2560 -> 185.
+ */
+.rq-posters { display: grid; gap: var(--rq-gap); grid-template-columns: repeat(var(--rq-cols, 2), minmax(0, 1fr)); }
+@media (min-width: 520px)  { .rq-posters { --rq-cols: 3; } }
+@media (min-width: 768px)  { .rq-posters { --rq-cols: 4; } }
+@media (min-width: 960px)  { .rq-posters { --rq-cols: 5; } }
+@media (min-width: 1152px) { .rq-posters { --rq-cols: 6; } }
+@media (min-width: 1344px) { .rq-posters { --rq-cols: 7; } }
+@media (min-width: 1528px) { .rq-posters { --rq-cols: 8; } }
+@media (min-width: 1712px) { .rq-posters { --rq-cols: 9; } }
+@media (min-width: 1896px) { .rq-posters { --rq-cols: 10; } }
+@media (min-width: 2080px) { .rq-posters { --rq-cols: 11; } }
+@media (min-width: 2264px) { .rq-posters { --rq-cols: 12; } }
+@media (min-width: 2448px) { .rq-posters { --rq-cols: 13; } }
+@media (min-width: 2632px) { .rq-posters { --rq-cols: 14; } }
+/* Home rows: six titles on phones (full rows of 2 or 3), exactly one full row from 768px up.
+   Extra items are display:none, so they are not focusable or read out. */
+.rq-posters--row > :nth-child(n + 7) { display: none; }
+@media (min-width: 768px)  { .rq-posters--row > :nth-child(n + 5) { display: none; } }
+/* each wider step shows its first N again (same specificity, later in the file, so it wins) */
+@media (min-width: 960px)  { .rq-posters--row > :nth-child(-n + 5) { display: block; } }
+@media (min-width: 1152px) { .rq-posters--row > :nth-child(-n + 6) { display: block; } }
+@media (min-width: 1344px) { .rq-posters--row > :nth-child(-n + 7) { display: block; } }
+@media (min-width: 1528px) { .rq-posters--row > :nth-child(-n + 8) { display: block; } }
+@media (min-width: 1712px) { .rq-posters--row > :nth-child(-n + 9) { display: block; } }
+@media (min-width: 1896px) { .rq-posters--row > :nth-child(-n + 10) { display: block; } }
+@media (min-width: 2080px) { .rq-posters--row > :nth-child(-n + 11) { display: block; } }
+@media (min-width: 2264px) { .rq-posters--row > :nth-child(-n + 12) { display: block; } }
+@media (min-width: 2448px) { .rq-posters--row > :nth-child(-n + 13) { display: block; } }
+@media (min-width: 2632px) { .rq-posters--row > :nth-child(-n + 14) { display: block; } }
 
 /* Typography: five steps */
 .rq-title { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1; text-wrap: balance; }

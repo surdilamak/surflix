@@ -15,9 +15,10 @@ export function PosterSkeleton() {
   );
 }
 
-export function PosterGridSkeleton({ count = 8 }: { count?: number }) {
+/** Same grid as the real posters (request.css .rq-posters); `row` = one full row, as on the home page. */
+export function PosterGridSkeleton({ count = 8, row = false }: { count?: number; row?: boolean }) {
   return (
-    <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-6">
+    <div className={row ? 'rq-posters rq-posters--row' : 'rq-posters'}>
       {Array.from({ length: count }).map((_, i) => (
         <PosterSkeleton key={i} />
       ))}

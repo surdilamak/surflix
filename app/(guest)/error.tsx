@@ -17,7 +17,7 @@ export default function HubError({ error, reset }: { error: Error & { digest?: s
   }, [error]);
 
   return (
-    <div className="rq-wrap rq-narrow flex min-h-[60vh] flex-col items-center justify-center py-10 text-center" role="alert">
+    <div className="rq-wrap flex min-h-[60vh] flex-col items-center justify-center py-10 text-center" role="alert">
       <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-rq bg-rq-surface">
         <Icons.AlertCircle className="h-6 w-6 text-rq-accent" aria-hidden="true" />
       </div>

@@ -28,7 +28,9 @@ export function PosterCard({ item, onClick, size = 'md', showProgress, progress 
   const rating = item.voteAverage ? item.voteAverage.toFixed(1) : null;
   const status = jellyseerrStatusLabel(item.mediaInfo?.status);
 
-  const isDimmed = status.variant === 'available' || status.variant === 'processing';
+  // Available titles stay at full strength: the "In Surflix" badge carries the
+  // state, and dimming made them read as disabled (caption contrast < 4.5:1).
+  const isDimmed = status.variant === 'processing';
 
   return (
     <button

@@ -7,7 +7,7 @@
  * Flow:
  * 1. Validate input + rate limit per IP
  * 2. Upsert guest (by guestId from cookie/body, or create new)
- * 3. Check whether it already exists in Jellyseerr/library
+ * 3. Check whether it already exists in the LibraryTitle snapshot or Jellyseerr
  * 4. Save to DB with status PENDING_ADMIN
  * 5. Send Telegram notif to admin
  *
@@ -73,7 +73,17 @@ export async function POST(req: NextRequest) {
     return fail('invalid', 'Invalid request body.', 400);
   }
 
-  // 1. Check in Jellyseerr — is it already in the library, downloading, or queued?
+  // 1a. The library snapshot is the source of truth for "on Surflix": refuse even when Jellyseerr
+  //     disagrees or is down.
+  const inLibrary = await prisma.libraryTitle.findUnique({
+    where: { tmdbId_mediaType: { tmdbId: body.tmdbId, mediaType: body.mediaType } },
+    select: { id: true },
+  });
+  if (inLibrary) {
+    return fail('alreadyAvailable', 'Title is already in the library.', 409);
+  }
+
+  // 1b. Check in Jellyseerr — is it already in the library, downloading, or queued?
   try {
     const detail = await jellyseerr.getMediaDetail(body.mediaType, body.tmdbId);
     const status = detail.mediaInfo?.status;

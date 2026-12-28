@@ -2,8 +2,9 @@
  * useTitleState: what can a visitor do with this title right now? One answer for every Hub surface
  * that offers an action (detail modal, trending hero), so they never disagree.
  *
- *  - 'available'  Jellyseerr status 5 or 4 -> Watch (watchHref deep-links into Jellyfin when the
- *                 library snapshot knows the item, otherwise the Jellyfin home)
+ *  - 'available'  Jellyseerr status 5 or 4, or the title is in the LibraryTitle snapshot (`inLibrary` from
+ *                 GET /api/requests/open; the snapshot wins over Jellyseerr) -> Watch (watchHref deep-links
+ *                 into Jellyfin when the snapshot knows the item, otherwise the Jellyfin home)
  *  - 'mine'       the signed-in viewer has an open Surflix request on it -> You requested this (link to My requests)
  *  - 'follow'     someone else has an open Surflix request -> Notify me when it's ready / You'll be notified
  *  - 'processing' Jellyseerr status 3 without a Surflix request -> Downloading (disabled)
@@ -36,7 +37,10 @@ interface OpenInfo {
   open: boolean;
   following: boolean;
   mine: boolean;
+  inLibrary: boolean;
 }
+
+const NO_INFO: OpenInfo = { open: false, following: false, mine: false, inLibrary: false };
 
 export interface TitleStateResult {
   state: TitleState;
@@ -54,7 +58,7 @@ export function useTitleState(item: JellyseerrMediaItem | null, active = true): 
   const config = useAppConfig();
   const viewer = useViewer();
   const status = item?.mediaInfo?.status;
-  const base: TitleStateResult['base'] =
+  const jsBase: TitleStateResult['base'] =
     status === AVAILABLE || status === PARTIALLY_AVAILABLE
       ? 'available'
       : status === PROCESSING
@@ -70,19 +74,27 @@ export function useTitleState(item: JellyseerrMediaItem | null, active = true): 
   const type = item?.mediaType;
   const viewerStatus = viewer.status;
 
-  // Not on Surflix yet: ask whether someone (or this viewer) has an open request, and whether they follow it
+  // Not on Surflix per Jellyseerr: ask whether the library snapshot has it anyway, whether someone (or
+  // this viewer) has an open request, and whether they follow it
   useEffect(() => {
     setInfo(null);
-    if (!active || !id || !type || base === 'available' || viewerStatus === 'loading') return;
+    if (!active || !id || !type || jsBase === 'available' || viewerStatus === 'loading') return;
     let cancelled = false;
     fetch(`/api/requests/open?type=${type}&id=${id}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : { open: false }))
-      .then((d) => !cancelled && setInfo({ open: !!d.open, following: !!d.following, mine: !!d.mine }))
-      .catch(() => !cancelled && setInfo({ open: false, following: false, mine: false }));
+      .then((r) => (r.ok ? r.json() : NO_INFO))
+      .then(
+        (d) =>
+          !cancelled &&
+          setInfo({ open: !!d.open, following: !!d.following, mine: !!d.mine, inLibrary: !!d.inLibrary }),
+      )
+      .catch(() => !cancelled && setInfo(NO_INFO));
     return () => {
       cancelled = true;
     };
-  }, [id, type, base, active, viewerStatus, tick]);
+  }, [id, type, jsBase, active, viewerStatus, tick]);
+
+  // The snapshot wins: a title in the library is available even when Jellyseerr has no status for it
+  const base: TitleStateResult['base'] = info?.inLibrary ? 'available' : jsBase;
 
   // Available: find the Jellyfin item for a deep link
   useEffect(() => {

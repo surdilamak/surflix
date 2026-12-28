@@ -7,6 +7,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { jellyseerr } from '@/lib/jellyseerr';
+import { markOnSurflix } from '@/lib/library-overlay';
 
 // In-memory cache per item
 const cache = new Map<string, { data: any; expiresAt: number }>();
@@ -24,7 +25,7 @@ export async function GET(req: NextRequest) {
   const key = `${type}-${id}`;
   const cached = cache.get(key);
   if (cached && cached.expiresAt > Date.now()) {
-    return NextResponse.json(cached.data);
+    return NextResponse.json((await markOnSurflix([cached.data]))[0]);
   }
 
   try {
@@ -94,7 +95,8 @@ export async function GET(req: NextRequest) {
 
     cache.set(key, { data: response, expiresAt: Date.now() + CACHE_TTL });
 
-    return NextResponse.json(response);
+    // The library snapshot wins over Jellyseerr's mediaInfo for "on Surflix"
+    return NextResponse.json((await markOnSurflix([response]))[0]);
   } catch (err: any) {
     console.error('[Detail API] Error:', err.message);
     return NextResponse.json({ error: 'Gagal load detail' }, { status: 500 });

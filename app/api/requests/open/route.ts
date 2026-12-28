@@ -4,12 +4,17 @@
  * Is there an open Surflix request for this title (from anyone)? Used by the Hub detail modal and the
  * trending hero to show "Already requested, on its way" instead of a Request button. Same "open"
  * definition as the duplicate block in POST /api/request. Returns only a boolean + status, never who asked.
+ *
+ * `inLibrary`: the title is in the LibraryTitle snapshot (the source of truth for "on Surflix"). The client
+ * treats it as available (Watch) whatever Jellyseerr says, because lists built from our own tables carry no
+ * Jellyseerr status at all.
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getViewer } from '@/lib/viewer-session';
 import { findGuestForViewer } from '@/lib/viewer-guest';
 import { DUPLICATE_BLOCK_STATUSES as OPEN_STATUSES } from '@/lib/notifications';
+import { isInLibrary } from '@/lib/library-overlay';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,11 +25,14 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid params' }, { status: 400 });
   }
   try {
-    const row = await prisma.request.findFirst({
-      where: { tmdbId: id, mediaType: type, status: { in: OPEN_STATUSES } },
-      select: { status: true },
-      orderBy: { requestedAt: 'desc' },
-    });
+    const [row, inLibrary] = await Promise.all([
+      prisma.request.findFirst({
+        where: { tmdbId: id, mediaType: type, status: { in: OPEN_STATUSES } },
+        select: { status: true },
+        orderBy: { requestedAt: 'desc' },
+      }),
+      isInLibrary(id, type),
+    ]);
     // For a signed-in viewer: do they follow the title, and is the open request theirs?
     let following = false;
     let mine = false;
@@ -44,9 +52,9 @@ export async function GET(req: NextRequest) {
       following = !!f;
       mine = !!own;
     }
-    return NextResponse.json({ open: !!row, status: row?.status ?? null, following, mine });
+    return NextResponse.json({ open: !!row, status: row?.status ?? null, following, mine, inLibrary });
   } catch (err) {
     console.error('[GET /api/requests/open]', (err as Error).message);
-    return NextResponse.json({ open: false, status: null, following: false, mine: false }, { status: 500 });
+    return NextResponse.json({ open: false, status: null, following: false, mine: false, inLibrary: false }, { status: 500 });
   }
 }

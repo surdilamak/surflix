@@ -133,7 +133,7 @@ export default function LibraryPage() {
 
       {mode === 'ready' && (
         <>
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6" role="list">
+          <ul className="rq-posters" role="list">
             {rows.map((row) => (
               <li key={`${row.mediaType}-${row.tmdbId}`}>
                 <LibraryTile row={row} jellyfinUrl={config?.jellyfinUrl} onOpen={() => openDetail(row)} />

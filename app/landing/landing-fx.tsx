@@ -7,6 +7,17 @@
 import { useEffect, useRef, useState } from 'react';
 
 export function LandingFx() {
+  // Hero: the hole in columns 3-4 (--ph) follows the text panel's real height, so the panel never
+  // carries dead space and never overlaps the frame below it (landing.css starts from an estimate).
+  useEffect(() => {
+    const hero = document.querySelector<HTMLElement>('.lp-hero');
+    const panel = hero?.querySelector<HTMLElement>('.lp-panel');
+    if (!hero || !panel || !('ResizeObserver' in window)) return;
+    const ro = new ResizeObserver(() => hero.style.setProperty('--ph', `${panel.offsetHeight}px`));
+    ro.observe(panel);
+    return () => ro.disconnect();
+  }, []);
+
   useEffect(() => {
     // The entrance motion is only active after hydration (without script all content stays visible).
     document.querySelector('.lp-root')?.classList.add('lp-js');
