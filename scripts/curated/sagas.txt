@@ -108,6 +108,7 @@ Ant-Man and the Wasp: Quantumania (2023) | films | 2023-02 | 2026
 Guardians of the Galaxy Vol. 3 (2023) | films | 2023-05 | 2026
 Secret Invasion (2023) | series | 2023-06 | 2026
 The Marvels (2023) | films | 2023-11 | 2026
+Marvel's Luke Cage (2016) | series | 2016-09 | | A Netflix series from 2016. Mike Colter brings Luke Cage back in the season 2 finale of Daredevil: Born Again. || Serial Netflix dari 2016. Mike Colter membawa Luke Cage kembali di final musim 2 Daredevil: Born Again.
 Daredevil: Born Again (2025) | series | 2025-03 | 2026-2027 | Opens in October 2026, then jumps a year to Fisk's inauguration in January 2027. || Dibuka Oktober 2026, lalu melompat setahun ke pelantikan Fisk pada Januari 2027.
 Captain America: Brave New World (2025) | films | 2025-02 | 2027
 Thunderbolts* (2025) | films | 2025-05 | 2027
@@ -332,6 +333,7 @@ Batman v Superman - Dawn of Justice (2016) | dceu | 2016-03
 Zack Snyder's Justice League (2021) | dceu | 2021-03 | | Snyder's own four-hour cut of the 2017 film, finished years after he left it. || Potongan empat jam versi Snyder sendiri dari film 2017, diselesaikan bertahun-tahun setelah ia meninggalkannya.
 Peacemaker (2022) | dcu | 2022-01 | Crosses both | Made for the DCEU, then carried into the new DCU: James Gunn kept everything except the season-one finale's Justice League cameo. || Dibuat untuk DCEU lalu dibawa ke DCU baru: James Gunn mempertahankan semuanya kecuali cameo Justice League di akhir musim pertama.
 The Flash (2023) | dceu | 2023-06 | | The 13th DCEU film. Michael Keaton's Batman from Burton's films returns as a version from an alternate timeline. || Film DCEU ke-13. Batman Michael Keaton dari film Burton kembali sebagai versi dari garis waktu alternatif.
+Clayface (2026) | dcu | 2026-10 | Before Superman | Released after Superman, but James Gunn said its events take place before that film. || Rilis setelah Superman, tapi James Gunn bilang kejadiannya berlangsung sebelum film itu.
 Superman (2025) | dcu | 2025-07 | Chapter One begins
 Supergirl (2026) | dcu | 2026-06
 Lanterns (2026) | dcu | 2026-08 | After Superman | Guy Gardner carries over from Superman (2025), which is how this one is tied to the rest. || Guy Gardner dibawa dari Superman (2025), itu yang menyambungkan serial ini dengan sisanya.
@@ -525,3 +527,27 @@ El Camino: A Breaking Bad Movie (2019) | main | 2019-10 | Minutes after the fina
 @alias Helvetica (2007) | Gary Hustwit's design trilogy
 @alias Reservoir Dogs (1992) | Tarantino's shared universe
 @alias Whisper of the Heart (1995) | The Baron (Ghibli)
+
+# ============ X-MEN (FOX) ============
+# Added 2026-12-28. Sources: en.wikipedia.org/wiki/X-Men_(film_series): "The original timeline starts with X-Men Origins: Wolverine,
+# continuing through X-Men: First Class, X-Men, X2, X-Men: The Last Stand, The Wolverine, and up to X-Men: Days of Future Past."
+# "From X-Men: Days of Future Past, a new timeline emerges ... which retroactively alters all established film continuity."
+# "This second timeline includes X-Men: Apocalypse and Dark Phoenix, spanning from 1983 to 1992."
+# In-story years from each film's plot section (1962, 1973/2023, 1983, 1992, Logan 2029). X-Men and X2 give no year: left empty.
+# Logan: Jackman "it's a slightly different universe" vs Mangold placing it with the core films (Logan_(film), X-Men_(film_series)).
+# Deadpool & Wolverine stays in the MCU saga only (it is an MCU film; its links to these films are talent rows).
+@saga x-men | X-Men (Fox) | Release order is the easy start. Days of Future Past is the hinge: it closes the original timeline and opens a new one, where Apocalypse and Dark Phoenix happen. Logan stands apart. || Urutan rilis paling gampang untuk mulai. Days of Future Past jadi engselnya: menutup garis waktu awal dan membuka garis waktu baru, tempat Apocalypse dan Dark Phoenix terjadi. Logan berdiri sendiri.
+@lane orig | Original timeline || Garis waktu awal
+@lane new | New timeline || Garis waktu baru | fork: X-Men: Days of Future Past (2014)
+@lane apart | Standing apart || Berdiri sendiri | fork: X-Men: Days of Future Past (2014)
+
+X-Men Origins: Wolverine (2009) | orig | 2009 | | The film series page lists it first in the original timeline. || Halaman seri filmnya menaruhnya paling awal di garis waktu awal.
+X-Men: First Class (2011) | orig | 2011-06 | 1962
+X-Men (2000) | orig | 2000-07
+X2 (2003) | orig | 2003-05
+X-Men: The Last Stand (2006) | orig | 2006-05
+The Wolverine (2013) | orig | 2013
+X-Men: Days of Future Past (2014) | orig | 2014-05 | 2023 → 1973 | Logan goes back to 1973 and changes history, which erases the dark 2023 future and starts a new timeline. || Logan kembali ke 1973 dan mengubah sejarah, sehingga masa depan kelam 2023 terhapus dan garis waktu baru dimulai.
+X-Men: Apocalypse (2016) | new | 2016-05 | 1983
+Dark Phoenix (2019) | new | 2019-06 | 1992
+Logan (2017) | apart | 2017-03 | 2029 | Its makers disagree on where it fits: Mangold places it with the main films, Jackman calls it a slightly different universe. || Pembuatnya tidak sepakat soal posisinya: Mangold menaruhnya bersama film utama, Jackman menyebutnya semesta yang sedikit berbeda.

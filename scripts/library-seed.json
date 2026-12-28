@@ -240,6 +240,16 @@
     "directors": "Jesse Eisenberg"
   },
   {
+    "tmdbId": 378064,
+    "mediaType": "movie",
+    "title": "A Silent Voice: The Movie",
+    "originalTitle": "映画 聲の形",
+    "year": 2016,
+    "jellyfinId": "586619875e3e4778a8255b3c34f77480",
+    "genres": "Animation, Drama, Romance",
+    "directors": "Naoko Yamada"
+  },
+  {
     "tmdbId": 1813355,
     "mediaType": "movie",
     "title": "A Story of Derry",
@@ -1090,6 +1100,16 @@
     "directors": "Tim Burton"
   },
   {
+    "tmdbId": 1649,
+    "mediaType": "movie",
+    "title": "Bill & Ted's Bogus Journey",
+    "originalTitle": null,
+    "year": 1991,
+    "jellyfinId": "a343a3cd32a63ab7aa599eb823d4aa06",
+    "genres": "Adventure, Comedy, Fantasy",
+    "directors": "Peter Hewitt"
+  },
+  {
     "tmdbId": 73223,
     "mediaType": "tv",
     "title": "Black Clover: Jump Festa 2016 Special",
@@ -1168,6 +1188,16 @@
     "jellyfinId": "01c7395a178f4f4ac94732b925424d64",
     "genres": "Science Fiction, Drama",
     "directors": "Denis Villeneuve"
+  },
+  {
+    "tmdbId": 171802,
+    "mediaType": "tv",
+    "title": "Blade Runner 2099",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "025a4af43c47c4550fd8a37d9dfc70f5",
+    "genres": "Sci-Fi & Fantasy, Drama",
+    "directors": null
   },
   {
     "tmdbId": 30984,
@@ -1258,6 +1288,16 @@
     "jellyfinId": "8073c2fc1743e1831b27e0c131d77c7d",
     "genres": "Comedy, Animation, Crime",
     "directors": null
+  },
+  {
+    "tmdbId": 1496696,
+    "mediaType": "movie",
+    "title": "Breeder",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "e515de8f36da7dd57be786200a973c88",
+    "genres": "Horror, Thriller",
+    "directors": "Alex Goyette"
   },
   {
     "tmdbId": 1425045,
@@ -1500,6 +1540,26 @@
     "directors": null
   },
   {
+    "tmdbId": 1400940,
+    "mediaType": "movie",
+    "title": "Clayface",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "076a1526f81d18584a89859dbef0f936",
+    "genres": "Horror, Thriller, Science Fiction",
+    "directors": "James Watkins"
+  },
+  {
+    "tmdbId": 1585239,
+    "mediaType": "movie",
+    "title": "Club Kid",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "06a4ade3c489a907eb7a7fca3a96c89d",
+    "genres": "Comedy, Drama",
+    "directors": "Jordan Firstman"
+  },
+  {
     "tmdbId": 354912,
     "mediaType": "movie",
     "title": "Coco",
@@ -1710,6 +1770,16 @@
     "directors": null
   },
   {
+    "tmdbId": 320288,
+    "mediaType": "movie",
+    "title": "Dark Phoenix",
+    "originalTitle": null,
+    "year": 2019,
+    "jellyfinId": "0f8da6f04f1f65c57d1aada24fb32068",
+    "genres": "Science Fiction, Action, Adventure",
+    "directors": "Simon Kinberg"
+  },
+  {
     "tmdbId": 207,
     "mediaType": "movie",
     "title": "Dead Poets Society",
@@ -1840,6 +1910,16 @@
     "directors": "Haruo Sotozaki"
   },
   {
+    "tmdbId": 67026,
+    "mediaType": "tv",
+    "title": "Designated Survivor",
+    "originalTitle": null,
+    "year": 2016,
+    "jellyfinId": "d0de88b70b4924c611fcb8bc7f7e70c8",
+    "genres": "Drama, War & Politics",
+    "directors": null
+  },
+  {
     "tmdbId": 1209217,
     "mediaType": "movie",
     "title": "Detective Conan: The Million-Dollar Pentagram",
@@ -1858,6 +1938,16 @@
     "jellyfinId": "26a3af46e7356df72f9426dad12757b7",
     "genres": "Anime, gunfights, present, swordplay, violence",
     "directors": "Shin Itagaki, Hisashi Abe"
+  },
+  {
+    "tmdbId": 1248832,
+    "mediaType": "movie",
+    "title": "Digger",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "ef3565cf97f47376381821941b74165c",
+    "genres": "Drama, Comedy",
+    "directors": "Alejandro G. Iñárritu"
   },
   {
     "tmdbId": 357400,
@@ -2790,6 +2880,16 @@
     "directors": "Tetsuya Nomura"
   },
   {
+    "tmdbId": 431819,
+    "mediaType": "movie",
+    "title": "Fireworks",
+    "originalTitle": "打ち上げ花火、下から見るか？横から見るか？",
+    "year": 2017,
+    "jellyfinId": "32f2b7fd6f98dce3cfcc5a568f76ab7c",
+    "genres": "Animation, Romance, Fantasy, Drama",
+    "directors": "Nobuyuki Takeuchi, Akiyuki Shinbo"
+  },
+  {
     "tmdbId": 458737,
     "mediaType": "movie",
     "title": "First Reformed",
@@ -3125,7 +3225,7 @@
     "title": "Graphic Means: A History of Graphic Design Production",
     "originalTitle": null,
     "year": 2017,
-    "jellyfinId": "1d032f94e2d9c83b663620999dce01ad",
+    "jellyfinId": "8fa6aa78398e61a30d85eb948274597a",
     "genres": "Documentary",
     "directors": "Briar Levit"
   },
@@ -3247,6 +3347,16 @@
     "year": 2013,
     "jellyfinId": "87b99b8b9c4e28a472450082f8eedcea",
     "genres": "Crime, Drama",
+    "directors": null
+  },
+  {
+    "tmdbId": 224377,
+    "mediaType": "tv",
+    "title": "Harry Potter",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "48eef9f0eda572a3d3f3781a32dad33f",
+    "genres": "Sci-Fi & Fantasy, Action & Adventure",
     "directors": null
   },
   {
@@ -3528,6 +3638,16 @@
     "jellyfinId": "7d6e14a85ae5040bb5d3b29d43cbcdad",
     "genres": "Horror, Mystery, Thriller",
     "directors": "Jennifer Kaytin Robinson, Ashley Marks"
+  },
+  {
+    "tmdbId": 1286656,
+    "mediaType": "movie",
+    "title": "I Play Rocky",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "2b3ea2f2fed0c1da8f405e238ebe1379",
+    "genres": "Drama, History",
+    "directors": "Peter Farrelly"
   },
   {
     "tmdbId": 1317149,
@@ -4120,6 +4240,26 @@
     "directors": "Wes Ball"
   },
   {
+    "tmdbId": 858035,
+    "mediaType": "movie",
+    "title": "Klara and the Sun",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "78c535e1b927cc3a3dd7d4efa617feb4",
+    "genres": "Science Fiction, Drama",
+    "directors": "Taika Waititi"
+  },
+  {
+    "tmdbId": 1379266,
+    "mediaType": "movie",
+    "title": "Kokuho",
+    "originalTitle": "国宝",
+    "year": 2025,
+    "jellyfinId": "18b42c0e3dba797d47d423aa25b075dd",
+    "genres": "Drama",
+    "directors": "Sang-il Lee"
+  },
+  {
     "tmdbId": 539972,
     "mediaType": "movie",
     "title": "Kraven the Hunter",
@@ -4587,6 +4727,16 @@
     "year": 2025,
     "jellyfinId": "79454763851b8fe69fd1cb6c450bf367",
     "genres": "Animation, Sci-Fi & Fantasy",
+    "directors": null
+  },
+  {
+    "tmdbId": 62126,
+    "mediaType": "tv",
+    "title": "Marvel's Luke Cage",
+    "originalTitle": null,
+    "year": 2016,
+    "jellyfinId": "80a90c2a57e0deeb181e7fa33cc1dda5",
+    "genres": "Drama, Action & Adventure, Crime",
     "directors": null
   },
   {
@@ -6300,6 +6450,16 @@
     "directors": "Joe Wright"
   },
   {
+    "tmdbId": 288672,
+    "mediaType": "tv",
+    "title": "Pride and Prejudice",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "a5aeed4b9d3464e3bc3839f60a0bcad0",
+    "genres": "Drama",
+    "directors": null
+  },
+  {
     "tmdbId": 1315303,
     "mediaType": "movie",
     "title": "Primate",
@@ -6828,6 +6988,16 @@
     "jellyfinId": "9f7a295840b991df97bacfbaf19e505f",
     "genres": "Comedy, Romance",
     "directors": "Peter Chelsom"
+  },
+  {
+    "tmdbId": 88055,
+    "mediaType": "tv",
+    "title": "Servant",
+    "originalTitle": null,
+    "year": 2019,
+    "jellyfinId": "e3d28bc6c778b42859547f62905aa783",
+    "genres": "Drama, Mystery",
+    "directors": null
   },
   {
     "tmdbId": 346,
@@ -7428,6 +7598,16 @@
     "jellyfinId": "527b601663469e66c8cdf43ef980c0a5",
     "genres": "Crime, Drama, Mystery",
     "directors": null
+  },
+  {
+    "tmdbId": 1153576,
+    "mediaType": "movie",
+    "title": "Street Fighter",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "e478adfa246c47f6bdb7862ea99f1b5f",
+    "genres": "Action, Fantasy",
+    "directors": "Kitao Sakurai"
   },
   {
     "tmdbId": 31713,
@@ -8128,6 +8308,16 @@
     "jellyfinId": "4e1fac016cc1c26e1f0ef1c0f381f8a0",
     "genres": "Animation, Drama, Romance",
     "directors": "Makoto Shinkai"
+  },
+  {
+    "tmdbId": 136283,
+    "mediaType": "tv",
+    "title": "The Glory",
+    "originalTitle": "더 글로리",
+    "year": 2022,
+    "jellyfinId": "54e9859619e68d6d72af369ba30aee12",
+    "genres": "Drama, Crime",
+    "directors": "An Gil-ho"
   },
   {
     "tmdbId": 238,
@@ -9150,6 +9340,16 @@
     "directors": "John Carpenter"
   },
   {
+    "tmdbId": 744653,
+    "mediaType": "movie",
+    "title": "The Thursday Murder Club",
+    "originalTitle": null,
+    "year": 2025,
+    "jellyfinId": "87fa97733ea94c60bacbd9e804543375",
+    "genres": "Comedy, Mystery, Crime",
+    "directors": "Chris Columbus"
+  },
+  {
     "tmdbId": 24420,
     "mediaType": "movie",
     "title": "The Time Traveler's Wife",
@@ -9438,6 +9638,16 @@
     "jellyfinId": "0e9dfbee85bd3965b1dbf51a169b537f",
     "genres": "Crime, Drama",
     "directors": "Martin McDonagh"
+  },
+  {
+    "tmdbId": 108,
+    "mediaType": "movie",
+    "title": "Three Colors: Blue",
+    "originalTitle": "Trois couleurs : Bleu",
+    "year": 1993,
+    "jellyfinId": "d40301babfe76f846d16a59040858675",
+    "genres": "Drama",
+    "directors": "Krzysztof Kieślowski"
   },
   {
     "tmdbId": 986056,
@@ -9960,6 +10170,16 @@
     "directors": "Alex Huston Fischer, Eleanor Wilson"
   },
   {
+    "tmdbId": 791523,
+    "mediaType": "movie",
+    "title": "Wildwood",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "e79cec5cbbdb7eec16afb3acaddb8f35",
+    "genres": "Animation, Adventure, Fantasy",
+    "directors": "Travis Knight"
+  },
+  {
     "tmdbId": 196950,
     "mediaType": "tv",
     "title": "Witch Hat Atelier",
@@ -10040,6 +10260,16 @@
     "directors": "Fuminori Kizaki, Michinori Chiba"
   },
   {
+    "tmdbId": 36657,
+    "mediaType": "movie",
+    "title": "X-Men",
+    "originalTitle": null,
+    "year": 2000,
+    "jellyfinId": "f28fce47e4b046e37070b6f60638b4b9",
+    "genres": "Adventure, Action, Science Fiction",
+    "directors": "Bryan Singer"
+  },
+  {
     "tmdbId": 246655,
     "mediaType": "movie",
     "title": "X-Men: Apocalypse",
@@ -10047,6 +10277,46 @@
     "year": 2016,
     "jellyfinId": "3358f8272ba96bc78986cfd3e2455c8a",
     "genres": "Science Fiction, Fantasy, Action",
+    "directors": "Bryan Singer"
+  },
+  {
+    "tmdbId": 127585,
+    "mediaType": "movie",
+    "title": "X-Men: Days of Future Past",
+    "originalTitle": null,
+    "year": 2014,
+    "jellyfinId": "6bc1fbd4482d979b26f888d923d54644",
+    "genres": "Action, Adventure, Science Fiction",
+    "directors": "Bryan Singer"
+  },
+  {
+    "tmdbId": 49538,
+    "mediaType": "movie",
+    "title": "X-Men: First Class",
+    "originalTitle": null,
+    "year": 2011,
+    "jellyfinId": "568d9d02241e89de37c99b7a37df5465",
+    "genres": "Action, Science Fiction, Adventure",
+    "directors": "Matthew Vaughn"
+  },
+  {
+    "tmdbId": 36668,
+    "mediaType": "movie",
+    "title": "X-Men: The Last Stand",
+    "originalTitle": null,
+    "year": 2006,
+    "jellyfinId": "be23ae82929b8ac599d7f59b0ce2a48f",
+    "genres": "Adventure, Action, Science Fiction",
+    "directors": "Brett Ratner"
+  },
+  {
+    "tmdbId": 36658,
+    "mediaType": "movie",
+    "title": "X2",
+    "originalTitle": null,
+    "year": 2003,
+    "jellyfinId": "c8a73572e4655f584a8f2f6888bd0b62",
+    "genres": "Adventure, Action, Science Fiction",
     "directors": "Bryan Singer"
   },
   {

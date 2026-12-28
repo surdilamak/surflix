@@ -248,3 +248,202 @@ The Social Reckoning (2026) > Moneyball (2011) | talent | h | Aaron Sorkin wrote
 Possible Love (2026) > Parasite (2019) | talent | h | Cho Yeo-jeong appears in both: the Park family matriarch in Parasite, Lee Ye-ji here. || Cho Yeo-jeong tampil di keduanya: ibu keluarga Park di Parasite, Lee Ye-ji di film ini.
 # You Can See Everything: en.wikipedia.org/wiki/You_Can_See_Everything: Amanda Seyfried plays Holmes in reenactments and appears as herself (agent read of both pages).
 You Can See Everything (2026) > The Testament of Ann Lee (2025) | talent | m | Amanda Seyfried is in both: the lead of Ann Lee, and Elizabeth Holmes in the reenactments here. || Amanda Seyfried ada di keduanya: pemeran utama Ann Lee, dan Elizabeth Holmes dalam adegan rekonstruksi di sini.
+
+# 2026-12-28 batch (27 new titles, library 1046). Sources: en.wikipedia.org pages (text extracts / wikitext), fetched 2026-12-28.
+# ---- X-Men (Fox) ----
+# X2_(film): "it is the second installment in the X-Men film series and the sequel to X-Men (2000)."
+X2 (2003) > X-Men (2000) | universe | h | @sequel
+# X-Men:_The_Last_Stand: "It is the sequel to X2 (2003), the third installment in the X-Men film series"
+X-Men: The Last Stand (2006) > X2 (2003) | universe | h | @sequel
+# X-Men:_First_Class: "It is a prequel to X-Men (2000), the fifth installment in the X-Men film series"
+X-Men: First Class (2011) > X-Men (2000) | universe | h | @prequel
+# X-Men:_Days_of_Future_Past: "serves as a sequel to both X-Men: The Last Stand (2006) and X-Men: First Class (2011)"; "with Logan traveling back in time to 1973 to change history"
+X-Men: Days of Future Past (2014) > X-Men: First Class (2011) | universe/sequel | h | Days of Future Past brings back the young Xavier, Magneto and Mystique from First Class, now in 1973, as Logan is sent back in time to change history. || Days of Future Past menghadirkan lagi Xavier, Magneto, dan Mystique muda dari First Class, kini di tahun 1973, saat Logan dikirim ke masa lalu untuk mengubah sejarah.
+# Same sentence; X-Men_(film_series): "The filmmakers also used time travel to alter the continuity of events established in X-Men: The Last Stand."
+X-Men: Days of Future Past (2014) > X-Men: The Last Stand (2006) | universe/sequel | h | Days of Future Past also continues the original trilogy: its future follows The Last Stand, and its time travel rewrites the events of that film. || Days of Future Past juga melanjutkan trilogi awal: masa depannya menyusul The Last Stand, dan perjalanan waktunya menulis ulang kejadian di film itu.
+# X-Men:_Apocalypse: "A sequel to X-Men: Days of Future Past (2014)"; "inadvertently revived in 1983"; X-Men_(film_series): "This second timeline includes X-Men: Apocalypse and Dark Phoenix"
+X-Men: Apocalypse (2016) > X-Men: Days of Future Past (2014) | universe/sequel | h | Apocalypse is set in 1983, in the new timeline that Days of Future Past created when Logan changed 1973. || Apocalypse berlatar tahun 1983, di garis waktu baru yang tercipta di Days of Future Past setelah Logan mengubah tahun 1973.
+# Dark_Phoenix_(film): "It is a sequel to X-Men: Apocalypse (2016)"
+Dark Phoenix (2019) > X-Men: Apocalypse (2016) | universe | h | @sequel
+# Dark_Phoenix_(film): "Kinberg expressed interest in a new adaptation of ... "The Dark Phoenix Saga" in a future film that would be more faithful than his previous attempt with X-Men: The Last Stand"
+Dark Phoenix (2019) > X-Men: The Last Stand (2006) | remake/retelling | h | Simon Kinberg co-wrote The Last Stand, then wrote and directed Dark Phoenix as a second, more faithful take on the comics' Dark Phoenix Saga. || Simon Kinberg ikut menulis The Last Stand, lalu menulis dan menyutradarai Dark Phoenix sebagai versi kedua kisah Dark Phoenix Saga yang lebih setia pada komiknya.
+# Deadpool_&_Wolverine: "Returning from other Marvel properties are: Tyler Mane as Victor Creed / Sabretooth from X-Men (2000)". Kept `talent`: it is an MCU multiverse film, not Fox continuity.
+Deadpool & Wolverine (2024) > X-Men (2000) | talent | h | Tyler Mane plays Sabretooth in both, returning to the role 24 years after X-Men. || Tyler Mane memerankan Sabretooth di keduanya, kembali ke peran itu 24 tahun setelah X-Men.
+# Deadpool_&_Wolverine: "Aaron Stanford reprising his role as John Allerdyce / Pyro from the films X2 (2003) and X-Men: The Last Stand (2006)"
+Deadpool & Wolverine (2024) > X2 (2003) | talent | h | Aaron Stanford returns as Pyro, the mutant he played in X2 and The Last Stand. || Aaron Stanford kembali sebagai Pyro, mutan yang ia perankan di X2 dan The Last Stand.
+# X-Men_(film): "Ian McKellen as Magneto"; Fellowship: "Ian McKellen as Gandalf the Grey"
+The Lord of the Rings: The Fellowship of the Ring (2001) > X-Men (2000) | talent | h | Ian McKellen plays Magneto in X-Men and Gandalf in The Fellowship of the Ring, released a year later. || Ian McKellen memerankan Magneto di X-Men dan Gandalf di The Fellowship of the Ring, yang rilis setahun kemudian.
+# First Class: "Michael Fassbender as Erik Lehnsherr"; Inglourious_Basterds: "Michael Fassbender began final negotiations to join the cast as Hicox"
+X-Men: First Class (2011) > Inglourious Basterds (2009) | talent | h | Michael Fassbender plays Lt. Archie Hicox in Inglourious Basterds and the young Magneto in First Class. || Michael Fassbender memerankan Letnan Archie Hicox di Inglourious Basterds dan Magneto muda di First Class.
+# First Class: "Jennifer Lawrence as Raven / Mystique"; The_Hunger_Games_(film): "Katniss Everdeen (Lawrence)"
+The Hunger Games (2012) > X-Men: First Class (2011) | talent | h | Jennifer Lawrence plays Mystique in First Class and Katniss Everdeen in The Hunger Games. || Jennifer Lawrence memerankan Mystique di First Class dan Katniss Everdeen di The Hunger Games.
+# Sophie_Turner: "Turner reprised her role as Jean Grey in the X-Men film Dark Phoenix"; "Turner was cast as Sansa Stark ... in ... Game of Thrones"
+Dark Phoenix (2019) > Game of Thrones (2011) | talent | h | Sophie Turner plays Sansa Stark in Game of Thrones and Jean Grey, the title role, in Dark Phoenix. || Sophie Turner memerankan Sansa Stark di Game of Thrones dan Jean Grey, tokoh utama Dark Phoenix.
+# Last Stand: "The decision to kill the character off early was due to a scheduling conflict that Marsden had with Superman Returns." / "Bryan Singer ... decided to leave the sequel to work on Superman Returns (2006)." Superman Returns released June 28, 2006 (Last Stand May 26).
+Superman Returns (2006) > X-Men: The Last Stand (2006) | talent | h | Cyclops is killed off early in The Last Stand because James Marsden was shooting Superman Returns, which Bryan Singer left the X-Men series to direct. || Cyclops dimatikan lebih awal di The Last Stand karena James Marsden sedang syuting Superman Returns, film yang membuat Bryan Singer meninggalkan seri X-Men.
+# First Class: "Nicholas Hoult as Hank / Beast"; Superman_(2025_film): "Nicholas Hoult as Lex Luthor"
+Superman (2025) > X-Men: First Class (2011) | talent | h | Nicholas Hoult plays Beast in First Class and Lex Luthor in Superman. || Nicholas Hoult memerankan Beast di First Class dan Lex Luthor di Superman.
+# Adan_Canto: "He portrayed Sunspot in the 2014 superhero film X-Men: Days of Future Past"; Designated Survivor cast: Aaron Shore
+Designated Survivor (2016) > X-Men: Days of Future Past (2014) | talent | h | Adan Canto plays Sunspot in Days of Future Past and Aaron Shore in Designated Survivor. || Adan Canto memerankan Sunspot di Days of Future Past dan Aaron Shore di Designated Survivor.
+
+# ---- Blade Runner 2099 ----
+# Blade_Runner_2099: "serving as a sequel to the films Blade Runner (1982) and Blade Runner 2049 (2017)." No year gap is claimed.
+Blade Runner 2099 (2026) > Blade Runner 2049 (2017) | universe | h | @sequel
+Blade Runner 2099 (2026) > Blade Runner (1982) | universe/sequel | h | A live-action series that continues the story world of Ridley Scott's 1982 film, set in Los Angeles in 2099. || Serial live-action yang melanjutkan dunia cerita film Ridley Scott tahun 1982, berlatar Los Angeles tahun 2099.
+# Michelle_Yeoh: "Yeoh was cast in a lead role as a replicant ... in ... Blade Runner 2099"; "For her starring role as Evelyn Quan Wang in Everything Everywhere All at Once (2022)"
+Blade Runner 2099 (2026) > Everything Everywhere All at Once (2022) | talent | h | Michelle Yeoh leads both: Evelyn Quan Wang in the film, a replicant in the series. || Michelle Yeoh jadi pemeran utama di keduanya: Evelyn Quan Wang di film, dan seorang replikan di serial ini.
+# Hunter_Schafer: "Schafer co-starred with Michelle Yeoh in ... Blade Runner 2099"; "cast in the HBO teen drama television series Euphoria"
+Blade Runner 2099 (2026) > Euphoria (2019) | talent | h | Hunter Schafer, Jules in Euphoria, co-leads Blade Runner 2099. || Hunter Schafer, pemeran Jules di Euphoria, ikut jadi pemeran utama Blade Runner 2099.
+# Hunter_Schafer: "Schafer starred in ... The Hunger Games: The Ballad of Songbirds & Snakes, for which her performance as Tigris Snow was praised"
+Blade Runner 2099 (2026) > The Hunger Games: The Ballad of Songbirds & Snakes (2023) | talent | h | Hunter Schafer plays Tigris Snow in the Hunger Games prequel and co-leads Blade Runner 2099. || Hunter Schafer memerankan Tigris Snow di prekuel Hunger Games dan ikut jadi pemeran utama Blade Runner 2099.
+
+# ---- Harry Potter (2026 series); no Harry Potter films are in the library ----
+# Harry Potter (TV series): "John Lithgow as Albus Dumbledore"; John_Lithgow_filmography: "Conclave | Cardinal Tremblay"
+Harry Potter (2026) > Conclave (2024) | talent | h | John Lithgow plays Cardinal Tremblay in Conclave and Albus Dumbledore in the series. || John Lithgow memerankan Kardinal Tremblay di Conclave dan Albus Dumbledore di serial ini.
+# Nick_Frost: "Frost was announced to play Gobber the Belch in the live-action remake of How to Train Your Dragon."; HP cast: Hagrid
+Harry Potter (2026) > How to Train Your Dragon (2025) | talent | h | Nick Frost plays Gobber in the live-action How to Train Your Dragon and Hagrid in the series. || Nick Frost memerankan Gobber di How to Train Your Dragon versi live-action dan Hagrid di serial ini.
+# HP: "Warwick Davis as Filius Flitwick ... Davis reprises his role from the film series."; Warwick_Davis: "... to be in Return of the Jedi."
+Harry Potter (2026) > Return of the Jedi (1983) | talent | h | Warwick Davis, Wicket the Ewok in Return of the Jedi, returns as Professor Flitwick in the series. || Warwick Davis, pemeran Ewok bernama Wicket di Return of the Jedi, kembali sebagai Profesor Flitwick di serial ini.
+# Anton_Lesser: "He is known for his roles as Qyburn in the HBO series Game of Thrones"; HP cast: Ollivander
+Harry Potter (2026) > Game of Thrones (2011) | talent | h | Anton Lesser, Qyburn in Game of Thrones, plays the wandmaker Ollivander in the series. || Anton Lesser, pemeran Qyburn di Game of Thrones, memerankan Ollivander si pembuat tongkat sihir di serial ini.
+
+# ---- Pride and Prejudice (2026 series) ----
+# Pride_and_Prejudice_(2026_TV_series): "a British television miniseries based on the 1813 novel of the same name by Jane Austen"; Pride_&_Prejudice_(2005_film): "directed by Joe Wright ... based on the 1813 novel by Jane Austen"
+Pride and Prejudice (2026) > Pride & Prejudice (2005) | remake/adaptation | h | Both adapt Jane Austen's 1813 novel: Joe Wright's 2005 film and Dolly Alderton's 2026 Netflix miniseries. || Keduanya mengadaptasi novel Jane Austen tahun 1813: film Joe Wright (2005) dan miniseri Netflix tulisan Dolly Alderton (2026).
+# Olivia_Colman: "Fleabag | Godmother"; Fiona_Shaw: "For her role as a counselor in Fleabag (2019)"; Jamie_Demetriou: "known for his role as Bus Rodent in Fleabag"
+Pride and Prejudice (2026) > Fleabag (2016) | talent | h | Three Fleabag actors reunite here: Olivia Colman (Mrs Bennet), Fiona Shaw (Lady Catherine) and Jamie Demetriou (Mr Collins). || Tiga pemain Fleabag bertemu lagi di sini: Olivia Colman (Mrs Bennet), Fiona Shaw (Lady Catherine), dan Jamie Demetriou (Mr Collins).
+# Olivia_Colman: "Academy Award nominations for her performances in the dramas The Father (2020)"; Rufus_Sewell: "Other film credits include ... The Father (2020)"
+Pride and Prejudice (2026) > The Father (2020) | talent | h | Olivia Colman and Rufus Sewell, Mr and Mrs Bennet here, both also appear in The Father. || Olivia Colman dan Rufus Sewell, pasangan Bennet di sini, sama-sama juga tampil di The Father.
+# Jack_Lowden: "He played a Royal Air Force fighter pilot ... in Christopher Nolan's World War II film Dunkirk"
+Pride and Prejudice (2026) > Dunkirk (2017) | talent | h | Jack Lowden, an RAF pilot in Dunkirk, plays Mr Darcy in this series. || Jack Lowden, pilot RAF di Dunkirk, memerankan Mr Darcy di serial ini.
+# Emma_Corrin: "and as Anna Harding in the Gothic horror film Nosferatu (2024)."
+Pride and Prejudice (2026) > Nosferatu (2024) | talent | h | Emma Corrin plays Anna Harding in Nosferatu and Elizabeth Bennet in this series. || Emma Corrin memerankan Anna Harding di Nosferatu dan Elizabeth Bennet di serial ini.
+# Fiona_Shaw: "2026 | Sense and Sensibility | Mrs Jennings"
+Pride and Prejudice (2026) > Sense and Sensibility (2026) | talent | h | Fiona Shaw appears in two 2026 Austen adaptations: Mrs Jennings in Sense and Sensibility, Lady Catherine here. || Fiona Shaw tampil di dua adaptasi Austen tahun 2026: Mrs Jennings di Sense and Sensibility, Lady Catherine di sini.
+
+# ---- Clayface (DCU, not Reeves' Batman world) ----
+# Clayface_(film): "it is the third film in the DC Universe (DCU)." / "Gunn also stated the film's events occurred before that of Superman (2025)"
+Clayface (2026) > Superman (2025) | universe/shared | h | The third DCU film, set in the same universe as Superman (2025); James Gunn said its events take place before that film. || Film DCU ketiga, satu semesta dengan Superman (2025); James Gunn bilang kejadiannya berlangsung sebelum film itu.
+# Supergirl_(2026_film): "it is the second film in the DC Universe (DCU)."; Clayface: "Rob Hardy was the cinematographer, returning from the DCU film Supergirl (2026)."
+Clayface (2026) > Supergirl (2026) | universe/shared | h | Both are DCU films, the second and third; Rob Hardy shot both. || Keduanya film DCU, urutan kedua dan ketiga; Rob Hardy jadi sinematografer di keduanya.
+# Naomi_Ackie: "Mickey 17 | Nasha Adjaya"; Clayface cast: Caitlyn Corr
+Clayface (2026) > Mickey 17 (2025) | talent | h | Naomi Ackie plays Nasha in Mickey 17 and the scientist Caitlyn Corr in Clayface. || Naomi Ackie memerankan Nasha di Mickey 17 dan ilmuwan Caitlyn Corr di Clayface.
+# Max_Minghella: "his role as Nick Blaine in the television series The Handmaid's Tale"
+Clayface (2026) > The Handmaid's Tale (2017) | talent | h | Max Minghella, Nick in The Handmaid's Tale, plays a Gotham police detective in Clayface. || Max Minghella, pemeran Nick di The Handmaid's Tale, memerankan detektif polisi Gotham di Clayface.
+
+# ---- Marvel's Luke Cage ----
+# Daredevil:_Born_Again: "Mike Colter also makes an appearance in the season finale, reprising his role as Luke Cage."; Mike_Colter: "in the second season finale"
+Daredevil: Born Again (2025) > Marvel's Luke Cage (2016) | universe/cameo | h | Mike Colter returns as Luke Cage in the Born Again season 2 finale, bringing the Netflix series' hero into the revival. || Mike Colter kembali sebagai Luke Cage di final musim 2 Born Again, membawa pahlawan dari serial Netflix itu ke kebangkitan ini.
+# Mahershala_Ali: "Ali won the Academy Award for Best Supporting Actor portraying a drug dealer in Moonlight (2016)". Moonlight opened in cinemas after Luke Cage (30 Sep 2016).
+Moonlight (2016) > Marvel's Luke Cage (2016) | talent | h | Mahershala Ali plays Cottonmouth in Luke Cage and won an Oscar as the drug dealer Juan in Moonlight. || Mahershala Ali memerankan Cottonmouth di Luke Cage dan memenangi Oscar sebagai pengedar Juan di Moonlight.
+# Alfre_Woodard: "She had a small role in Marvel's film Captain America: Civil War (2016), playing Miriam Sharpe"
+Marvel's Luke Cage (2016) > Captain America: Civil War (2016) | talent | h | Alfre Woodard plays grieving mother Miriam Sharpe in Civil War and politician Mariah Dillard in Luke Cage. || Alfre Woodard memerankan ibu yang berduka, Miriam Sharpe, di Civil War dan politikus Mariah Dillard di Luke Cage.
+# Theo_Rossi: "Hernan "Shades" Alvarez in Luke Cage (2016–2018). In 2024, he portrayed Dr. Julian Rush on the HBO series The Penguin"
+The Penguin (2024) > Marvel's Luke Cage (2016) | talent | h | Theo Rossi, Shades in Luke Cage, plays Dr. Julian Rush in The Penguin. || Theo Rossi, pemeran Shades di Luke Cage, memerankan Dr. Julian Rush di The Penguin.
+
+# ---- Designated Survivor ----
+# Kiefer_Sutherland: "In the 2011 drama-thriller Melancholia directed by Lars Von Trier, he played the male lead character"
+Designated Survivor (2016) > Melancholia (2011) | talent | h | Kiefer Sutherland plays the male lead in Melancholia and President Tom Kirkman in Designated Survivor. || Kiefer Sutherland jadi pemeran utama pria di Melancholia dan Presiden Tom Kirkman di Designated Survivor.
+# Paulo_Costanzo: "2015 | The Expanse | Shed Garvey | Main role (season 1)"
+Designated Survivor (2016) > The Expanse (2015) | talent | h | Paulo Costanzo plays Shed Garvey in The Expanse and political director Lyor Boone in Designated Survivor. || Paulo Costanzo memerankan Shed Garvey di The Expanse dan direktur politik Lyor Boone di Designated Survivor.
+# Natascha_McElhone: "First Lady Alex Kirkman on Designated Survivor (2016–17), ... and Cordelia Holmes in Young Sherlock (2026–present)."
+Young Sherlock (2026) > Designated Survivor (2016) | talent | h | Natascha McElhone, First Lady Alex Kirkman in Designated Survivor, plays Cordelia Holmes in Young Sherlock. || Natascha McElhone, Ibu Negara Alex Kirkman di Designated Survivor, memerankan Cordelia Holmes di Young Sherlock.
+
+# ---- Street Fighter (2026) ----
+# Street_Fighter_(2026_film): "the third live-action feature-length film based on the Street Fighter video game series by Capcom."; Street_Fighter_II_V: "loosely based on the 1994 fighting game Super Street Fighter II Turbo."
+Street Fighter (2026) > Street Fighter II V (1995) | universe | h | @adaptation
+# Street Fighter: "confront the dictator M. Bison (David Dastmalchian) ... and Jason Momoa co-star."; Dune_(2021_film): "Jason Momoa as Duncan Idaho" / "David Dastmalchian as Piter De Vries"
+Street Fighter (2026) > Dune (2021) | talent | h | Jason Momoa and David Dastmalchian, Duncan Idaho and Piter De Vries in Dune, reunite in Street Fighter, where Dastmalchian plays M. Bison. || Jason Momoa dan David Dastmalchian, Duncan Idaho dan Piter De Vries di Dune, main bareng lagi di Street Fighter; Dastmalchian jadi M. Bison.
+# A_Minecraft_Movie: "the film stars Jason Momoa"; "Legendary Entertainment became involved"; Street Fighter: "Legendary Entertainment acquired the live-action film ... rights"
+Street Fighter (2026) > A Minecraft Movie (2025) | talent | h | Jason Momoa stars in two Legendary video-game adaptations in a row: A Minecraft Movie, then Street Fighter. || Jason Momoa main di dua film adaptasi game dari Legendary berturut-turut: A Minecraft Movie, lalu Street Fighter.
+
+# ---- I Play Rocky ----
+# I_Play_Rocky: "Sylvester Stallone (Ippolito) battles with studio executives to portray the title character of his self-written film, Rocky (1976)." Not `universe`: Stallone was not involved.
+I Play Rocky (2026) > Rocky (1976) | inspired | h | A drama about the making of Rocky, following Sylvester Stallone's fight with the studio to play the boxer he wrote. || Drama tentang pembuatan Rocky, mengikuti perjuangan Sylvester Stallone melawan studio supaya bisa memerankan petinju yang ia tulis sendiri.
+# I_Play_Rocky: "Toby Kebbell as Robert Chartoff, a producer of Rocky"; Servant_(TV_series): "Toby Kebbell as Sean Turner"
+I Play Rocky (2026) > Servant (2019) | talent | h | Toby Kebbell, Sean Turner in Servant, plays Rocky producer Robert Chartoff in I Play Rocky. || Toby Kebbell, Sean Turner di Servant, memerankan produser Rocky, Robert Chartoff, di I Play Rocky.
+# I_Play_Rocky: "Matt Dillon as Frank Stallone Sr., Sylvester's father"; The_House_That_Jack_Built: "Its plot follows Jack (Dillon), a serial killer"
+I Play Rocky (2026) > The House That Jack Built (2018) | talent | h | Matt Dillon, the serial killer Jack in The House That Jack Built, plays Stallone's father Frank in I Play Rocky. || Matt Dillon, pembunuh berantai Jack di The House That Jack Built, memerankan Frank, ayah Stallone, di I Play Rocky.
+
+# ---- Bill & Ted's Bogus Journey (Excellent Adventure / Face the Music not in library) ----
+# Bogus Journey: "Keanu Reeves as Ted "Theodore" Logan / Evil Ted"; John_Wick_(film): "Keanu Reeves stars as John Wick"
+John Wick (2014) > Bill & Ted's Bogus Journey (1991) | talent | h | Keanu Reeves, Ted Logan in Bill & Ted's Bogus Journey, later stars as the hitman John Wick. || Keanu Reeves, Ted Logan di Bill & Ted's Bogus Journey, belakangan jadi pembunuh bayaran John Wick.
+# Bogus Journey: "William Sadler as Death"; The_Shawshank_Redemption: "William Sadler as Heywood"
+The Shawshank Redemption (1994) > Bill & Ted's Bogus Journey (1991) | talent | h | William Sadler, Death in Bill & Ted's Bogus Journey, plays the convict Heywood in The Shawshank Redemption. || William Sadler, sang Maut di Bill & Ted's Bogus Journey, memerankan napi Heywood di The Shawshank Redemption.
+# Bogus Journey: "Pam Grier as Ms. Wardroe"; Jackie_Brown: "It stars Pam Grier, Samuel L. Jackson ..."
+Jackie Brown (1997) > Bill & Ted's Bogus Journey (1991) | talent | h | Pam Grier, the contest organiser Ms. Wardroe in Bill & Ted's Bogus Journey, plays the title role in Jackie Brown. || Pam Grier, panitia lomba Ms. Wardroe di Bill & Ted's Bogus Journey, jadi pemeran utama Jackie Brown.
+
+# ---- Servant ----
+# Servant: "created by Tony Basgallop, with executive producer M. Night Shyamalan acting as showrunner" / "Mike Gioulakis served as the series' cinematographer."; Old_(film): "with cinematographer Michael Gioulakis"
+Old (2021) > Servant (2019) | talent | h | M. Night Shyamalan, showrunner of Servant, made Old with the show's cinematographer Mike Gioulakis. || M. Night Shyamalan, showrunner Servant, membuat Old bareng sinematografer serial itu, Mike Gioulakis.
+# Servant: "Nell Tiger Free as Leanne Grayson, a mysterious young nanny"; The_First_Omen: "It stars Nell Tiger Free"
+The First Omen (2024) > Servant (2019) | talent | h | Nell Tiger Free, the mysterious nanny Leanne in Servant, leads another religious horror story in The First Omen. || Nell Tiger Free, pengasuh misterius Leanne di Servant, kembali memimpin horor religi di The First Omen.
+
+# ---- The Glory ----
+# The_Glory_(TV_series): "Park Sung-hoon as Jeon Jae-joon"; Squid_Game_season_2: cast "includes Kang Ha-neul, Park Sung-hoon"; "transgender ex-soldier Hyun-ju"
+The Glory (2022) > Squid Game (2021) | talent | h | Park Sung-hoon, the bully Jeon Jae-joon in The Glory, later joins Squid Game's second season as the ex-soldier Hyun-ju. || Park Sung-hoon, si perundung Jeon Jae-joon di The Glory, kemudian ikut Squid Game musim kedua sebagai mantan tentara Hyun-ju.
+# The Glory: "Yeom Hye-ran as Kang Hyeon-nam"; No_Other_Choice: "Yeom Hye-ran as Lee A-ra"
+No Other Choice (2025) > The Glory (2022) | talent | h | Yeom Hye-ran, Dong-eun's ally Kang Hyeon-nam in The Glory, plays Lee A-ra in Park Chan-wook's No Other Choice. || Yeom Hye-ran, Kang Hyeon-nam yang membantu Dong-eun di The Glory, memerankan Lee A-ra di No Other Choice karya Park Chan-wook.
+
+# ---- Kokuho ----
+# Kokuho_(film) cast: "Ken Watanabe as Hanai Hanjiro II"; Inception: "Ken Watanabe as Saito"
+Kokuho (2025) > Inception (2010) | talent | h | Ken Watanabe, the businessman Saito in Inception, plays the kabuki master Hanai Hanjiro II in Kokuho. || Ken Watanabe, pengusaha Saito di Inception, memerankan maestro kabuki Hanai Hanjiro II di Kokuho.
+# Kokuho: "Min Tanaka as Onogawa Mangiku, a Living National Treasure"; Perfect_Days: "Min Tanaka as homeless"
+Kokuho (2025) > Perfect Days (2023) | talent | h | Dancer Min Tanaka, the homeless man in Perfect Days, plays the revered onnagata Onogawa Mangiku in Kokuho. || Penari Min Tanaka, pria tunawisma di Perfect Days, memerankan onnagata terhormat Onogawa Mangiku di Kokuho.
+# Kokuho: "Sōya Kurokawa as young Kikuo"; Monster_(2023_Japanese_film) (library: Kaibutsu, Kore-eda): "Sōya Kurokawa as Minato Mugino"
+Kokuho (2025) > Kaibutsu (2024) | talent | h | Sōya Kurokawa, the boy Minato in Kore-eda's Monster, plays the young Kikuo in Kokuho. || Sōya Kurokawa, bocah Minato di Monster karya Kore-eda, memerankan Kikuo muda di Kokuho.
+
+# ---- The Thursday Murder Club ----
+# TMC: "The film stars Helen Mirren, Pierce Brosnan, Ben Kingsley, and Celia Imrie with David Tennant, Jonathan Pryce"; The_Last_Station: "Helen Mirren as his wife Sofya Tolstaya"
+The Thursday Murder Club (2025) > The Last Station (2009) | talent | h | Helen Mirren, Sofya Tolstaya in The Last Station, plays the retired MI6 officer Elizabeth Best in The Thursday Murder Club. || Helen Mirren, Sofya Tolstaya di The Last Station, memerankan pensiunan agen MI6 Elizabeth Best di The Thursday Murder Club.
+# Schindler's_List: "Itzhak Stern (played by Ben Kingsley)"; TMC cast: "Ben Kingsley as Professor Ibrahim Arif, a retired psychiatrist"
+The Thursday Murder Club (2025) > Schindler's List (1993) | talent | h | Ben Kingsley, the accountant Itzhak Stern in Schindler's List, plays the retired psychiatrist Ibrahim Arif in The Thursday Murder Club. || Ben Kingsley, akuntan Itzhak Stern di Schindler's List, memerankan pensiunan psikiater Ibrahim Arif di The Thursday Murder Club.
+# Brazil_(1985_film): "Jonathan Pryce described the role of Sam Lowry as the highlight of his career"; TMC cast: "Jonathan Pryce as Stephen Best, Elizabeth's chess-playing husband"
+The Thursday Murder Club (2025) > Brazil (1985) | talent | h | Jonathan Pryce, the clerk Sam Lowry in Brazil, plays Elizabeth's husband Stephen Best in The Thursday Murder Club. || Jonathan Pryce, pegawai Sam Lowry di Brazil, memerankan Stephen Best, suami Elizabeth, di The Thursday Murder Club.
+
+# ---- A Silent Voice ----
+# A_Silent_Voice_(film): "written by Reiko Yoshida ... music by Kensuke Ushio."; Dandadan_(TV_series): "The series's musical score is composed by Kensuke Ushio."
+DAN DA DAN (2024) > A Silent Voice: The Movie (2016) | talent | h | Both scores are by composer Kensuke Ushio. || Musik kedua judul ini sama-sama digarap komposer Kensuke Ushio.
+# Chainsaw_Man_–_The_Movie:_Reze_Arc: "Kensuke Ushio returned from the anime series to compose the film's music."
+Chainsaw Man - The Movie: Reze Arc (2025) > A Silent Voice: The Movie (2016) | talent | h | Both films are scored by composer Kensuke Ushio. || Kedua film ini sama-sama diiringi musik karya Kensuke Ushio.
+# The_Cat_Returns: "directed by Hiroyuki Morita from a screenplay by Reiko Yoshida"
+A Silent Voice: The Movie (2016) > The Cat Returns (2002) | talent | h | Both screenplays are by Reiko Yoshida. || Skenario kedua film ini sama-sama ditulis Reiko Yoshida.
+
+# ---- Fireworks (2017); the 1993 Iwai TV play is not in the library ----
+# Fireworks_(2017_film): "based on Shunji Iwai's live-action television play of the same name"; cast "Nazuna's mother | Takako Matsu"; April_Story: "directed by Shunji Iwai starring Takako Matsu."
+Fireworks (2017) > April Story (1998) | talent | h | Fireworks adapts a Shunji Iwai TV play, and Takako Matsu, star of Iwai's April Story, voices Nazuna's mother. || Fireworks diadaptasi dari drama TV Shunji Iwai, dan Takako Matsu, bintang April Story karya Iwai, mengisi suara ibu Nazuna.
+# Fireworks cast: "Norimichi Shimada | Masaki Suda"; The_Boy_and_the_Heron: "Masaki Suda ... voiced the Grey Heron in the Japanese ... version"
+The Boy and the Heron (2023) > Fireworks (2017) | talent | h | Masaki Suda voices Norimichi in Fireworks and the Grey Heron in The Boy and the Heron. || Masaki Suda mengisi suara Norimichi di Fireworks dan si Bangau Abu-abu di The Boy and the Heron.
+
+# ---- Three Colors: Blue (White and Red not in library) ----
+# Three_Colours:_Blue: "Juliette Binoche as Julie de Courcy"; High_Life_(2018_film): "Starring Robert Pattinson and Juliette Binoche"
+High Life (2018) > Three Colors: Blue (1993) | talent | h | Juliette Binoche leads Blue and co-stars in High Life. || Juliette Binoche jadi pemeran utama Blue dan ikut membintangi High Life.
+# Ghost_in_the_Shell_(2017_film): "Juliette Binoche as Dr. Ouelet"
+Ghost in the Shell (2017) > Three Colors: Blue (1993) | talent | h | Juliette Binoche plays Julie in Blue and Dr. Ouelet in Ghost in the Shell. || Juliette Binoche memerankan Julie di Blue dan Dr. Ouelet di Ghost in the Shell.
+
+# ---- Klara and the Sun ----
+# Klara_and_the_Sun_(film): "Jenna Ortega as Klara"; Wednesday_(TV_series): "Jenna Ortega as Wednesday Addams"
+Klara and the Sun (2026) > Wednesday (2022) | talent | h | Jenna Ortega plays Klara here and Wednesday Addams in Wednesday. || Jenna Ortega memerankan Klara di sini dan Wednesday Addams di serial Wednesday.
+# Klara: "Amy Adams as Chrissie, Josie's mother"; Arrival_(film): "Amy Adams as Louise Banks, a linguist."
+Klara and the Sun (2026) > Arrival (2016) | talent | h | Amy Adams plays Chrissie here and linguist Louise Banks in Arrival. || Amy Adams memerankan Chrissie di sini dan ahli bahasa Louise Banks di Arrival.
+
+# ---- Digger ----
+# Digger_(2026_film): "Tom Cruise as: Digger Rockwell, a wealthy oil tycoon"; Top_Gun:_Maverick: "Tom Cruise reprising his starring role as ... Pete "Maverick" Mitchell."
+Digger (2026) > Top Gun: Maverick (2022) | talent | h | Tom Cruise plays oil tycoon Digger Rockwell here and Maverick in Top Gun: Maverick. || Tom Cruise memerankan taipan minyak Digger Rockwell di sini dan Maverick di Top Gun: Maverick.
+# Digger: "Sandra Hüller as Emma Rockwell"; Anatomy_of_a_Fall: "It stars Sandra Hüller as a writer"
+Digger (2026) > Anatomy of a Fall (2023) | talent | h | Sandra Hüller plays Emma Rockwell here and leads Anatomy of a Fall. || Sandra Hüller memerankan Emma Rockwell di sini dan jadi pemeran utama Anatomy of a Fall.
+# Digger: "John Goodman as Compson, the President of the United States"; The_Big_Lebowski: "John Goodman as Walter Sobchak"
+Digger (2026) > The Big Lebowski (1998) | talent | h | John Goodman plays the US President here and Walter Sobchak in The Big Lebowski. || John Goodman memerankan Presiden AS di sini dan Walter Sobchak di The Big Lebowski.
+
+# ---- Wildwood (no Laika film in library) ----
+# Wildwood_(film): "Carey Mulligan as Alexandra"; Drive_(2011_film): "Carey Mulligan as Irene Gabriel"
+Wildwood (2026) > Drive (2011) | talent | h | Carey Mulligan voices Alexandra here and plays Irene in Drive. || Carey Mulligan mengisi suara Alexandra di sini dan memerankan Irene di Drive.
+# Wildwood: "Jacob Tremblay as Curtis Mehlberg"; Room_(2015_film): "whose five-year-old son (Jacob Tremblay) was born in captivity."
+Wildwood (2026) > Room (2015) | talent | h | Jacob Tremblay voices Curtis here and plays the five-year-old son in Room. || Jacob Tremblay mengisi suara Curtis di sini dan memerankan si bocah lima tahun di Room.
+# Wildwood: "Mahershala Ali as Brendan, the Bandit King"; Moonlight_(2016_film): "Mahershala Ali as Juan"
+Wildwood (2026) > Moonlight (2016) | talent | h | Mahershala Ali voices the Bandit King here and plays Juan in Moonlight. || Mahershala Ali mengisi suara Raja Bandit di sini dan memerankan Juan di Moonlight.
+
+# ---- Breeder ----
+# Breeder_(film): "Maddie Phillips as Ainsley Kolb"; Gen_V: "Maddie Phillips as Cate Dunlap"
+Breeder (2026) > Gen V (2023) | talent | h | Maddie Phillips plays Ainsley Kolb here and Cate Dunlap in Gen V. || Maddie Phillips memerankan Ainsley Kolb di sini dan Cate Dunlap di Gen V.
+# Left unconnected on purpose: Club Kid (only a minor-role overlap with Apocalypse Now).
