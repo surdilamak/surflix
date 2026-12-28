@@ -165,6 +165,8 @@ textarea.ad-field { padding-block: 12px; min-height: 0; resize: vertical; }
 select.ad-field { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%23a3a3ab' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-position: right 14px center; background-repeat: no-repeat; padding-right: 40px; }
 .ad-field::placeholder { color: var(--ad-muted); }
 .ad-field:focus { background: var(--ad-raised); }
+/* 16px on phones so iOS does not zoom into the field on focus (pinch-zoom is allowed site-wide) */
+@media (max-width: 767px) { .ad-field { font-size: 1rem; } }
 .ad-tile .ad-field { background: var(--ad-raised); }
 .ad-tile .ad-field:focus { background: var(--ad-hover); }
 .ad-search { position: relative; }

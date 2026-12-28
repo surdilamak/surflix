@@ -4,6 +4,10 @@
  * The opened film sits in the center; the connected films float on a tilted ring around
  * it, linked by cords colored by relation type. Tap a case:
  * the ring rotates to bring it to the front, it grows, and a panel explains why it connects.
+ *
+ * Without WebGL (GPU blocklisted, hardware acceleration off, some in-app browsers) the renderer
+ * cannot be created. Then the stage shows a static poster grid of the same titles instead; the
+ * panel and everything else on the page keep working.
  */
 'use client';
 
@@ -209,6 +213,8 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
   // zoom controls (buttons) talk to the camera inside the effect through this handle
   const zoomApi = useRef<{ by: (f: number) => void; reset: () => void }>({ by: () => {}, reset: () => {} });
   const [zoomPct, setZoomPct] = useState(100);
+  // true when WebGL is unavailable: render the static fallback instead of the 3D ring
+  const [noGl, setNoGl] = useState(false);
 
   const { t, rel, reason, story } = useLang();
   const viewer = useViewer();
@@ -225,13 +231,20 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
 
   useEffect(() => {
     const mount = mountRef.current;
-    if (!mount || nodes.length === 0) return;
+    if (!mount || nodes.length === 0 || noGl) return;
 
     let disposed = false;
     let width = mount.clientWidth;
     let height = mount.clientHeight;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch (err) {
+      console.warn('[ConnectionGraph] WebGL unavailable, showing the static poster grid', err);
+      setNoGl(true);
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height, false); // size is set by CSS (100%), not inline px
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -641,7 +654,31 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
   return (
     <div className="ref-stage">
       <div className="ref-stage-view">
-        <div ref={mountRef} className="ref-stage-canvas" />
+        {noGl ? (
+          <ul className="ref-stage-fallback" aria-label={t('stage.fallback')}>
+            {nodes.map((n, i) => {
+              const src = posterSrc(n, jellyfinUrl);
+              return (
+                <li key={n.id}>
+                  <button type="button" aria-pressed={i === selected} onClick={() => setSelected(i)}>
+                    {src ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={src} alt="" width={150} height={210} loading="lazy" decoding="async" />
+                    ) : (
+                      <span className="ref-stage-fallback-blank" aria-hidden="true" />
+                    )}
+                    <span>
+                      {n.title}
+                      {n.year ? <small> {n.year}</small> : null}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <div ref={mountRef} className="ref-stage-canvas" />
+        )}
 
         <ul className="ref-legend" aria-label={t('stage.legend')}>
           {typesPresent.map((k) => (
@@ -651,6 +688,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
             </li>
           ))}
         </ul>
+        {!noGl && (
         <div className="ref-saga-zoom">
           <button type="button" onClick={() => zoomApi.current.by(1 / 1.35)} aria-label={t('tl.zoomOut')}>
             −
@@ -663,10 +701,15 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
             ⤢
           </button>
         </div>
-        <p className="ref-stage-hint" style={zoomPct > 105 ? { opacity: 0 } : undefined}>
-          {t('stage.hint')}
-          {hiddenCount > 0 && <> {t('detail.more', { n: hiddenCount })}</>}
-        </p>
+        )}
+        {noGl ? (
+          <p className="ref-stage-hint ref-stage-hint--fallback">{t('stage.fallbackHint')}</p>
+        ) : (
+          <p className="ref-stage-hint" style={zoomPct > 105 ? { opacity: 0 } : undefined}>
+            {t('stage.hint')}
+            {hiddenCount > 0 && <> {t('detail.more', { n: hiddenCount })}</>}
+          </p>
+        )}
       </div>
 
       <div className="ref-panel" ref={panelRef} aria-live="polite">
@@ -689,7 +732,8 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
           {edge ? story(edge) ?? reason(edge) : t('stage.default')}
         </p>
         <div className="ref-panel-actions">
-          {node.jellyfinId && jellyfinUrl && (
+          {/* signed out: no repeat of "Sign in to watch" here, the hero above the stage carries it */}
+          {node.jellyfinId && jellyfinUrl && viewer.status === 'in' && (
             <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)}>
               {t('detail.watch')}
             </WatchButton>

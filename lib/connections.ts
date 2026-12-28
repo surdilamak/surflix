@@ -599,6 +599,8 @@ interface SagaFile {
   name: string;
   kind: 'curated' | 'auto';
   twoOrders: boolean;
+  /** which order the Watch order page opens in (sagas.txt `@order`); absent = story */
+  defaultOrder?: 'story' | 'release';
   tip: Bi;
   lanes: { id: string; label: Bi; fork?: { title: string; year: number } }[];
   entries: { title: string; year: number; lane: string; release: string; when?: string; note?: Bi }[];
@@ -718,6 +720,8 @@ export async function sagaMembership() {
 
 export interface SagaFull extends Omit<SagaCard, 'entries'> {
   tip: Bi;
+  /** initial order on the Watch order page; 'release' when the tip tells first-timers to watch in release order */
+  defaultOrder: 'story' | 'release';
   lanes: { id: string; label: Bi; fork: string | null }[];
   entries: SagaEntry[];
 }
@@ -736,6 +740,7 @@ export async function getSaga(id: string): Promise<SagaFull | null> {
     total: entries.length,
     mapped: entries.filter((e) => e.count > 0).length,
     twoOrders: s.twoOrders,
+    defaultOrder: s.twoOrders && s.defaultOrder === 'release' ? 'release' : 'story',
     lanes: s.lanes.map((l) => ({ id: l.id, label: l.label, fork: l.fork ? `${l.fork.title}|${l.fork.year}` : null })),
     entries,
   };

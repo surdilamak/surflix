@@ -51,6 +51,7 @@ export async function GET(req: NextRequest) {
     });
   } catch (err: any) {
     console.error('[Discover API] Error:', err.message);
-    return NextResponse.json({ results: [] });
+    // 502 so the page shows "unavailable" instead of "no results"
+    return NextResponse.json({ results: [], error: 'Discover failed' }, { status: 502 });
   }
 }

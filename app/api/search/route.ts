@@ -144,7 +144,7 @@ export async function GET(req: NextRequest) {
   } catch (err: any) {
     console.error('[Search API] Error:', err.message);
     return NextResponse.json(
-      { error: 'Gagal search. Coba lagi sebentar.' },
+      { error: 'Search failed' },
       { status: 500 }
     );
   }

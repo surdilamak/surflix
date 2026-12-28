@@ -36,7 +36,7 @@ export function WatchLink({
       role="button"
       onClick={(e) => {
         e.preventDefault();
-        viewer.openLogin();
+        viewer.openLogin('watch');
       }}
     >
       {viewer.status === 'out' ? (signInText ?? children) : children}

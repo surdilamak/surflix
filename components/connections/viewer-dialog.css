@@ -24,3 +24,6 @@
 .ref-viewer-actions button[type='submit'] { background: var(--accent, #ff5200); color: var(--accent-ink, #0d0d0f); }
 .ref-viewer-actions button:disabled { opacity: 0.6; cursor: wait; }
 .ref-viewer-actions button:focus-visible { outline: 3px solid var(--accent, #ff5200); outline-offset: 2px; }
+/* "No account yet? Ask the admin" line; the link is underlined (not colour-only) and padded to a usable target */
+.ref-viewer-dialog .ref-viewer-noaccount a { color: #fff; text-decoration: underline; text-underline-offset: 2px; display: inline-block; padding: 4px 0; }
+.ref-viewer-dialog .ref-viewer-noaccount a:focus-visible { outline: 3px solid var(--accent, #ff5200); outline-offset: 2px; border-radius: 2px; }

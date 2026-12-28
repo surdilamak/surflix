@@ -20,6 +20,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { JellyseerrMediaItem } from '@/lib/jellyseerr';
 import { PosterCard } from '@/components/ui/poster-card';
 import { DetailModal } from '@/components/ui/detail-modal';
+import { SectionError } from '@/components/ui/section-error';
 import { RequestFormModal } from '@/components/ui/request-form-modal';
 import { RemarkFormModal } from '@/components/ui/remark-form-modal';
 import { Toast } from '@/components/ui/toast';
@@ -73,6 +74,7 @@ function BrowseInner() {
   const [debouncedQuery, setDebouncedQuery] = useState(urlQuery);
   const [results, setResults] = useState<JellyseerrMediaItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -158,6 +160,7 @@ function BrowseInner() {
   async function fetchResults(pageNum: number, append: boolean) {
     if (append) setLoadingMore(true);
     else setLoading(true);
+    setError(false);
 
     try {
       let url = '';
@@ -186,7 +189,9 @@ function BrowseInner() {
       setHasMore(data.hasMore || false);
       setPage(pageNum);
     } catch {
+      // keep "unavailable" apart from "no results": an outage must not read as "this title does not exist"
       if (!append) setResults([]);
+      setError(true);
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -389,6 +394,13 @@ function BrowseInner() {
       {/* Results */}
       {loading ? (
         <PosterGridSkeleton count={10} />
+      ) : error && filtered.length === 0 ? (
+        <EmptyState
+          icon="AlertCircle"
+          title={t('hub.browse.errorTitle')}
+          description={t('hub.browse.errorBody')}
+          action={{ label: t('hub.trending.retry'), onClick: () => fetchResults(1, false) }}
+        />
       ) : filtered.length === 0 ? (
         <EmptyState
           icon="Search"
@@ -408,8 +420,15 @@ function BrowseInner() {
             ))}
           </div>
 
+          {/* a failed "load more" keeps the grid and says so, with its own retry */}
+          {error && (
+            <div className="mt-6">
+              <SectionError onRetry={loadMore} />
+            </div>
+          )}
+
           {/* Load more button */}
-          {hasMore && (
+          {hasMore && !error && (
             <div className="mt-6 flex justify-center">
               <button
                 onClick={loadMore}

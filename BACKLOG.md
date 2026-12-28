@@ -1,7 +1,7 @@
 # BACKLOG.md — Surflix
 
 > Things deliberately deferred. Ordered from most impactful. Update this file whenever something gets done or added.
-> Last updated: 2026-11-03 (18 new titles, three new sagas, one-paragraph stories pilot).
+> Last updated: 2026-12-28 (UX review, 11 major fixes, dependency updates).
 
 ## 🔴 Quick follow-ups (after the last deploy)
 
@@ -42,6 +42,17 @@
 ### Working order proven correct for new titles
 
 `Sync library` (admin) → `export-library.js` on prod → copy to the repo → **align `dev.db` with `connections-live.json` first** (otherwise the export wipes out audit decisions — 32 statuses once differed) → write the curation → `build-connections.js` → import into dev.db → `export-connections.js` → `build-sagas.js`. The builder rejects text longer than **220 characters**.
+
+## ✅ Done 2026-12-28 (UX review, 11 major fixes, dependency updates)
+- **UX review** of landing, Request Hub, Reference and admin: 28 findings (11 major, 13 minor, 4 polish). The full table lives outside the repo in `.planning/design/UX-REVIEW.md` (ignored); the open minor/polish items are listed below.
+- **Fixed (UX-01..11):** title state shared by the trending hero and detail modal (`lib/hooks/use-title-state.ts`, `GET /api/requests/open`), so titles already on Surflix, downloading or requested no longer offer Request; the request/remark APIs return error `code`s translated in `lib/i18n-hub.ts` (no more raw Indonesian slang); duplicate block is now per title for any guest; `/library` shows the real `LibraryTitle` snapshot; WebGL failure on the film map falls back to a poster grid, plus `error.tsx` boundaries for the Hub and Reference; per-saga `@order release` in `sagas.txt` (`defaultOrder` in `lib/sagas.json`, set on 8 sagas whose tip says release order); sign-in dialog lead per context and "No account yet? Ask the admin: admin@surflix.my.id"; My requests uses the account guestId; pinch-zoom allowed again (`maximumScale` removed, 16px inputs on phones); Jellyseerr outages show "unavailable + Try again" instead of "no results" (`/api/discover`, `/api/upcoming` now 502); Hub modals are native `<dialog>`s (`components/ui/hub-dialog.tsx`); one "Sign in to watch" on a signed-out film page.
+- **Not verified locally** (needs sign-in or a reachable Jellyseerr): signed-in submit and the server duplicate block, hero/detail states for Jellyseerr status 2/3/5, My requests on a new device, signed-in per-row Watch, iOS input zoom. Check on prod after deploy.
+- **Dependencies:** next 15.5.28 -> 15.5.31, axios -> 1.23 (fixes follow-redirects too), resend 4 -> 6.51.2.
+- [ ] **zod 3 -> 4** (GHSA-mrhx-c7xc-m3w5, memory exhaustion on oversized collections): only fixed in zod 4, a breaking major used by 18 files. Low risk today (small bodies, behind login and rate limit); do it as its own change.
+- [ ] **`domutils` chain via resend's optional peer `@react-email/render`**: no safe version yet; an override to render 2.x made audit worse. Only reachable when rendering email, and Resend is not configured.
+- [ ] **Zero AVAILABLE requests in prod.** Only the Seerr webhook moves a request to AVAILABLE; nothing reconciles it. Run the three read-only checks in Timothy's report (request counts by status, `jellyseerr.*` EventLog rows, active requests already in `LibraryTitle`) and check the Seerr webhook URL (old `surdilamak` domain?), the `Bearer <WEBHOOK_SECRET>` header and the payload template. Proposed fix: reconcile active requests against `LibraryTitle` at the end of Sync library. Note the global duplicate block makes a stuck open request block the title for everyone.
+- [ ] **Open UX minor/polish:** landing copy still says "No account, no password" (UX-12); admin API strings still Indonesian (UX-13); Reset on My requests to rename/move (UX-14); success toast without `role=status`/Track link (UX-15); Hub phone nav hides Browse/My requests behind the hamburger and `pendingCount` is never set (UX-16); "Point at a poster" on touch (UX-17); saga zoom controls cover a card at 390 (UX-18); Galaxy labels overlap the hero copy (UX-19); in-library posters dimmed to 60% (UX-20); targets under 44px (UX-21); 1-letter search silently ignored (UX-22); `/trending` h1 is the hero title (UX-24); landing hero panel gap (UX-25); `/landing/terms` 404 before hydration (UX-26); Streaming pill opens a new tab unannounced (UX-27); film-page search placeholder cut at 390 (UX-28).
+- **Open questions:** a second person asking for an already-requested title is not added as a follower, so they get no "ready" notification; poster badges do not show open Surflix requests (would need a bulk lookup); does the `admin@surflix.my.id` mailbox exist?
 
 ## ✅ Done 2026-11-09 (Watch later is private per account; sign-in dialog colours)
 - **Watch later was shared by everyone.** Jellyfin's create-playlist call defaults to `IsPublic: true`, and the old code found the list by name among the playlists the user can see, so every account got the first public "Watch later". Now each account's playlist is created with `IsPublic: false` and its id is stored in `WatchLaterList` (`jellyfinUserId` -> `playlistId`); it is never looked up by name. A playlist deleted in Jellyfin is forgotten and re-created on the next save. The old shared public playlist still exists in Jellyfin and must be deleted by hand; saved marks restart empty.

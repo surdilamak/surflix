@@ -1,84 +1,41 @@
 /**
- * GET /api/library?email=...
+ * GET /api/library?limit=60
  *
- * Return:
- * - personal: films that this guest requested & status=AVAILABLE
- * - community: films that other guests requested & status=AVAILABLE
+ * The real Surflix library for the Request Hub /library page: the LibraryTitle snapshot (synced from
+ * Jellyfin), newest first. Same source and helper as Reference "Just added" (`recentTitles`), so the
+ * two pages can never disagree.
+ *
+ * Returns { titles, total, pendingBackfill }:
+ * - total = every title in the snapshot (also those without addedAt yet), so the page can say how big
+ *   the library is even while dates are still being filled in.
+ * - pendingBackfill = some titles have no addedAt yet; one background sync is scheduled (once per process).
+ *
+ * Errors return 500 so the page can show an error state instead of claiming the library is empty.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { recentTitles } from '@/lib/connections';
+import { scheduleLibrarySync } from '@/lib/library-sync';
+
+export const dynamic = 'force-dynamic';
+
+let backfillScheduled = false;
 
 export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-  const email = searchParams.get('email')?.toLowerCase();
-
+  const limit = Math.min(1500, Math.max(1, Number(req.nextUrl.searchParams.get('limit')) || 60));
   try {
-    // Query 1: Personal library (if email provided)
-    let personalRequests: any[] = [];
-    if (email) {
-      personalRequests = await prisma.request.findMany({
-        where: {
-          status: 'AVAILABLE',
-          guest: { email },
-        },
-        orderBy: { availableAt: 'desc' },
-        select: {
-          id: true,
-          tmdbId: true,
-          mediaType: true,
-          title: true,
-          posterPath: true,
-          backdropPath: true,
-          overview: true,
-          releaseDate: true,
-          rating: true,
-          availableAt: true,
-        },
-      });
+    const [{ titles, pendingBackfill }, total] = await Promise.all([
+      recentTitles(limit),
+      prisma.libraryTitle.count(),
+    ]);
+    if (pendingBackfill && !backfillScheduled) {
+      backfillScheduled = true;
+      scheduleLibrarySync();
     }
-
-    // Query 2: Community library (films that are already available, exclude the user's own if email is given)
-    const personalTmdbIds = new Set(personalRequests.map((r) => `${r.mediaType}-${r.tmdbId}`));
-
-    const communityRequestsRaw = await prisma.request.findMany({
-      where: {
-        status: 'AVAILABLE',
-        ...(email ? { guest: { email: { not: email } } } : {}),
-      },
-      orderBy: { availableAt: 'desc' },
-      select: {
-        id: true,
-        tmdbId: true,
-        mediaType: true,
-        title: true,
-        posterPath: true,
-        backdropPath: true,
-        overview: true,
-        releaseDate: true,
-        rating: true,
-        availableAt: true,
-      },
-      take: 50, // take 50, dedupe later
-    });
-
-    // Dedupe by tmdbId+mediaType (multiple guests can request the same film)
-    const seen = new Set<string>();
-    const communityItems = communityRequestsRaw.filter((item) => {
-      const key = `${item.mediaType}-${item.tmdbId}`;
-      // Skip if already in personal
-      if (personalTmdbIds.has(key)) return false;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-
-    return NextResponse.json({
-      personal: personalRequests,
-      community: communityItems.slice(0, 30),
-    });
-  } catch (err: any) {
-    console.error('[Library API] Error:', err.message);
-    return NextResponse.json({ personal: [], community: [] });
+    return NextResponse.json({ titles, total, pendingBackfill });
+  } catch (err) {
+    console.error('[GET /api/library]', (err as Error).message);
+    return NextResponse.json({ error: 'Failed to read the library snapshot' }, { status: 500 });
   }
 }

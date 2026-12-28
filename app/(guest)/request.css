@@ -89,6 +89,32 @@ textarea.rq-input { padding-block: 12px; }
 .rq-input--search { min-height: 56px; font-size: 1rem; padding-left: 48px; padding-right: 8rem; }
 .rq-input:focus { background: var(--rq-raised); }
 .rq-input:focus-visible { outline: 2px solid var(--rq-accent); outline-offset: 0; }
+/* iOS zooms into any field with text under 16px on focus; pinch-zoom is allowed, so fields must be 16px on phones */
+@media (max-width: 767px) { .rq-input { font-size: 1rem; } }
+
+/* Modals (components/ui/hub-dialog.tsx): native <dialog>, so the page behind is inert and Escape closes it */
+.rq-dialog {
+  /* Tailwind's preflight zeroes every margin; the UA's `margin: auto` is what centers a modal dialog */
+  margin: auto; padding: 0; border: 0; border-radius: var(--rq-r);
+  background: var(--rq-surface); color: var(--rq-ink);
+  width: calc(100% - 32px); max-width: 28rem; max-height: calc(100svh - 32px);
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.rq-dialog--wide { max-width: 42rem; }
+.rq-dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+.rq-dialog[open] { animation: rq-dialog-in 0.22s var(--rq-ease); }
+@keyframes rq-dialog-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+@media (max-width: 767px) {
+  /* bottom sheet on phones: full width, flush with the bottom edge */
+  .rq-dialog--sheet {
+    margin: auto 0 0; width: 100%; max-width: 100%; max-height: 90svh;
+    border-radius: var(--rq-r) var(--rq-r) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .rq-dialog--sheet[open] { animation-name: rq-sheet-in; animation-duration: 0.28s; }
+}
+@keyframes rq-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rq-dialog[open] { animation: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .rq-root *, .rq-root *::before, .rq-root *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }

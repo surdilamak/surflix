@@ -1,6 +1,9 @@
 /**
  * Hero Banner — featured/trending #1 with backdrop image
  * Apple TV+ / Plex style
+ *
+ * The primary action uses the same title state as the detail modal (useTitleState): Watch for a title
+ * already on Surflix, a disabled "Downloading" / "Already requested" while it is on its way, Request otherwise.
  */
 'use client';
 
@@ -9,6 +12,8 @@ import { tmdbImage, getYear } from '@/lib/utils';
 import { Icons } from './icons';
 import { JellyseerrMediaItem } from '@/lib/jellyseerr';
 import { useLang } from '@/components/connections/lang-provider';
+import { WatchLink } from '@/components/connections/watch-link';
+import { useTitleState } from '@/lib/hooks/use-title-state';
 
 interface HeroProps {
   item: JellyseerrMediaItem;
@@ -25,6 +30,7 @@ export function Hero({ item, rank = 1, onRequest, onDetail }: HeroProps) {
   const backdrop = tmdbImage(item.backdropPath, 'original');
   const rating = item.voteAverage ? item.voteAverage.toFixed(1) : null;
   const mediaTypeLabel = item.mediaType === 'movie' ? t('hub.type.movie') : t('hub.poster.series');
+  const { state, watchHref } = useTitleState(item);
 
   return (
     <div className="relative h-[240px] w-full overflow-hidden rounded-rq md:h-[280px]">
@@ -67,13 +73,41 @@ export function Hero({ item, rank = 1, onRequest, onDetail }: HeroProps) {
             )}
           </p>
           <div className="flex gap-2">
-            <button onClick={onRequest} className="rq-btn rq-btn-primary">
-              <span className="flex items-center gap-1.5">
-                <Icons.Plus className="h-4 w-4" />
-                {t('hub.poster.request')}
-              </span>
-            </button>
-            <button onClick={onDetail} className="rq-btn rq-btn-secondary">
+            {state === 'available' ? (
+              <WatchLink href={watchHref} className="rq-btn rq-btn-primary" signInText={t('viewer.watchSignin')}>
+                <span className="flex items-center gap-1.5">
+                  <Icons.Play className="h-4 w-4" aria-hidden="true" />
+                  {t('hub.detail.watch')}
+                </span>
+              </WatchLink>
+            ) : state === 'processing' ? (
+              <button type="button" disabled className="rq-btn rq-btn-secondary">
+                <span className="flex items-center gap-1.5">
+                  <Icons.Download className="h-4 w-4" aria-hidden="true" />
+                  {t('hub.detail.downloading')}
+                </span>
+              </button>
+            ) : state === 'requested' ? (
+              <button type="button" disabled className="rq-btn rq-btn-secondary">
+                <span className="flex items-center gap-1.5">
+                  <Icons.Clock className="h-4 w-4" aria-hidden="true" />
+                  {t('hub.detail.requested')}
+                </span>
+              </button>
+            ) : state === 'checking' ? (
+              <button type="button" disabled aria-busy="true" className="rq-btn rq-btn-secondary" style={{ minWidth: 120 }}>
+                <Icons.Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span className="sr-only">{t('hub.detail.loading')}</span>
+              </button>
+            ) : (
+              <button type="button" onClick={onRequest} className="rq-btn rq-btn-primary">
+                <span className="flex items-center gap-1.5">
+                  <Icons.Plus className="h-4 w-4" aria-hidden="true" />
+                  {t('hub.poster.request')}
+                </span>
+              </button>
+            )}
+            <button type="button" onClick={onDetail} className="rq-btn rq-btn-secondary">
               <span className="flex items-center gap-1.5">
                 <Icons.Info className="h-4 w-4" />
                 {t('hub.trending.details')}

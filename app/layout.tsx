@@ -52,7 +52,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
+  // no maximumScale: pinch-zoom must stay available (WCAG 1.4.4). iOS input auto-zoom is avoided by
+  // giving form fields 16px text on phones instead (request.css, referensi.css, admin.css).
   viewportFit: 'cover', // so env(safe-area-inset-*) works (iPhone notch, PWA mode)
   themeColor: '#0d0d0f',
   colorScheme: 'dark',

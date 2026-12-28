@@ -12,6 +12,9 @@
  * - Note is REQUIRED (not optional)
  * - Bypasses the duplicate request check
  * - Film must EXIST in the library/processing (if not there yet, redirect to /api/request)
+ *
+ * Errors carry a `code` (rateLimited, needsLogin, invalid, notInLibrary) that the client translates
+ * (`hub.remark.err.<code>`); `error` is an English fallback, never shown to visitors.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -42,10 +45,7 @@ export async function POST(req: NextRequest) {
   const limit = await checkRateLimit({ ipAddress: ip, endpoint: 'remark' });
   if (!limit.allowed) {
     return NextResponse.json(
-      {
-        error: 'Lo udah kirim banyak catatan. Coba lagi nanti ya.',
-        resetAt: limit.resetAt,
-      },
+      { error: 'Too many notes from this IP, try again later.', code: 'rateLimited', resetAt: limit.resetAt },
       { status: 429 }
     );
   }
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
   const viewer = await getViewer();
   if (!viewer) {
     return NextResponse.json(
-      { error: 'Masuk dulu dengan akun Surflix untuk mengirim ini.', needsLogin: true },
+      { error: 'Sign in with a Surflix account to send a note.', code: 'needsLogin', needsLogin: true },
       { status: 401 }
     );
   }
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
   try {
     body = remarkSchema.parse(await req.json());
   } catch (err) {
-    return NextResponse.json({ error: 'Input gak valid (note min 5 karakter)' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid body (note needs 5-200 characters).', code: 'invalid' }, { status: 400 });
   }
 
   // 1. Verify film ACTUALLY available/processing in Jellyseerr — if it isn't there yet,
@@ -81,10 +81,7 @@ export async function POST(req: NextRequest) {
       mediaStatusLabel = 'PARTIALLY_AVAILABLE';
     } else {
       return NextResponse.json(
-        {
-          error: 'Film ini belum ada di library. Submit request biasa dulu ya.',
-          shouldRequest: true,
-        },
+        { error: 'Title is not in the library yet, send a request instead.', code: 'notInLibrary', shouldRequest: true },
         { status: 400 }
       );
     }
@@ -136,6 +133,6 @@ export async function POST(req: NextRequest) {
     success: true,
     remarkId: remark.id,
     guestId: guest.id,
-    message: 'Catatan lo udah masuk. Admin akan review & follow-up kalau perlu.',
+    message: 'Note received, an admin will follow up if needed.',
   });
 }

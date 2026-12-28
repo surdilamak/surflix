@@ -1,18 +1,18 @@
 /**
  * Library Page (/library)
  *
- * Modes:
- * 1. Personal: if the guest has requests with status=AVAILABLE,
- *    show those films (auto-detected via the localStorage email)
- * 2. Community: show films that OTHER guests requested and that are already available
- * 3. Empty: there is no guest email at all yet — ask for input
+ * The real Surflix library: every title in the LibraryTitle snapshot (synced from Jellyfin), newest
+ * first. Same data as Reference "Just added" (GET /api/library -> recentTitles).
+ *
+ * States: loading (skeleton) · ready (grid + load more) · indexing (titles exist but have no date yet,
+ * a background sync is filling them in) · empty (the snapshot really has no titles) · error (retry).
+ * The empty state is only used when the API says total = 0, so it never claims an empty library by mistake.
  */
 'use client';
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useCallback, useEffect, useState } from 'react';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
-import { PosterCard } from '@/components/ui/poster-card';
+import { posterUrl } from '@/lib/jellyfin';
 import { DetailModal } from '@/components/ui/detail-modal';
 import { RemarkFormModal } from '@/components/ui/remark-form-modal';
 import { Toast } from '@/components/ui/toast';
@@ -22,33 +22,59 @@ import { Icons } from '@/components/ui/icons';
 import { useLang } from '@/components/connections/lang-provider';
 import { JellyseerrMediaItem } from '@/lib/jellyseerr';
 
-interface LibraryItem {
-  id: number;
+interface LibraryRow {
   tmdbId: number;
   mediaType: 'movie' | 'tv';
   title: string;
-  posterPath?: string | null;
-  backdropPath?: string | null;
-  overview?: string | null;
-  releaseDate?: string | null;
-  rating?: number | null;
-  availableAt?: string | null;
+  year: number | null;
+  jellyfinId: string;
+  addedAt: string;
 }
 
-type Mode = 'loading' | 'personal' | 'community' | 'empty';
+type Mode = 'loading' | 'ready' | 'indexing' | 'empty' | 'error';
+
+const PAGE = 60;
 
 export default function LibraryPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const config = useAppConfig();
   const [mode, setMode] = useState<Mode>('loading');
-  const [personalItems, setPersonalItems] = useState<LibraryItem[]>([]);
-  const [communityItems, setCommunityItems] = useState<LibraryItem[]>([]);
-  const [guestEmail, setGuestEmail] = useState<string | null>(null);
+  const [rows, setRows] = useState<LibraryRow[]>([]);
+  const [total, setTotal] = useState(0);
+  const [limit, setLimit] = useState(PAGE);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const [selectedItem, setSelectedItem] = useState<JellyseerrMediaItem | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [remarkOpen, setRemarkOpen] = useState(false);
   const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error' } | null>(null);
+
+  const load = useCallback(async (n: number, more: boolean) => {
+    if (more) setLoadingMore(true);
+    else setMode('loading');
+    try {
+      const res = await fetch(`/api/library?limit=${n}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(String(res.status));
+      const data: { titles: LibraryRow[]; total: number; pendingBackfill: boolean } = await res.json();
+      setRows(data.titles ?? []);
+      setTotal(data.total ?? 0);
+      setLimit(n);
+      if ((data.titles ?? []).length > 0) setMode('ready');
+      else if ((data.total ?? 0) > 0) setMode('indexing');
+      else setMode('empty');
+    } catch {
+      // a failed "load more" keeps what is already on screen
+      if (!more) setMode('error');
+      else setToast({ message: t('hub.library.errorTitle'), variant: 'error' });
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [t]);
+
+  useEffect(() => {
+    load(PAGE, false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function handleRemarkClick(item: JellyseerrMediaItem) {
     setSelectedItem(item);
@@ -62,181 +88,97 @@ export default function LibraryPage() {
     setTimeout(() => setToast(null), 4500);
   }
 
-  useEffect(() => {
-    loadLibrary();
-  }, []);
-
-  async function loadLibrary() {
-    setMode('loading');
-
-    // Get email from localStorage
-    let email: string | null = null;
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('surflix_guest_info');
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed.email) email = parsed.email;
-        } catch {}
-      }
-    }
-    setGuestEmail(email);
-
-    try {
-      const res = await fetch(`/api/library${email ? `?email=${encodeURIComponent(email)}` : ''}`);
-      if (!res.ok) throw new Error('Failed');
-      const data = await res.json();
-
-      const personal: LibraryItem[] = data.personal || [];
-      const community: LibraryItem[] = data.community || [];
-
-      setPersonalItems(personal);
-      setCommunityItems(community);
-
-      // Decide mode
-      if (personal.length > 0) {
-        setMode('personal');
-      } else if (community.length > 0) {
-        setMode('community');
-      } else {
-        setMode('empty');
-      }
-    } catch {
-      setMode('empty');
-    }
-  }
-
-  // Convert LibraryItem to JellyseerrMediaItem for modal compatibility
-  function toMediaItem(item: LibraryItem): JellyseerrMediaItem {
+  // The detail modal fetches overview, backdrop and credits itself; the snapshot only knows the title.
+  function toMediaItem(row: LibraryRow): JellyseerrMediaItem {
+    const date = row.year ? `${row.year}-01-01` : undefined;
     return {
-      id: item.tmdbId,
-      mediaType: item.mediaType,
-      title: item.mediaType === 'movie' ? item.title : undefined,
-      name: item.mediaType === 'tv' ? item.title : undefined,
-      overview: item.overview || undefined,
-      posterPath: item.posterPath || undefined,
-      backdropPath: item.backdropPath || undefined,
-      releaseDate: item.mediaType === 'movie' ? item.releaseDate || undefined : undefined,
-      firstAirDate: item.mediaType === 'tv' ? item.releaseDate || undefined : undefined,
-      voteAverage: item.rating || undefined,
-      mediaInfo: { id: 0, tmdbId: item.tmdbId, status: 5 }, // 5 = Available
-    };
+      id: row.tmdbId,
+      mediaType: row.mediaType,
+      title: row.mediaType === 'movie' ? row.title : undefined,
+      name: row.mediaType === 'tv' ? row.title : undefined,
+      releaseDate: row.mediaType === 'movie' ? date : undefined,
+      firstAirDate: row.mediaType === 'tv' ? date : undefined,
+      mediaInfo: { id: 0, tmdbId: row.tmdbId, status: 5 }, // 5 = Available
+    } as JellyseerrMediaItem;
   }
 
-  function openDetail(item: LibraryItem) {
-    setSelectedItem(toMediaItem(item));
+  function openDetail(row: LibraryRow) {
+    setSelectedItem(toMediaItem(row));
     setDetailOpen(true);
   }
 
-  // === RENDER ===
+  const numberFmt = new Intl.NumberFormat(lang === 'id' ? 'id-ID' : 'en-US');
 
   return (
     <div className="rq-wrap py-6 md:py-8">
-      {/* Header */}
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="rq-h1">{t('hub.library.title')}</h1>
-          <p className="rq-small mt-1 text-rq-muted">
-            {mode === 'personal' && t('hub.library.subPersonal', { n: personalItems.length })}
-            {mode === 'community' && t('hub.library.subCommunity')}
-            {mode === 'empty' && t('hub.library.subEmpty')}
+          <p className="rq-small mt-1 text-rq-muted" aria-live="polite">
             {mode === 'loading' && t('hub.library.loading')}
+            {(mode === 'ready' || mode === 'indexing') && t('hub.library.sub', { n: numberFmt.format(total) })}
           </p>
         </div>
         {config?.jellyfinUrl && (
-          <a
-            href={config.jellyfinUrl}
-            target="_blank"
-            rel="noopener"
-            className="rq-btn rq-btn-secondary"
-          >
+          <a href={config.jellyfinUrl} target="_blank" rel="noopener" className="rq-btn rq-btn-secondary">
             <span className="inline-flex items-center gap-1.5">
-              <Icons.ArrowUpRight className="h-4 w-4" />
+              <Icons.ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               {t('hub.library.open')}
             </span>
           </a>
         )}
       </div>
 
-      {/* Loading */}
-      {mode === 'loading' && <PosterGridSkeleton count={10} />}
+      {mode === 'loading' && <PosterGridSkeleton count={12} />}
 
-      {/* Personal Library */}
-      {mode === 'personal' && (
+      {mode === 'ready' && (
         <>
-          <div className="mb-4 rounded-rq bg-rq-surface p-3">
-            <p className="rq-small text-white">
-              <Icons.CheckCircle2 className="mr-1.5 inline h-3.5 w-3.5 text-rq-accent" />
-              {t('hub.library.noteMine')}
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-6">
-            {personalItems.map((item) => (
-              <PosterCard
-                key={item.id}
-                item={toMediaItem(item)}
-                onClick={() => openDetail(item)}
-              />
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6" role="list">
+            {rows.map((row) => (
+              <li key={`${row.mediaType}-${row.tmdbId}`}>
+                <LibraryTile row={row} jellyfinUrl={config?.jellyfinUrl} onOpen={() => openDetail(row)} />
+              </li>
             ))}
-          </div>
-
-          {/* Community section below personal */}
-          {communityItems.length > 0 && (
-            <section className="mt-10">
-              <h2 className="rq-h2 mb-1">{t('hub.library.also')}</h2>
-              <p className="rq-small mb-3 text-rq-muted">
-                {t('hub.library.alsoSub')}
-              </p>
-              <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-6">
-                {communityItems.slice(0, 10).map((item) => (
-                  <PosterCard
-                    key={item.id}
-                    item={toMediaItem(item)}
-                    onClick={() => openDetail(item)}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-        </>
-      )}
-
-      {/* Community Library Only */}
-      {mode === 'community' && (
-        <>
-          {!guestEmail && (
-            <div className="mb-4 rounded-rq bg-rq-surface p-3">
-              <p className="rq-small text-white">
-                <Icons.Info className="mr-1.5 inline h-3.5 w-3.5 text-rq-accent" />
-                {t('hub.library.noMine')}{' '}
-                <Link href="/" className="font-medium text-rq-accent hover:underline">
-                  {t('hub.library.first')}
-                </Link>
-              </p>
+          </ul>
+          {rows.length < total && rows.length >= limit && (
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                onClick={() => load(limit + PAGE, true)}
+                disabled={loadingMore}
+                className="rq-btn rq-btn-secondary rq-btn-wide"
+              >
+                {loadingMore ? t('hub.browse.loading') : t('hub.browse.more')}
+              </button>
             </div>
           )}
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-6">
-            {communityItems.map((item) => (
-              <PosterCard
-                key={item.id}
-                item={toMediaItem(item)}
-                onClick={() => openDetail(item)}
-              />
-            ))}
-          </div>
         </>
       )}
 
-      {/* Empty State */}
+      {mode === 'indexing' && (
+        <EmptyState
+          icon="Clock"
+          title={t('hub.library.indexingTitle', { n: numberFmt.format(total) })}
+          description={t('hub.library.indexingBody')}
+          action={{ label: t('hub.trending.retry'), onClick: () => load(PAGE, false) }}
+        />
+      )}
+
       {mode === 'empty' && (
         <EmptyState
           icon="Library"
           title={t('hub.library.emptyTitle')}
           description={t('hub.library.emptyBody')}
-          action={{
-            label: t('hub.library.emptyAction'),
-            onClick: () => (window.location.href = '/'),
-          }}
+          action={{ label: t('hub.library.emptyAction'), onClick: () => (window.location.href = '/') }}
+        />
+      )}
+
+      {mode === 'error' && (
+        <EmptyState
+          icon="AlertCircle"
+          title={t('hub.library.errorTitle')}
+          description={t('hub.library.errorBody')}
+          action={{ label: t('hub.trending.retry'), onClick: () => load(PAGE, false) }}
         />
       )}
 
@@ -255,12 +197,43 @@ export default function LibraryPage() {
         onSuccess={handleRemarkSuccess}
       />
 
-      <Toast
-        message={toast?.message || ''}
-        variant={toast?.variant}
-        open={!!toast}
-        onClose={() => setToast(null)}
-      />
+      <Toast message={toast?.message || ''} variant={toast?.variant} open={!!toast} onClose={() => setToast(null)} />
     </div>
+  );
+}
+
+/** One library title: Jellyfin poster (public image endpoint, same as Reference "Just added") + caption. */
+function LibraryTile({ row, jellyfinUrl, onOpen }: { row: LibraryRow; jellyfinUrl?: string; onOpen: () => void }) {
+  const { t } = useLang();
+  return (
+    <button type="button" onClick={onOpen} className="group block w-full text-left">
+      <div className="relative aspect-2/3 overflow-hidden rounded-rq bg-rq-surface transition-transform group-hover:scale-[1.02] group-active:scale-[0.98]">
+        {jellyfinUrl ? (
+          // Jellyfin images come from a runtime URL (not known at build time), so next/image is not used here;
+          // width/height + aspect-ratio box keep the layout stable while it loads.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={posterUrl(row.jellyfinId, jellyfinUrl, 342)}
+            alt=""
+            width={228}
+            height={342}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center">
+            <Icons.Film className="h-8 w-8 text-white/15" aria-hidden="true" />
+          </div>
+        )}
+      </div>
+      <div className="mt-2">
+        <p className="rq-small line-clamp-1 font-medium text-white">{row.title}</p>
+        <p className="mt-0.5 text-xs text-rq-muted">
+          {row.year ?? ''}
+          {row.mediaType === 'tv' && `${row.year ? ' · ' : ''}${t('hub.poster.series')}`}
+        </p>
+      </div>
+    </button>
   );
 }

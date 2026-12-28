@@ -118,7 +118,7 @@ export function ContactSheet({
                     href={link}
                     target={toMap || gated ? undefined : '_blank'}
                     rel={toMap || gated ? undefined : 'noopener'}
-                    onClick={gated ? (e) => { e.preventDefault(); viewer.openLogin(); } : undefined}
+                    onClick={gated ? (e) => { e.preventDefault(); viewer.openLogin('watch'); } : undefined}
                     data-on={active?.run === key && active.ref === rk ? '' : undefined}
                     onMouseEnter={() => setActive({ run: key, ref: rk })}
                     onMouseLeave={() => setActive(null)}

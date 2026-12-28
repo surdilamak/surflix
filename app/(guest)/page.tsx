@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { JellyseerrMediaItem } from '@/lib/jellyseerr';
 import { PosterCard } from '@/components/ui/poster-card';
 import { DetailModal } from '@/components/ui/detail-modal';
+import { SectionError } from '@/components/ui/section-error';
 import { RequestFormModal } from '@/components/ui/request-form-modal';
 import { RemarkFormModal } from '@/components/ui/remark-form-modal';
 import { Toast } from '@/components/ui/toast';
@@ -38,6 +39,8 @@ export default function HomePage() {
   const [stats, setStats] = useState<LibraryStats | null>(null);
   const [loadingTrending, setLoadingTrending] = useState(true);
   const [loadingUpcoming, setLoadingUpcoming] = useState(true);
+  const [trendingError, setTrendingError] = useState(false);
+  const [upcomingError, setUpcomingError] = useState(false);
 
   const [selectedItem, setSelectedItem] = useState<JellyseerrMediaItem | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -63,14 +66,15 @@ export default function HomePage() {
 
   async function loadTrending() {
     setLoadingTrending(true);
+    setTrendingError(false);
     try {
       const res = await fetch('/api/trending?page=1');
-      if (res.ok) {
-        const data = await res.json();
-        setTrending(data.results.slice(0, 6));
-      }
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      setTrending((data.results || []).slice(0, 6));
     } catch {
       setTrending([]);
+      setTrendingError(true);
     } finally {
       setLoadingTrending(false);
     }
@@ -88,14 +92,15 @@ export default function HomePage() {
 
   async function loadUpcoming() {
     setLoadingUpcoming(true);
+    setUpcomingError(false);
     try {
       const res = await fetch('/api/upcoming');
-      if (res.ok) {
-        const data = await res.json();
-        setUpcoming((data.results || []).slice(0, 6));
-      }
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      setUpcoming((data.results || []).slice(0, 6));
     } catch {
       setUpcoming([]);
+      setUpcomingError(true);
     } finally {
       setLoadingUpcoming(false);
     }
@@ -233,6 +238,8 @@ export default function HomePage() {
           </div>
           {loadingTrending ? (
             <PosterGridSkeleton count={6} />
+          ) : trendingError ? (
+            <SectionError onRetry={loadTrending} />
           ) : (
             <div className={gridCls}>
               {trending.map((item) => (
@@ -243,7 +250,7 @@ export default function HomePage() {
         </section>
 
         {/* Upcoming Section */}
-        {(loadingUpcoming || upcoming.length > 0) && (
+        {(loadingUpcoming || upcomingError || upcoming.length > 0) && (
           <section>
             <div className="mb-3 flex items-baseline justify-between">
               <h2 className="rq-h2">{t('hub.sec.coming')}</h2>
@@ -251,6 +258,8 @@ export default function HomePage() {
             </div>
             {loadingUpcoming ? (
               <PosterGridSkeleton count={6} />
+            ) : upcomingError ? (
+              <SectionError onRetry={loadUpcoming} />
             ) : (
               <div className={gridCls}>
                 {upcoming.map((item) => (

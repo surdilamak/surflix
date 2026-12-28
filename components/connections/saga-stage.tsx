@@ -50,7 +50,8 @@ export function SagaStage({
   const { portalPath, hubHref } = usePortal();
   const viewer = useViewer();
 
-  const [mode, setMode] = useState<Mode>('story');
+  // opens in the order the saga's tip recommends (sagas.txt `@order`), so the toggle and "Start here" agree with it
+  const [mode, setMode] = useState<Mode>(saga.defaultOrder);
   const [picked, setPicked] = useState<string | null>(null);
   // spacing between titles widens when the saga is short, so the path fills the stage (measured after mount)
   const [col, setCol] = useState(COL);
@@ -333,9 +334,12 @@ export function SagaStage({
   };
 
   // switching order: cards move on their own, the camera follows the selected title
+  // nothing picked yet: follow the new "Start here" (first main-path title of the new order) instead of the old one
   const swap = (m: Mode) => {
     setMode(m);
-    const e = selected;
+    const idx = (x: SagaEntry) => (m === 'story' ? x.story : x.rel);
+    const inNew = [...saga.entries].sort((a, b) => idx(a) - idx(b));
+    const e = picked || wanted ? selected : inNew.find((x) => x.lane === saga.lanes[0]?.id) ?? inNew[0];
     if (e) requestAnimationFrame(() => setTimeout(() => centerOn(e), 60));
   };
 
@@ -378,7 +382,7 @@ export function SagaStage({
           )}
           <p className="ref-saga-count">{t('tl.count', { n: saga.total })}</p>
           {viewer.status === 'out' && (
-            <button type="button" className="ref-saga-signin" onClick={viewer.openLogin}>
+            <button type="button" className="ref-saga-signin" onClick={() => viewer.openLogin()}>
               {t('viewer.signin')}
             </button>
           )}

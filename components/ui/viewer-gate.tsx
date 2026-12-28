@@ -6,7 +6,7 @@
 'use client';
 
 import { useLang } from '@/components/connections/lang-provider';
-import { useViewer } from '@/components/connections/viewer-provider';
+import { ADMIN_EMAIL, useViewer } from '@/components/connections/viewer-provider';
 
 export function SignInGate() {
   const { t } = useLang();
@@ -16,9 +16,16 @@ export function SignInGate() {
     <div className="space-y-3">
       <p className="rq-small text-white">{t('hub.form.gateTitle')}</p>
       <p className="text-xs text-rq-muted">{t('hub.form.gateBody')}</p>
-      <button type="button" onClick={viewer.openLogin} className="rq-btn rq-btn-primary w-full">
+      <button type="button" onClick={() => viewer.openLogin('request')} className="rq-btn rq-btn-primary w-full">
         {t('hub.form.gateBtn')}
       </button>
+      {/* Family members without an account need a next step, not a dead end */}
+      <p className="rq-small text-center text-rq-muted">
+        {t('hub.noAccount')}{' '}
+        <a href={`mailto:${ADMIN_EMAIL}`} className="inline-block py-2 text-white underline underline-offset-2">
+          {ADMIN_EMAIL}
+        </a>
+      </p>
     </div>
   );
 }

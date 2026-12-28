@@ -14,15 +14,27 @@ interface ViewerCtx {
   name: string | null;
   /** how they signed in: 'form' = Surflix sign-in form, 'jellyfin' = the Jellyfin plugin cookie (ends only by signing out of Jellyfin) */
   via: 'form' | 'jellyfin' | null;
+  /** Request Hub guest id linked to the signed-in account (null signed out or not linked yet) */
+  guestId: string | null;
   /** true if the viewer is signed in AND has finished this title */
   isWatched: (mediaType: string | null | undefined, tmdbId: number | null | undefined) => boolean;
   /** true if the viewer is signed in AND saved this title to Watch later */
   isSaved: (mediaType: string | null | undefined, tmdbId: number | null | undefined) => boolean;
   /** Save or unsave. Signed out, this opens the sign-in dialog instead. Resolves false if the request failed. */
   toggleLater: (mediaType: string, tmdbId: number) => Promise<boolean>;
-  openLogin: () => void;
+  /**
+   * Open the sign-in dialog. The context picks the lead sentence so it fits why the visitor is asked:
+   * 'request' (Request Hub form), 'watch' (a Watch button), 'track' (My requests). No context = the
+   * default lead about watched marks on maps.
+   */
+  openLogin: (context?: LoginContext) => void;
   logout: () => Promise<void>;
 }
+
+export type LoginContext = 'request' | 'watch' | 'track';
+
+/** Contact for visitors who have no Surflix account yet (shown in the sign-in dialog and the request gate). */
+export const ADMIN_EMAIL = 'admin@surflix.my.id';
 
 const Ctx = createContext<ViewerCtx | null>(null);
 
@@ -31,9 +43,11 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<ViewerCtx['status']>('loading');
   const [name, setName] = useState<string | null>(null);
   const [via, setVia] = useState<'form' | 'jellyfin' | null>(null);
+  const [guestId, setGuestId] = useState<string | null>(null);
   const [played, setPlayed] = useState<Set<string>>(new Set());
   const [later, setLater] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState(false);
+  const [context, setContext] = useState<LoginContext | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -49,12 +63,14 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
       setStatus('in');
       setName(d.name ?? null);
       setVia(d.via ?? 'form');
+      setGuestId(d.guestId ?? null);
       setPlayed(new Set(d.played ?? []));
       setLater(new Set(d.later ?? []));
     } else {
       setStatus('out');
       setName(null);
       setVia(null);
+      setGuestId(null);
       setPlayed(new Set());
       setLater(new Set());
     }
@@ -110,8 +126,10 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const openLogin = useCallback(() => {
+  const openLogin = useCallback((ctx?: LoginContext) => {
     setError(null);
+    // ignore non-string arguments so `onClick={viewer.openLogin}` (which passes the event) still works
+    setContext(typeof ctx === 'string' ? ctx : null);
     setOpen(true);
   }, []);
 
@@ -158,13 +176,14 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
       status,
       name,
       via,
+      guestId,
       isWatched: (mt, id) => status === 'in' && !!mt && !!id && played.has(`${mt}:${id}`),
       isSaved: (mt, id) => status === 'in' && !!mt && !!id && later.has(`${mt}:${id}`),
       toggleLater,
       openLogin,
       logout,
     }),
-    [status, name, via, played, later, toggleLater, openLogin, logout]
+    [status, name, via, guestId, played, later, toggleLater, openLogin, logout]
   );
 
   return (
@@ -173,7 +192,7 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
       <dialog ref={dialogRef} className="ref-viewer-dialog" onClose={() => setOpen(false)} aria-labelledby="ref-viewer-title">
         <form onSubmit={submit}>
           <h2 id="ref-viewer-title">{t('viewer.title')}</h2>
-          <p>{t('viewer.lead')}</p>
+          <p>{t(context ? `viewer.lead.${context}` : 'viewer.lead')}</p>
           <label>
             {t('viewer.user')}
             <input name="username" autoComplete="username" required maxLength={100} />
@@ -184,6 +203,9 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
           </label>
           {error && <p role="alert" className="ref-viewer-error">{error}</p>}
           <small>{t('viewer.privacy')}</small>
+          <small className="ref-viewer-noaccount">
+            {t('hub.noAccount')} <a href={`mailto:${ADMIN_EMAIL}`}>{ADMIN_EMAIL}</a>
+          </small>
           <div className="ref-viewer-actions">
             <button type="button" onClick={() => setOpen(false)}>{t('viewer.cancel')}</button>
             <button type="submit" disabled={busy}>{busy ? t('viewer.busy') : t('viewer.submit')}</button>

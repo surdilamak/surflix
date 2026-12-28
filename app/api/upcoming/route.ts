@@ -26,6 +26,7 @@ export async function GET() {
     return NextResponse.json(response);
   } catch (err: any) {
     console.error('[Upcoming API] Error:', err.message);
-    return NextResponse.json({ results: [] });
+    // 502 so Home can show "could not load" instead of hiding the section
+    return NextResponse.json({ results: [], error: 'Upcoming failed' }, { status: 502 });
   }
 }

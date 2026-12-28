@@ -1,23 +1,18 @@
 /**
- * Detail Modal v5 — bulletproof responsive
- *
- * Pattern: single container with responsive alignment.
- * - Mobile (< md): justify-center + items-end → bottom sheet
- * - Desktop (>= md): justify-center + items-center → centered modal
- *
- * No separate components, no display switches between mobile/desktop renders
- * (which would break the transition state).
+ * Detail Modal v6: native <dialog> (HubDialog) so it is a real modal for keyboard and screen readers
+ * (focus trap, Escape, focus return, labelled by the title).
+ * - Phones (< 768px): bottom sheet. Larger: centered. Both are pure CSS (request.css .rq-dialog--sheet).
+ * - The primary action follows useTitleState: Watch / Downloading / Already requested / Request.
  */
 'use client';
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
-import { tmdbImage, getYear, jellyseerrStatusLabel } from '@/lib/utils';
-import { useAppConfig } from '@/lib/hooks/use-app-config';
-import { watchUrl } from '@/lib/jellyfin';
+import { tmdbImage, getYear } from '@/lib/utils';
+import { useTitleState } from '@/lib/hooks/use-title-state';
 import { WatchLink } from '@/components/connections/watch-link';
 import { Icons } from './icons';
+import { HubDialog } from './hub-dialog';
 import { ReferenceSection } from '@/components/connections/reference-section';
 import { JellyseerrMediaItem } from '@/lib/jellyseerr';
 import { useLang } from '@/components/connections/lang-provider';
@@ -43,34 +38,15 @@ interface DetailData {
   numberOfSeasons?: number;
   numberOfEpisodes?: number;
   tagline?: string;
+  overview?: string;
+  backdropPath?: string;
+  releaseDate?: string;
+  voteAverage?: number;
 }
 
 export function DetailModal({ item, open, onClose, onRequest, onRequestImprovement }: DetailModalProps) {
   const [detail, setDetail] = useState<DetailData | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  // Detect mobile via media query (runs only on client)
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(max-width: 767px)');
-    setIsMobile(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-
-  // Lock body scroll when open
-  useEffect(() => {
-    if (open) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [open]);
 
   // Fetch metadata when modal opens
   useEffect(() => {
@@ -90,73 +66,32 @@ export function DetailModal({ item, open, onClose, onRequest, onRequestImproveme
 
   if (!item) return null;
 
+  // Callers that only know the title (e.g. /library from the snapshot) get backdrop, overview, date
+  // and rating from /api/detail once it arrives.
   const title = item.title || item.name || 'Untitled';
-  const date = item.releaseDate || item.firstAirDate;
+  const date = detail?.releaseDate || item.releaseDate || item.firstAirDate;
   const year = getYear(date);
-  const backdrop = tmdbImage(item.backdropPath, 'w780');
-  const rating = item.voteAverage ? item.voteAverage.toFixed(1) : null;
-  const status = jellyseerrStatusLabel(item.mediaInfo?.status);
-  const isAvailable = status.variant === 'available';
-  const isProcessing = status.variant === 'processing';
+  const backdrop = tmdbImage(item.backdropPath || detail?.backdropPath, 'w780');
+  const vote = item.voteAverage || detail?.voteAverage;
+  const rating = vote ? vote.toFixed(1) : null;
 
   return (
-    <AnimatePresence>
-      {open && (
-        <div
-          className={`fixed inset-0 z-100 flex justify-center ${
-            isMobile ? 'items-end' : 'items-center md:p-4'
-          }`}
-        >
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={onClose}
-            className="absolute inset-0 bg-black/70 "
-          />
-
-          {/* Modal Content */}
-          <motion.div
-            initial={isMobile ? { y: '100%' } : { scale: 0.95, opacity: 0 }}
-            animate={isMobile ? { y: 0 } : { scale: 1, opacity: 1 }}
-            exit={isMobile ? { y: '100%' } : { scale: 0.95, opacity: 0 }}
-            transition={{ type: 'spring', damping: isMobile ? 30 : 25, stiffness: 300 }}
-            className={`relative z-10 w-full overflow-hidden bg-rq-surface ${
-              isMobile
-                ? 'max-h-[90vh] rounded-t-rq'
-                : 'max-w-2xl rounded-rq'
-            }`}
-            style={{ maxHeight: isMobile ? '90vh' : 'calc(100vh - 2rem)' }}
-          >
-            {/* Drag handle (mobile only) — absolute overlay so the image can fill to the top */}
-            {isMobile && (
-              <div className="pointer-events-none absolute inset-x-0 top-2 z-20 flex justify-center">
-                <div className="h-1 w-9 rounded-rq bg-white/60" />
-              </div>
-            )}
-
-            <div className="overflow-y-auto" style={{ maxHeight: 'inherit' }}>
-              <ModalContent
-                item={item}
-                title={title}
-                year={year}
-                backdrop={backdrop}
-                rating={rating}
-                isAvailable={isAvailable}
-                isProcessing={isProcessing}
-                onClose={onClose}
-                onRequest={onRequest}
-                onRequestImprovement={onRequestImprovement}
-                detail={detail}
-                loadingDetail={loadingDetail}
-              />
-            </div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+    <HubDialog open={open} onClose={onClose} labelledBy="rq-detail-title" size="wide" sheet>
+      <ModalContent
+        item={item}
+        title={title}
+        year={year}
+        backdrop={backdrop}
+        rating={rating}
+        overview={item.overview || detail?.overview}
+        open={open}
+        onClose={onClose}
+        onRequest={onRequest}
+        onRequestImprovement={onRequestImprovement}
+        detail={detail}
+        loadingDetail={loadingDetail}
+      />
+    </HubDialog>
   );
 }
 
@@ -166,59 +101,41 @@ function ModalContent({
   year,
   backdrop,
   rating,
-  isAvailable,
-  isProcessing,
+  overview,
+  open,
   onClose,
   onRequest,
   onRequestImprovement,
   detail,
   loadingDetail,
 }: any) {
-  const config = useAppConfig();
   const { t } = useLang();
-  const jellyfinUrl = config?.jellyfinUrl || '#';
-
-  // Deep-link to that film in Jellyfin (not just home). jellyfinId comes from the library snapshot;
-  // a film not yet in the snapshot falls back to the Jellyfin home link.
-  const [jellyfinId, setJellyfinId] = useState<string | null>(null);
-  useEffect(() => {
-    setJellyfinId(null);
-    if (!isAvailable) return;
-    let cancelled = false;
-    fetch(`/api/library/title?type=${item.mediaType}&id=${item.id}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!cancelled && d?.jellyfinId) setJellyfinId(d.jellyfinId);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [item.id, item.mediaType, isAvailable]);
-  const watchHref =
-    jellyfinId && config?.jellyfinUrl ? watchUrl(jellyfinId, config.jellyfinUrl, config.jellyfinServerId) : jellyfinUrl;
+  const { state, watchHref } = useTitleState(item, open);
+  const isAvailable = state === 'available';
+  const isProcessing = state === 'processing';
 
   return (
     <>
       <div className="relative h-[180px] md:h-[220px]">
         {backdrop ? (
-          <Image src={backdrop} alt={title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 600px" />
+          <Image src={backdrop} alt="" fill className="object-cover" sizes="(max-width: 768px) 100vw, 672px" />
         ) : (
           <div className="h-full w-full bg-rq-raised" />
         )}
 
         <button
+          type="button"
           onClick={onClose}
           className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-rq bg-rq-bg/80 text-white transition-colors hover:bg-rq-bg"
           aria-label={t('hub.detail.close')}
         >
-          <Icons.X className="h-4 w-4" />
+          <Icons.X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
       <div className="space-y-4 p-4 md:p-5">
         <div>
-          <h2 className="rq-h2 text-2xl!">{title}</h2>
+          <h2 id="rq-detail-title" className="rq-h2 text-2xl!">{title}</h2>
           {detail?.tagline && (
             <p className="rq-small mt-1 text-rq-muted">{detail.tagline}</p>
           )}
@@ -242,16 +159,33 @@ function ModalContent({
               </span>
             </WatchLink>
           ) : isProcessing ? (
-            <button disabled className="rq-btn rq-btn-secondary w-full">
+            <button type="button" disabled className="rq-btn rq-btn-secondary w-full">
               <span className="inline-flex items-center justify-center gap-1.5">
-                <Icons.Download className="h-4 w-4" />
+                <Icons.Download className="h-4 w-4" aria-hidden="true" />
                 {t('hub.detail.downloading')}
               </span>
             </button>
+          ) : state === 'requested' ? (
+            <>
+              <button type="button" disabled className="rq-btn rq-btn-secondary w-full" aria-describedby="rq-detail-requested">
+                <span className="inline-flex items-center justify-center gap-1.5">
+                  <Icons.Clock className="h-4 w-4" aria-hidden="true" />
+                  {t('hub.detail.requested')}
+                </span>
+              </button>
+              <p id="rq-detail-requested" className="rq-small text-center text-rq-muted">
+                {t('hub.detail.requestedHint')}
+              </p>
+            </>
+          ) : state === 'checking' ? (
+            <button type="button" disabled aria-busy="true" className="rq-btn rq-btn-secondary w-full">
+              <Icons.Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <span className="sr-only">{t('hub.detail.loading')}</span>
+            </button>
           ) : (
-            <button onClick={() => onRequest(item)} className="rq-btn rq-btn-primary w-full">
+            <button type="button" onClick={() => onRequest(item)} className="rq-btn rq-btn-primary w-full">
               <span className="inline-flex items-center justify-center gap-1.5">
-                <Icons.Plus className="h-4 w-4" />
+                <Icons.Plus className="h-4 w-4" aria-hidden="true" />
                 {t(item.mediaType === 'movie' ? 'hub.detail.requestMovie' : 'hub.detail.requestSeries')}
               </span>
             </button>
@@ -261,6 +195,7 @@ function ModalContent({
               Use case: asking for subtitles, quality complaints, missing episodes, etc. */}
           {(isAvailable || isProcessing) && onRequestImprovement && (
             <button
+              type="button"
               onClick={() => onRequestImprovement(item)}
               className="rq-btn rq-btn-secondary w-full"
             >
@@ -281,8 +216,8 @@ function ModalContent({
           />
         )}
 
-        {item.overview && (
-          <p className="text-[13px] leading-relaxed text-white md:text-sm">{item.overview}</p>
+        {overview && (
+          <p className="text-[13px] leading-relaxed text-white md:text-sm">{overview}</p>
         )}
 
         {detail?.genres && detail.genres.length > 0 && (
@@ -332,7 +267,7 @@ function ModalContent({
           </div>
         )}
 
-        {!isAvailable && !isProcessing && (
+        {state === 'none' && (
           <div className="flex items-start gap-2 rounded-rq bg-rq-raised p-3">
             <Icons.Info className="mt-px h-4 w-4 shrink-0 text-rq-accent" />
             <p className="rq-small text-white">

@@ -1,7 +1,9 @@
 /**
  * My Requests Page (/requests) — cookie-based
  *
- * Read guestId from localStorage, fetch the request list by guestId.
+ * The guestId comes from the signed-in account (useViewer, from /api/viewer) and falls back to the one
+ * saved in localStorage by an earlier request on this browser. We wait for the viewer to resolve before
+ * deciding there is no history, so a signed-in visitor on a new device never sees "No requests yet" first.
  * Polling-based silent refresh + browser Notification when status changes.
  */
 'use client';
@@ -10,6 +12,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Icons } from '@/components/ui/icons';
 import { useLang } from '@/components/connections/lang-provider';
+import { useViewer } from '@/components/connections/viewer-provider';
 import { EmptyState } from '@/components/ui/empty-state';
 import { cn } from '@/lib/utils';
 import { useRequestPolling, PolledRequest } from '@/lib/hooks/use-request-polling';
@@ -20,8 +23,9 @@ const STORAGE_KEY = 'surflix_guest_info';
 
 export default function RequestsPage() {
   const { t, lang } = useLang();
-  const [guestId, setGuestId] = useState<string | null>(null);
-  const [guestName, setGuestName] = useState<string | null>(null);
+  const viewer = useViewer();
+  const [localGuestId, setLocalGuestId] = useState<string | null>(null);
+  const [localName, setLocalName] = useState<string | null>(null);
   const [bootstrapped, setBootstrapped] = useState(false);
 
   useEffect(() => {
@@ -31,13 +35,18 @@ export default function RequestsPage() {
       try {
         const parsed = JSON.parse(saved);
         if (parsed.guestId) {
-          setGuestId(parsed.guestId);
-          setGuestName(parsed.name || null);
+          setLocalGuestId(parsed.guestId);
+          setLocalName(parsed.name || null);
         }
       } catch {}
     }
     setBootstrapped(true);
   }, []);
+
+  // the account wins over this browser's history; re-evaluated when /api/viewer resolves
+  const guestId = (viewer.status === 'in' && viewer.guestId) || localGuestId;
+  const guestName = (viewer.status === 'in' && viewer.name) || localName;
+  const ready = bootstrapped && viewer.status !== 'loading';
 
   const handleStatusChanges = useCallback(
     (changes: { request: PolledRequest; previousStatus: string }[]) => {
@@ -91,24 +100,33 @@ export default function RequestsPage() {
 
   // === RENDER ===
 
-  // No guest data — first time user
-  if (bootstrapped && !guestId) {
+  // No history for this account or browser yet
+  if (ready && !guestId) {
+    const signedOut = viewer.status !== 'in';
     return (
       <div className="rq-wrap rq-narrow flex min-h-[60vh] flex-col items-center justify-center">
         <div className="text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-rq bg-rq-surface">
-            <Icons.ListChecks className="h-6 w-6 text-rq-accent" />
+            <Icons.ListChecks className="h-6 w-6 text-rq-accent" aria-hidden="true" />
           </div>
-          <h1 className="rq-h1">{t('hub.requests.none')}</h1>
+          <h1 className="rq-h1">{t('hub.requests.title')}</h1>
+          <h2 className="rq-h2 mt-4">{signedOut ? t('hub.requests.signInTitle') : t('hub.requests.none')}</h2>
           <p className="rq-text mt-2 text-rq-muted">
-            {t('hub.requests.noneBody')}
+            {signedOut ? t('hub.requests.signInBody') : t('hub.requests.noneBody')}
           </p>
-          <Link href="/" className="rq-btn rq-btn-primary mt-6 inline-block">
-            <span className="inline-flex items-center gap-1.5">
-              <Icons.Plus className="h-4 w-4" />
-              {t('hub.requests.noneAction')}
-            </span>
-          </Link>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            {signedOut && (
+              <button type="button" onClick={() => viewer.openLogin('track')} className="rq-btn rq-btn-primary">
+                {t('hub.nav.signIn')}
+              </button>
+            )}
+            <Link href="/" className={signedOut ? 'rq-btn rq-btn-secondary' : 'rq-btn rq-btn-primary'}>
+              <span className="inline-flex items-center gap-1.5">
+                <Icons.Plus className="h-4 w-4" aria-hidden="true" />
+                {t('hub.requests.noneAction')}
+              </span>
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -127,6 +145,7 @@ export default function RequestsPage() {
         </div>
         <div className="flex items-center gap-1">
           <button
+            type="button"
             onClick={() => refresh()}
             className="flex h-11 w-11 items-center justify-center rounded-rq text-rq-muted hover:bg-rq-surface hover:text-white"
             aria-label={t('hub.requests.refresh')}
@@ -134,16 +153,19 @@ export default function RequestsPage() {
           >
             <Icons.RefreshCw className="h-4 w-4" />
           </button>
-          <button onClick={handleReset} className="rq-small inline-flex min-h-11 items-center rounded-rq px-3 text-rq-muted hover:bg-rq-surface hover:text-white">
-            {t('hub.requests.reset')}
-          </button>
+          {/* Reset only forgets this browser's history; for an account it would come straight back */}
+          {viewer.status !== 'in' && (
+            <button type="button" onClick={handleReset} className="rq-small inline-flex min-h-11 items-center rounded-rq px-3 text-rq-muted hover:bg-rq-surface hover:text-white">
+              {t('hub.requests.reset')}
+            </button>
+          )}
         </div>
       </div>
 
       {guestId && requests.length > 0 && <NotificationToggle guestId={guestId} />}
 
-      {loading ? (
-        <div className="space-y-2">
+      {loading || !ready ? (
+        <div className="space-y-2" aria-busy="true">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="h-24 animate-pulse rounded-rq bg-rq-surface" />
           ))}

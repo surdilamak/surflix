@@ -40,7 +40,7 @@ export function AccountMenu({ inline = false }: { inline?: boolean }) {
   if (viewer.status === 'out') {
     return (
       <div className={`pb-account${inline ? ' pb-account--inline' : ''}`}>
-        <button type="button" className="pb-account-btn" onClick={viewer.openLogin}>
+        <button type="button" className="pb-account-btn" onClick={() => viewer.openLogin()}>
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <circle cx="10" cy="7" r="3.5" stroke="currentColor" strokeWidth="1.6" />
             <path d="M3.5 17c.7-3 3.2-4.5 6.5-4.5s5.8 1.5 6.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />

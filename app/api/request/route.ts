@@ -10,6 +10,10 @@
  * 3. Check whether it already exists in Jellyseerr/library
  * 4. Save to DB with status PENDING_ADMIN
  * 5. Send Telegram notif to admin
+ *
+ * Every error carries a `code` (alreadyAvailable, alreadyProcessing, alreadyRequested, needsLogin, invalid,
+ * rateLimited). The client translates the code through lib/i18n-hub.ts (`hub.err.<code>`); `error` is an
+ * English fallback for logs and tools, never shown to visitors.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -21,6 +25,16 @@ import { notifyNewRequest } from '@/lib/telegram';
 import { getYear } from '@/lib/utils';
 import { getViewer } from '@/lib/viewer-session';
 import { guestForViewer } from '@/lib/viewer-guest';
+
+type ErrorCode = 'alreadyAvailable' | 'alreadyProcessing' | 'alreadyRequested' | 'needsLogin' | 'invalid' | 'rateLimited';
+
+function fail(code: ErrorCode, error: string, status: number, extra: Record<string, unknown> = {}) {
+  // the boolean flag (e.g. `alreadyAvailable: true`) is kept for older clients that still read it
+  return NextResponse.json({ error, code, [code]: true, ...extra }, { status });
+}
+
+/** Surflix statuses that mean a request for this title is still open (not rejected, failed or done). */
+const OPEN_STATUSES = ['PENDING_ADMIN', 'APPROVED', 'ON_SCHEDULE', 'PROCESSING'];
 
 const requestSchema = z.object({
   // the name is no longer taken from the form: it comes from the signed-in account
@@ -42,45 +56,34 @@ export async function POST(req: NextRequest) {
 
   const limit = await checkRateLimit({ ipAddress: ip, endpoint: 'request' });
   if (!limit.allowed) {
-    return NextResponse.json(
-      {
-        error: 'Lo udah request terlalu banyak. Coba lagi nanti ya.',
-        resetAt: limit.resetAt,
-      },
-      { status: 429 }
-    );
+    return fail('rateLimited', 'Too many requests from this IP, try again later.', 429, { resetAt: limit.resetAt });
   }
 
   // Only signed-in Surflix accounts can submit
   const viewer = await getViewer();
   if (!viewer) {
-    return NextResponse.json(
-      { error: 'Masuk dulu dengan akun Surflix untuk mengirim ini.', needsLogin: true },
-      { status: 401 }
-    );
+    return fail('needsLogin', 'Sign in with a Surflix account to request.', 401);
   }
 
   let body;
   try {
     body = requestSchema.parse(await req.json());
   } catch (err) {
-    return NextResponse.json({ error: 'Input gak valid' }, { status: 400 });
+    return fail('invalid', 'Invalid request body.', 400);
   }
 
-  // 1. Check in Jellyseerr — is it already in the library?
+  // 1. Check in Jellyseerr — is it already in the library, downloading, or queued?
   try {
     const detail = await jellyseerr.getMediaDetail(body.mediaType, body.tmdbId);
-    if (detail.mediaInfo?.status === JELLYSEERR_STATUS.AVAILABLE) {
-      return NextResponse.json(
-        { error: 'Film ini udah ada di library!', alreadyAvailable: true },
-        { status: 409 }
-      );
+    const status = detail.mediaInfo?.status;
+    if (status === JELLYSEERR_STATUS.AVAILABLE) {
+      return fail('alreadyAvailable', 'Title is already available.', 409);
     }
-    if (detail.mediaInfo?.status === JELLYSEERR_STATUS.PROCESSING) {
-      return NextResponse.json(
-        { error: 'Film ini lagi di-download. Tunggu sebentar.', alreadyProcessing: true },
-        { status: 409 }
-      );
+    if (status === JELLYSEERR_STATUS.PROCESSING) {
+      return fail('alreadyProcessing', 'Title is already downloading.', 409);
+    }
+    if (status === JELLYSEERR_STATUS.PENDING) {
+      return fail('alreadyRequested', 'Title is already requested in Jellyseerr.', 409);
     }
   } catch (err) {
     console.warn('[Request API] Jellyseerr check failed, proceeding anyway');
@@ -91,21 +94,21 @@ export async function POST(req: NextRequest) {
   const lang = cookieLang === 'en' || cookieLang === 'id' ? cookieLang : undefined;
   const guest = await guestForViewer(viewer, body.guestId, lang);
 
-  // 3. Check for duplicates in our DB
+  // 3. Check for duplicates in our DB: any open request for this title, whoever made it
   const existing = await prisma.request.findFirst({
     where: {
-      guestId: guest.id,
       tmdbId: body.tmdbId,
       mediaType: body.mediaType,
-      status: { in: ['PENDING_ADMIN', 'APPROVED', 'PROCESSING'] },
+      status: { in: OPEN_STATUSES },
     },
+    select: { id: true, guestId: true },
   });
 
   if (existing) {
-    return NextResponse.json(
-      { error: 'Lo udah pernah request film ini.', requestId: existing.id },
-      { status: 409 }
-    );
+    return fail('alreadyRequested', 'An open request for this title already exists.', 409, {
+      requestId: existing.id,
+      mine: existing.guestId === guest.id,
+    });
   }
 
   // 4. Create request
@@ -150,6 +153,6 @@ export async function POST(req: NextRequest) {
     success: true,
     requestId: newRequest.id,
     guestId: guest.id,
-    message: 'Request lo udah masuk. Admin akan review dalam 1-3 hari.',
+    message: 'Request received, an admin reviews it within 1-3 days.',
   });
 }

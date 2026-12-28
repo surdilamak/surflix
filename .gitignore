@@ -19,3 +19,6 @@ package-lock.json
 # Jellyfin plugin build output
 jellyfin-plugin/**/bin/
 jellyfin-plugin/**/obj/
+
+# Geekystudio team handoff files (briefs, reports, reviews)
+.planning/

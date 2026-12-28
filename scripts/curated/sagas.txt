@@ -1,6 +1,10 @@
 # Sagas for the Reference "Watch order" timeline.
 #
 #   @saga <slug> | <Name> | <tip EN> || <tip ID>
+#   @order release            (optional, own line after @saga) the order the Watch order page opens in.
+#                              Default is story. Set release when the tip tells a first-timer to watch in
+#                              release order, so the preselected toggle and "Start here" agree with the tip.
+#                              Kept on its own line on purpose: the @saga line is split on "|" and its tip uses "||".
 #   @lane <id> | <label EN> || <label ID> [| fork: Title (year)]
 #   Title (year) | <lane> | <release YYYY-MM or YYYY> | <in-story label, optional> | <note EN || note ID, optional>
 #
@@ -17,6 +21,7 @@
 
 # ============ STAR WARS ============
 @saga star-wars | Star Wars | First time? Watch in release order, the reveals land best. Story order is for a rewatch. || Pertama kali? Tonton urutan rilis, kejutannya paling kena. Urutan cerita cocok untuk tonton ulang.
+@order release
 @lane saga | Skywalker saga || Saga Skywalker
 @lane live | Live-action stories || Kisah live-action | fork: Star Wars: Episode I - The Phantom Menace (1999)
 @lane anim | Animated series || Serial animasi | fork: Star Wars: Episode II - Attack of the Clones (2002)
@@ -62,6 +67,7 @@ Star Wars: Visions Presents - The Ninth Jedi (2026) | anim | 2026 | Alternate
 # page carries a {{FanTimeline}} banner. The saga tip says so. Titles the wiki has NOT dated
 # (Punisher: One Last Kill) get NO year printed; leave them blank rather than guessing.
 @saga mcu | Marvel Cinematic Universe | Release order is the safest start. Story order jumps back to 1942 and 1995, and the MCU's "present" has run well ahead of the release calendar — Brand New Day is set in 2028. Dates up to Wakanda Forever follow Marvel's 2023 official timeline; the ones after it are a fan reconstruction, not official. || Urutan rilis paling aman untuk memulai. Urutan cerita melompat ke 1942 dan 1995, dan "masa kini" MCU sudah jauh mendahului kalender rilis — Brand New Day berlatar 2028. Tanggal sampai Wakanda Forever mengikuti timeline resmi Marvel 2023; yang setelahnya rekonstruksi penggemar, bukan resmi.
+@order release
 @lane films | Films || Film
 @lane series | Series || Serial | fork: Avengers: Endgame (2019)
 @lane alt | Alternate realities || Realitas alternatif | fork: Avengers: Endgame (2019)
@@ -121,6 +127,7 @@ Marvel Studios' The Fantastic Four: First Steps - World Premiere (2025) | outsid
 
 # ============ ALIEN ============
 @saga alien | Alien | Release order keeps the mystery. Story order starts with Prometheus and ends with Resurrection. || Urutan rilis menjaga misterinya. Urutan cerita dimulai dari Prometheus dan berakhir di Resurrection.
+@order release
 @lane films | Films || Film
 @lane series | Series || Serial | fork: Alien (1979)
 @lane cross | Predator crossover || Persilangan Predator | fork: Alien (1979)
@@ -137,6 +144,7 @@ Predator: Badlands (2025) | cross | 2025-11 | | A Predator film, tied in only by
 
 # ============ WESTEROS ============
 @saga westeros | Westeros | Release order is the way in. Story order runs from the Targaryen civil war to the Game of Thrones era. || Urutan rilis adalah pintu masuk. Urutan cerita berjalan dari perang saudara Targaryen sampai era Game of Thrones.
+@order release
 @lane main | Westeros || Westeros
 
 House of the Dragon (2022) | main | 2022-08 | About 130 AC
@@ -156,6 +164,7 @@ John Wick: Chapter 4 (2023) | main | 2023-03
 
 # ============ THE OMEN ============
 @saga omen | The Omen | Start with The Omen (1976). The First Omen is a prequel made in 2024, so it works best afterwards. || Mulai dari The Omen (1976). The First Omen adalah prekuel buatan 2024, jadi paling pas ditonton setelahnya.
+@order release
 @lane main | The Omen || The Omen
 
 The First Omen (2024) | main | 2024-04 | 1971
@@ -484,6 +493,7 @@ Weathering with You (2019) | main | 2019-07 | Taki and Mitsuha, grown | Taki, Mi
 # ============ THE HUNGER GAMES ============
 # Songbirds is the 10th Hunger Games, the first film is the 74th - a difference of 64 years.
 @saga hunger-games | The Hunger Games | Release order is the way in. The Ballad of Songbirds & Snakes is a prequel set 64 years earlier, and it lands differently once you already know who Snow becomes. || Urutan rilis adalah pintu masuknya. The Ballad of Songbirds & Snakes adalah prekuel berlatar 64 tahun sebelumnya, dan terasa berbeda kalau kamu sudah tahu Snow akan jadi siapa.
+@order release
 @lane main | The Hunger Games || The Hunger Games
 
 The Hunger Games: The Ballad of Songbirds & Snakes (2023) | main | 2023-11 | 10th Hunger Games | Coriolanus Snow is eighteen here, a student mentor; the man he becomes is the villain of the four films that came out first. || Coriolanus Snow berumur delapan belas di sini, mentor yang masih mahasiswa; sosok yang ia jadi kelak adalah penjahat di empat film yang rilis lebih dulu.
@@ -505,6 +515,7 @@ Back to the Future Part III (1990) | main | 1990-05 | 1955 → 1885
 
 # ============ BREAKING BAD ============
 @saga breaking-bad | Breaking Bad | Watch Breaking Bad first - both of the others assume you know how it ends. Better Call Saul is mostly a prequel but closes after it, and El Camino picks up minutes after the finale. || Tonton Breaking Bad dulu - dua lainnya menganggap kamu sudah tahu akhirnya. Better Call Saul sebagian besar prekuel tetapi ditutup setelahnya, dan El Camino melanjutkan beberapa menit setelah episode terakhir.
+@order release
 @lane main | Breaking Bad || Breaking Bad
 
 Better Call Saul (2015) | main | 2015-02 | 2002–2010, plus a coda | Six seasons before Walter White, then a final stretch in black and white that runs past the end of Breaking Bad. || Enam musim sebelum Walter White, lalu bagian akhir hitam-putih yang berjalan melewati ujung Breaking Bad.
@@ -537,6 +548,7 @@ El Camino: A Breaking Bad Movie (2019) | main | 2019-10 | Minutes after the fina
 # Logan: Jackman "it's a slightly different universe" vs Mangold placing it with the core films (Logan_(film), X-Men_(film_series)).
 # Deadpool & Wolverine stays in the MCU saga only (it is an MCU film; its links to these films are talent rows).
 @saga x-men | X-Men (Fox) | Release order is the easy start. Days of Future Past is the hinge: it closes the original timeline and opens a new one, where Apocalypse and Dark Phoenix happen. Logan stands apart. || Urutan rilis paling gampang untuk mulai. Days of Future Past jadi engselnya: menutup garis waktu awal dan membuka garis waktu baru, tempat Apocalypse dan Dark Phoenix terjadi. Logan berdiri sendiri.
+@order release
 @lane orig | Original timeline || Garis waktu awal
 @lane new | New timeline || Garis waktu baru | fork: X-Men: Days of Future Past (2014)
 @lane apart | Standing apart || Berdiri sendiri | fork: X-Men: Days of Future Past (2014)

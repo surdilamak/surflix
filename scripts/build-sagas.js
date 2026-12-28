@@ -45,6 +45,12 @@ const aliases = new Map(); // key(title,year) -> saga name, used to name automat
         const [slug, name, ...tip] = line.slice(6).split('|').map((x) => x.trim());
         cur = { id: slug, name, tip: bi(tip.join('|')), kind: 'curated', lanes: [], entries: [] };
         curated.push(cur);
+      } else if (line.startsWith('@order ')) {
+        // which order the Watch order page opens in; only written to the JSON when set, so other sagas are unchanged
+        const order = line.slice(7).trim();
+        if (order !== 'story' && order !== 'release') throw new Error(`Bad @order "${order}" (expected story or release)`);
+        if (!cur) throw new Error('@order before any @saga');
+        cur.defaultOrder = order;
       } else if (line.startsWith('@lane ')) {
         const parts = line.slice(6).split('|').map((x) => x.trim());
         const rest = parts.slice(1);

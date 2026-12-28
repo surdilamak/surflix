@@ -223,9 +223,11 @@ export default function ReferensiFilmPage() {
                   <p className="ref-why-reason">{reason(e)}</p>
                 )}
               </div>
-              {n.jellyfinId && (
+              {/* Signed out, the hero's "Sign in to watch" is the one call to action on the page (the poster
+                  and name already lead on); signed in, each row gets a secondary Watch next to Watch later. */}
+              {n.jellyfinId && viewer.status === 'in' && (
                 <div className="ref-why-actions">
-                  <WatchButton href={watchUrl(n.jellyfinId, jellyfinUrl, config.jellyfinServerId)}>
+                  <WatchButton href={watchUrl(n.jellyfinId, jellyfinUrl, config.jellyfinServerId)} className="ref-btn ref-btn--secondary">
                     {t('detail.tap')}
                   </WatchButton>
                   <WatchLaterButton mediaType={n.mediaType} tmdbId={n.tmdbId} />
