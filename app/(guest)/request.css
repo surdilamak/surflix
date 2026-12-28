@@ -8,6 +8,9 @@
   --rq-surface: #17171a;
   --rq-raised: #232327;
   --rq-accent: #ff5200;
+  --rq-accent-hover: #ff6a26;
+  --rq-accent-active: #e04800;
+  --rq-raised-hover: #2e2e33;
   --rq-ink: #ffffff;
   --rq-muted: #a3a3ab;
   --rq-gap: 8px;
