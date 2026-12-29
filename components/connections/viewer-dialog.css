@@ -24,6 +24,22 @@
 .ref-viewer-actions button[type='submit'] { background: var(--accent, #ff5200); color: var(--accent-ink, #0d0d0f); }
 .ref-viewer-actions button:disabled { opacity: 0.6; cursor: wait; }
 .ref-viewer-actions button:focus-visible { outline: 3px solid var(--accent, #ff5200); outline-offset: 2px; }
-/* "No account yet? Ask the admin" line; the link is underlined (not colour-only) and padded to a usable target */
-.ref-viewer-dialog .ref-viewer-noaccount a { color: #fff; text-decoration: underline; text-underline-offset: 2px; display: inline-block; padding: 4px 0; }
-.ref-viewer-dialog .ref-viewer-noaccount a:focus-visible { outline: 3px solid var(--accent, #ff5200); outline-offset: 2px; border-radius: 2px; }
+/* "No account yet? Get access" (components/connections/get-access.tsx), shared by this dialog and the Request Hub
+   sign-in gate, so it carries its own colours. The link text is underlined (not colour-only) and the summary is a 44px target. */
+.gs-access { font-size: 13px; line-height: 1.45; color: rgba(255, 255, 255, 0.6); }
+.gs-access summary {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px;
+  min-height: 44px; cursor: pointer; list-style: none; border-radius: 8px;
+}
+.gs-access summary::-webkit-details-marker { display: none; }
+.gs-access summary:focus-visible { outline: 3px solid var(--accent, #ff5200); outline-offset: 2px; }
+.gs-access-link { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+.gs-access-body { display: grid; gap: 8px; margin-top: 4px; padding: 16px; border-radius: 8px; background: #232327; text-align: left; }
+.gs-access-body p { margin: 0; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.78); }
+.gs-access-body .gs-access-title { font-size: 15px; font-weight: 600; color: #fff; }
+.gs-access-cta {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 4px; padding: 0 16px;
+  border-radius: 8px; background: rgba(255, 255, 255, 0.1); color: #fff; font-weight: 600; text-decoration: none; overflow-wrap: anywhere;
+}
+.gs-access-cta:hover { background: rgba(255, 255, 255, 0.16); }
+.gs-access-cta:focus-visible { outline: 3px solid var(--accent, #ff5200); outline-offset: 2px; }

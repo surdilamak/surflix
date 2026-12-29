@@ -7,6 +7,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useLang } from './lang-provider';
+import { GetAccess } from './get-access';
 import './viewer-dialog.css';
 
 interface ViewerCtx {
@@ -33,8 +34,8 @@ interface ViewerCtx {
 
 export type LoginContext = 'request' | 'watch' | 'track';
 
-/** Contact for visitors who have no Surflix account yet (shown in the sign-in dialog and the request gate). */
-export const ADMIN_EMAIL = 'admin@surflix.my.id';
+/** Contact for visitors who have no Surflix account yet (lives with the Get access disclosure). */
+export { ADMIN_EMAIL } from './get-access';
 
 const Ctx = createContext<ViewerCtx | null>(null);
 
@@ -203,9 +204,7 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
           </label>
           {error && <p role="alert" className="ref-viewer-error">{error}</p>}
           <small>{t('viewer.privacy')}</small>
-          <small className="ref-viewer-noaccount">
-            {t('hub.noAccount')} <a href={`mailto:${ADMIN_EMAIL}`}>{ADMIN_EMAIL}</a>
-          </small>
+          <GetAccess />
           <div className="ref-viewer-actions">
             <button type="button" onClick={() => setOpen(false)}>{t('viewer.cancel')}</button>
             <button type="submit" disabled={busy}>{busy ? t('viewer.busy') : t('viewer.submit')}</button>

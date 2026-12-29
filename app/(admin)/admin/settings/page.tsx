@@ -153,7 +153,7 @@ export default function AdminSettingsPage() {
         />
       </div>
 
-      <h2 className="ad-h2 ad-section-title">Library</h2>
+      <h2 className="ad-h2 ad-section-title" id="library">Library</h2>
       <div className="ad-tile">
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1" style={{ minWidth: '12rem' }}>

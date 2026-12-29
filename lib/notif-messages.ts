@@ -29,8 +29,8 @@ export function buildStatusChangeNotif(opts: {
   let id: Text;
   switch (status) {
     case 'AVAILABLE':
-      en = { title: `🎬 ${title} is ready`, body: 'It is ready to watch on Surflix now.' };
-      id = { title: `🎬 ${title} sudah siap`, body: 'Siap ditonton di Surflix sekarang.' };
+      en = { title: `${title} is ready to watch`, body: 'Tap to play it.' };
+      id = { title: `${title} siap ditonton`, body: 'Ketuk untuk memutarnya.' };
       break;
     case 'PARTIALLY_AVAILABLE':
       en = { title: `${title} is partly ready`, body: 'Some episodes are ready to watch.' };
@@ -45,12 +45,12 @@ export function buildStatusChangeNotif(opts: {
       id = { title: `${title} disetujui`, body: 'Sedang antre untuk diunduh.' };
       break;
     case 'REJECTED':
-      en = { title: `${title} was declined`, body: adminNote ? `Note: ${adminNote}` : 'See the details under My Requests.' };
-      id = { title: `${title} ditolak admin`, body: adminNote ? `Catatan: ${adminNote}` : 'Lihat detailnya di Request Saya.' };
+      en = { title: `${title} was declined`, body: adminNote ? `Note: ${adminNote}` : "See the admin's note in My requests." };
+      id = { title: `${title} ditolak`, body: adminNote ? `Catatan: ${adminNote}` : 'Lihat catatan admin di Request saya.' };
       break;
     case 'FAILED':
-      en = { title: `${title} could not be processed`, body: 'An admin will retry later.' };
-      id = { title: `${title} gagal diproses`, body: 'Admin akan mencoba lagi nanti.' };
+      en = { title: `${title} is delayed`, body: 'Something went wrong on our side. The admin will retry.' };
+      id = { title: `${title} tertunda`, body: 'Ada kendala di sisi kami. Admin akan mencoba lagi.' };
       break;
     default:
       return null;
@@ -102,13 +102,13 @@ export function buildInboxText(opts: {
 }): NotifPayload {
   const { type, title, note, url, tag } = opts;
   if (type === 'follow_cancelled') {
-    const en = { title: `${title} is not coming for now`, body: 'The request was closed. You can request it again later.' };
-    const id = { title: `${title} belum jadi ditambahkan`, body: 'Request-nya ditutup. Kamu bisa request lagi nanti.' };
+    const en = { title: `${title} was closed`, body: 'The request was closed, so it will not be added for now. You can request it again.' };
+    const id = { title: `${title} ditutup`, body: 'Request-nya ditutup, jadi belum akan ditambahkan. Kamu bisa request lagi.' };
     return { title: id.title, body: id.body, url, tag, i18n: { en, id } };
   }
   if (type === 'follow_available') {
-    const en = { title: `🎬 ${title} is ready`, body: 'A title you follow is ready to watch on Surflix.' };
-    const id = { title: `🎬 ${title} sudah siap`, body: 'Judul yang kamu ikuti sudah siap ditonton di Surflix.' };
+    const en = { title: `${title} is ready to watch`, body: 'A title you asked about is ready.' };
+    const id = { title: `${title} siap ditonton`, body: 'Judul yang kamu tanyakan sudah siap.' };
     return { title: id.title, body: id.body, url, tag, i18n: { en, id } };
   }
   const status = Object.keys(STATUS_TO_TYPE).find((s) => STATUS_TO_TYPE[s] === type && s !== 'APPROVED')!;

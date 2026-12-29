@@ -258,6 +258,11 @@ export function RequestFormModal({ item, open, onClose, onSuccess }: RequestForm
           </div>
         )}
 
+        {/* The house rule sits where the decision happens, before sending: text only, never a block */}
+        {!duplicate && (
+          <p className="rq-small text-rq-muted">{t('hub.form.houseRule')}</p>
+        )}
+
         {!duplicate && (
         <button
           type="button"

@@ -45,13 +45,17 @@ function RequestsInner() {
 
   const view: 'pending' | 'history' = sp.get('view') === 'history' ? 'history' : 'pending';
   const [all, setAll] = useState<Req[] | null>(null);
+  const [totals, setTotals] = useState<{ pending: number; handled: number } | null>(null);
   const [busy, setBusy] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
 
   const load = useCallback(async () => {
     const { res, data } = await api('/api/admin/requests?status=ALL&limit=400');
-    if (res.ok) setAll(data.requests ?? []);
+    if (res.ok) {
+      setAll(data.requests ?? []);
+      if (data.counts) setTotals(data.counts);
+    }
   }, [api]);
 
   useEffect(() => {
@@ -97,6 +101,7 @@ function RequestsInner() {
       n.delete(r.id);
       return n;
     });
+    setTotals((t) => (t ? { pending: Math.max(0, t.pending - 1), handled: t.handled + 1 } : t));
     refreshCounts();
     return true;
   }
@@ -119,6 +124,7 @@ function RequestsInner() {
       n.delete(r.id);
       return n;
     });
+    setTotals((t) => (t ? { pending: Math.max(0, t.pending - 1), handled: t.handled + 1 } : t));
     refreshCounts();
     return true;
   }
@@ -150,7 +156,7 @@ function RequestsInner() {
     <>
       <PageHead
         title="Requests"
-        sub={all ? `${pending.length} waiting · ${history.length} handled` : 'Loading…'}
+        sub={all ? `${totals?.pending ?? pending.length} waiting · ${totals?.handled ?? history.length} handled` : 'Loading…'}
       >
         <button type="button" className="ad-btn ad-btn--ghost ad-btn--sm" onClick={load}>
           <Icons.RefreshCw /> Refresh
@@ -159,10 +165,10 @@ function RequestsInner() {
 
       <div className="ad-seg" role="group" aria-label="View" style={{ marginBottom: 16 }}>
         <button type="button" aria-pressed={view === 'pending'} onClick={() => setView('pending')}>
-          Pending{all ? ` (${pending.length})` : ''}
+          Pending{all ? ` (${totals?.pending ?? pending.length})` : ''}
         </button>
         <button type="button" aria-pressed={view === 'history'} onClick={() => setView('history')}>
-          History{all ? ` (${history.length})` : ''}
+          History{all ? ` (${totals?.handled ?? history.length})` : ''}
         </button>
       </div>
 

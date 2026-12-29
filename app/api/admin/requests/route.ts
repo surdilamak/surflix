@@ -33,5 +33,12 @@ export async function GET(req: NextRequest) {
     },
   });
 
-  return NextResponse.json({ requests });
+  // Same numbers as /api/admin/counts (one query shape): waiting vs everything else, so tab labels never
+  // depend on how many rows the list happened to load.
+  const [pending, total] = await Promise.all([
+    prisma.request.count({ where: { status: 'PENDING_ADMIN' } }),
+    prisma.request.count(),
+  ]);
+
+  return NextResponse.json({ requests, counts: { pending, handled: total - pending, total } });
 }

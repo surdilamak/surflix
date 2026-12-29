@@ -67,7 +67,8 @@ export async function GET() {
 
   // Recent activity (last 10 events)
   const recentEvents = await prisma.eventLog.findMany({
-    where: { type: { not: 'admin.login' } }, // admin logins only add noise to the activity list
+    // Background system events (admin logins, the library auto-sync) are noise for a person reading the list
+    where: { type: { notIn: ['admin.login', 'library.autosync'] } },
     orderBy: { createdAt: 'desc' },
     take: 12,
   });

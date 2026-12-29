@@ -166,6 +166,6 @@ export async function POST(req: NextRequest) {
     success: true,
     requestId: newRequest.id,
     guestId: guest.id,
-    message: 'Request received, an admin reviews it within 1-3 days.',
+    message: 'Request sent. The admin will review it and you will get a ping when it changes.',
   });
 }

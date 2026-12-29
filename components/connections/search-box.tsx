@@ -38,7 +38,7 @@ export function SearchBox({
 }) {
   const { t } = useLang();
   const config = useAppConfig();
-  const { portalPath } = usePortal();
+  const { portalPath, hubHref } = usePortal();
   const [q, setQ] = useState('');
   const [results, setResults] = useState<Result[]>([]);
   const [open, setOpen] = useState(false);
@@ -140,9 +140,19 @@ export function SearchBox({
         </button>
       </div>
 
-      {showPanel && (
+      {/* No match in the library: not a dead end. Offer the Request Hub search with the same words. */}
+      {showPanel && results.length === 0 && !loading && (
+        <div id="ref-search-list" className="ref-search-panel ref-search-empty" role="status">
+          <p>{t('search.none', { q: q.trim() })}</p>
+          <a className="ref-btn" href={hubHref(`/browse?q=${encodeURIComponent(q.trim())}`)}>
+            {t('search.noneAction')}
+          </a>
+          <small>{t('search.noneHint')}</small>
+        </div>
+      )}
+
+      {showPanel && results.length > 0 && (
         <ul id="ref-search-list" role="listbox" className="ref-search-panel">
-          {results.length === 0 && !loading && <li className="ref-search-empty">{t('search.none')}</li>}
           {results.map((r, i) => (
             <li key={`${r.mediaType}-${r.tmdbId}`} role="option" aria-selected={i === active}>
               <a

@@ -10,6 +10,7 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Icons } from '@/components/ui/icons';
 import { useAdmin } from '@/components/admin/context';
@@ -76,7 +77,7 @@ function ConnectionsInner() {
   const sp = useSearchParams();
   const config = useAppConfig();
   const { referenceHref } = usePortal();
-  const { api, toast, confirm, refreshCounts } = useAdmin();
+  const { api, toast, confirm, refreshCounts, counts } = useAdmin();
 
   const tab: Tab = sp.get('tab') === 'queue' ? 'queue' : sp.get('tab') === 'rejected' ? 'rejected' : 'coverage';
   const setTab = (t: Tab) => {
@@ -94,7 +95,6 @@ function ConnectionsInner() {
   const [q, setQ] = useState('');
   const [visible, setVisible] = useState(60);
   const [open, setOpen] = useState<string | null>(null);
-  const [syncing, setSyncing] = useState(false);
 
   const [queue, setQueue] = useState<Conn[] | null>(null);
   const [rejected, setRejected] = useState<Conn[] | null>(null);
@@ -166,15 +166,6 @@ function ConnectionsInner() {
     refreshAll();
   }
 
-  async function sync() {
-    setSyncing(true);
-    const { res, data } = await api('/api/admin/library/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-    setSyncing(false);
-    if (!res.ok) return toast(data.error || 'Sync failed', 'error');
-    toast(`Library synced: ${data.created} new, ${data.updated} updated`);
-    refreshAll();
-  }
-
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     return titles.filter((t) => {
@@ -200,9 +191,9 @@ function ConnectionsInner() {
         <a href={referenceHref('/')} target="_blank" rel="noopener" className="ad-btn ad-btn--sm">
           <Icons.ArrowUpRight /> Open portal
         </a>
-        <button type="button" className="ad-btn ad-btn--sm" onClick={sync} disabled={syncing} title="Pull titles from Jellyfin into the snapshot">
-          <Icons.RefreshCw className={syncing ? 'animate-spin' : ''} /> {syncing ? 'Syncing…' : 'Sync library'}
-        </button>
+        <Link href="/admin/settings#library" className="ad-btn ad-btn--sm" title="Library sync lives in Settings">
+          <Icons.RefreshCw /> Library sync
+        </Link>
       </PageHead>
 
       <div className="ad-seg" role="group" aria-label="View" style={{ marginBottom: 16 }}>
@@ -210,7 +201,7 @@ function ConnectionsInner() {
           Coverage{summary ? ` (${summary.total})` : ''}
         </button>
         <button type="button" aria-pressed={tab === 'queue'} onClick={() => setTab('queue')}>
-          Review queue{queue ? ` (${queue.length})` : ''}
+          Review queue{queue ? ` (${counts.reviewQueue})` : ''}
         </button>
         <button type="button" aria-pressed={tab === 'rejected'} onClick={() => setTab('rejected')}>
           Rejected{rejected ? ` (${rejected.length})` : ''}
@@ -226,7 +217,7 @@ function ConnectionsInner() {
                 [
                   ['all', 'All titles', summary.total],
                   ['mapped', 'Mapped', summary.mapped],
-                  ['pending', 'Waiting for review', summary.pendingOnly],
+                  ['pending', 'Drafts only', summary.pendingOnly],
                   ['unmapped', 'Not mapped yet', summary.unmapped],
                 ] as const
               ).map(([k, label, n]) => (
@@ -263,7 +254,7 @@ function ConnectionsInner() {
             <Empty
               icon="Library"
               title={titles.length === 0 ? 'The library snapshot is empty' : 'No titles match'}
-              body={titles.length === 0 ? 'Run Sync library to pull the titles from Jellyfin.' : 'Try a different filter or search.'}
+              body={titles.length === 0 ? 'Run Library sync in Settings to pull the titles from Jellyfin.' : 'Try a different filter or search.'}
             />
           ) : (
             <div className="grid gap-2">

@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
 
   if (request.status !== 'PENDING_ADMIN') {
     return NextResponse.json(
-      { error: `Request udah dalam status ${request.status}` },
+      { error: `This request is already ${request.status}, so it cannot be approved again.` },
       { status: 400 }
     );
   }

@@ -207,7 +207,7 @@ export default function RequestsPage() {
 
 function RequestRowItem({ request }: { request: PolledRequest }) {
   const { t, lang } = useLang();
-  const statusConfig = getStatusConfig(request.status, t);
+  const statusConfig = getStatusConfig(request.status, t, !!request.adminNote);
 
   return (
     <div className="rq-tile p-3">
@@ -262,7 +262,7 @@ type T = (key: string, vars?: Record<string, string | number>) => string;
 const STATUS_STYLE: Record<string, { icon: typeof Icons.Check; badgeClass: string; hint: boolean }> = {
   AVAILABLE: { icon: Icons.Check, badgeClass: 'rq-badge rq-badge-available', hint: true },
   PROCESSING: { icon: Icons.Download, badgeClass: 'rq-badge rq-badge-processing', hint: true },
-  ON_SCHEDULE: { icon: Icons.Calendar, badgeClass: 'rq-badge rq-badge-processing', hint: true },
+  ON_SCHEDULE: { icon: Icons.Check, badgeClass: 'rq-badge rq-badge-processing', hint: true },
   APPROVED: { icon: Icons.Check, badgeClass: 'rq-badge rq-badge-processing', hint: true },
   PENDING_ADMIN: { icon: Icons.Clock, badgeClass: 'rq-badge rq-badge-pending', hint: true },
   REJECTED: { icon: Icons.X, badgeClass: 'rq-badge rq-badge-rejected', hint: false },
@@ -270,7 +270,7 @@ const STATUS_STYLE: Record<string, { icon: typeof Icons.Check; badgeClass: strin
   FAILED: { icon: Icons.AlertCircle, badgeClass: 'rq-badge rq-badge-rejected', hint: true },
 };
 
-function getStatusConfig(status: string, t: T) {
+function getStatusConfig(status: string, t: T, hasNote = false) {
   const st = STATUS_STYLE[status];
   if (!st) {
     return { label: status, icon: Icons.Info, badgeClass: 'bg-rq-raised text-rq-muted rounded-rq px-2 py-0.5', hint: undefined };
@@ -279,7 +279,7 @@ function getStatusConfig(status: string, t: T) {
     label: t(`hub.status.${status}`),
     icon: st.icon,
     badgeClass: st.badgeClass,
-    hint: st.hint ? t(`hub.status.${status}.hint`) : undefined,
+    hint: st.hint || (status === 'REJECTED' && hasNote) ? t(`hub.status.${status}.hint`) : undefined,
   };
 }
 

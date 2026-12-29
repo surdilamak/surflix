@@ -38,6 +38,13 @@ interface LibStats {
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 
+function humanise(type: string): string {
+  const [area, ...rest] = type.split('.');
+  const words = rest.join(' ').replace(/[_-]+/g, ' ').toLowerCase().trim();
+  const head = area.charAt(0).toUpperCase() + area.slice(1);
+  return words ? `${head}: ${words}` : head;
+}
+
 function describe(e: Stats['recentEvents'][number]): { text: string; icon: keyof typeof Icons; tone: string } {
   const who = e.guestName ?? 'A guest';
   const what = e.title ?? 'a title';
@@ -54,16 +61,27 @@ function describe(e: Stats['recentEvents'][number]): { text: string; icon: keyof
       return { text: `${e.guestName ?? 'Admin'} signed in`, icon: 'User', tone: 'muted' };
     case 'jellyseerr.MEDIA_AVAILABLE':
       return { text: `${what} is now available`, icon: 'CheckCircle2', tone: 'green' };
+    case 'jellyseerr.MEDIA_APPROVED':
+    case 'jellyseerr.MEDIA_AUTO_APPROVED':
+      return { text: `${what} approved in Jellyseerr`, icon: 'Check', tone: 'green' };
+    case 'jellyseerr.MEDIA_DECLINED':
+      return { text: `${what} declined in Jellyseerr`, icon: 'X', tone: 'red' };
+    case 'jellyseerr.MEDIA_FAILED':
+      return { text: `${what} failed in Jellyseerr`, icon: 'XCircle', tone: 'red' };
+    case 'library.reconcile':
+      return { text: 'Library check updated some requests', icon: 'RefreshCw', tone: 'muted' };
+    case 'connections.generated':
+      return { text: 'New Reference connections were drafted', icon: 'Network', tone: 'muted' };
     default:
-      return { text: e.type, icon: 'Info', tone: 'muted' };
+      // Never show a raw event key: "jellyseerr.MEDIA_PENDING" becomes "Jellyseerr: media pending"
+      return { text: humanise(e.type), icon: 'Info', tone: 'muted' };
   }
 }
 
 export default function AdminOverviewPage() {
-  const { api, counts, toast, refreshCounts } = useAdmin();
+  const { api, counts } = useAdmin();
   const [stats, setStats] = useState<Stats | null>(null);
   const [lib, setLib] = useState<LibStats | null>(null);
-  const [syncing, setSyncing] = useState(false);
 
   const load = useCallback(async () => {
     const [{ res, data }, libRes] = await Promise.all([
@@ -80,16 +98,6 @@ export default function AdminOverviewPage() {
     return () => clearInterval(id);
   }, [load]);
 
-  async function sync() {
-    setSyncing(true);
-    const { res, data } = await api('/api/admin/library/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-    setSyncing(false);
-    if (!res.ok) return toast(data.error || 'Sync failed', 'error');
-    toast(`Library synced: ${data.created} new, ${data.updated} updated`);
-    load();
-    refreshCounts();
-  }
-
   if (!stats) {
     return (
       <>
@@ -105,9 +113,9 @@ export default function AdminOverviewPage() {
   return (
     <>
       <PageHead title="Overview" sub="What needs you, and how the library is doing.">
-        <button type="button" className="ad-btn ad-btn--sm" onClick={sync} disabled={syncing} title="Pull new titles from Jellyfin into the snapshot">
-          <Icons.RefreshCw className={syncing ? 'animate-spin' : ''} /> {syncing ? 'Syncing…' : 'Sync library'}
-        </button>
+        <Link href="/admin/settings#library" className="ad-btn ad-btn--sm" title="Library sync lives in Settings">
+          <Icons.RefreshCw /> Library sync
+        </Link>
       </PageHead>
 
       {/* Needs attention */}

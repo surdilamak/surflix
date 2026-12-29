@@ -397,6 +397,11 @@
 .ref-search-meta { font-size: 13px; font-weight: 600; white-space: nowrap; }
 .ref-search-meta[data-none] { color: var(--muted); font-weight: 400; }
 .ref-search-empty { padding: 16px 12px; font-size: 15px; color: var(--muted); }
+/* Empty result: one line, a "Request it" button into the Request Hub search, a muted hint */
+.ref-search-panel.ref-search-empty { display: grid; justify-items: start; gap: 12px; }
+.ref-search-empty p { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.ref-search-panel.ref-search-empty .ref-btn { display: inline-flex; height: 44px; min-height: 44px; border-radius: 8px; padding: 0 20px; }
+.ref-search-empty small { font-size: 13px; color: var(--muted); }
 .ref-core .ref-search { margin-top: 4px; }
 .ref-core-links { display: flex; justify-content: center; gap: 28px; margin-top: 24px; }
 .ref-core-browse { display: inline-block; font-size: 15px; font-weight: 600; color: var(--field-1-ink); text-decoration: underline; text-underline-offset: 5px; transition: opacity 0.2s; }
