@@ -1,7 +1,7 @@
 # BACKLOG.md — Surflix
 
 > Things deliberately deferred. Ordered from most impactful. Update this file whenever something gets done or added.
-> Last updated: 2026-12-28 (Notify me, notification bell, AVAILABLE reconcile).
+> Last updated: 2026-12-30 (one-domain switch, Search Console note).
 
 ## 🔴 Quick follow-ups (after the last deploy)
 
@@ -25,6 +25,8 @@
 - [x] **Google Search Console**: Domain property `surflix.my.id` (TXT verification) covering all subdomains; all three sitemaps submitted; all three hosts passed *Test live URL*. The old `www` property was a URL-prefix type, so it **never covered `reference.*`** at all.
 
 ## 🔵 Search Console follow-ups (check once, then forget)
+
+- [ ] **After the one-domain switch (2026-12-30)**: nothing to register. The existing Domain property `surflix.my.id` already covers the apex and every subdomain. Do **not** submit a sitemap: the site has been private since 2026-11-04 (`noindex` on every response), and the goal is for Google to drop it. What is left is the 2026-11-04 "Phase 2": Search Console -> Removals -> "Remove all URLs with this prefix" for `surflix.my.id`, `request.` and `reference.`; once Pages shows them gone, switch `robots.ts` to `Disallow: /` and delete the sitemap routes. Owner: Idrus.
 
 - [ ] **Sitemap status in GSC**: when submitted on 2026-10-23 all three showed `Couldn't fetch`, and that is expected — the `Last read` column is empty, meaning it has never been fetched, not that fetching failed. It must have changed to `Success` with `Discovered pages` filled in. If it is still red, the server side is not the cause: all three sitemaps answer 200 to Googlebot with `content-type: application/xml`.
 
