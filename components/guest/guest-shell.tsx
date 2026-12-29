@@ -116,7 +116,7 @@ export function GuestShell({ v2, children }: { v2: boolean; children: React.Reac
         {v2 ? <HubBarV2 /> : <HubBar />}
         {/* id: the skip link's target (v2) */}
         <main id={v2 ? 'content' : undefined} className="flex-1">{children}</main>
-        <Footer help={v2} />
+        <Footer v2={v2} />
         {v2 && <HubTabsV2 />}
       </ViewerProvider>
     </LangProvider>

@@ -5,10 +5,18 @@
  *
  * Two orders: story and release. The button only appears if the two actually differ.
  * Extra paths (series, spin-offs) branch off their parent title.
+ *
+ * `v2` (IA stage 2 round 2, Figma 107:3983 / 107:4157): same camera and gestures, new skin. Lane
+ * labels sit in a fixed left gutter (above each lane on phones) and follow the camera vertically
+ * only; thin fork connectors replace the rail-and-dot axis; titles are one line; the selected title
+ * is outlined in accent; the panel is the dark "Selected" panel whose one accent is Watch ↗ (or
+ * Request it for a title not on Surflix); the first view centres the selected title. The camera
+ * maths gains a left inset for the gutter (0 in v1, so v1 is unchanged).
  */
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight, Minus, Plus } from 'lucide-react';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { posterUrl, watchUrl } from '@/lib/jellyfin';
 import { useLang } from './lang-provider';
@@ -17,6 +25,8 @@ import { useViewer } from './viewer-provider';
 import { WatchLaterButton } from './watch-later-button';
 import { WatchButton } from './watch-link';
 import type { SagaFull, SagaEntry } from '@/lib/connections';
+import { ExploreLens } from './v2/explore-lens';
+import { useMainBtn } from './v2/accent';
 
 type Mode = 'story' | 'release';
 
@@ -28,6 +38,15 @@ const RAIL = PH + 20;
 const LANE_H = PH + 20 + 14 + 86;
 const PAD = 72;
 const TOP = 40; // room for the "Start here" label above the path
+
+/** Geometry per skin. v1 = the constants above; v2 = frame 107:3983 (92×138 posters, 112 apart). */
+interface Geo { col: number; cw: number; ph: number; rail: number; laneH: number; padL: number; padR: number; top: number; label: number; maxCol: number }
+const GEO_V1: Geo = { col: COL, cw: CW, ph: PH, rail: RAIL, laneH: LANE_H, padL: PAD, padR: PAD, top: TOP, label: 0, maxCol: 300 };
+const GEO_V2: Geo = { col: 112, cw: 92, ph: 138, rail: 69, laneH: 138 + 10 + 40 + 24, padL: 24, padR: 40, top: 24, label: 0, maxCol: 132 };
+// phones: each lane label sits above its lane, so the lane gets 28px more
+const GEO_V2_PHONE: Geo = { ...GEO_V2, laneH: GEO_V2.laneH + 28, label: 28, padL: 16, top: 8 };
+/** v2 desktop: width of the fixed lane-label gutter on the left of the stage */
+const GUTTER = 136;
 const MIN_K = 0.2;
 const MAX_K = 2.4;
 
@@ -39,22 +58,43 @@ export function SagaStage({
   film,
   jellyfinUrl,
   serverId,
+  v2 = false,
 }: {
   saga: SagaFull;
+  /** IA stage 2 round 2 skin (see the header) */
+  v2?: boolean;
   /** "movie:123" — the title targeted from the connection map or search */
   film?: string;
   jellyfinUrl: string;
   serverId?: string;
 }) {
   const { t, lang } = useLang();
+  const mainBtn = useMainBtn();
   const { portalPath, hubHref } = usePortal();
   const viewer = useViewer();
 
   // opens in the order the saga's tip recommends (sagas.txt `@order`), so the toggle and "Start here" agree with it
   const [mode, setMode] = useState<Mode>(saga.defaultOrder);
   const [picked, setPicked] = useState<string | null>(null);
+  // v2 on phones: labels above lanes instead of a gutter
+  const [phone, setPhone] = useState(false);
+  // v2: the first placement waits until the phone/desktop geometry is known
+  const [phoneKnown, setPhoneKnown] = useState(!v2);
+  useEffect(() => {
+    if (!v2) return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const on = () => {
+      setPhone(mq.matches);
+      setPhoneKnown(true);
+    };
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [v2]);
+  const geo = v2 ? (phone ? GEO_V2_PHONE : GEO_V2) : GEO_V1;
   // spacing between titles widens when the saga is short, so the path fills the stage (measured after mount)
-  const [col, setCol] = useState(COL);
+  const [col, setCol] = useState(geo.col);
+  const labelsRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -66,11 +106,12 @@ export function SagaStage({
 
   const laneOf = useCallback((id: string) => Math.max(0, saga.lanes.findIndex((l) => l.id === id)), [saga.lanes]);
   const world = useMemo(
-    () => ({ w: PAD * 2 + (saga.entries.length - 1) * col + CW, h: TOP + saga.lanes.length * LANE_H }),
-    [saga.entries.length, saga.lanes.length, col]
+    () => ({ w: geo.padL + geo.padR + (saga.entries.length - 1) * col + geo.cw, h: geo.top + saga.lanes.length * geo.laneH }),
+    [saga.entries.length, saga.lanes.length, col, geo]
   );
-  const cardX = useCallback((e: SagaEntry) => PAD + index(e) * col, [index, col]);
-  const cardY = useCallback((e: SagaEntry) => TOP + laneOf(e.lane) * LANE_H, [laneOf]);
+  const cardX = useCallback((e: SagaEntry) => geo.padL + index(e) * col, [index, col, geo]);
+  // v2 phones: the card sits under its lane label
+  const cardY = useCallback((e: SagaEntry) => geo.top + laneOf(e.lane) * geo.laneH + geo.label, [laneOf, geo]);
 
   // title targeted from outside (film map / search)
   const wanted = film ? saga.entries.find((e) => e.tmdbId && `${e.mediaType}:${e.tmdbId}` === film) : undefined;
@@ -94,6 +135,12 @@ export function SagaStage({
     el.style.transform = `translate3d(${cam.current.x}px, ${cam.current.y}px, 0) scale(${cam.current.k})`;
     // zoomed far out: captions turn to mush, keep only posters and dots
     el.dataset.far = cam.current.k < 0.55 ? '' : 'no';
+    // v2: lane labels stay put horizontally and follow the camera vertically (font size never scales)
+    const lab = labelsRef.current;
+    if (lab) {
+      lab.style.transform = `translate3d(0, ${cam.current.y}px, 0)`;
+      lab.style.setProperty('--k', String(cam.current.k));
+    }
   }, []);
 
   /**
@@ -106,6 +153,9 @@ export function SagaStage({
     if (!el || getComputedStyle(el).position !== 'absolute') return 0;
     return el.offsetWidth + 40;
   }, []);
+
+  /** v2 desktop: the fixed lane-label gutter on the left. Always 0 in v1 and on phones. */
+  const leftOf = useCallback(() => (v2 && !phone && saga.lanes.length > 0 ? GUTTER : 0), [v2, phone, saga.lanes.length]);
 
   /**
    * Height of the stage that the path may use. When the panel sits below the stage (phones), the zoom
@@ -124,20 +174,21 @@ export function SagaStage({
   const clamp = useCallback((c: { x: number; y: number; k: number }) => {
     const view = viewRef.current;
     if (!view) return c;
-    const vw = view.clientWidth - insetOf();
+    const L = leftOf();
+    const vw = view.clientWidth - insetOf() - L;
     const vh = usableH();
     const w = world.w * c.k;
     const h = world.h * c.k;
-    c.x = w <= vw ? (vw - w) / 2 : Math.min(0, Math.max(vw - w, c.x));
+    c.x = w <= vw ? L + (vw - w) / 2 : Math.min(L, Math.max(L + vw - w, c.x));
     c.y = h <= vh ? (vh - h) / 2 : Math.min(0, Math.max(vh - h, c.y));
     return c;
-  }, [world, insetOf, usableH]);
+  }, [world, insetOf, usableH, leftOf]);
 
   const fitK = useCallback(() => {
     const view = viewRef.current;
     if (!view) return 1;
-    return Math.max(MIN_K, Math.min(1, (view.clientWidth - insetOf()) / world.w, usableH() / world.h));
-  }, [world, insetOf, usableH]);
+    return Math.max(MIN_K, Math.min(1, (view.clientWidth - insetOf() - leftOf()) / world.w, usableH() / world.h));
+  }, [world, insetOf, usableH, leftOf]);
 
   const settle = useCallback(() => {
     setZoomPct(Math.round(cam.current.k * 100));
@@ -176,19 +227,28 @@ export function SagaStage({
     [apply, clamp, settle]
   );
 
-  /** bring one title to the center of the stage */
+  /** bring one title to the center of the stage (`instant`: no glide, used for the first view) */
   const centerOn = useCallback(
-    (e: SagaEntry, k?: number) => {
+    (e: SagaEntry, k?: number, instant = false) => {
       const view = viewRef.current;
       if (!view) return;
       const kk = Math.max(MIN_K, Math.min(MAX_K, k ?? Math.max(cam.current.k, 0.85)));
-      glide({
-        x: (view.clientWidth - insetOf()) / 2 - (cardX(e) + CW / 2) * kk,
-        y: usableH() / 2 - (cardY(e) + RAIL) * kk,
+      const L = leftOf();
+      const to = {
+        x: L + (view.clientWidth - insetOf() - L) / 2 - (cardX(e) + geo.cw / 2) * kk,
+        y: usableH() / 2 - (cardY(e) + geo.rail) * kk,
         k: kk,
-      });
+      };
+      if (instant) {
+        tween.current = null;
+        cam.current = clamp(to);
+        apply();
+        settle();
+        return;
+      }
+      glide(to);
     },
-    [cardX, cardY, glide, insetOf, usableH]
+    [cardX, cardY, glide, insetOf, usableH, leftOf, geo, clamp, apply, settle]
   );
 
   const zoomBy = useCallback(
@@ -196,14 +256,15 @@ export function SagaStage({
       const view = viewRef.current;
       if (!view) return;
       const k = Math.max(MIN_K, Math.min(MAX_K, cam.current.k * factor));
-      const cx = (view.clientWidth - insetOf()) / 2;
+      const L = leftOf();
+      const cx = L + (view.clientWidth - insetOf() - L) / 2;
       glide({
         x: cx - (cx - cam.current.x) * (k / cam.current.k),
         y: usableH() / 2 - (usableH() / 2 - cam.current.y) * (k / cam.current.k),
         k,
       });
     },
-    [glide, insetOf, usableH]
+    [glide, insetOf, usableH, leftOf]
   );
 
   const reset = useCallback(() => {
@@ -317,11 +378,20 @@ export function SagaStage({
     const view = viewRef.current;
     if (!view) return;
     const place = () => {
+      if (!phoneKnown) return;
       const gaps = Math.max(1, saga.entries.length - 1);
-      setCol(Math.round(Math.max(COL, Math.min(300, (view.clientWidth * 0.88 - PAD * 2 - CW) / gaps))));
+      const next = Math.round(Math.max(geo.col, Math.min(geo.maxCol, (view.clientWidth * 0.88 - geo.padL - geo.padR - geo.cw - leftOf()) / gaps)));
+      // spacing first: placing the camera before the cards move would put it in the wrong spot, and a
+      // glide started now would be cancelled when the world (and the gesture effect) changes
+      if (next !== col) {
+        setCol(next);
+        return;
+      }
       if (first.current) {
         first.current = false;
-        if (wanted) centerOn(wanted, 1);
+        // v2: the first view always centres the selected title (the targeted one, else the start)
+        if (wanted) centerOn(wanted, 1, true);
+        else if (v2 && start) centerOn(start, 1, true);
         else {
           // start from the beginning of the path at a still-readable size; the ⤢ button shows everything
           // short sagas are scaled up to fill the stage; long ones stay at reading size
@@ -339,7 +409,7 @@ export function SagaStage({
     const ro = new ResizeObserver(place);
     ro.observe(view);
     return () => ro.disconnect();
-  }, [apply, centerOn, clamp, settle, wanted, world, saga.entries.length]);
+  }, [apply, centerOn, clamp, settle, wanted, world, saga.entries.length, geo, leftOf, v2, start, col, phoneKnown]);
 
   const choose = (e: SagaEntry) => {
     const view = viewRef.current;
@@ -370,6 +440,165 @@ export function SagaStage({
   const pos = selected ? index(selected) + 1 : 0;
   const neighbour = (step: -1 | 1) => (selected ? ordered[index(selected) + step] : undefined);
   const mapHref = (e: SagaEntry) => (e.count > 0 && e.tmdbId ? portalPath(`/${e.mediaType}/${e.tmdbId}`) || '/' : null);
+
+  if (v2) {
+    const selFilm = selected?.tmdbId && selected.mediaType ? `${selected.mediaType}:${selected.tmdbId}` : undefined;
+    const selMap = selected ? mapHref(selected) : null;
+    return (
+      <div className="rx-page rx-saga-page">
+        <header className="rx-head rx-saga-headv2">
+          <div className="rx-head-copy">
+            <a className="rx-kicker" href={portalPath('/timeline') || '/timeline'}>{t('tl.index.back')}</a>
+            <h1 className="rx-title">{saga.name}</h1>
+            <p className="rx-meta">
+              {t('tl.count', { n: saga.total })}
+              {/* only where it is true (review S12) */}
+              {saga.twoOrders ? ` · ${t('tl.index.two')}` : ''}
+            </p>
+            <p className="rx-saga-tip">{saga.tip[loc]}</p>
+          </div>
+          <div className="rx-saga-controls">
+            <ExploreLens current="order" film={selFilm} sagaId={saga.id} hasMap={!!selected && selected.count > 0} />
+            {saga.twoOrders && (
+              <div className="rx-lens rx-seg" role="group" aria-label={t('tl.mode')}>
+                {(['story', 'release'] as const).map((m) => (
+                  <button key={m} type="button" aria-pressed={mode === m} onClick={() => swap(m)}>
+                    {t(m === 'story' ? 'rx.tl.storyOrder' : 'rx.tl.releaseOrder')}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </header>
+
+        <div className="rx-sstage" style={{ ['--saga-h' as string]: `${world.h + 96}px` }}>
+          <div className="rx-szoom">
+            <button type="button" className="rx-btn" onClick={() => zoomBy(1 / 1.35)} aria-label={t('tl.zoomOut')}>
+              <Minus aria-hidden="true" />
+            </button>
+            <button type="button" className="rx-btn" onClick={() => zoomBy(1.35)} aria-label={t('tl.zoomIn')}>
+              <Plus aria-hidden="true" />
+            </button>
+            <button type="button" className="rx-btn" onClick={reset} aria-label={t('tl.fit')}>
+              {t('rx.tl.fit')}
+            </button>
+            <span className="rx-szoom-pct" aria-hidden="true">{zoomPct}%</span>
+          </div>
+
+          <div className="rx-sview" ref={viewRef}>
+            <div className="rx-strack" ref={trackRef} style={{ width: world.w, height: world.h }}>
+              <svg className="rx-sforks" width={world.w} height={world.h} aria-hidden="true">
+                {saga.lanes.map((l) => {
+                  const own = ordered.filter((e) => e.lane === l.id);
+                  const parent = l.fork ? byKey.get(l.fork) : undefined;
+                  if (!own.length || !parent) return null;
+                  const x = Math.min(cardX(parent), cardX(own[0])) - 11;
+                  const y1 = cardY(parent) + geo.ph / 2;
+                  const y2 = cardY(own[0]) + geo.ph / 2;
+                  return (
+                    <path
+                      key={l.id}
+                      d={`M${cardX(parent)} ${y1} H${x} V${y2} H${cardX(own[0])}`}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.5}
+                    />
+                  );
+                })}
+              </svg>
+
+              {ordered.map((e) => (
+                <button
+                  key={e.key}
+                  type="button"
+                  className="rx-scard"
+                  data-sel={selected?.key === e.key ? '' : undefined}
+                  data-missing={e.jellyfinId ? undefined : ''}
+                  aria-pressed={selected?.key === e.key}
+                  style={{ width: geo.cw, transform: `translate3d(${cardX(e)}px, ${cardY(e)}px, 0)` }}
+                  onClick={() => choose(e)}
+                  onFocus={() => centerOn(e)}
+                >
+                  <span className="rx-sposter" style={{ height: geo.ph }}>
+                    {e.jellyfinId && jellyfinUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={posterUrl(e.jellyfinId, jellyfinUrl, 220)} alt="" draggable={false} loading="lazy" />
+                    ) : null}
+                    {viewer.isWatched(e.mediaType, e.tmdbId) && (
+                      <span className="rx-sseen" role="img" aria-label={t('viewer.watched')} title={t('viewer.watched')}>✓</span>
+                    )}
+                  </span>
+                  <span className="rx-scap">
+                    <b title={e.title}>{e.title}</b>
+                    <small>{e.jellyfinId ? (mode === 'story' ? e.when ?? released(e.release) : released(e.release)) : t('tl.missing')}</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {/* lane labels: fixed on the left (gutter) or above each lane (phones); vertical follow only */}
+            {saga.lanes.length > 0 && (
+              <div className="rx-slabels" data-phone={phone ? '' : undefined} aria-hidden="true">
+                <div ref={labelsRef} className="rx-slabels-in">
+                  {saga.lanes.map((l, i) => (
+                    <span key={l.id} style={{ ['--y' as string]: `${geo.top + i * geo.laneH + (phone ? 0 : geo.ph / 2 - 12)}px` }}>
+                      {l.label[loc]}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            <p className="rx-shint">{t('rx.tl.hint')}</p>
+          </div>
+
+          {selected && (
+            <aside className="rx-spanel" ref={panelRef} aria-live="polite" aria-label={t('rx.tl.selected')}>
+              <p className="rx-spanel-kicker">{t('rx.tl.selected')}</p>
+              <div className="rx-spanel-head">
+                <span className="rx-spanel-poster">
+                  {selected.jellyfinId && jellyfinUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={posterUrl(selected.jellyfinId, jellyfinUrl, 160)} alt="" />
+                  ) : null}
+                </span>
+                <div>
+                  <h2 className="rx-spanel-title">{selected.title}</h2>
+                  <p className="rx-spanel-meta">
+                    {[selected.year, selected.mediaType === 'tv' ? t('tl.series') : t('rx.movie'), t(mode === 'story' ? 'tl.posStory' : 'tl.posRelease', { n: pos, total: saga.total })]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                  {mode === 'story' && selected.when && <p className="rx-spanel-meta">{t('rx.tl.setIn', { when: selected.when })}</p>}
+                  {!selected.jellyfinId && <p className="rx-spanel-meta">{t('tl.missing')}</p>}
+                </div>
+              </div>
+              {selected.note && <p className="rx-spanel-note">{selected.note[loc]}</p>}
+              <div className="rx-spanel-actions">
+                {selected.jellyfinId ? (
+                  <WatchButton href={watchUrl(selected.jellyfinId, jellyfinUrl, serverId)} className={mainBtn}>
+                    {t('tl.watch')}
+                    <ArrowUpRight aria-hidden="true" />
+                  </WatchButton>
+                ) : (
+                  // not on Surflix: Request it is the panel's one accent (review Q3); signed out the bar's Get access is
+                  <a className={mainBtn} href={hubHref(`/browse?q=${encodeURIComponent(selected.title)}`)}>
+                    {t('tl.request')}
+                  </a>
+                )}
+                {selMap && (
+                  // README: the title page (stage 3) does not exist yet, so this opens the film map
+                  <a className="rx-btn rx-btn--text" href={selMap}>
+                    {t('tl.map')}
+                    <ArrowRight aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </aside>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>

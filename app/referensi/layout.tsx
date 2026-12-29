@@ -16,6 +16,7 @@ import { PortalBar } from '@/components/portal-bar';
 import { SiteBar, SiteTabs } from '@/components/site-bar';
 import { navV2 } from '@/lib/nav-flag';
 import './referensi.css';
+import './ref-v2.css';
 
 // Fonts are vendored in the repo so the build does not need to fetch them from Google.
 // Fetching at build time broke CI three times in one day.
@@ -25,8 +26,8 @@ const font = localFont({
   weight: '400 800',
   display: 'swap',
 });
-// IA stage 2 bar only: the shared bar is set in Bricolage on every host (the Reference body keeps
-// Schibsted until its own stage).
+// IA stage 2: the bar on every host, and (round 2) the whole Reference body under v2: one family,
+// Bricolage Grotesque; Schibsted Grotesk stays for v1 only (CREATIVE-DIRECTION, decision 2).
 const barFont = localFont({
   src: '../../public/fonts/bricolage-var-latin.woff2',
   weight: '400 600',
@@ -52,7 +53,11 @@ export default async function ReferensiLayout({ children }: { children: React.Re
   // Reading the flag (a cookie) makes the Reference pages dynamic; most already were (plan §11).
   const v2 = await navV2();
   return (
-    <div className={`ref-root ${font.className}`} style={v2 ? { ['--sb-font' as string]: barFont.style.fontFamily } : undefined}>
+    // v2: one dark theme and one family (CREATIVE-DIRECTION decisions 1-2); tokens remapped in ref-v2.css
+    <div
+      className={v2 ? `ref-root ref-v2 ${barFont.className}` : `ref-root ${font.className}`}
+      style={v2 ? { ['--sb-font' as string]: barFont.style.fontFamily } : undefined}
+    >
       {/* Content that appears on scroll stays visible if the script fails */}
       <noscript>
         <style>{'.ref-reveal{opacity:1!important;transform:none!important}'}</style>
@@ -72,7 +77,7 @@ export default async function ReferensiLayout({ children }: { children: React.Re
           ) : (
             children
           )}
-          <PortalFooter help={v2} />
+          <PortalFooter v2={v2} />
           {/* after the footer: the tabs come last in tab order on phones (QA m10) */}
           {v2 && <SiteTabs host="reference" area="explore" />}
         </ViewerProvider>

@@ -6,7 +6,7 @@
  * Routing: middleware.ts rewrites the apex host surflix.my.id to /landing.
  */
 import { headers } from 'next/headers';
-import { getLandingData, type LandingFilm } from '@/lib/landing-data';
+import { getLandingData, getLandingV2Data, type LandingFilm } from '@/lib/landing-data';
 import { getServerId, posterUrl, watchUrl } from '@/lib/jellyfin';
 import { buildPortalUrls } from '@/lib/portal-urls';
 import { translate } from '@/lib/i18n';
@@ -14,6 +14,7 @@ import { getServerLang } from '@/lib/lang-server';
 import { CoffeeButton, LandingFx } from './landing-fx';
 import { LandingBar, LandingTabs, LandingViewer, LandingWatch } from './landing-viewer';
 import { navV2 } from '@/lib/nav-flag';
+import { LandingV2 } from './landing-v2';
 
 export const dynamic = 'force-dynamic';
 
@@ -123,6 +124,25 @@ export default async function LandingPage({ searchParams }: { searchParams?: Pro
   const urls = buildPortalUrls(host, `${proto}:`);
 
   const base = (process.env.NEXT_PUBLIC_JELLYFIN_URL || process.env.JELLYFIN_URL || '').replace(/\/+$/, '');
+
+  // IA stage 2: the short signed-out front door (Figma 73:3481 / 73:3633). v1 below stays as legacy.
+  if (v2) {
+    const data = await getLandingV2Data();
+    return (
+      <LandingViewer>
+        <LandingBar v2 />
+        <LandingV2
+          data={data}
+          t={t}
+          lang={lang}
+          poster={(f, w = 400) => (base ? posterUrl(f.jellyfinId, base, w) : '')}
+          watchHome={base || '#'}
+          hubHref={urls.hubHref}
+        />
+        <LandingTabs />
+      </LandingViewer>
+    );
+  }
   const [data, serverId] = await Promise.all([getLandingData(), getServerId()]);
   const { stats, hero, gallery, showcase, demo, spotlight, saga } = data;
 

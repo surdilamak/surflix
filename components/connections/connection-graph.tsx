@@ -18,6 +18,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { posterUrl, watchUrl } from '@/lib/jellyfin';
 import { REL_COLOR, REL_VAR } from '@/lib/portal-data';
 import { REL_ORDER } from '@/lib/i18n';
+import { ArrowRight, ArrowUpRight, Minus, Plus } from 'lucide-react';
 import { useLang } from './lang-provider';
 import { WatchLaterButton } from './watch-later-button';
 import { WatchButton } from './watch-link';
@@ -203,9 +204,11 @@ interface ConnectionGraphProps {
   serverId?: string;
   /** path inside the portal, e.g. portalPath('/movie/62') */
   portalPath?: (p?: string) => string;
+  /** IA v2 skin: dark floating panel, interactive legend. The 3D stage itself is identical. */
+  v2?: boolean;
 }
 
-export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: ConnectionGraphProps) {
+export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = false }: ConnectionGraphProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState(0);
@@ -215,6 +218,14 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
   const [zoomPct, setZoomPct] = useState(100);
   // true when WebGL is unavailable: render the static fallback instead of the 3D ring
   const [noGl, setNoGl] = useState(false);
+  // v2: the cords per relation type (to dim the others), the type under the pointer on the ring,
+  // and the type the legend is pointing at. Only read in v2, so v1 renders exactly as before.
+  const tubesRef = useRef<Array<{ rel: string; mat: THREE.MeshBasicMaterial }>>([]);
+  const hoverCb = useRef<(i: number) => void>(() => {});
+  const [ringRel, setRingRel] = useState<string | null>(null);
+  const [legendRel, setLegendRel] = useState<string | null>(null);
+  const [pinRel, setPinRel] = useState<string | null>(null);
+  const [fullStory, setFullStory] = useState(false);
 
   const { t, rel, reason, story } = useLang();
   const viewer = useViewer();
@@ -234,6 +245,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
     if (!mount || nodes.length === 0 || noGl) return;
 
     let disposed = false;
+    tubesRef.current = [];
     let width = mount.clientWidth;
     let height = mount.clientHeight;
 
@@ -421,6 +433,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
           new THREE.MeshBasicMaterial({ color: REL_COLOR[rel] ?? '#888888' })
         );
         disposables.push(tube.geometry, tube.material as THREE.Material);
+        tubesRef.current.push({ rel, mat: tube.material as THREE.MeshBasicMaterial });
         world.add(tube);
       }
       anchor.add(grp);
@@ -468,6 +481,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
     let dragging = false;
     let lastX = 0;
     let moved = 0;
+    let lastHot = -1;
     const ray = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
     const pick = (cx: number, cy: number) => {
@@ -534,6 +548,10 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
       anchors.forEach((a, i) => {
         a.liftTarget = i === hot ? 0.22 : 0;
       });
+      if (hot !== lastHot) {
+        lastHot = hot;
+        hoverCb.current(hot);
+      }
     };
     const onWheel = (e: WheelEvent) => {
       // Ctrl/⌘ + scroll (and trackpad pinch) zooms; plain scroll keeps scrolling the page
@@ -560,6 +578,8 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
       anchors.forEach((a) => {
         a.liftTarget = 0;
       });
+      lastHot = -1;
+      hoverCb.current(-1);
     };
     el.style.cursor = 'grab';
     el.addEventListener('pointerleave', onLeave);
@@ -645,11 +665,175 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewer, data, jellyfinUrl]);
 
+  // v2: hovering a case on the ring names its type; the legend dims every other cord
+  hoverCb.current = (i) => {
+    if (!v2) return;
+    const n = i > 0 ? nodes[i] : undefined;
+    setRingRel(n ? edgeByNode.get(n.id)?.relationship ?? null : null);
+  };
+  const activeRel = legendRel ?? pinRel ?? ringRel;
+  useEffect(() => {
+    if (!v2) return;
+    tubesRef.current.forEach(({ rel, mat }) => {
+      const on = !activeRel || rel === activeRel;
+      mat.transparent = true;
+      mat.opacity = on ? 1 : 0.15;
+      mat.needsUpdate = true;
+    });
+  }, [v2, activeRel]);
+  useEffect(() => setFullStory(false), [selected]);
+
   if (nodes.length === 0) return null;
 
   const node = nodes[Math.min(selected, nodes.length - 1)];
   const edge = edgeByNode.get(node.id);
   const hasOwnMap = !node.isSource && (node.refCount ?? 0) > 0;
+
+  if (v2) {
+    const storyText = edge ? story(edge) : null;
+    const long = !!storyText && storyText.length > 360;
+    const src = posterSrc(node, jellyfinUrl);
+    const shownRel = legendRel ?? pinRel ?? ringRel;
+    return (
+      <div className="rx-fm-stage">
+        <div className="rx-fm-view">
+          {noGl ? (
+            <ul className="ref-stage-fallback rx-fm-fallback" aria-label={t('stage.fallback')}>
+              {nodes.map((n, i) => {
+                const fsrc = posterSrc(n, jellyfinUrl);
+                return (
+                  <li key={n.id}>
+                    <button type="button" aria-pressed={i === selected} onClick={() => setSelected(i)}>
+                      {fsrc ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={fsrc} alt="" width={150} height={210} loading="lazy" decoding="async" />
+                      ) : (
+                        <span className="ref-stage-fallback-blank" aria-hidden="true" />
+                      )}
+                      <span>
+                        {n.title}
+                        {n.year ? <small> {n.year}</small> : null}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div ref={mountRef} className="rx-fm-canvas" />
+          )}
+          {/* top-left: the how-to line; while a case is under the pointer it names that case's type */}
+          {noGl ? (
+            <p className="rx-fm-hint rx-fm-hint--fallback">{t('stage.fallbackHint')}</p>
+          ) : ringRel ? (
+            <p className="rx-fm-hint rx-fm-hint--type">
+              <span className="rx-dot" style={{ '--c': REL_VAR[ringRel] } as React.CSSProperties} aria-hidden="true" />
+              {rel(ringRel)}
+            </p>
+          ) : (
+            <p className="rx-fm-hint" style={zoomPct > 105 ? { opacity: 0 } : undefined}>
+              {t('rx.fm.hint')}
+              {hiddenCount > 0 && <> {t('detail.more', { n: hiddenCount })}</>}
+            </p>
+          )}
+          {!noGl && (
+            <div className="rx-fm-zoom">
+              <button type="button" className="rx-btn" onClick={() => zoomApi.current.by(1 / 1.35)} aria-label={t('tl.zoomOut')}>
+                <Minus aria-hidden="true" />
+              </button>
+              <button type="button" className="rx-btn" onClick={() => zoomApi.current.by(1.35)} aria-label={t('tl.zoomIn')}>
+                <Plus aria-hidden="true" />
+              </button>
+              <button type="button" className="rx-btn" onClick={() => zoomApi.current.reset()} aria-label={t('stage.fit')}>
+                {t('rx.tl.fit')}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Legend: hover or focus a type to dim every other cord; click pins it (touch). The type a case
+            on the ring belongs to lights up here too, which tells the two grey types apart. */}
+        <ul className="rx-fm-legend" aria-label={t('stage.legend')}>
+          {typesPresent.map((k) => (
+            <li key={k}>
+              <button
+                type="button"
+                aria-pressed={pinRel === k}
+                data-hot={shownRel === k ? '' : undefined}
+                data-dim={shownRel && shownRel !== k ? '' : undefined}
+                onMouseEnter={() => setLegendRel(k)}
+                onMouseLeave={() => setLegendRel(null)}
+                onFocus={() => setLegendRel(k)}
+                onBlur={() => setLegendRel(null)}
+                onClick={() => setPinRel((c) => (c === k ? null : k))}
+              >
+                <span className="rx-dot" style={{ '--c': REL_COLOR[k] } as React.CSSProperties} aria-hidden="true" />
+                {rel(k)}
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <aside className="rx-fm-panel" ref={panelRef} aria-live="polite" aria-label={t('detail.why')}>
+          <p className="rx-fm-panel-label">{t('detail.why')}</p>
+          <div className="rx-fm-panel-head">
+            <span className="rx-fm-poster">
+              {src && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={src} alt="" loading="lazy" decoding="async" />
+              )}
+            </span>
+            <div>
+              <p className="rx-fm-kicker">
+                {edge ? (
+                  <>
+                    <span className="rx-dot" style={{ '--c': REL_VAR[edge.relationship] } as React.CSSProperties} aria-hidden="true" />
+                    {rel(edge.relationship, edge.direction, edge.kind)}
+                  </>
+                ) : (
+                  t('rx.fm.opened')
+                )}
+              </p>
+              <h3 className="rx-fm-name">
+                {node.title}
+                {node.year ? <small>{node.year}</small> : null}
+              </h3>
+              {viewer.isWatched(node.mediaType, node.tmdbId) && (
+                <p className="rx-fm-seen">
+                  <span aria-hidden="true">✓</span> {t('viewer.watched')}
+                </p>
+              )}
+            </div>
+          </div>
+          <p className="rx-fm-story" id="rx-fm-story" data-clamp={long && !fullStory ? '' : undefined}>
+            {edge ? storyText ?? reason(edge) : t('stage.default')}
+          </p>
+          {(hasOwnMap || long || (node.jellyfinId && jellyfinUrl && viewer.status === 'in')) && (
+            <div className="rx-fm-actions">
+              {hasOwnMap && portalPath && (
+                <a className="rx-btn rx-btn--text" href={portalPath(`/${node.mediaType}/${node.tmdbId}`) || '/'}>
+                  {t('rx.fm.open', { title: node.title })}
+                  <ArrowRight aria-hidden="true" />
+                </a>
+              )}
+              {long && (
+                <button type="button" className="rx-btn rx-btn--text" aria-expanded={fullStory} aria-controls="rx-fm-story" onClick={() => setFullStory((v) => !v)}>
+                  {fullStory ? t('rx.fm.less') : t('rx.fm.full')}
+                </button>
+              )}
+              {/* signed out the bar carries access; signed in a quiet Watch (the stage has no accent button) */}
+              {node.jellyfinId && jellyfinUrl && viewer.status === 'in' && (
+                <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)} className="rx-btn">
+                  {t('detail.watch')}
+                  <ArrowUpRight aria-hidden="true" />
+                </WatchButton>
+              )}
+            </div>
+          )}
+        </aside>
+      </div>
+    );
+  }
 
   return (
     <div className="ref-stage">

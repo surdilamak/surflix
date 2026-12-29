@@ -8,7 +8,7 @@ import { usePortal } from '@/lib/hooks/use-portal';
 import type { IndexRow } from '@/lib/portal-data';
 import { useLang } from './lang-provider';
 
-function letterOf(title: string) {
+export function letterOf(title: string) {
   const t = title.replace(/^(the|a|an)\s+/i, '').normalize('NFKD').replace(/[̀-ͯ]/g, '');
   const c = t.replace(/^[^A-Za-z0-9]+/, '').charAt(0).toUpperCase();
   return /[A-Z]/.test(c) ? c : '#';

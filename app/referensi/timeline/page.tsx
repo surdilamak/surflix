@@ -7,6 +7,8 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { listSagas, sagaMembership } from '@/lib/connections';
 import { SagaIndex } from '@/components/connections/saga-index';
+import { SagaIndexV2 } from '@/components/connections/v2/saga-index';
+import { navV2 } from '@/lib/nav-flag';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,5 +22,7 @@ export default async function WatchOrderIndexPage({ searchParams }: { searchPara
   if (saga) redirect(`./timeline/${saga}`); // old ?saga= link
   const [sagas, membership] = await Promise.all([listSagas().catch(() => []), sagaMembership().catch(() => ({}))]);
   const jellyfinUrl = (process.env.NEXT_PUBLIC_JELLYFIN_URL || process.env.JELLYFIN_URL || '').replace(/\/+$/, '');
+  // IA stage 2 round 2: Figma 106:3796 / 106:3975 (v1 below unchanged)
+  if (await navV2()) return <SagaIndexV2 sagas={sagas} jellyfinUrl={jellyfinUrl} />;
   return <SagaIndex sagas={sagas} membership={membership} jellyfinUrl={jellyfinUrl} />;
 }

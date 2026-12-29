@@ -6,20 +6,26 @@
 import { usePortal } from '@/lib/hooks/use-portal';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { useLang } from './lang-provider';
+import { useViewerOptional } from './viewer-provider';
 
-/** `help` (IA stage 2 bar only): the contact link becomes Help & contact on the Hub; v1 is unchanged. */
-export function PortalFooter({ help = false }: { help?: boolean } = {}) {
+/**
+ * `v2` (IA stage 2 bar only): the contact link becomes Help & contact on the Hub, and the Jellyfin
+ * link shows only when the viewer is signed in (same rule as the bar's Watch). v1 is unchanged.
+ */
+export function PortalFooter({ v2 = false }: { v2?: boolean } = {}) {
   const { hubHref, homeHref } = usePortal();
   const config = useAppConfig();
+  const viewer = useViewerOptional();
   const { t } = useLang();
+  const showWatch = !!config?.jellyfinUrl && (!v2 || viewer?.status === 'in');
 
   return (
     <footer className="ref-footer">
       <span>{t('footer.what')}</span>
       <nav>
         <a href={hubHref('/')}>{t('nav.hub')}</a>
-        {config?.jellyfinUrl && (
-          <a href={config.jellyfinUrl} target="_blank" rel="noopener">
+        {showWatch && (
+          <a href={config?.jellyfinUrl} target="_blank" rel="noopener">
             {t('detail.watch')}
           </a>
         )}
@@ -28,7 +34,7 @@ export function PortalFooter({ help = false }: { help?: boolean } = {}) {
             which would be redirected. */}
         <a href={homeHref('/terms')}>{t('footer.terms')}</a>
         <a href={homeHref('/privacy')}>{t('footer.privacy')}</a>
-        {help ? (
+        {v2 ? (
           <a href={hubHref('/me/settings#help')}>{t('hub.me.help.title')}</a>
         ) : (
           <a href="mailto:admin@surflix.my.id">{t('footer.contact')}</a>

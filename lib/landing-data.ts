@@ -4,7 +4,7 @@
  * Pure DB read (no LLM). The film list is cached for 10 minutes; the connection pick is randomized per request.
  */
 import { prisma } from '@/lib/db';
-import { libraryIndex, listConnectedFilms, listSagas } from '@/lib/connections';
+import { exploreStats, libraryIndex, listConnectedFilms, listSagas } from '@/lib/connections';
 
 export interface LandingFilm {
   tmdbId: number;
@@ -122,5 +122,79 @@ export async function getLandingData() {
     demo,
     spotlight,
     saga,
+  };
+}
+
+// ── Landing v2 (IA stage 2, Figma 73:3481 / 73:3633) ──────────────────────────────────────────────
+
+/** Preferred titles per slot (Figma 73:3481); a slot whose title is not in the library falls back. */
+const V2_HERO = [78, 693134, 348, 402431, 149, 872585]; // Blade Runner, Dune: Part Two, Alien, Wicked, Akira, Oppenheimer
+const V2_WATCH: Array<[number, string]> = [[792307, 'movie'], [666277, 'movie'], [95396, 'tv'], [126308, 'tv']]; // Poor Things, Past Lives, Severance, Shōgun
+const V2_BROWSE = [549509, 1064213, 937287, 426063]; // The Brutalist, Anora, Challengers, Nosferatu
+/** The Explore door window: Akira borrows the look of Blade Runner (an approved `visual` row). */
+const V2_PAIR = { from: 149, to: 78 };
+
+export interface LandingV2Data {
+  stats: { movies: number; series: number; mapped: number | null };
+  hero: LandingFilm[];
+  watch: LandingFilm[];
+  browse: LandingFilm[];
+  /** a real approved connection with both titles in the library, or null (the window is then left out) */
+  pair: { from: LandingFilm; to: LandingFilm; relationship: string } | null;
+}
+
+/**
+ * Data for landing v2: library counts, poster slots and one real connection. Every poster is a title
+ * that is in the library; a preferred title that is missing is replaced by a connected film that is
+ * not used elsewhere on the page, so no title repeats across the hero and the Watch / Browse doors.
+ */
+export async function getLandingV2Data(): Promise<LandingV2Data> {
+  const [{ movies, series }, { films, pairs }, explore] = await Promise.all([
+    libraryStats(),
+    connected(),
+    exploreStats().catch(() => null),
+  ]);
+
+  const wanted: Array<[number, string]> = [...V2_HERO.map((id) => [id, 'movie'] as [number, string]), ...V2_WATCH, ...V2_BROWSE.map((id) => [id, 'movie'] as [number, string])];
+  const rows = await prisma.libraryTitle.findMany({
+    where: { OR: wanted.map(([tmdbId, mediaType]) => ({ tmdbId, mediaType })) },
+  });
+  const found = new Map(rows.map((t) => [`${t.mediaType}:${t.tmdbId}`, { tmdbId: t.tmdbId, mediaType: t.mediaType, title: t.title, year: t.year, jellyfinId: t.jellyfinId, count: 0 } as LandingFilm]));
+
+  const used = new Set<string>();
+  const spare = films.filter((f) => f.jellyfinId);
+  const fill = (slots: Array<[number, string]>) =>
+    slots.map(([id, mt]) => {
+      const hit = found.get(`${mt}:${id}`);
+      if (hit && !used.has(`${mt}:${id}`)) {
+        used.add(`${mt}:${id}`);
+        return hit;
+      }
+      return null;
+    });
+  const hero = fill(V2_HERO.map((id) => [id, 'movie']));
+  const watch = fill(V2_WATCH);
+  const browse = fill(V2_BROWSE.map((id) => [id, 'movie']));
+  // second pass: fill the gaps with connected films not used yet
+  const patch = (list: Array<LandingFilm | null>) =>
+    list
+      .map((f) => {
+        if (f) return f;
+        const s = spare.find((x) => !used.has(`${x.mediaType}:${x.tmdbId}`));
+        if (!s) return null;
+        used.add(`${s.mediaType}:${s.tmdbId}`);
+        return s;
+      })
+      .filter((f): f is LandingFilm => !!f);
+
+  const exact = pairs.find((p) => p.from.tmdbId === V2_PAIR.from && p.to.tmdbId === V2_PAIR.to && p.from.mediaType === 'movie' && p.to.mediaType === 'movie');
+  const pick = exact ?? pairs.find((p) => p.relationship === 'visual') ?? pairs[0] ?? null;
+
+  return {
+    stats: { movies, series, mapped: explore?.counts?.titlesWithConnections ?? null },
+    hero: patch(hero),
+    watch: patch(watch),
+    browse: patch(browse),
+    pair: pick ? { from: pick.from, to: pick.to, relationship: pick.relationship } : null,
   };
 }

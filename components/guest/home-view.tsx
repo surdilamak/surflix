@@ -48,7 +48,7 @@ import { SectionHeader } from './section-header';
  * The day NAV_V2 is switched on for everyone (T20, YYYY-MM-DD). The "Menus moved" note shows for 14
  * days after it. Empty = not switched yet: the note shows, so opt-in testers see it.
  */
-export const NAV_SWITCH_DATE = '';
+export const NAV_SWITCH_DATE = '2026-12-29';
 const MOVED_DAYS = 14;
 const READY_DAYS = 14;
 const DAY = 86_400_000;

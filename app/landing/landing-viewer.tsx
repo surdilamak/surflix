@@ -45,6 +45,7 @@ export function LandingBar({ v2 = false }: { v2?: boolean }) {
   };
   // IA stage 2: the shared bar with no area active (the server reads the flag, see page.tsx)
   // the skip link jumps to the hero (#top)
-  if (v2) return <SiteBar host="landing" onLangChange={refresh} skipTo="top" />;
+  // quietAccess: the bar's Get access stays Secondary while the hero's own Get access is on screen
+  if (v2) return <SiteBar host="landing" onLangChange={refresh} skipTo="top" quietAccess="lp2-door" />;
   return <PortalBar onLangChange={refresh} account={<AccountMenu />} accountPanel={<AccountMenu inline />} />;
 }

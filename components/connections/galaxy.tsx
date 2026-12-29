@@ -3,10 +3,19 @@
  * Titles that share a story, creator, or look float close together (layout computed on the server).
  * Own 2D canvas (no library): pan, zoom (scroll & pinch), hover, click for the panel,
  * and "fly" to a title via search or the neighbor list.
+ *
+ * `v2` (IA stage 2 round 2, Figma 109:4064 / 109:4646 / 117:4127 / 118:4196): same sky, same canvas
+ * and input; new chrome. Lens switch, "Fly to a title" and the filter chips (with an off state) float
+ * top-left; the hint, a minus/plus/Fit zoom row and the count bottom-left; the "Selected" panel
+ * top-right shows the connection count per type (types turned off are muted) and one accent, Open its
+ * map. On phones the panel is a bottom sheet with a peek and an open state. With every type turned
+ * off, a message says so and offers Turn all on. Under prefers-reduced-motion the sky does not turn,
+ * the camera jumps instead of gliding and nothing fades: a static map.
  */
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, Minus, Plus, X } from 'lucide-react';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { posterUrl, watchUrl } from '@/lib/jellyfin';
@@ -16,6 +25,8 @@ import { SearchBox } from './search-box';
 import { LensSwitch } from './lens-switch';
 import { useViewer } from './viewer-provider';
 import { WatchButton } from './watch-link';
+import { ExploreLens } from './v2/explore-lens';
+import { useMainBtn } from './v2/accent';
 
 // [tmdbId, mediaType, title, year, jellyfinId, degree, cluster, x, y]
 type N = [number, string, string, number | null, string | null, number, number, number, number];
@@ -41,9 +52,19 @@ const radiusOf = (deg: number) => 2 + Math.sqrt(deg) * 1.25;
 
 const EMPTY: GalaxyData = { rels: [], nodes: [], edges: [] };
 
-export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; onPreview?: (on: boolean) => void }) {
+export function Galaxy({
+  data: input,
+  onPreview,
+  v2 = false,
+}: {
+  data: GalaxyData | null;
+  onPreview?: (on: boolean) => void;
+  /** IA stage 2 round 2 chrome (see the header) */
+  v2?: boolean;
+}) {
   const data = input ?? EMPTY;
   const { t, rel } = useLang();
+  const mainBtn = useMainBtn();
   const viewer = useViewer();
   const config = useAppConfig();
   const { portalPath } = usePortal();
@@ -199,6 +220,18 @@ export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; on
     tween.current = { t0: performance.now(), from: { ...cam.current }, to: { x: 0, y: 0, k: fitK.current, rot: cam.current.rot } };
     select(null);
   }, [select]);
+
+  /** v2 zoom buttons: same limits as the wheel (fit × 0.7 … fit × 16), around the current centre */
+  const zoomBy = useCallback((factor: number) => {
+    const k = Math.max(fitK.current * 0.7, Math.min(fitK.current * 16, cam.current.k * factor));
+    tween.current = { t0: performance.now(), from: { ...cam.current }, to: { ...cam.current, k } };
+    turnAfter.current = performance.now() + RESUME_DELAY_MS;
+    requestDraw();
+  }, []);
+
+  /** v2 phones: the panel is a sheet, peeking when a title is picked */
+  const [sheetOpen, setSheetOpen] = useState(false);
+  useEffect(() => setSheetOpen(false), [selected]);
 
   // ── canvas setup, loop & input
   useEffect(() => {
@@ -718,6 +751,195 @@ export function Galaxy({ data: input, onPreview }: { data: GalaxyData | null; on
     select(i);
     flyTo(i);
   };
+
+  if (v2) {
+    const allOff = !!input && rels.length > 0 && off.size >= rels.length;
+    const film = node ? `${node[1]}:${node[0]}` : undefined;
+    const sagaId = film ? data.sagas?.[film] : undefined;
+    const perType = (() => {
+      const m = new Map<string, number>();
+      for (const x of neighbours) m.set(rels[x.rel], (m.get(rels[x.rel]) ?? 0) + 1);
+      return [...m.entries()].sort((a, b) => b[1] - a[1] || PRIORITY.indexOf(a[0]) - PRIORITY.indexOf(b[0]));
+    })();
+    const meta = node
+      ? [node[3], node[1] === 'tv' ? t('tl.series') : t('rx.movie'), t(node[5] === 1 ? 'galaxy.connection' : 'galaxy.connections', { n: node[5] })]
+          .filter(Boolean)
+          .join(' · ')
+      : '';
+    const mapLink = node ? portalPath(`/${node[1]}/${node[0]}`) || '/' : '/';
+    const orderLink = sagaId ? `${portalPath(`/timeline/${sagaId}`) || `/timeline/${sagaId}`}?film=${film}` : null;
+
+    return (
+      <div
+        ref={wrapRef}
+        className="ref-galaxy rx-galaxy"
+        data-sel={selected !== null ? '' : undefined}
+        data-list={listView ? '' : undefined}
+        data-sheet={sheetOpen ? 'open' : 'peek'}
+      >
+        <canvas ref={canvasRef} aria-label={t('galaxy.sub')} className={input ? 'is-ready' : undefined} hidden={listView} />
+        {!input && <p className="rx-gx-loading" role="status">{t('galaxy.loading')}</p>}
+
+        <div className="rx-gx-top" ref={introRef}>
+          <h1 className="rx-sr">{t('hub.explore.galaxy.name')}</h1>
+          <ExploreLens current="galaxy" />
+          <div className="rx-gx-fly">
+            <SearchBox
+              variant="v2"
+              placeholder={t('galaxy.search')}
+              onPick={(r) => {
+                const i = indexByKey.get(`${r.mediaType}:${r.tmdbId}`);
+                if (i === undefined) return false; // title without a map: open its page
+                open(i);
+                return true;
+              }}
+            />
+          </div>
+          {input && rels.length > 0 && (
+            <div className="rx-gx-chips" role="group" aria-label={t('galaxy.filter')}>
+              {rels.map((r) => (
+                <button key={r} type="button" aria-pressed={!off.has(r)} onClick={() => toggleRel(r)}>
+                  <span className="rx-dot" style={{ '--c': REL_VAR[r] } as React.CSSProperties} aria-hidden="true" />
+                  {t(`how.${r}.name`)}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {allOff && (
+          <div className="rx-gx-empty" role="status">
+            <h2 className="rx-gx-empty-h">{t('rx.gx.allOff')}</h2>
+            <p>{node ? t('rx.gx.allOffSel', { title: node[2] }) : t('rx.gx.allOffNone')}</p>
+            <button type="button" className="rx-btn rx-btn--text" onClick={() => setOff(new Set())}>
+              {t('rx.gx.allOn')}
+            </button>
+          </div>
+        )}
+
+        <div className="rx-gx-foot" ref={footRef}>
+          <p className="rx-gx-hint">{touch ? t('rx.gx.hintTouch') : t('rx.gx.hint')}</p>
+          <div className="rx-gx-zoom">
+            <button type="button" className="rx-btn" onClick={() => zoomBy(1 / 1.4)} aria-label={t('tl.zoomOut')}>
+              <Minus aria-hidden="true" />
+            </button>
+            <button type="button" className="rx-btn" onClick={() => zoomBy(1.4)} aria-label={t('tl.zoomIn')}>
+              <Plus aria-hidden="true" />
+            </button>
+            <button type="button" className="rx-btn" onClick={reset} aria-label={t('galaxy.reset')}>
+              {t('rx.tl.fit')}
+            </button>
+            {input && <span className="rx-gx-count">{t('rx.gx.count', { n: nodes.length.toLocaleString(), m: edges.length.toLocaleString() })}</span>}
+          </div>
+          <div className="rx-gx-extra">
+            {data.canPreview && onPreview && (
+              <label>
+                <input type="checkbox" checked={!!data.preview} onChange={(e) => onPreview(e.target.checked)} />
+                {data.preview
+                  ? t('galaxy.previewOn', { n: edges.filter((e) => e[4] === 1).length })
+                  : t('galaxy.preview', { n: data.pendingCount ?? 0 })}
+              </label>
+            )}
+            {viewer.status === 'in' && (
+              <label>
+                <input type="checkbox" checked={dimSeen} onChange={(e) => setDimSeen(e.target.checked)} />
+                {t('galaxy.dimSeen')}
+              </label>
+            )}
+            {/* the text alternative to the canvas stays reachable */}
+            <button type="button" className="rx-gx-link" onClick={() => setListView((v) => !v)}>
+              {t(listView ? 'galaxy.viewSky' : 'galaxy.viewList')}
+            </button>
+          </div>
+        </div>
+
+        {listView && input && (
+          <div className="ref-galaxy-text rx-gx-text" aria-label={t('galaxy.viewList')}>
+            <p className="ref-galaxy-text-intro">{t('galaxy.listIntro')}</p>
+            {groups
+              .filter((g) => g.n >= 2)
+              .map((g) => (
+                <section key={g.label + g.n}>
+                  <h2>
+                    {g.label} <small>{t('galaxy.group', { n: g.n })}</small>
+                  </h2>
+                  <ul>
+                    {g.items
+                      .slice()
+                      .sort((a, b) => nodes[b][5] - nodes[a][5] || nodes[a][2].localeCompare(nodes[b][2]))
+                      .map((i) => (
+                        <li key={`${nodes[i][1]}:${nodes[i][0]}`}>
+                          <a href={portalPath(`/${nodes[i][1]}/${nodes[i][0]}`) || '/'}>{nodes[i][2]}</a>
+                          <small>{t(nodes[i][5] === 1 ? 'galaxy.connection' : 'galaxy.connections', { n: nodes[i][5] })}</small>
+                        </li>
+                      ))}
+                  </ul>
+                </section>
+              ))}
+          </div>
+        )}
+
+        {node && selected !== null && (
+          <aside className="rx-gx-panel" aria-live="polite" aria-label={t('rx.tl.selected')}>
+            <button
+              type="button"
+              className="rx-gx-handle"
+              aria-expanded={sheetOpen}
+              aria-label={sheetOpen ? t('rx.gx.less') : t('rx.gx.more')}
+              onClick={() => setSheetOpen((o) => !o)}
+            >
+              <span aria-hidden="true" />
+            </button>
+            <button type="button" className="rx-gx-close" onClick={() => select(null)} aria-label={t('galaxy.close')}>
+              <X aria-hidden="true" />
+            </button>
+            <p className="rx-spanel-kicker rx-gx-kicker">{t('rx.tl.selected')}</p>
+            <div className="rx-gx-head">
+              <span className="rx-spanel-poster rx-gx-poster">
+                {node[4] && config?.jellyfinUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={posterUrl(node[4], config.jellyfinUrl, 160)} alt="" draggable={false} />
+                )}
+              </span>
+              <div className="rx-gx-titles">
+                <h2 className="rx-spanel-title">{node[2]}</h2>
+                <p className="rx-spanel-meta">{meta}</p>
+                {viewer.isWatched(node[1], node[0]) && (
+                  <p className="rx-spanel-meta">
+                    <span aria-hidden="true">✓</span> {t('viewer.watched')}
+                  </p>
+                )}
+              </div>
+              <a className={`${mainBtn} rx-gx-peekgo`} href={mapLink}>
+                {t('rx.gx.openMap')}
+                <ArrowRight aria-hidden="true" />
+              </a>
+            </div>
+            <ul className="rx-gx-types">
+              {perType.map(([r, n]) => (
+                <li key={r} data-off={off.has(r) ? '' : undefined}>
+                  <span className="rx-dot" style={{ '--c': REL_VAR[r] } as React.CSSProperties} aria-hidden="true" />
+                  <span>{t(`how.${r}.name`)}</span>
+                  <span className="rx-gx-types-n">{n}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="rx-spanel-actions rx-gx-actions">
+              <a className={mainBtn} href={mapLink}>
+                {t('rx.gx.openMap')}
+                <ArrowRight aria-hidden="true" />
+              </a>
+              {orderLink && (
+                <a className="rx-btn rx-btn--text" href={orderLink}>
+                  {t('hub.explore.order.name')}
+                </a>
+              )}
+            </div>
+          </aside>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div ref={wrapRef} className="ref-galaxy" data-sel={selected !== null ? '' : undefined} data-list={listView ? '' : undefined}>

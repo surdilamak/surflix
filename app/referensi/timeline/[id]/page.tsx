@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation';
 import { getSaga } from '@/lib/connections';
 import { getServerId } from '@/lib/jellyfin';
 import { SagaStage } from '@/components/connections/saga-stage';
+import { navV2 } from '@/lib/nav-flag';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,5 +32,6 @@ export default async function SagaPage({
   const { film } = await searchParams;
   const jellyfinUrl = (process.env.NEXT_PUBLIC_JELLYFIN_URL || process.env.JELLYFIN_URL || '').replace(/\/+$/, '');
   const serverId = await getServerId().catch(() => undefined);
-  return <SagaStage saga={saga} film={film} jellyfinUrl={jellyfinUrl} serverId={serverId ?? undefined} />;
+  // v2: IA stage 2 round 2 skin (Figma 107:3983 / 107:4157); same stage engine
+  return <SagaStage saga={saga} film={film} jellyfinUrl={jellyfinUrl} serverId={serverId ?? undefined} v2={await navV2()} />;
 }

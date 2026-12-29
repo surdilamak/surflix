@@ -183,6 +183,7 @@ export function SiteBar({
   host,
   onLangChange,
   skipTo = 'content',
+  quietAccess,
 }: {
   /** the area this page belongs to; leave out on the landing */
   area?: SiteArea;
@@ -191,6 +192,11 @@ export function SiteBar({
   onLangChange?: (l: 'en' | 'id') => void;
   /** id of the element the skip link moves focus to */
   skipTo?: string;
+  /**
+   * id of a page element holding its own Primary Get access (the landing hero, review M5 / Q1): while
+   * that element is on screen the bar's Get access is Secondary, so there is one accent per viewport.
+   */
+  quietAccess?: string;
 }) {
   const { t } = useLang();
   const viewer = useViewerOptional();
@@ -200,6 +206,21 @@ export function SiteBar({
   const [scrolled, setScrolled] = useState(false);
   const streaming = config?.jellyfinUrl || 'https://streaming.surflix.my.id';
   const status = viewer?.status ?? 'out';
+  // starts quiet when a hero door is named: at load the hero is in view (no flash of two accents)
+  const [heroDoorInView, setHeroDoorInView] = useState(!!quietAccess);
+
+  useEffect(() => {
+    if (!quietAccess || status !== 'out') return;
+    const el = document.getElementById(quietAccess);
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setHeroDoorInView(false);
+      return;
+    }
+    // the sticky bar covers the top 56px, so a button under it counts as out of view
+    const io = new IntersectionObserver(([e]) => setHeroDoorInView(e.isIntersecting), { rootMargin: '-56px 0px 0px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [quietAccess, status]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -254,7 +275,7 @@ export function SiteBar({
               <button type="button" className="sb-btn sb-btn--secondary" onClick={() => viewer?.openLogin()}>
                 {t('hub.nav.signIn')}
               </button>
-              <GetAccessButton className="sb-btn sb-btn--primary" />
+              <GetAccessButton className={`sb-btn sb-btn--door ${heroDoorInView ? 'sb-btn--secondary' : 'sb-btn--primary'}`} />
             </span>
           )}
 

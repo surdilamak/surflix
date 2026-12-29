@@ -181,6 +181,8 @@ body:has(.sb-tabs) { padding-bottom: var(--tabs-h, 0px); }
 .sb-btn--primary:active { background: var(--sb-accent-pressed); }
 .sb-watch { padding: 0 12px; } /* review N3: lighter on phones */
 .sb-door { display: inline-flex; gap: 8px; flex: none; }
+/* Get access keeps one weight in both states (quiet on the landing hero), so the bar never shifts */
+.sb-bar .sb-btn--door { font-weight: 600; }
 .sb-wait { flex: none; width: 44px; height: 44px; }
 
 /* EN/ID */

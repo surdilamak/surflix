@@ -9,11 +9,16 @@ import Image from 'next/image';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { useLang } from '@/components/connections/lang-provider';
 import { usePortal } from '@/lib/hooks/use-portal';
+import { useViewerOptional } from '@/components/connections/viewer-provider';
 import { Icons } from './icons';
 
-/** `help` (IA stage 2 bar only): adds a Help & contact link; v1 renders exactly as before. */
-export function Footer({ help = false }: { help?: boolean } = {}) {
+/**
+ * `v2` (IA stage 2 bar only): adds a Help & contact link and hides the Jellyfin link unless the
+ * viewer is signed in (same rule as the bar's Watch). v1 renders exactly as before.
+ */
+export function Footer({ v2 = false }: { v2?: boolean } = {}) {
   const config = useAppConfig();
+  const viewer = useViewerOptional();
   const { t } = useLang();
   const { homeHref } = usePortal();
   const [stats, setStats] = useState<{ moviesCount: number; seriesCount: number } | null>(null);
@@ -28,6 +33,7 @@ export function Footer({ help = false }: { help?: boolean } = {}) {
   }, []);
 
   const jellyfinUrl = config?.jellyfinUrl;
+  const showWatch = !!jellyfinUrl && (!v2 || viewer?.status === 'in');
 
   return (
     <footer className="rq-footer">
@@ -49,7 +55,7 @@ export function Footer({ help = false }: { help?: boolean } = {}) {
                 <span className="text-white">{t('hub.footer.rule')}</span> {t('hub.footer.ruleText')}
               </span>
             </p>
-            {jellyfinUrl && (
+            {showWatch && (
               <a href={jellyfinUrl} target="_blank" rel="noopener" className="rq-small inline-flex min-h-11 items-center gap-1.5 text-white hover:text-white">
                 {t('hub.footer.open')}
                 <Icons.ArrowUpRight className="h-4 w-4" />
@@ -60,7 +66,7 @@ export function Footer({ help = false }: { help?: boolean } = {}) {
             <nav className="rq-small flex flex-wrap gap-x-4 text-rq-muted md:justify-end">
               <a href={homeHref('/terms')} className="inline-flex min-h-11 items-center hover:text-white">{t('hub.footer.terms')}</a>
               <a href={homeHref('/privacy')} className="inline-flex min-h-11 items-center hover:text-white">{t('hub.footer.privacy')}</a>
-              {help ? (
+              {v2 ? (
                 <a href="/me/settings#help" className="inline-flex min-h-11 items-center hover:text-white">{t('hub.me.help.title')}</a>
               ) : (
                 <a href="mailto:admin@surflix.my.id" className="inline-flex min-h-11 items-center hover:text-white">{t('hub.footer.contact')}</a>

@@ -9,6 +9,7 @@ import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { posterUrl } from '@/lib/jellyfin';
 import { useLang } from './lang-provider';
+import { usePageAccent } from './v2/accent';
 
 interface Result {
   tmdbId: number;
@@ -31,12 +32,14 @@ export function SearchBox({
   onPick,
   placeholder,
 }: {
-  variant?: 'hero' | 'compact';
+  /** v2 = IA stage 2 dark field + Find a title (ref-v2.css) */
+  variant?: 'hero' | 'compact' | 'v2';
   /** If provided and it returns true, the selection is considered handled (no page navigation). */
   onPick?: (r: SearchPick) => boolean | void;
   placeholder?: string;
 }) {
   const { t } = useLang();
+  const accent = usePageAccent();
   const config = useAppConfig();
   const { portalPath, hubHref } = usePortal();
   const [q, setQ] = useState('');
@@ -111,7 +114,7 @@ export function SearchBox({
   const showPanel = open && q.trim().length >= 2;
 
   return (
-    <div ref={boxRef} className={`ref-search ref-search--${variant}`}>
+    <div ref={boxRef} className={`ref-search ref-search--${variant}`} data-quiet={variant === 'v2' && !accent ? '' : undefined}>
       <div className="ref-search-row">
         {/* a real (visually hidden) label: the placeholder is only an example and disappears on typing */}
         <label htmlFor={inputId} className="ref-sr">

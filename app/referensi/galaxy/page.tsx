@@ -1,25 +1,10 @@
 /**
  * Reference Portal — Galaxy: the whole library as one sky.
+ * IA stage 2 round 2 (navV2): the new chrome (Figma 109:4064 / 109:4646 / 117:4127 / 118:4196).
  */
-'use client';
+import { navV2 } from '@/lib/nav-flag';
+import { GalaxyPage } from '@/components/connections/galaxy-page';
 
-import { useEffect, useState } from 'react';
-import { Galaxy, type GalaxyData } from '@/components/connections/galaxy';
-import { useLang } from '@/components/connections/lang-provider';
-
-export default function GalaxyPage() {
-  const { t } = useLang();
-  const [data, setData] = useState<GalaxyData | null>(null);
-  const [error, setError] = useState(false);
-  const [preview, setPreview] = useState(false);
-
-  useEffect(() => {
-    fetch(`/api/connections/galaxy${preview ? '?pending=1' : ''}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(setData)
-      .catch(() => setError(true));
-  }, [preview]);
-
-  if (error) return <p className="ref-empty">{t('detail.error')}</p>;
-  return <Galaxy data={data} onPreview={setPreview} />;
+export default async function Page() {
+  return <GalaxyPage v2={await navV2()} />;
 }
