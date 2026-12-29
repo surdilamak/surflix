@@ -12,6 +12,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { jellyfinIdsFor } from '@/lib/library-links';
 import { resolveCanonicalGuestId, touchGuestLang } from '@/lib/guest';
 
 export async function GET(req: NextRequest) {
@@ -65,9 +66,15 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ requests: [], guest: null });
     }
 
+    // jellyfinId only for titles that can be watched (AVAILABLE / PARTIALLY_AVAILABLE); one query for the list
+    const watchable = guest.requests.filter((r) => r.status === 'AVAILABLE' || r.status === 'PARTIALLY_AVAILABLE');
+    const jf = await jellyfinIdsFor(watchable);
     return NextResponse.json({
       guest: { name: guest.name, canonicalId: guest.id },
-      requests: guest.requests,
+      requests: guest.requests.map((r) => ({
+        ...r,
+        jellyfinId: watchable.includes(r) ? (jf.get(`${r.mediaType}:${r.tmdbId}`) ?? null) : null,
+      })),
     });
   } catch (err: any) {
     console.error('[Requests by Guest] Error:', err.message);

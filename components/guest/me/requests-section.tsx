@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '@/components/connections/lang-provider';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
-import { useMyRequests } from '@/lib/hooks/use-my-requests';
+import { useMyRequests, watchHrefFor } from '@/lib/hooks/use-my-requests';
 import { usePushStatus } from '@/lib/hooks/use-push-status';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MeSection } from './me-section';
@@ -26,7 +26,6 @@ export function RequestsSection() {
   const [all, setAll] = useState(false);
   const [late, setLate] = useState(false);
   const firstSeen = useRef(new Map<string, string>());
-  const watchHref = config?.jellyfinUrl || 'https://streaming.surflix.my.id';
 
   // poll while the tab is visible (useMyRequests itself refreshes on focus and after a request)
   const { refresh } = mine;
@@ -82,7 +81,7 @@ export function RequestsSection() {
               <RequestCard
                 key={r.id}
                 request={r}
-                watchHref={watchHref}
+                watchHref={watchHrefFor(r.jellyfinId, config)}
                 justReady={r.status === 'AVAILABLE' && firstSeen.current.get(r.id) !== 'AVAILABLE'}
                 onTurnOnPings={pushOff && mine.guestId ? () => push.enable(mine.guestId as string) : undefined}
               />

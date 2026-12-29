@@ -3,7 +3,8 @@
  *
  *  - Desktop (>=1024): logo · Home · Browse · Explore · My Surflix · search field · bell · account ·
  *    EN/ID · Watch ↗ (Secondary). Signed out, the account slot is [Sign in] (Secondary) and
- *    [Get access] (the bar's one accent, review N1).
+ *    [Get access] (the bar's one accent, review N1; it opens the Get access dialog), and there is no
+ *    Watch ↗ on any width (no account = nothing to watch).
  *  - Tablet (768-1023): logo · search icon · bell · account · EN/ID · Watch ↗; the four areas live in
  *    the bottom tabs, as on phones, so the bar never wraps.
  *  - Phone (<768): a 56px bar: logo · search icon · bell · Watch ↗. Signed out: [Sign in] [Get access]
@@ -12,22 +13,23 @@
  * Tab order follows the DOM: logo → nav → search → bell → account → EN/ID → Watch.
  * The active area is decided by the mounting layout (`area`), never by sniffing the host.
  * Links go through usePortal() (absolute in production); on the Hub itself they use next/link.
- * Search submits to Browse › Everything with the query (the results panel is T16, wave 3).
+ * Search: components/site-search.tsx (the results panel, T16).
  * The bar is solid at the top and turns to glass once the page scrolls (the one glass exception).
  * Styles: components/site-bar.css (sb-*). The bell and its inbox reuse portal-bar.css (pb-bell, pb-inbox).
  */
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import { ArrowUpRight, Search, X } from 'lucide-react';
-import { usePortal } from '@/lib/hooks/use-portal';
+import { usePathname } from 'next/navigation';
+import { ArrowUpRight } from 'lucide-react';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { useMyRequests } from '@/lib/hooks/use-my-requests';
 import { useLang } from '@/components/connections/lang-provider';
 import { useViewerOptional } from '@/components/connections/viewer-provider';
 import { NotifyBell } from '@/components/notify-bell';
 import { BottomTabs } from '@/components/bottom-tabs';
+import { GetAccessButton } from '@/components/get-access-dialog';
+import { SiteSearch } from '@/components/site-search';
 import { AREAS, AreaLink, type SiteArea, type SiteHost } from '@/components/site-links';
 import './portal-bar.css';
 import './site-bar.css';
@@ -115,7 +117,9 @@ function Account({ host }: { host: SiteHost }) {
           {viewer.via === 'jellyfin' ? (
             <>
               <a role="menuitem" className="sb-pop-item" href={streaming} target="_blank" rel="noopener" onClick={() => setOpen(false)}>
-                {t('viewer.signoutJellyfin')}
+                {t('viewer.signout')}
+                <ArrowUpRight className="sb-pop-out" aria-hidden="true" />
+                <span className="sb-sr">{t('pb.newTab')}</span>
               </a>
               <p className="sb-pop-note">{t('viewer.viaJellyfin')}</p>
             </>
@@ -135,70 +139,6 @@ function Account({ host }: { host: SiteHost }) {
         </div>
       )}
     </div>
-  );
-}
-
-/** Search: an input from 1024px up; below that an icon that opens a full-width field over the bar. */
-function BarSearch({ host }: { host: SiteHost }) {
-  const { t } = useLang();
-  const { hubHref } = usePortal();
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const [q, setQ] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
-  const iconRef = useRef<HTMLButtonElement>(null);
-  const inputId = useId();
-
-  useEffect(() => {
-    if (open) inputRef.current?.focus();
-  }, [open]);
-
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const query = q.trim();
-    const path = query ? `/browse?scope=all&q=${encodeURIComponent(query)}` : '/browse?scope=all';
-    setOpen(false);
-    if (host === 'hub') router.push(path);
-    else window.location.assign(hubHref(path));
-  }
-
-  function close() {
-    setOpen(false);
-    iconRef.current?.focus();
-  }
-
-  return (
-    <>
-      <button
-        ref={iconRef}
-        type="button"
-        className="sb-icon sb-search-icon"
-        aria-label={t('pb.search')}
-        aria-expanded={open}
-        onClick={() => setOpen(true)}
-      >
-        <Search aria-hidden="true" />
-      </button>
-      <form role="search" className="sb-search" data-open={open ? '' : undefined} onSubmit={submit}>
-        <label htmlFor={inputId} className="sb-sr">{t('pb.search')}</label>
-        <Search className="sb-search-glyph" aria-hidden="true" />
-        <input
-          ref={inputRef}
-          id={inputId}
-          type="search"
-          enterKeyHint="search"
-          autoComplete="off"
-          maxLength={100}
-          placeholder={t('pb.search.placeholder')}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => e.key === 'Escape' && open && close()}
-        />
-        <button type="button" className="sb-icon sb-search-close" aria-label={t('pb.close')} onClick={close}>
-          <X aria-hidden="true" />
-        </button>
-      </form>
-    </>
   );
 }
 
@@ -263,7 +203,7 @@ export function SiteBar({
 
           <span className="sb-gap" />
 
-          <BarSearch host={host} />
+          <SiteSearch host={host} />
 
           <NotifyBell />
 
@@ -274,15 +214,14 @@ export function SiteBar({
               <button type="button" className="sb-btn sb-btn--secondary" onClick={() => viewer?.openLogin()}>
                 {t('hub.nav.signIn')}
               </button>
-              <AreaLink host={host} path="/me/settings#help" className="sb-btn sb-btn--primary">
-                {t('access.link')}
-              </AreaLink>
+              <GetAccessButton className="sb-btn sb-btn--primary" />
             </span>
           )}
 
           <LangSwitch onChange={onLangChange} />
 
-          {watch}
+          {/* no account = nothing to watch: Watch ↗ only when signed in (Kirana, wave 2 review) */}
+          {status === 'in' && watch}
         </div>
       </header>
       <BottomTabs area={area} host={host} open={mine.open} />

@@ -114,14 +114,14 @@ export async function GET() {
 
     const ids = Array.from(new Set(follows.map((f) => f.tmdbId)));
     const [lib, open] = await Promise.all([
-      prisma.libraryTitle.findMany({ where: { tmdbId: { in: ids } }, select: { tmdbId: true, mediaType: true } }),
+      prisma.libraryTitle.findMany({ where: { tmdbId: { in: ids } }, select: { tmdbId: true, mediaType: true, jellyfinId: true } }),
       prisma.request.findMany({
         where: { tmdbId: { in: ids }, status: { in: OPEN_STATUSES } },
         orderBy: { requestedAt: 'desc' },
         select: { tmdbId: true, mediaType: true, status: true },
       }),
     ]);
-    const inLibrary = new Set(lib.map((l) => `${l.mediaType}:${l.tmdbId}`));
+    const inLibrary = new Map(lib.map((l) => [`${l.mediaType}:${l.tmdbId}`, l.jellyfinId]));
     const newestOpen = new Map<string, string>();
     for (const r of open) {
       const key = `${r.mediaType}:${r.tmdbId}`;
@@ -139,6 +139,7 @@ export async function GET() {
         followedAt: f.createdAt,
         notifiedAt: f.notifiedAt,
         state,
+        jellyfinId: inLibrary.get(key) ?? null,
       };
     });
     return NextResponse.json({ items }, { headers: { 'Cache-Control': 'private, no-store' } });

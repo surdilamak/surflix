@@ -16,6 +16,7 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useViewerOptional } from '@/components/connections/viewer-provider';
+import { watchUrl } from '@/lib/jellyfin';
 import { REQUESTED_EVENT } from './use-requested';
 
 export interface MyRequest {
@@ -32,6 +33,8 @@ export interface MyRequest {
   availableAt?: string | null;
   rejectedAt?: string | null;
   adminNote?: string | null;
+  /** Jellyfin item id, only for AVAILABLE / PARTIALLY_AVAILABLE titles in the library snapshot (else null) */
+  jellyfinId?: string | null;
 }
 
 /** Still on its way: counts on the My Surflix badge (same set as the v1 badge). */
@@ -165,4 +168,16 @@ export function useMyRequests(refreshKey?: unknown): MyRequestsResult {
     refresh,
     inFlight,
   };
+}
+
+/**
+ * Where Watch ↗ goes for one title: its Jellyfin details page when the id is known, else the Jellyfin
+ * home (the by-guest `jellyfinId` can be null until the library snapshot has the title).
+ */
+export function watchHrefFor(
+  jellyfinId: string | null | undefined,
+  config: { jellyfinUrl?: string; jellyfinServerId?: string } | null | undefined
+): string {
+  const base = config?.jellyfinUrl || 'https://streaming.surflix.my.id';
+  return jellyfinId ? watchUrl(jellyfinId, base, config?.jellyfinServerId) : base;
 }

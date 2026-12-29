@@ -29,7 +29,7 @@ export function RequestCard({
   onTurnOnPings,
 }: {
   request: MyRequest;
-  /** where Watch ↗ goes (Surflix streaming) */
+  /** where Watch ↗ goes: the title's Jellyfin page when known, else the Jellyfin home (watchHrefFor) */
   watchHref: string;
   /** it turned ready while the page was open: keep the track for the celebratory fill */
   justReady?: boolean;

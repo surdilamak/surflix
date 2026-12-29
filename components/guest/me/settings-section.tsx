@@ -3,7 +3,8 @@
  *  - Notifications: this browser's push ("Ping me about every update", the NotificationToggle logic via
  *    usePushStatus) and the sound mute shared with the bell (parent-domain cookie, lib/notif-pref.ts).
  *  - Language: EN / ID (the same shared choice as the bar).
- *  - Account: signed in as / Sign out (Jellyfin sign-ins sign out in Jellyfin), or Sign in + Get access.
+ *  - Account: signed in as / Sign out (a Jellyfin sign-in signs out in Watch ↗, with a muted note saying so),
+ *    or Sign in + Get access (the Get access dialog).
  *  - Help & contact (#help): house rule, how requests work, how to get access, the admin's address.
  * A switch that is on uses ink, not accent (review H1).
  */
@@ -17,6 +18,8 @@ import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { useMyRequests } from '@/lib/hooks/use-my-requests';
 import { iosWithoutInstall, usePushStatus } from '@/lib/hooks/use-push-status';
 import { NOTIF_MUTE, readNotifPref, writeNotifPref } from '@/lib/notif-pref';
+import { ArrowUpRight } from 'lucide-react';
+import { GetAccessButton } from '@/components/get-access-dialog';
 import { MeSection } from './me-section';
 
 function Switch({ label, on, onChange, disabled, describedBy }: { label: string; on: boolean; onChange: (v: boolean) => void; disabled?: boolean; describedBy?: string }) {
@@ -101,20 +104,30 @@ export function SettingsSection() {
         <div className="rq2-group" role="group" aria-labelledby="rq2-set-account">
           <h3 id="rq2-set-account" className="rq2-group-h">{t('hub.me.settings.account')}</h3>
           {viewer.status === 'in' ? (
-            <div className="rq2-row rq2-row--split">
-              <span className="rq2-label">{t('hub.me.settings.signedInAs', { name: viewer.name ?? '' })}</span>
-              {viewer.via === 'jellyfin' ? (
-                <a className="rq-btn rq-btn-secondary" href={streaming} target="_blank" rel="noopener">{t('viewer.signoutJellyfin')}</a>
-              ) : (
-                <button type="button" className="rq-btn rq-btn-secondary" onClick={viewer.logout}>{t('viewer.signout')}</button>
+            <>
+              <div className="rq2-row rq2-row--split">
+                <span className="rq2-label">{t('hub.me.settings.signedInAs', { name: viewer.name ?? '' })}</span>
+                {viewer.via === 'jellyfin' ? (
+                  // a Jellyfin sign-in ends in Jellyfin; leaving Surflix, so ↗ and a new tab
+                  <a className="rq-btn rq-btn-secondary" href={streaming} target="_blank" rel="noopener" aria-describedby="rq2-set-signout-note">
+                    {t('viewer.signout')}
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only">{t('pb.newTab')}</span>
+                  </a>
+                ) : (
+                  <button type="button" className="rq-btn rq-btn-secondary" onClick={viewer.logout}>{t('viewer.signout')}</button>
+                )}
+              </div>
+              {viewer.via === 'jellyfin' && (
+                <p id="rq2-set-signout-note" className="rq2-small px-4 pb-3 text-rq-muted">{t('hub.me.settings.signOutWatch')}</p>
               )}
-            </div>
+            </>
           ) : (
             <div className="rq2-row rq2-row--split">
               <button type="button" className="rq-btn rq-btn-secondary" onClick={() => viewer.openLogin()} disabled={viewer.status === 'loading'}>
                 {t('hub.nav.signIn')}
               </button>
-              <a className="rq-btn rq-btn-primary" href="#help">{t('access.link')}</a>
+              <GetAccessButton className="rq-btn rq-btn-primary" />
             </div>
           )}
         </div>

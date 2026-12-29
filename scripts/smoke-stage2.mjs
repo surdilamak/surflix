@@ -69,6 +69,18 @@ await check('by-guest with an unknown id -> 200 with a list', async () => {
   const r = await get('/api/requests/by-guest?id=smoke-unknown-guest'); eq(r.status, 200, 'status');
   const b = await json(r);
   if (!Array.isArray(b.requests)) throw new Error('requests is not an array');
+  for (const r of b.requests) if (!('jellyfinId' in r)) throw new Error('item without jellyfinId key');
+});
+await check('by-guest items carry jellyfinId (string only when watchable)', async () => {
+  const id = process.env.SMOKE_GUEST_ID;
+  if (!id) return; // needs a real guest id; set SMOKE_GUEST_ID to exercise it
+  const b = await json(await get('/api/requests/by-guest?id=' + encodeURIComponent(id)));
+  for (const r of b.requests || []) {
+    if (!('jellyfinId' in r)) throw new Error('missing jellyfinId');
+    const watchable = r.status === 'AVAILABLE' || r.status === 'PARTIALLY_AVAILABLE';
+    if (!watchable && r.jellyfinId !== null) throw new Error(`jellyfinId set on ${r.status}`);
+    if (r.jellyfinId !== null && typeof r.jellyfinId !== 'string') throw new Error('jellyfinId not a string');
+  }
 });
 await check('GET /api/follow signed out -> 401', async () => eq((await get('/api/follow')).status, 401, 'status'));
 await check('GET /api/viewer/later signed out -> 401', async () => eq((await get('/api/viewer/later')).status, 401, 'status'));

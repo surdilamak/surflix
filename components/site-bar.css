@@ -102,6 +102,54 @@ body:has(.sb-tabs) { padding-bottom: var(--tabs-h, 0px); }
 .sb-search input:focus-visible { outline: 2px solid var(--sb-accent); outline-offset: 0; }
 .sb-search input::-webkit-search-cancel-button { display: none; }
 
+/* results panel (T16): a level-1 popover under the field from 768px, a full-screen sheet on phones */
+.sb-results {
+  position: absolute; z-index: 4; left: var(--sb-margin); right: var(--sb-margin); top: calc(100% + 4px);
+  max-height: min(70vh, 560px); overflow-y: auto; overscroll-behavior: contain; padding: 4px;
+  border-radius: 8px; background: var(--sb-raised); box-shadow: var(--sb-shadow-1);
+  font-size: 15px; font-weight: 400; animation: sb-pop 0.18s var(--sb-ease);
+}
+.sb-results[hidden] { display: none; }
+.sb-results-list { margin: 0; padding: 0; list-style: none; }
+.sb-results-list[hidden] { display: none; }
+.sb-hit {
+  display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 6px 12px 6px 6px; border-radius: 6px; cursor: pointer;
+}
+.sb-hit[data-active] { background: var(--sb-raised-hover); }
+.sb-hit-thumb { position: relative; flex: none; width: 40px; height: 60px; overflow: hidden; border-radius: 4px; background: var(--sb-surface); }
+.sb-hit-img { object-fit: cover; }
+.sb-hit-lines { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.sb-hit-title { font-weight: 500; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-hit-meta { font-size: 13px; line-height: 16px; color: var(--sb-muted); }
+.sb-hit-state { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; line-height: 16px; color: var(--sb-muted); }
+.sb-hit-state--on { color: #30d158; } /* the ready green (request.css --rq-ready): 7.75:1 on raised */
+.sb-hit-state svg { width: 16px; height: 16px; }
+.sb-hit--skel { cursor: default; }
+.sb-hit--skel .sb-hit-lines span { display: block; height: 12px; border-radius: 4px; background: var(--sb-surface); }
+.sb-hit--skel .sb-hit-lines span:first-child { width: 60%; }
+.sb-hit--skel .sb-hit-lines span:last-child { width: 30%; margin-top: 6px; }
+.sb-results-note { padding: 12px; color: var(--sb-muted); line-height: 1.4; }
+.sb-results-note p { margin: 0; }
+.sb-bar .sb-results-all {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 6px;
+  color: var(--sb-ink); font-weight: 500; cursor: pointer;
+}
+.sb-results-note .sb-results-all { margin: 4px -12px 0; width: fit-content; }
+.sb-results-all svg { width: 16px; height: 16px; }
+.sb-results-all[data-active], .sb-results-all:hover { background: var(--sb-raised-hover); }
+@media (max-width: 767px) {
+  /* the sheet fills the screen under the 56px bar (absolute: the glass bar is a containing block) */
+  .sb-results {
+    left: 0; right: 0; top: 100%; height: calc(100dvh - 56px - env(safe-area-inset-top, 0px)); max-height: none;
+    padding: 8px var(--sb-margin) calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 0; background: var(--sb-bg); box-shadow: none;
+    animation: none;
+  }
+  .sb-hit[data-active] { background: var(--sb-raised); }
+}
+@media (min-width: 1280px) {
+  .sb-results { left: auto; right: 0; width: max(100%, 440px); }
+}
+
 /* buttons: 44px in the bar; Secondary = raised, Primary = accent with dark ink (5.97:1) */
 .sb-btn {
   flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
@@ -156,9 +204,7 @@ body:has(.sb-tabs) { padding-bottom: var(--tabs-h, 0px); }
 }
 .sb-pop-item:hover, .sb-pop-item:focus-visible { background: var(--sb-raised-hover); }
 .sb-pop-item:focus-visible { outline-offset: -2px; }
-
-/* phone: signed out shows the door instead of Watch (review N1) */
-.sb-bar[data-viewer='out'] .sb-watch { display: none; }
+.sb-pop-out { width: 16px; height: 16px; margin-left: 4px; flex: none; }
 
 @media (min-width: 768px) {
   .sb-in { min-height: 64px; padding-block: 10px; gap: 12px; }
@@ -166,7 +212,6 @@ body:has(.sb-tabs) { padding-bottom: var(--tabs-h, 0px); }
   .sb-bar .sb-mark { display: none; }
   .sb-lang { display: inline-flex; }
   .sb-account { display: block; }
-  .sb-bar[data-viewer='out'] .sb-watch { display: inline-flex; }
   .sb-search[data-open] { padding-block: 10px; }
 }
 @media (min-width: 1024px) {
@@ -214,5 +259,5 @@ body:has(.sb-tabs) { padding-bottom: var(--tabs-h, 0px); }
 @media (prefers-reduced-motion: reduce) {
   .sb-bar, .sb-nav a, .sb-icon, .sb-btn, .sb-lang button, .sb-account-btn { transition: none; }
   .sb-icon:active, .sb-btn:active { transform: none; }
-  .sb-pop { animation: none; }
+  .sb-pop, .sb-results { animation: none; }
 }

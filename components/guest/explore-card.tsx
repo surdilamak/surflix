@@ -35,10 +35,11 @@ export interface ExploreData {
   previews: { connections: ExplorePoster[]; saga: { id: string; name: string; items: ExplorePoster[] } | null };
 }
 
-function Poster({ p, base, h }: { p: ExplorePoster; base: string; h: number }) {
+/** `fluid`: the column sets the width and the poster keeps 2:3 (the Watch in order strip). */
+function Poster({ p, base, h, fluid }: { p: ExplorePoster; base: string; h: number; fluid?: boolean }) {
   const w = Math.round((h * 2) / 3);
   return (
-    <span className="rq2-ex-poster" style={{ width: w, height: h }}>
+    <span className="rq2-ex-poster" style={fluid ? undefined : { width: w, height: h }}>
       {base ? (
         // Jellyfin poster from a runtime URL; width/height keep the strip from shifting while it loads
         // eslint-disable-next-line @next/next/no-img-element
@@ -150,7 +151,7 @@ export function ExploreView() {
                 <span className="rq2-ex-lane-row" aria-hidden="true">
                   {saga.items.map((p, i) => (
                     <span key={`${p.mediaType}:${p.tmdbId}`} className="rq2-ex-lane-step">
-                      <Poster p={p} base={base} h={112} />
+                      <Poster p={p} base={base} h={112} fluid />
                       <span className="rq2-ex-lane-n">{i + 1}</span>
                     </span>
                   ))}
