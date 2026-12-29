@@ -5,6 +5,7 @@
 import type { Metadata } from 'next';
 import { getFilmMeta } from '@/lib/connections';
 import { getTitleFacts, scoreLine } from '@/lib/title-facts';
+import { ogUrl } from '@/lib/og-url';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,6 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
   // Custom 1200x630 card (poster + connection count + three strongest connections)
   const image = `/api/og/${type}/${id}`;
+  const url = await ogUrl(); // public /explore/connections/<type>/<id> under ONE_DOMAIN
 
   return {
     title,
@@ -47,6 +49,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       description,
       type: 'website',
       siteName: 'Surflix Reference',
+      ...(url ? { url } : {}),
       images: [{ url: image, width: 1200, height: 630, alt: label }],
     },
     twitter: { card: 'summary_large_image', title, description, images: [image] },

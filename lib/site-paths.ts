@@ -11,6 +11,9 @@
  * Old URL -> apex URL (one hop, query kept, see toApex):
  *   request.*  /requests -> /me/requests      /trending -> /catalog?sort=trending
  *              /library  -> /catalog?scope=on  /login    -> /admin/login
+ *              /help     -> /me/settings#help (query kept, before the fragment)
+ *              /admin/pending -> /admin/requests  /admin/history -> /admin/requests?view=history
+ *              /admin (old hosts only) -> /admin/login (see toApex)
  *              /browse -> /catalog (any host, query kept; IA-V3 §10 renames Browse to Catalog)
  *              /referensi/*                   -> by the reference.* rows
  *              /api/*                         -> NOT redirected (webhooks, Telegram, push, OG)
@@ -111,6 +114,10 @@ function genericToApex(path: string, query: string): string | null {
   if (path === '/trending') return withQuery('/catalog', 'sort=trending', query);
   if (path === '/library') return withQuery('/catalog', 'scope=on', query);
   if (path === '/login') return withQuery('/admin/login', '', query);
+  // Pages that only redirect on the server: point straight at their final URL (PROD-QA F1, one hop).
+  if (path === '/help') return `${withQuery('/me/settings', '', query)}#help`;
+  if (path === '/admin/pending') return withQuery('/admin/requests', '', query);
+  if (path === '/admin/history') return withQuery('/admin/requests', 'view=history', query);
   return withQuery(path, '', query);
 }
 
@@ -122,6 +129,10 @@ export function toApex(kind: HostKind, pathname: string, search = ''): string | 
   const { path } = splitPath(pathname);
   const query = search.replace(/^\?/, '');
   if (path === '/api' || path.startsWith('/api/')) return null;
+  // Old hosts: the admin cookie is host-only, so nobody arriving here is signed in on the apex as far as
+  // this host can tell. A signed-out admin ends on /admin/login anyway, and /admin/login sends a signed-in
+  // one on to /admin (QA m7), so /admin/login is the one-hop target. The apex keeps /admin as is.
+  if (path === '/admin' && kind !== 'apex' && kind !== 'other') return withQuery('/admin/login', '', query);
   if (kind === 'reference') {
     if (path.startsWith('/referensi')) return genericToApex(path, query);
     if (isHubOnly(path)) return genericToApex(path, query);

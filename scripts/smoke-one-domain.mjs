@@ -83,13 +83,57 @@ if (ONE) {
     [APEX, '/landing', '/'],
     [APEX, '/login', '/admin/login'],
     [APEX, '/requests', '/me/requests'],
+    // PROD-QA F1: pages that only redirect on the server are mapped straight to their final URL
+    [REQ, '/help', '/me/settings#help'],
+    [REQ, '/help?x=1', '/me/settings?x=1#help'],
+    [REF, '/help', '/me/settings#help'],
+    [APEX, '/help', '/me/settings#help'],
+    [REQ, '/admin', '/admin/login'],
+    [REF, '/admin', '/admin/login'],
+    [LEG, '/admin', '/admin/login'],
+    [REQ, '/admin/pending', '/admin/requests'],
+    [REQ, '/admin/history', '/admin/requests?view=history'],
+    [APEX, '/admin/pending', '/admin/requests'],
   ];
+  // One hop (PROD-QA F1): the Location must answer without another redirect. Two kinds of target cannot be
+  // 200 here, by design, and are asserted as what they are instead:
+  //  - signed-in-only admin pages: this smoke has no admin session, so the admin layout sends them to
+  //    /admin/login. A signed-in admin gets 200 in one hop; a signed-out one cannot be helped from an
+  //    old host (the admin cookie is host-only), see lib/site-paths.ts toApex.
+  //  - an unknown path (or a saga id that does not exist, `x`) keeps its path and is the apex 404.
+  const AUTH_ONLY = new Set(['/admin/requests']);
+  const NOT_FOUND = new Set(['/weird', '/explore/order/x']);
   for (const [h, p, to] of rows) {
-    await check(`ONE ${h}${p} -> 307 ${to}`, async () => {
+    await check(`ONE ${h}${p} -> 307 ${to} (one hop)`, async () => {
       const r = await redirectsTo(h, p, A + to, 307);
       eq(r.headers['cache-control'], 'no-store', 'cache-control');
+      const next = new URL(r.headers.location);
+      eq(next.host, APEX, 'location host');
+      const hop = await req(APEX, `${next.pathname}${next.search}`); // the fragment never reaches the server
+      if (AUTH_ONLY.has(next.pathname)) {
+        eq(hop.status, 307, 'second hop (signed out, auth-only)');
+        eq(new URL(hop.headers.location, A).pathname, '/admin/login', 'auth-only target');
+      } else if (NOT_FOUND.has(next.pathname)) {
+        eq(hop.status, 404, 'unknown path stays a 404');
+      } else {
+        eq(hop.status, 200, `final ${next.pathname}${next.search} (not another redirect)`);
+      }
     });
   }
+
+  // PROD-QA F2: each public page previews with its own apex URL, not Home's, and never an internal path
+  const ogUrl = (body) => (body.match(/property="og:url" content="([^"]+)"/) || [])[1];
+  for (const p of ['/', '/catalog', '/me', '/me/settings', '/explore', '/explore/connections', '/explore/connections/movie/603', '/explore/order', '/explore/galaxy', '/terms', '/privacy']) {
+    await check(`ONE og:url ${p}`, async () => {
+      const r = await req(APEX, p);
+      eq(r.status, 200, 'status');
+      eq(ogUrl(r.body), p === '/' ? A : `${A}${p}`, 'og:url'); // Next writes the root without the slash
+    });
+  }
+  await check('ONE og:url: a spoofed public-path header is overwritten by the middleware', async () => {
+    const r = await req(APEX, '/catalog', { headers: { 'x-surflix-public-path': '/evil' } });
+    eq(ogUrl(r.body), `${A}/catalog`, 'og:url');
+  });
   await check('ONE www -> apex 308 (unchanged)', async () => redirectsTo('www.surflix.my.id', '/catalog?x=1', `${A}/catalog?x=1`, 308));
 
   // apex pages are served (rewrites and pass-through), not redirected
@@ -147,6 +191,14 @@ if (ONE) {
     eq(new URL(r.headers.location, 'https://x').pathname, '/admin/login', 'location');
   });
   await check('OFF www -> apex 308', async () => redirectsTo('www.surflix.my.id', '/x', 'https://surflix.my.id/x', 308));
+  await check('OFF og:url is unchanged (the apex root, no per-page URL)', async () => {
+    const r = await req(REQ, '/browse');
+    eq((r.body.match(/property="og:url" content="([^"]+)"/) || [])[1], 'https://surflix.my.id', 'og:url');
+  });
+  await check('OFF og:url ignores a spoofed public-path header', async () => {
+    const r = await req(REQ, '/browse', { headers: { 'x-surflix-public-path': '/evil' } });
+    eq((r.body.match(/property="og:url" content="([^"]+)"/) || [])[1], 'https://surflix.my.id', 'og:url');
+  });
   await check('OFF sitemap on reference host lists /timeline (old list)', async () => {
     const r = await req(REF, '/sitemap.xml');
     if (!r.body.includes('/timeline')) throw new Error('no /timeline');

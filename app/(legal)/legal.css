@@ -87,9 +87,11 @@
    and form fields (inspector finding `hairline`, and that is correct here). */
 .lg-foot {
   margin-top: 80px;
-  display: flex; flex-wrap: wrap; gap: 8px 24px;
+  display: flex; flex-wrap: wrap; gap: 0 24px;
   font-size: var(--step-small); color: var(--muted);
 }
+/* 44px touch targets (PROD-QA F3); the row gap moved into the links' own height */
+.lg-foot a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 
 /* ── 404 ───────────────────────────────────────────────────────────────────
    Not prose: a short page, one screen, its content vertically centered so

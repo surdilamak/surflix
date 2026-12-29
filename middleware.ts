@@ -32,6 +32,9 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { APEX, hostKind, toApex, toInternal } from './lib/site-paths';
 import { HOST_COOKIE, oneDomainFrom } from './lib/one-domain';
 
+/** Same name as lib/og-url.ts PUBLIC_PATH_HEADER (that file imports next/headers, so it is not imported here). */
+const PUBLIC_PATH_HEADER = 'x-surflix-public-path';
+
 /** Cookies that mean "signed in": the Home at `/` is the member Home, otherwise the landing (one-domain only). */
 const SIGNED_IN_COOKIES = ['surflix_viewer', 'surflix_sso'];
 
@@ -91,21 +94,24 @@ function oneDomainResponse(request: NextRequest, hostname: string, proto: string
     }
   }
   if (kind === 'request' || kind === 'reference' || kind === 'legacy') return NextResponse.next(); // /api/*
+  // The public path, before any rewrite, for og:url (lib/og-url.ts). Always overwritten, never trusted from the client.
+  const headers = new Headers(request.headers);
+  headers.set(PUBLIC_PATH_HEADER, pathname);
   const inner = toInternal(pathname);
   if (inner) {
     const url = request.nextUrl.clone();
     url.pathname = inner;
-    return NextResponse.rewrite(url);
+    return NextResponse.rewrite(url, { request: { headers } });
   }
   if (pathname === '/') {
     const signedIn = SIGNED_IN_COOKIES.some((c) => request.cookies.has(c));
     if (!signedIn) {
       const url = request.nextUrl.clone();
       url.pathname = '/landing';
-      return NextResponse.rewrite(url);
+      return NextResponse.rewrite(url, { request: { headers } });
     }
   }
-  return NextResponse.next();
+  return NextResponse.next({ request: { headers } });
 }
 
 export function middleware(request: NextRequest) {

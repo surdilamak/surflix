@@ -46,7 +46,8 @@ export default async function TermsPage() {
 
       <h2>4. The Reference portal</h2>
       <p>
-        <a href={one ? '/explore/connections' : `https://reference.${APEX}`}>Surflix Reference</a> is a map of how films and
+        {/* the label follows today's menus (PROD-QA F3); the terms text around it is unchanged */}
+        <a href={one ? '/explore/connections' : `https://reference.${APEX}`}>{one ? 'Explore' : 'Surflix Reference'}</a> is a map of how films and
         series connect. Much of it is written by hand and some of it is an opinion rather than a
         fact — where a link rests on a critic&apos;s reading rather than a filmmaker&apos;s
         statement, the page says so. Treat it as a well-researched guide, not an authority. Posters

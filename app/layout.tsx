@@ -3,13 +3,14 @@ import './globals.css';
 import { oneDomain } from '@/lib/nav-flag';
 import { defaultLang } from '@/lib/lang-server';
 import { OneDomainProvider } from '@/components/one-domain-context';
+import { ogUrl } from '@/lib/og-url';
 
 const SITE_URL = 'https://surflix.my.id';
 const SITE_TITLE = 'Surflix · Personal Media Hub';
 const SITE_DESCRIPTION =
   "Your personal media butler. Request a movie, sit back, and we'll have it ready before the popcorn even cools.";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   // Private site: not for search engines (the X-Robots-Tag header in next.config.js covers non-HTML too)
   robots: { index: false, follow: false, nocache: true },
@@ -51,6 +52,12 @@ export const metadata: Metadata = {
     title: 'Surflix',
   },
 };
+
+/** ONE_DOMAIN: og:url is the page's own apex URL (PROD-QA F2), not Home's. Flag off: unchanged. */
+export async function generateMetadata(): Promise<Metadata> {
+  const url = await ogUrl();
+  return url ? { ...metadata, openGraph: { ...metadata.openGraph, url } } : metadata;
+}
 
 export const viewport: Viewport = {
   width: 'device-width',

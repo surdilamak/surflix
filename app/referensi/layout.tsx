@@ -16,6 +16,7 @@ import { PortalBar } from '@/components/portal-bar';
 import { SiteBar, SiteTabs } from '@/components/site-bar';
 import { navV2, oneDomain } from '@/lib/nav-flag';
 import { APEX } from '@/lib/site-paths';
+import { ogUrl } from '@/lib/og-url';
 import './referensi.css';
 import './ref-v2.css';
 
@@ -38,7 +39,9 @@ const barFont = localFont({
 export async function generateMetadata(): Promise<Metadata> {
   // One-domain: previews and og:image carry the apex; otherwise today's reference host.
   const base = (await oneDomain()) ? `https://${APEX}` : process.env.NEXT_PUBLIC_REFERENCE_URL || 'https://reference.surflix.my.id';
-  return { ...baseMetadata, metadataBase: new URL(base) };
+  // This openGraph replaces the root one, so it carries its own og:url (PROD-QA F2; flag off: none, as before)
+  const url = await ogUrl();
+  return { ...baseMetadata, metadataBase: new URL(base), ...(url ? { openGraph: { ...baseMetadata.openGraph, url } } : {}) };
 }
 
 const baseMetadata: Metadata = {
