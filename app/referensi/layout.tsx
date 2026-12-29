@@ -13,7 +13,7 @@ import { LangProvider } from '@/components/connections/lang-provider';
 import { AccountMenu } from '@/components/connections/account-menu';
 import { ViewerProvider } from '@/components/connections/viewer-provider';
 import { PortalBar } from '@/components/portal-bar';
-import { SiteBar } from '@/components/site-bar';
+import { SiteBar, SiteTabs } from '@/components/site-bar';
 import { navV2 } from '@/lib/nav-flag';
 import './referensi.css';
 
@@ -64,8 +64,17 @@ export default async function ReferensiLayout({ children }: { children: React.Re
           ) : (
             <PortalBar current="reference" nav={<PortalHeader />} account={<AccountMenu />} accountPanel={<AccountMenu inline />} />
           )}
-          {children}
+          {/* v2: the skip link's target; a flex column like .ref-root, so the pages lay out as before */}
+          {v2 ? (
+            <div id="content" className="ref-content">
+              {children}
+            </div>
+          ) : (
+            children
+          )}
           <PortalFooter help={v2} />
+          {/* after the footer: the tabs come last in tab order on phones (QA m10) */}
+          {v2 && <SiteTabs host="reference" area="explore" />}
         </ViewerProvider>
       </LangProvider>
     </div>

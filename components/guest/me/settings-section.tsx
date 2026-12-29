@@ -127,7 +127,8 @@ export function SettingsSection() {
               <button type="button" className="rq-btn rq-btn-secondary" onClick={() => viewer.openLogin()} disabled={viewer.status === 'loading'}>
                 {t('hub.nav.signIn')}
               </button>
-              <GetAccessButton className="rq-btn rq-btn-primary" />
+              {/* Secondary: the bar already holds the accent Get access (one accent per screen, QA m6) */}
+              <GetAccessButton className="rq-btn rq-btn-secondary" />
             </div>
           )}
         </div>

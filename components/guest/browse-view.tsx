@@ -211,6 +211,22 @@ function BrowseInner() {
     return () => ctrl.abort();
   }, [key, retry]);
 
+  // nothing anywhere for a query: one row of titles to request instead, full width under the empty
+  // state, so the page has no dead right half at 1440 (QA m12). Fetched once, on first need.
+  const [suggest, setSuggest] = useState<BrowseItem[] | null>(null);
+  const nothingAnywhere =
+    status === 'ready' &&
+    items.length === 0 &&
+    state.q.length >= 2 &&
+    !(state.scope === 'on' && resp?.outside && (resp.outside.items.length > 0 || resp.outside.error));
+  useEffect(() => {
+    if (!nothingAnywhere || suggest) return;
+    fetch('/api/browse?scope=missing&sort=trending&limit=12', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: BrowseResponse | null) => setSuggest(d?.items ?? []))
+      .catch(() => setSuggest([]));
+  }, [nothingAnywhere, suggest]);
+
   useEffect(() => {
     fetch('/api/library-stats')
       .then((r) => (r.ok ? r.json() : null))
@@ -293,16 +309,26 @@ function BrowseInner() {
   const outside = resp?.outside ?? null;
   const showMore = status === 'ready' && resp?.hasMore && !(state.scope === 'on' && state.sort === 'trending');
   const remaining = resp?.total != null ? Math.max(0, resp.total - items.length) : null;
+  const countLine =
+    stats && (stats.moviesCount > 0 || stats.seriesCount > 0)
+      ? t('hub.browse2.count', { films: fmt.format(stats.moviesCount), series: fmt.format(stats.seriesCount) })
+      : null;
+  const emptyResult = status === 'ready' && items.length === 0;
 
   return (
     <div className="rq-wrap rq2-browse pb-16 pt-6 md:pt-10">
       <header className="rq2-browse-head">
         <h1 className="rq2-title">{t('hub.browse2.title')}</h1>
-        {state.scope === 'on' && stats && (stats.moviesCount > 0 || stats.seriesCount > 0) && (
-          <p className="rq2-small text-rq-muted">
-            {t('hub.browse2.count', { films: fmt.format(stats.moviesCount), series: fmt.format(stats.seriesCount) })}
-          </p>
-        )}
+        {/* the library size, the same line in every scope and state (QA m8). Its row is always kept, so
+            the page never shifts; in an empty result it is hidden, not removed (it would read as a
+            count of the results next to "Nothing found"). */}
+        <p
+          className="rq2-small rq2-browse-count text-rq-muted"
+          aria-hidden={!countLine || emptyResult ? true : undefined}
+          data-hidden={!countLine || emptyResult ? '' : undefined}
+        >
+          {countLine ?? '\u00a0'}
+        </p>
       </header>
 
       <form role="search" className="rq2-browse-search" onSubmit={(e) => { e.preventDefault(); go({ q: field.trim().length >= 2 ? field.trim() : '' }); }}>
@@ -375,7 +401,7 @@ function BrowseInner() {
         {/* On Surflix + query + nothing: one line, then the outside row (review Q2) */}
         {status === 'ready' && items.length === 0 && hasQuery && state.scope === 'on' && outside && (outside.items.length > 0 || outside.error) && (
           <div>
-            <p className="rq2-lead text-white">{t('hub.browse2.noneOn', { q: state.q })}</p>
+            <p className="rq2-lead rq2-browse-none text-white">{t('hub.browse2.noneOn', { q: state.q })}</p>
             {outside.items.length > 0 ? (
               <div className="mt-10">
                 <h2 className="rq2-heading">{t('hub.browse2.outside')}</h2>
@@ -405,6 +431,12 @@ function BrowseInner() {
               action={{ label: t('hub.browse2.clear'), onClick: () => { setField(''); go({ q: '' }); } }}
             />
           )}
+        {nothingAnywhere && suggest && suggest.length > 0 && (
+          <div className="mt-6">
+            <h2 className="rq2-heading">{t('hub.home2.trendingMissing')}</h2>
+            <div className="rq-posters rq-posters--row mt-4">{suggest.map((it) => poster(it, 'missing'))}</div>
+          </div>
+        )}
 
         {/* filters or scope with nothing in it */}
         {status === 'ready' && items.length === 0 && !hasQuery && (

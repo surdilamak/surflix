@@ -11,8 +11,9 @@
  *  - Loading: skeleton rows after 300ms. Error (429, 502, network): one line + "Search everything",
  *    which is the same Browse link. Nothing found: the Browse wording for an empty search.
  *  - Keyboard: a combobox. ↓/↑ move through the rows (and "See all results"), Enter opens the active
- *    row, Escape closes the panel; a second Escape closes the small-screen field and returns focus to
- *    the search icon.
+ *    row. Escape on the small-screen field closes the panel and the field at once and returns focus to
+ *    the search icon (QA m2); on the 1280px field it closes the panel. Leaving the small-screen field
+ *    while it is empty collapses it too, so it never sits over Sign in / Get access.
  *
  * API: GET /api/browse (.planning/api/API-CONTRACT.md, IA stage 2).
  */
@@ -145,11 +146,20 @@ export function SiteSearch({ host }: { host: SiteHost }) {
     iconRef.current?.focus();
   }
 
+  // the small-screen field: focus leaving the form with nothing typed collapses it (QA m2)
+  function onBlur(e: React.FocusEvent<HTMLFormElement>) {
+    if (!open || q.trim()) return;
+    const next = e.relatedTarget as Node | null;
+    if (next && formRef.current?.contains(next)) return;
+    setPanel(false);
+    setOpen(false);
+  }
+
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === 'Escape') {
       e.preventDefault();
-      if (showPanel) setPanel(false);
-      else if (open) closeField();
+      if (open) closeField();
+      else setPanel(false);
       return;
     }
     if (!optionCount || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
@@ -185,7 +195,7 @@ export function SiteSearch({ host }: { host: SiteHost }) {
       >
         <Search aria-hidden="true" />
       </button>
-      <form ref={formRef} role="search" className="sb-search" data-open={open ? '' : undefined} onSubmit={submit}>
+      <form ref={formRef} role="search" className="sb-search" data-open={open ? '' : undefined} onSubmit={submit} onBlur={onBlur}>
         <label htmlFor={inputId} className="sb-sr">{t('pb.search')}</label>
         <Search className="sb-search-glyph" aria-hidden="true" />
         <input

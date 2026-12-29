@@ -10,7 +10,10 @@
  *  - Phone (<768): a 56px bar: logo · search icon · bell · Watch ↗. Signed out: [Sign in] [Get access]
  *    and no Watch. Account and language live in My Surflix → Settings & help (plan §9 item 12).
  *
- * Tab order follows the DOM: logo → nav → search → bell → account → EN/ID → Watch.
+ * Tab order follows the DOM: skip link → logo → nav → search → bell → account → EN/ID → Watch.
+ * The skip link ("Skip to content", QA m10) is the first focusable element and moves focus to the
+ * element with id `skipTo` (default `content`). The bottom tabs are NOT rendered here: the layout
+ * mounts <SiteTabs> after the page content and footer, so on phones the tabs come last in tab order.
  * The active area is decided by the mounting layout (`area`), never by sniffing the host.
  * Links go through usePortal() (absolute in production); on the Hub itself they use next/link.
  * Search: components/site-search.tsx (the results panel, T16).
@@ -142,16 +145,52 @@ function Account({ host }: { host: SiteHost }) {
   );
 }
 
+/** The first focusable element on the page: jumps past the bar to the page content. */
+function SkipLink({ to }: { to: string }) {
+  const { t } = useLang();
+  return (
+    <a
+      className="sb-skip"
+      href={`#${to}`}
+      onClick={(e) => {
+        const el = document.getElementById(to);
+        if (!el) return;
+        e.preventDefault();
+        // the target is a landmark, not a control: make it focusable for this jump only
+        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+        el.focus({ preventScroll: true });
+        el.scrollIntoView({ block: 'start' });
+      }}
+    >
+      {t('pb.skip')}
+    </a>
+  );
+}
+
+/**
+ * Bottom tabs (<1024px) with the open-request count. Mount it AFTER the page content and footer
+ * (QA m10), so keyboard and screen-reader order reaches the page first; the tabs are fixed, so the
+ * DOM position does not change where they show.
+ */
+export function SiteTabs({ area, host }: { area?: SiteArea; host: SiteHost }) {
+  const pathname = usePathname();
+  const mine = useMyRequests(pathname); // shared store, one request for the bar and the tabs
+  return <BottomTabs area={area} host={host} open={mine.open} />;
+}
+
 export function SiteBar({
   area,
   host,
   onLangChange,
+  skipTo = 'content',
 }: {
   /** the area this page belongs to; leave out on the landing */
   area?: SiteArea;
   host: SiteHost;
   /** called after a language pick (the landing re-renders its server text) */
   onLangChange?: (l: 'en' | 'id') => void;
+  /** id of the element the skip link moves focus to */
+  skipTo?: string;
 }) {
   const { t } = useLang();
   const viewer = useViewerOptional();
@@ -178,6 +217,7 @@ export function SiteBar({
 
   return (
     <>
+      <SkipLink to={skipTo} />
       <header className="sb-bar" data-scrolled={scrolled ? '' : undefined} data-viewer={status}>
         <div className="sb-in">
           <AreaLink host={host} path="/" className="sb-logo">
@@ -224,7 +264,6 @@ export function SiteBar({
           {status === 'in' && watch}
         </div>
       </header>
-      <BottomTabs area={area} host={host} open={mine.open} />
     </>
   );
 }

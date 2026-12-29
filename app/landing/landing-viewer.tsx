@@ -8,7 +8,7 @@ import { LangProvider } from '@/components/connections/lang-provider';
 import { ViewerProvider } from '@/components/connections/viewer-provider';
 import { AccountMenu } from '@/components/connections/account-menu';
 import { PortalBar } from '@/components/portal-bar';
-import { SiteBar } from '@/components/site-bar';
+import { SiteBar, SiteTabs } from '@/components/site-bar';
 import { useRouter } from 'next/navigation';
 import { WatchLink } from '@/components/connections/watch-link';
 
@@ -21,6 +21,11 @@ export function LandingViewer({ children }: { children: React.ReactNode }) {
 }
 
 export { WatchLink as LandingWatch };
+
+/** IA stage 2: the bottom tabs, rendered last on the page so they come after the content in tab order (QA m10). */
+export function LandingTabs() {
+  return <SiteTabs host="landing" />;
+}
 
 /**
  * The same top bar as Reference and Request Hub (logo, site pill, language, account), so the three
@@ -39,6 +44,7 @@ export function LandingBar({ v2 = false }: { v2?: boolean }) {
     router.refresh();
   };
   // IA stage 2: the shared bar with no area active (the server reads the flag, see page.tsx)
-  if (v2) return <SiteBar host="landing" onLangChange={refresh} />;
+  // the skip link jumps to the hero (#top)
+  if (v2) return <SiteBar host="landing" onLangChange={refresh} skipTo="top" />;
   return <PortalBar onLangChange={refresh} account={<AccountMenu />} accountPanel={<AccountMenu inline />} />;
 }

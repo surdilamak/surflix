@@ -71,6 +71,10 @@
   letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
 }
+/* IA stage 2: the skip-link target around the page content; passes the flex column through */
+.ref-content { display: flex; flex-direction: column; flex: 1 0 auto; min-width: 0; }
+.ref-content:focus { outline: none; }
+
 .ref-root *,
 .ref-root *::before,
 .ref-root *::after { box-sizing: border-box; }

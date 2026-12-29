@@ -32,6 +32,21 @@
 .sb-bar :focus-visible, .sb-tabs :focus-visible { outline: 2px solid var(--sb-accent); outline-offset: 2px; }
 .sb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Skip link (QA m10): the first Tab stop on every host; off-screen until it has focus, then a
+   Secondary button over the bar's left edge */
+/* html a.sb-skip: outranks the hosts' own link rules (.ref-root a { color: inherit } on Reference) */
+html a.sb-skip {
+  position: fixed; z-index: 70; top: calc(6px + env(safe-area-inset-top, 0px)); left: clamp(16px, 2.2vw, 32px);
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px;
+  background: #232327; color: #ffffff; font-family: var(--sb-font), system-ui, sans-serif;
+  font-size: 15px; font-weight: 500; line-height: 1.2; letter-spacing: 0; text-decoration: none;
+  transform: translateY(calc(-100% - 16px));
+}
+html a.sb-skip:focus, html a.sb-skip:focus-visible { transform: none; outline: 2px solid #ff5200; outline-offset: 2px; }
+@media (min-width: 768px) { html a.sb-skip { top: 10px; } }
+/* the skip target is a landmark that takes focus for the jump only: no ring around the whole page */
+:is(#content, #top)[tabindex='-1']:focus { outline: none; }
+
 /* Tab height for page padding and full-height stages; 0 where there are no tabs (>=1024) */
 :root:has(.sb-tabs) { --tabs-h: calc(64px + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 1024px) { :root:has(.sb-tabs) { --tabs-h: 0px; } }

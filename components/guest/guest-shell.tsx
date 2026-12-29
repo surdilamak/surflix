@@ -2,8 +2,9 @@
  * Guest shell (client): the Request Hub chrome around every guest page. The server layout
  * (app/(guest)/layout.tsx) reads the IA stage 2 nav flag and passes it in:
  *  - v1 (default): today's PortalBar (local + site links) + content + Footer, unchanged.
- *  - v2: the shared SiteBar + bottom tabs (components/site-bar.tsx), the area taken from the path,
- *    and the Footer with a Help & contact link.
+ *  - v2: the shared SiteBar (with its skip link to #content) + bottom tabs (components/site-bar.tsx),
+ *    the area taken from the path, and the Footer with a Help & contact link. The tabs are mounted
+ *    last, after the footer, so the page comes first in tab order (QA m10).
  */
 'use client';
 
@@ -15,7 +16,7 @@ import { LangProvider } from '@/components/connections/lang-provider';
 import { ViewerProvider, useViewer } from '@/components/connections/viewer-provider';
 import { AccountMenu } from '@/components/connections/account-menu';
 import { PortalBar } from '@/components/portal-bar';
-import { SiteBar, type SiteArea } from '@/components/site-bar';
+import { SiteBar, SiteTabs, type SiteArea } from '@/components/site-bar';
 import { REQUESTED_EVENT } from '@/lib/hooks/use-requested';
 
 /** request statuses that are still on their way (everything except the end states) */
@@ -102,13 +103,21 @@ function HubBarV2() {
   return <SiteBar host="hub" area={areaOf(pathname)} />;
 }
 
+/** the bottom tabs, mounted after the content and footer so they come last in tab order (QA m10) */
+function HubTabsV2() {
+  const pathname = usePathname();
+  return <SiteTabs host="hub" area={areaOf(pathname)} />;
+}
+
 export function GuestShell({ v2, children }: { v2: boolean; children: React.ReactNode }) {
   return (
     <LangProvider>
       <ViewerProvider>
         {v2 ? <HubBarV2 /> : <HubBar />}
-        <main className="flex-1">{children}</main>
+        {/* id: the skip link's target (v2) */}
+        <main id={v2 ? 'content' : undefined} className="flex-1">{children}</main>
         <Footer help={v2} />
+        {v2 && <HubTabsV2 />}
       </ViewerProvider>
     </LangProvider>
   );

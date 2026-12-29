@@ -2,12 +2,15 @@
  * Explore index (IA stage 2, S2-06, Figma 61:3198): three cards, each a live window into one Reference
  * view, plus a one-line bridge to what is new.
  *
- *  - Card: full-bleed preview 200px high, then name (heading) · description (lead, muted) · count
- *    (small, muted) at 24px padding. The whole card is one link (to today's Reference pages).
- *  - Connections preview: a strip of posters from one real cluster (`previews.connections`).
+ *  - Card: a 200px preview window, then name (heading) · description (lead, muted) · count
+ *    (small, muted). Every preview sits on the card surface inside the same 24px padding as the words
+ *    (QA m1), so the three read as one treatment. The whole card is one link (today's Reference pages).
+ *  - Connections preview: one level row of posters from one real cluster (`previews.connections`),
+ *    starting on the title's edge; 4 on phones and in the 3-up grid, 6 on a full-width tablet card.
  *  - Watch in order preview: that saga's lane in story order, numbered (`previews.saga`).
- *  - Galaxy preview: a still of the sky (public/images/explore-galaxy.webp, captured once from
- *    /referensi/galaxy at 1440; refresh it by hand when Galaxy changes a lot, plan §9 item 5).
+ *  - Galaxy preview: a still of the sky (public/images/explore-galaxy.webp, captured from
+ *    /referensi/galaxy with the canvas labels switched off, so no crop can cut a word in half;
+ *    refresh it by hand when Galaxy changes a lot, plan §9 item 5).
  *  - Counts only when `counts` is non-null: all three cards or none (review Q4).
  * Relationship colours and the Explore spectacle start here, not before (CREATIVE-DIRECTION §4.6).
  *
@@ -114,9 +117,12 @@ export function ExploreView() {
 
   return (
     <div className="rq-wrap pb-16 pt-6 md:pt-10">
-      <h1 className="rq2-title">{t('hub.explore.title')}</h1>
+      <header className="rq2-browse-head">
+        <h1 className="rq2-title">{t('hub.explore.title')}</h1>
+        <p className="rq2-lead text-rq-muted">{t('hub.explore.subtitle')}</p>
+      </header>
 
-      <ul className="rq2-ex-grid mt-6 md:mt-10">
+      <ul className="rq2-ex-grid">
         <ExploreCard
           href={referenceHref('/')}
           name={t('hub.explore.connections.name')}
@@ -127,9 +133,9 @@ export function ExploreView() {
               <span className="rq2-skel rq2-ex-skel" />
             ) : (
               <span className="rq2-ex-sheet">
-                {cluster.map((p, i) => (
-                  <span key={`${p.mediaType}:${p.tmdbId}`} className="rq2-ex-sheet-cell" data-row={i % 2}>
-                    <Poster p={p} base={base} h={152} />
+                {cluster.slice(0, 6).map((p) => (
+                  <span key={`${p.mediaType}:${p.tmdbId}`} className="rq2-ex-sheet-cell">
+                    <Poster p={p} base={base} h={150} fluid />
                   </span>
                 ))}
               </span>
@@ -168,13 +174,17 @@ export function ExploreView() {
           preview={
             // a still of the sky; decorative, the card's words say what it is
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="rq2-ex-sky" src="/images/explore-galaxy.webp" alt="" width={800} height={364} loading="lazy" decoding="async" />
+            <img className="rq2-ex-sky" src="/images/explore-galaxy.webp" alt="" width={1200} height={600} loading="lazy" decoding="async" />
           }
         />
       </ul>
 
-      <div className="rq2-ex-strip mt-10">
-        <p className="rq2-lead">{t('hub.explore.newStrip')}</p>
+      {/* a quiet card of its own, so it reads as a fourth way in, not loose text (QA m1) */}
+      <div className="rq2-ex-strip mt-6 md:mt-10">
+        <div className="rq2-ex-strip-words">
+          <h2 className="rq2-heading">{t('hub.explore.newStrip')}</h2>
+          <p className="rq2-ex-strip-desc">{t('hub.explore.newStrip.desc')}</p>
+        </div>
         <Link href="/browse?scope=on&sort=new" className="rq-btn rq-btn-secondary">
           {t('hub.explore.newStrip.cta')}
         </Link>

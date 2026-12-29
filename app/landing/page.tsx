@@ -12,7 +12,7 @@ import { buildPortalUrls } from '@/lib/portal-urls';
 import { translate } from '@/lib/i18n';
 import { getServerLang } from '@/lib/lang-server';
 import { CoffeeButton, LandingFx } from './landing-fx';
-import { LandingBar, LandingViewer, LandingWatch } from './landing-viewer';
+import { LandingBar, LandingTabs, LandingViewer, LandingWatch } from './landing-viewer';
 import { navV2 } from '@/lib/nav-flag';
 
 export const dynamic = 'force-dynamic';
@@ -529,6 +529,7 @@ export default async function LandingPage({ searchParams }: { searchParams?: Pro
           <a className="lp-btn lp-btn--small" href="#top">{t('lp.top')}</a>
         </div>
       </footer>
+      {v2 && <LandingTabs />}
     </LandingViewer>
   );
 }
