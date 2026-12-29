@@ -7,7 +7,8 @@ import { usePortal } from '@/lib/hooks/use-portal';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { useLang } from './lang-provider';
 
-export function PortalFooter() {
+/** `help` (IA stage 2 bar only): the contact link becomes Help & contact on the Hub; v1 is unchanged. */
+export function PortalFooter({ help = false }: { help?: boolean } = {}) {
   const { hubHref, homeHref } = usePortal();
   const config = useAppConfig();
   const { t } = useLang();
@@ -27,7 +28,11 @@ export function PortalFooter() {
             which would be redirected. */}
         <a href={homeHref('/terms')}>{t('footer.terms')}</a>
         <a href={homeHref('/privacy')}>{t('footer.privacy')}</a>
-        <a href="mailto:admin@surflix.my.id">{t('footer.contact')}</a>
+        {help ? (
+          <a href={hubHref('/me/settings#help')}>{t('hub.me.help.title')}</a>
+        ) : (
+          <a href="mailto:admin@surflix.my.id">{t('footer.contact')}</a>
+        )}
       </nav>
       <span>{new Date().getFullYear()}</span>
     </footer>

@@ -11,7 +11,8 @@ import { useLang } from '@/components/connections/lang-provider';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { Icons } from './icons';
 
-export function Footer() {
+/** `help` (IA stage 2 bar only): adds a Help & contact link; v1 renders exactly as before. */
+export function Footer({ help = false }: { help?: boolean } = {}) {
   const config = useAppConfig();
   const { t } = useLang();
   const { homeHref } = usePortal();
@@ -59,7 +60,11 @@ export function Footer() {
             <nav className="rq-small flex flex-wrap gap-x-4 text-rq-muted md:justify-end">
               <a href={homeHref('/terms')} className="inline-flex min-h-11 items-center hover:text-white">{t('hub.footer.terms')}</a>
               <a href={homeHref('/privacy')} className="inline-flex min-h-11 items-center hover:text-white">{t('hub.footer.privacy')}</a>
-              <a href="mailto:admin@surflix.my.id" className="inline-flex min-h-11 items-center hover:text-white">{t('hub.footer.contact')}</a>
+              {help ? (
+                <a href="/me/settings#help" className="inline-flex min-h-11 items-center hover:text-white">{t('hub.me.help.title')}</a>
+              ) : (
+                <a href="mailto:admin@surflix.my.id" className="inline-flex min-h-11 items-center hover:text-white">{t('hub.footer.contact')}</a>
+              )}
             </nav>
           </div>
         </div>

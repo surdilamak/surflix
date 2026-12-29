@@ -39,6 +39,14 @@ const APEX_HOSTNAMES = new Set([
 
 const REFERENCE_HOSTNAMES = new Set(['reference.surflix.my.id']);
 
+/**
+ * IA stage 2: paths owned by the Request Hub. The shared bar's first paint can carry relative links on
+ * reference.* (usePortal() resolves after mount), which the rewrite below would turn into
+ * /referensi/<path> 404s. These paths never existed on reference.*, so they go to request.* (308).
+ */
+const HUB_ONLY = ['/browse', '/me', '/explore', '/requests', '/trending', '/library', '/help'];
+const isHubOnly = (p: string) => HUB_ONLY.some((h) => p === h || p.startsWith(`${h}/`));
+
 /** Legal pages are owned by the apex: one copy for all three sites. */
 const LEGAL_PATHS = new Set(['/terms', '/privacy']);
 
@@ -97,6 +105,11 @@ export function middleware(request: NextRequest) {
   // so /terms and /privacy have one URL, not three.
   if (apex && LEGAL_PATHS.has(pathname) && !APEX_HOSTNAMES.has(hostname)) {
     return NextResponse.redirect(`${proto}://${apex}${pathname}`, 308);
+  }
+
+  // Hub-only paths that reach reference.* belong on request.* (plan §4 row 6; no flag needed).
+  if (apex && REFERENCE_HOSTNAMES.has(hostname) && isHubOnly(pathname)) {
+    return NextResponse.redirect(`${proto}://request.${apex}${pathname}${request.nextUrl.search}`, 308);
   }
 
   // Reference portal: all paths (except /api & assets, see matcher) go to /referensi/*

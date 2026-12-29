@@ -13,6 +13,7 @@ import { translate } from '@/lib/i18n';
 import { getServerLang } from '@/lib/lang-server';
 import { CoffeeButton, LandingFx } from './landing-fx';
 import { LandingBar, LandingViewer, LandingWatch } from './landing-viewer';
+import { navV2 } from '@/lib/nav-flag';
 
 export const dynamic = 'force-dynamic';
 
@@ -114,6 +115,7 @@ function Mosaic({ cols, rows, img, alt, specials, only }: { cols: number; rows: 
 
 export default async function LandingPage({ searchParams }: { searchParams?: Promise<{ lang?: string }> }) {
   const lang = await getServerLang((await searchParams)?.lang);
+  const v2 = await navV2(); // IA stage 2 bar (flag prop only)
   const t = (key: string, vars?: Record<string, string | number>) => translate(lang, key, vars);
   const h = await headers();
   const host = (h.get('x-forwarded-host') ?? h.get('host') ?? '').split(',')[0].split(':')[0];
@@ -182,7 +184,7 @@ export default async function LandingPage({ searchParams }: { searchParams?: Pro
   return (
     <LandingViewer>
       <LandingFx />
-      <LandingBar />
+      <LandingBar v2={v2} />
 
       {/* ── Hero: a sheet of posters with one text cell ─────────────────────── */}
       <section id="top" className="lp-hero" aria-label="Surflix">

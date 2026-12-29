@@ -13,6 +13,8 @@ import { LangProvider } from '@/components/connections/lang-provider';
 import { AccountMenu } from '@/components/connections/account-menu';
 import { ViewerProvider } from '@/components/connections/viewer-provider';
 import { PortalBar } from '@/components/portal-bar';
+import { SiteBar } from '@/components/site-bar';
+import { navV2 } from '@/lib/nav-flag';
 import './referensi.css';
 
 // Fonts are vendored in the repo so the build does not need to fetch them from Google.
@@ -21,6 +23,13 @@ import './referensi.css';
 const font = localFont({
   src: '../../public/fonts/schibsted-var-latin.woff2',
   weight: '400 800',
+  display: 'swap',
+});
+// IA stage 2 bar only: the shared bar is set in Bricolage on every host (the Reference body keeps
+// Schibsted until its own stage).
+const barFont = localFont({
+  src: '../../public/fonts/bricolage-var-latin.woff2',
+  weight: '400 600',
   display: 'swap',
 });
 
@@ -39,18 +48,24 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', images: ['/api/og/default'] },
 };
 
-export default function ReferensiLayout({ children }: { children: React.ReactNode }) {
+export default async function ReferensiLayout({ children }: { children: React.ReactNode }) {
+  // Reading the flag (a cookie) makes the Reference pages dynamic; most already were (plan §11).
+  const v2 = await navV2();
   return (
-    <div className={`ref-root ${font.className}`}>
+    <div className={`ref-root ${font.className}`} style={v2 ? { ['--sb-font' as string]: barFont.style.fontFamily } : undefined}>
       {/* Content that appears on scroll stays visible if the script fails */}
       <noscript>
         <style>{'.ref-reveal{opacity:1!important;transform:none!important}'}</style>
       </noscript>
       <LangProvider>
         <ViewerProvider>
-          <PortalBar current="reference" nav={<PortalHeader />} account={<AccountMenu />} accountPanel={<AccountMenu inline />} />
+          {v2 ? (
+            <SiteBar host="reference" area="explore" />
+          ) : (
+            <PortalBar current="reference" nav={<PortalHeader />} account={<AccountMenu />} accountPanel={<AccountMenu inline />} />
+          )}
           {children}
-          <PortalFooter />
+          <PortalFooter help={v2} />
         </ViewerProvider>
       </LangProvider>
     </div>

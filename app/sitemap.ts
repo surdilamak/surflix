@@ -9,6 +9,7 @@
 import type { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
 import { listSagas, sitemapFilms } from '@/lib/connections';
+import { navV2 } from '@/lib/nav-flag';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const host = (h.get('x-forwarded-host') ?? h.get('host') ?? '').split(',')[0].split(':')[0].toLowerCase();
   const proto = h.get('x-forwarded-proto')?.split(',')[0] ?? 'https';
   const origin = `${proto}://${host}`;
+
+  const v2 = await navV2();
 
   if (host.startsWith('reference.')) {
     // listSagas() is exactly the same list that the /timeline index renders,
@@ -31,7 +34,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { url: `${origin}/`, changeFrequency: 'weekly', priority: 1 },
       { url: `${origin}/galaxy`, changeFrequency: 'weekly', priority: 0.8 },
       { url: `${origin}/timeline`, changeFrequency: 'monthly', priority: 0.8 },
-      { url: `${origin}/new`, changeFrequency: 'daily', priority: 0.7 },
+      // Under v2 /new redirects to Browse on the request host, so it is not listed.
+      ...(v2 ? [] : [{ url: `${origin}/new`, changeFrequency: 'daily' as const, priority: 0.7 }]),
       ...sagas.map((s) => ({
         url: `${origin}/timeline/${s.id}`,
         changeFrequency: 'monthly' as const,
@@ -48,6 +52,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (host.startsWith('request.')) {
     // /requests and /verify are deliberately NOT here: both are guests' private pages and
     // are already disallowed in robots.txt.
+    if (v2) {
+      // Trending, Library and Requests redirect under v2; Explore is the new public index.
+      return [
+        { url: `${origin}/`, changeFrequency: 'weekly', priority: 1 },
+        { url: `${origin}/browse`, changeFrequency: 'daily', priority: 0.6 },
+        { url: `${origin}/explore`, changeFrequency: 'weekly', priority: 0.6 },
+      ];
+    }
     return [
       { url: `${origin}/`, changeFrequency: 'weekly', priority: 1 },
       { url: `${origin}/browse`, changeFrequency: 'daily', priority: 0.6 },

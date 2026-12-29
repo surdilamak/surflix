@@ -9,6 +9,7 @@
  */
 import type { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
+import { navV2 } from '@/lib/nav-flag';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +18,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   const host = (h.get('x-forwarded-host') ?? h.get('host') ?? '').split(',')[0].split(':')[0].toLowerCase();
   const proto = h.get('x-forwarded-proto')?.split(',')[0] ?? 'https';
   return {
-    rules: [{ userAgent: '*', allow: ['/', '/api/og/'], disallow: ['/admin', '/login', '/api/', '/requests', '/verify'] }],
+    rules: [{ userAgent: '*', allow: ['/', '/api/og/'], disallow: ['/admin', '/login', '/api/', '/requests', '/verify', ...((await navV2()) ? ['/me'] : [])] }],
     sitemap: `${proto}://${host}/sitemap.xml`,
     host: `${proto}://${host}`,
   };

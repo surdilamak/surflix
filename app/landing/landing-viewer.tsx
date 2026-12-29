@@ -8,6 +8,7 @@ import { LangProvider } from '@/components/connections/lang-provider';
 import { ViewerProvider } from '@/components/connections/viewer-provider';
 import { AccountMenu } from '@/components/connections/account-menu';
 import { PortalBar } from '@/components/portal-bar';
+import { SiteBar } from '@/components/site-bar';
 import { useRouter } from 'next/navigation';
 import { WatchLink } from '@/components/connections/watch-link';
 
@@ -26,7 +27,7 @@ export { WatchLink as LandingWatch };
  * sites read as one. No site is active here. The landing text is rendered on the server, so a
  * language pick re-renders the page after the choice is stored.
  */
-export function LandingBar() {
+export function LandingBar({ v2 = false }: { v2?: boolean }) {
   const router = useRouter();
   const refresh = () => {
     // ?lang= in the URL overrides the cookie; drop it so the new choice takes effect
@@ -37,5 +38,7 @@ export function LandingBar() {
     }
     router.refresh();
   };
+  // IA stage 2: the shared bar with no area active (the server reads the flag, see page.tsx)
+  if (v2) return <SiteBar host="landing" onLangChange={refresh} />;
   return <PortalBar onLangChange={refresh} account={<AccountMenu />} accountPanel={<AccountMenu inline />} />;
 }

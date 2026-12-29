@@ -1,0 +1,115 @@
+/**
+ * Guest shell (client): the Request Hub chrome around every guest page. The server layout
+ * (app/(guest)/layout.tsx) reads the IA stage 2 nav flag and passes it in:
+ *  - v1 (default): today's PortalBar (local + site links) + content + Footer, unchanged.
+ *  - v2: the shared SiteBar + bottom tabs (components/site-bar.tsx), the area taken from the path,
+ *    and the Footer with a Help & contact link.
+ */
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { TopNav, PhoneNav } from '@/components/ui/top-nav';
+import { Footer } from '@/components/ui/footer';
+import { LangProvider } from '@/components/connections/lang-provider';
+import { ViewerProvider, useViewer } from '@/components/connections/viewer-provider';
+import { AccountMenu } from '@/components/connections/account-menu';
+import { PortalBar } from '@/components/portal-bar';
+import { SiteBar, type SiteArea } from '@/components/site-bar';
+import { REQUESTED_EVENT } from '@/lib/hooks/use-requested';
+
+/** request statuses that are still on their way (everything except the end states) */
+const IN_PROGRESS = new Set(['PENDING_ADMIN', 'APPROVED', 'ON_SCHEDULE', 'PROCESSING']);
+
+/**
+ * Number of the visitor's requests still in progress, for the My requests badge. Reads the account's
+ * guestId (or this browser's, signed out) and asks again on every page change and right after a request is
+ * sent (REQUESTED_EVENT). Uses the count-only call `GET /api/requests/by-guest?id=…&count=open` ->
+ * `{ open: number }` (no list download, no write). An unknown guest id gets the old shape
+ * (`{ requests: [], guest: null }`, no `open`), which counts as 0. Only a non-OK answer falls back to the
+ * plain list call, counted here.
+ */
+function usePendingCount(): number {
+  const viewer = useViewer();
+  const pathname = usePathname();
+  const [count, setCount] = useState(0);
+  const [tick, setTick] = useState(0);
+
+  const bump = useCallback(() => setTick((n) => n + 1), []);
+  useEffect(() => {
+    window.addEventListener(REQUESTED_EVENT, bump);
+    return () => window.removeEventListener(REQUESTED_EVENT, bump);
+  }, [bump]);
+
+  useEffect(() => {
+    if (viewer.status === 'loading') return;
+    let guestId = viewer.status === 'in' ? viewer.guestId : null;
+    if (!guestId) {
+      try {
+        guestId = JSON.parse(localStorage.getItem('surflix_guest_info') || '{}').guestId ?? null;
+      } catch {}
+    }
+    if (!guestId) {
+      setCount(0);
+      return;
+    }
+    const ctrl = new AbortController();
+    const base = `/api/requests/by-guest?id=${encodeURIComponent(guestId)}`;
+    const opts = { cache: 'no-store' as const, signal: ctrl.signal };
+    fetch(`${base}&count=open`, opts)
+      .then(async (r) => {
+        if (r.ok) {
+          const d: { open?: unknown } = await r.json();
+          return typeof d.open === 'number' ? d.open : 0;
+        }
+        const list = await fetch(base, opts);
+        if (!list.ok) return 0;
+        const d: { requests?: Array<{ status: string }> } = await list.json();
+        return (d.requests ?? []).filter((x) => IN_PROGRESS.has(x.status)).length;
+      })
+      .then((n) => setCount(n))
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [viewer.status, viewer.guestId, pathname, tick]);
+
+  return count;
+}
+
+function HubBar() {
+  const pendingCount = usePendingCount();
+  return (
+    <PortalBar
+      current="hub"
+      nav={<TopNav pendingCount={pendingCount} />}
+      phoneNav={<PhoneNav pendingCount={pendingCount} />}
+      account={<AccountMenu />}
+      accountPanel={<AccountMenu inline />}
+    />
+  );
+}
+
+/** The area a Hub path belongs to (the bar never sniffs the host). */
+function areaOf(pathname: string): SiteArea | undefined {
+  if (pathname === '/') return 'home';
+  if (pathname === '/browse' || pathname.startsWith('/browse/')) return 'browse';
+  if (pathname === '/explore' || pathname.startsWith('/explore/')) return 'explore';
+  if (pathname === '/me' || pathname.startsWith('/me/') || pathname === '/help') return 'me';
+  return undefined;
+}
+
+function HubBarV2() {
+  const pathname = usePathname();
+  return <SiteBar host="hub" area={areaOf(pathname)} />;
+}
+
+export function GuestShell({ v2, children }: { v2: boolean; children: React.ReactNode }) {
+  return (
+    <LangProvider>
+      <ViewerProvider>
+        {v2 ? <HubBarV2 /> : <HubBar />}
+        <main className="flex-1">{children}</main>
+        <Footer help={v2} />
+      </ViewerProvider>
+    </LangProvider>
+  );
+}

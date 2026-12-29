@@ -167,6 +167,8 @@ function PosterCardV2({ item, onClick, marker = 'none', markerLabel, requestHint
             alt=""
             fill
             className="rq2-poster-img"
+            // an override is a Jellyfin poster URL, already sized by the server (?maxWidth)
+            unoptimized={posterSrc !== undefined}
             sizes="(max-width: 519px) 50vw, (max-width: 767px) 33vw, (max-width: 959px) 25vw, 200px"
           />
         ) : (

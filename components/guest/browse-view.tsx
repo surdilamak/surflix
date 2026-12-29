@@ -1,0 +1,473 @@
+/**
+ * Browse v2 (IA stage 2, S2-03/S2-04/S2-05): the one catalogue.
+ *
+ * Title + count line, a search field, the scope switch (sticky under the bar on phones), one scrolling
+ * chip row (Films · Series · Genre · Year · sort last), the poster grid with at most one marker per
+ * poster, and load more. The URL is the state: `scope`, `q`, `type`, `genre`, `year`, `sort`;
+ * changing scope keeps the query and filters.
+ *
+ * Markers (CREATIVE-DIRECTION §3, review Q3): your own request in flight = the accent bar, in every scope
+ * (a partly ready series you asked for included); Ready = the green disc, in Everything only.
+ * Not on Surflix = no marker; the "Request" hint shows on hover/focus only.
+ *
+ * Empty: On Surflix + query → one line and the "Found outside the library" row (`outside`); the outside
+ * lookup failed → Search everything; nothing anywhere → noneQuery + Clear search; filters with no result
+ * → emptyScope + Try {next scope}. Loading: one skeleton for the grid after 300ms. Error: inline + Retry.
+ * Every poster opens the existing DetailModal (the title page is stage 3).
+ *
+ * API: GET /api/browse (.planning/api/API-CONTRACT.md, IA stage 2).
+ */
+'use client';
+
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Search, X } from 'lucide-react';
+import type { JellyseerrMediaItem } from '@/lib/jellyseerr';
+import { posterUrl } from '@/lib/jellyfin';
+import { GENRES_EN, GENRES_ID } from '@/lib/i18n-hub';
+import { useLang } from '@/components/connections/lang-provider';
+import { useAppConfig } from '@/lib/hooks/use-app-config';
+import { useMyRequests, progressOf } from '@/lib/hooks/use-my-requests';
+import { ScopeSwitch, type BrowseScope } from '@/components/ui/scope-switch';
+import { FilterChip } from '@/components/ui/filter-chip';
+import { SortMenu } from '@/components/ui/sort-menu';
+import { PosterCard } from '@/components/ui/poster-card';
+import { EmptyState } from '@/components/ui/empty-state';
+import { DetailModal } from '@/components/ui/detail-modal';
+import { RequestFormModal } from '@/components/ui/request-form-modal';
+import { RemarkFormModal } from '@/components/ui/remark-form-modal';
+import { Toast } from '@/components/ui/toast';
+import { cn } from '@/lib/utils';
+
+type Sort = 'new' | 'trending' | 'soon';
+type MediaType = 'movie' | 'tv';
+
+export interface BrowseItem {
+  tmdbId: number;
+  mediaType: MediaType;
+  title: string;
+  year: number | null;
+  posterPath: string | null;
+  jellyfinId: string | null;
+  onSurflix: boolean;
+  partly: boolean;
+}
+
+interface BrowseResponse {
+  scope: BrowseScope;
+  items: BrowseItem[];
+  page: number;
+  hasMore: boolean;
+  total: number | null;
+  outside: null | { items: BrowseItem[]; error?: boolean };
+}
+
+const SCOPES: BrowseScope[] = ['on', 'missing', 'all'];
+const defaultSort = (scope: BrowseScope): Sort => (scope === 'on' ? 'new' : 'trending');
+
+/** DetailModal still takes a Jellyseerr item (plan §2.5): build one from a Browse item. */
+export function toMediaItem(it: BrowseItem): JellyseerrMediaItem {
+  const date = it.year ? `${it.year}-01-01` : undefined;
+  return {
+    id: it.tmdbId,
+    mediaType: it.mediaType,
+    title: it.mediaType === 'movie' ? it.title : undefined,
+    name: it.mediaType === 'tv' ? it.title : undefined,
+    posterPath: it.posterPath ?? undefined,
+    releaseDate: it.mediaType === 'movie' ? date : undefined,
+    firstAirDate: it.mediaType === 'tv' ? date : undefined,
+    // 5 = Available, 4 = Partly available (Jellyseerr media status)
+    mediaInfo: it.onSurflix ? { id: 0, tmdbId: it.tmdbId, status: it.partly ? 4 : 5 } : undefined,
+  } as JellyseerrMediaItem;
+}
+
+/** Read the Browse state from the URL, with defaults and validation (bad values fall back quietly). */
+function readState(sp: URLSearchParams) {
+  const scope = (SCOPES as string[]).includes(sp.get('scope') ?? '') ? (sp.get('scope') as BrowseScope) : 'on';
+  const typeRaw = sp.get('type');
+  const type: MediaType | '' = typeRaw === 'movie' || typeRaw === 'tv' ? typeRaw : '';
+  const genre = /^\d{1,6}$/.test(sp.get('genre') ?? '') ? (sp.get('genre') as string) : '';
+  const year = /^\d{4}$/.test(sp.get('year') ?? '') ? (sp.get('year') as string) : '';
+  const sortRaw = sp.get('sort');
+  let sort: Sort = sortRaw === 'new' || sortRaw === 'trending' || sortRaw === 'soon' ? sortRaw : defaultSort(scope);
+  if (scope === 'on' && sort === 'soon') sort = 'new'; // not offered in On Surflix (API 400 badSort)
+  const q = (sp.get('q') ?? '').trim().slice(0, 100);
+  return { scope, type, genre, year, sort, q };
+}
+type BrowseState = ReturnType<typeof readState>;
+
+function apiQuery(s: BrowseState, page: number, limit?: number) {
+  const p = new URLSearchParams({ scope: s.scope, sort: s.sort, page: String(page) });
+  if (s.q.length >= 2) p.set('q', s.q);
+  if (s.type) p.set('type', s.type);
+  if (s.genre) p.set('genre', s.genre);
+  if (s.year) p.set('year', s.year);
+  if (limit) p.set('limit', String(limit));
+  return `/api/browse?${p.toString()}`;
+}
+
+/** Show a region's skeleton only after 300ms, so fast loads don't flash (CREATIVE-DIRECTION §3). */
+function useLate(active: boolean, ms = 300) {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    if (!active) {
+      setLate(false);
+      return;
+    }
+    const id = setTimeout(() => setLate(true), ms);
+    return () => clearTimeout(id);
+  }, [active, ms]);
+  return late;
+}
+
+function GridSkeleton({ count = 14 }: { count?: number }) {
+  return (
+    <div className="rq-posters" aria-hidden="true">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i}>
+          <div className="rq2-skel aspect-2/3" />
+          <div className="rq2-skel mt-2 h-4 w-3/4" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function BrowseView() {
+  return (
+    <Suspense fallback={<div className="rq-wrap py-6 md:py-10"><GridSkeleton /></div>}>
+      <BrowseInner />
+    </Suspense>
+  );
+}
+
+function BrowseInner() {
+  const { t, lang } = useLang();
+  const router = useRouter();
+  const pathname = usePathname();
+  const sp = useSearchParams();
+  const config = useAppConfig();
+  const mine = useMyRequests();
+  const state = useMemo(() => readState(new URLSearchParams(sp.toString())), [sp]);
+  const key = apiQuery(state, 1);
+
+  const [items, setItems] = useState<BrowseItem[]>([]);
+  const [resp, setResp] = useState<BrowseResponse | null>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [moreState, setMoreState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [stats, setStats] = useState<{ moviesCount: number; seriesCount: number } | null>(null);
+  const [retry, setRetry] = useState(0);
+  const [field, setField] = useState(state.q);
+
+  const [selected, setSelected] = useState<JellyseerrMediaItem | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
+  const [remarkOpen, setRemarkOpen] = useState(false);
+  const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error'; action?: { label: string; href: string } } | null>(null);
+
+  // ---- URL is the state ----------------------------------------------------------------------
+  const go = useCallback(
+    (patch: Partial<BrowseState>) => {
+      const next = { ...state, ...patch };
+      if (next.scope === 'on' && next.sort === 'soon') next.sort = 'new';
+      const p = new URLSearchParams();
+      if (next.scope !== 'on') p.set('scope', next.scope);
+      if (next.q) p.set('q', next.q);
+      if (next.type) p.set('type', next.type);
+      if (next.genre) p.set('genre', next.genre);
+      if (next.year) p.set('year', next.year);
+      if (next.sort !== defaultSort(next.scope)) p.set('sort', next.sort);
+      const qs = p.toString();
+      router.replace(`${pathname}${qs ? `?${qs}` : ''}`, { scroll: false });
+    },
+    [state, router, pathname]
+  );
+
+  // the field follows the URL (bar search, back/forward); typing updates the URL after 400ms
+  useEffect(() => setField(state.q), [state.q]);
+  useEffect(() => {
+    const v = field.trim();
+    if (v === state.q || (v.length === 1 && !state.q)) return;
+    const id = setTimeout(() => go({ q: v.length >= 2 ? v : '' }), 400);
+    return () => clearTimeout(id);
+  }, [field]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---- data ----------------------------------------------------------------------------------
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setStatus('loading');
+    setMoreState('idle');
+    fetch(key, { cache: 'no-store', signal: ctrl.signal })
+      .then(async (r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        const d: BrowseResponse = await r.json();
+        setResp(d);
+        setItems(d.items);
+        setStatus('ready');
+      })
+      .catch((e) => {
+        if ((e as Error).name !== 'AbortError') setStatus('error');
+      });
+    return () => ctrl.abort();
+  }, [key, retry]);
+
+  useEffect(() => {
+    fetch('/api/library-stats')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setStats({ moviesCount: d.moviesCount, seriesCount: d.seriesCount }))
+      .catch(() => {});
+  }, []);
+
+  async function loadMore() {
+    if (!resp) return;
+    setMoreState('loading');
+    try {
+      const r = await fetch(apiQuery(state, resp.page + 1), { cache: 'no-store' });
+      if (!r.ok) throw new Error(String(r.status));
+      const d: BrowseResponse = await r.json();
+      setResp(d);
+      setItems((prev) => {
+        const seen = new Set(prev.map((p) => `${p.mediaType}:${p.tmdbId}`));
+        return [...prev, ...d.items.filter((x) => !seen.has(`${x.mediaType}:${x.tmdbId}`))];
+      });
+      setMoreState('idle');
+    } catch {
+      setMoreState('error');
+    }
+  }
+
+  const late = useLate(status === 'loading');
+
+  // ---- posters -------------------------------------------------------------------------------
+  const base = config?.jellyfinUrl ?? '';
+  const posterSrcOf = (it: BrowseItem) =>
+    it.jellyfinId ? (config ? (base ? posterUrl(it.jellyfinId, base, 342) : null) : null) : undefined;
+
+  function open(it: BrowseItem) {
+    setSelected(toMediaItem(it));
+    setDetailOpen(true);
+  }
+
+  const poster = (it: BrowseItem, scope: BrowseScope) => {
+    const own = mine.inFlight(it.mediaType, it.tmdbId);
+    const marker = own ? 'progress' : scope === 'all' && it.onSurflix ? 'ready' : 'none';
+    return (
+      <PosterCard
+        key={`${it.mediaType}:${it.tmdbId}`}
+        variant="v2"
+        item={toMediaItem(it)}
+        posterSrc={posterSrcOf(it)}
+        marker={marker}
+        progress={own ? progressOf(own.status) : undefined}
+        markerLabel={own ? t('hub.poster.yours', { status: t(`hub.status.${own.status}`) }) : undefined}
+        requestHint={!it.onSurflix && !own}
+        onClick={() => open(it)}
+      />
+    );
+  };
+
+  // ---- filters -------------------------------------------------------------------------------
+  const genres = lang === 'id' ? GENRES_ID : GENRES_EN;
+  const genreOptions = [
+    { value: '', label: t('hub.browse2.filter.anyGenre') },
+    ...Object.entries(genres)
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label, lang)),
+  ];
+  const thisYear = new Date().getFullYear();
+  const yearOptions = [
+    { value: '', label: t('hub.browse2.filter.anyYear') },
+    ...Array.from({ length: thisYear + 2 - 1950 }, (_, i) => String(thisYear + 1 - i)).map((y) => ({ value: y, label: y })),
+  ];
+  const sortOptions = (['new', 'trending', 'soon'] as Sort[])
+    .filter((s) => !(state.scope === 'on' && s === 'soon'))
+    .map((s) => ({ value: s, label: t(`hub.browse2.sort.${s}`) }));
+  const filtered = !!(state.type || state.genre || state.year);
+
+  const scopeName = (s: BrowseScope) => t(`hub.browse2.scope.${s}`);
+  const nextScope: BrowseScope | null = state.scope === 'all' ? null : 'all';
+
+  // ---- render --------------------------------------------------------------------------------
+  const fmt = new Intl.NumberFormat(lang === 'id' ? 'id-ID' : 'en-US');
+  const hasQuery = state.q.length >= 2;
+  const outside = resp?.outside ?? null;
+  const showMore = status === 'ready' && resp?.hasMore && !(state.scope === 'on' && state.sort === 'trending');
+  const remaining = resp?.total != null ? Math.max(0, resp.total - items.length) : null;
+
+  return (
+    <div className="rq-wrap rq2-browse pb-16 pt-6 md:pt-10">
+      <header className="rq2-browse-head">
+        <h1 className="rq2-title">{t('hub.browse2.title')}</h1>
+        {state.scope === 'on' && stats && (stats.moviesCount > 0 || stats.seriesCount > 0) && (
+          <p className="rq2-small text-rq-muted">
+            {t('hub.browse2.count', { films: fmt.format(stats.moviesCount), series: fmt.format(stats.seriesCount) })}
+          </p>
+        )}
+      </header>
+
+      <form role="search" className="rq2-browse-search" onSubmit={(e) => { e.preventDefault(); go({ q: field.trim().length >= 2 ? field.trim() : '' }); }}>
+        <label htmlFor="rq2-browse-q" className="sr-only">{t('hub.browse2.search.label')}</label>
+        <Search className="rq2-browse-search-glyph" aria-hidden="true" />
+        <input
+          id="rq2-browse-q"
+          type="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          maxLength={100}
+          placeholder={t('pb.search.placeholder')}
+          value={field}
+          onChange={(e) => setField(e.target.value)}
+        />
+        {field && (
+          <button type="button" className="rq2-browse-search-x" aria-label={t('hub.browse2.clear')} onClick={() => { setField(''); go({ q: '' }); }}>
+            <X aria-hidden="true" />
+          </button>
+        )}
+      </form>
+
+      <ScopeSwitch sticky value={state.scope} onChange={(scope) => go({ scope, sort: state.sort === defaultSort(state.scope) ? defaultSort(scope) : state.sort })} className="mt-4" />
+
+      <div className="rq2-chiprow mt-4" role="group" aria-label={t('hub.browse2.filter.label')}>
+        <FilterChip label={t('hub.browse2.filter.movie')} on={state.type === 'movie'} onToggle={() => go({ type: state.type === 'movie' ? '' : 'movie' })} />
+        <FilterChip label={t('hub.browse2.filter.tv')} on={state.type === 'tv'} onToggle={() => go({ type: state.type === 'tv' ? '' : 'tv' })} />
+        <SortMenu
+          label={t('hub.browse2.filter.genre')}
+          chipLabel={state.genre ? genres[state.genre] ?? t('hub.browse2.filter.genre') : t('hub.browse2.filter.genre')}
+          value={state.genre}
+          options={genreOptions}
+          onChange={(genre) => go({ genre })}
+          className={cn(state.genre && 'rq2-fchip--on')}
+        />
+        <SortMenu
+          label={t('hub.browse2.filter.year')}
+          chipLabel={state.year || t('hub.browse2.filter.year')}
+          value={state.year}
+          options={yearOptions}
+          onChange={(year) => go({ year })}
+          className={cn(state.year && 'rq2-fchip--on')}
+        />
+        <SortMenu label={t('hub.browse2.sort.label')} value={state.sort} options={sortOptions} onChange={(sort) => go({ sort })} />
+        {filtered && (
+          <button type="button" className="rq2-textbtn" onClick={() => go({ type: '', genre: '', year: '' })}>
+            {t('hub.browse2.filter.clear')}
+          </button>
+        )}
+      </div>
+
+      {state.scope === 'on' && state.sort === 'trending' && (
+        <p className="rq2-small mt-4 text-rq-muted">{t('hub.browse2.trendingNote')}</p>
+      )}
+
+      <section className="mt-6" aria-live="polite" aria-busy={status === 'loading'}>
+        {status === 'loading' && (late ? <GridSkeleton /> : <div className="min-h-[50svh]" />)}
+
+        {status === 'error' && (
+          <div className="rq2-inline-error" role="alert">
+            <p className="rq2-empty-sentence">{t('hub.browse2.errorTitle')}</p>
+            <button type="button" className="rq-btn rq-btn-secondary mt-4" onClick={() => setRetry((n) => n + 1)}>
+              {t('hub.browse2.retry')}
+            </button>
+          </div>
+        )}
+
+        {status === 'ready' && items.length > 0 && <div className="rq-posters">{items.map((it) => poster(it, state.scope))}</div>}
+
+        {/* On Surflix + query + nothing: one line, then the outside row (review Q2) */}
+        {status === 'ready' && items.length === 0 && hasQuery && state.scope === 'on' && outside && (outside.items.length > 0 || outside.error) && (
+          <div>
+            <p className="rq2-lead text-white">{t('hub.browse2.noneOn', { q: state.q })}</p>
+            {outside.items.length > 0 ? (
+              <div className="mt-10">
+                <h2 className="rq2-heading">{t('hub.browse2.outside')}</h2>
+                <p className="rq2-small mt-2 text-rq-muted">
+                  <span className="rq2-hint-pointer">{t('hub.browse2.outsideHint.pointer')}</span>
+                  <span className="rq2-hint-touch">{t('hub.browse2.outsideHint.touch')}</span>
+                </p>
+                <div className="rq-posters mt-4">{outside.items.map((it) => poster(it, 'missing'))}</div>
+              </div>
+            ) : (
+              <button type="button" className="rq2-textbtn rq2-textbtn--edge mt-4" onClick={() => go({ scope: 'all' })}>
+                {t('hub.browse2.searchAll')}
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* nothing anywhere for the query */}
+        {status === 'ready' &&
+          items.length === 0 &&
+          hasQuery &&
+          !(state.scope === 'on' && outside && (outside.items.length > 0 || outside.error)) && (
+            <EmptyState
+              variant="v2"
+              live
+              sentence={t('hub.browse.noneQuery', { q: state.q })}
+              action={{ label: t('hub.browse2.clear'), onClick: () => { setField(''); go({ q: '' }); } }}
+            />
+          )}
+
+        {/* filters or scope with nothing in it */}
+        {status === 'ready' && items.length === 0 && !hasQuery && (
+          <EmptyState
+            variant="v2"
+            live
+            sentence={t('hub.browse2.emptyScope')}
+            action={
+              nextScope
+                ? { label: t('hub.browse2.tryScope', { scope: scopeName(nextScope) }), onClick: () => go({ scope: nextScope }) }
+                : filtered
+                  ? { label: t('hub.browse2.filter.clear'), onClick: () => go({ type: '', genre: '', year: '' }) }
+                  : undefined
+            }
+          />
+        )}
+
+        {showMore && (
+          <div className="mt-10">
+            <button type="button" className="rq-btn rq-btn-secondary" onClick={loadMore} disabled={moreState === 'loading'} aria-busy={moreState === 'loading'}>
+              {remaining != null
+                ? t('hub.browse2.moreOf', { n: fmt.format(Math.min(60, remaining)), total: fmt.format(resp?.total ?? 0) })
+                : t('hub.browse2.more')}
+            </button>
+            {moreState === 'error' && (
+              <p className="rq2-small rq2-problem-text mt-2" role="alert">{t('hub.browse2.errorTitle')}</p>
+            )}
+          </div>
+        )}
+      </section>
+
+      <DetailModal
+        item={selected}
+        open={detailOpen}
+        onClose={() => setDetailOpen(false)}
+        onRequest={(item) => {
+          setSelected(item);
+          setDetailOpen(false);
+          setRequestOpen(true);
+        }}
+        onRequestImprovement={(item) => {
+          setSelected(item);
+          setDetailOpen(false);
+          setRemarkOpen(true);
+        }}
+      />
+      <RequestFormModal
+        item={selected}
+        open={requestOpen}
+        onClose={() => setRequestOpen(false)}
+        successMode="inline"
+        onSuccess={() => mine.refresh()}
+      />
+      <RemarkFormModal
+        item={selected}
+        open={remarkOpen}
+        onClose={() => setRemarkOpen(false)}
+        onSuccess={() => {
+          setRemarkOpen(false);
+          setToast({ message: t('hub.toast.noteSent'), variant: 'success' });
+        }}
+      />
+      <Toast message={toast?.message || ''} variant={toast?.variant} action={toast?.action} open={!!toast} onClose={() => setToast(null)} />
+    </div>
+  );
+}

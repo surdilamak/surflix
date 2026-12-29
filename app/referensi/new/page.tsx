@@ -3,6 +3,9 @@
  * are already in the first HTML (indexable, fast to show). The view and language live in JustAddedView.
  */
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { navV2 } from '@/lib/nav-flag';
 import { recentTitles } from '@/lib/connections';
 import { getServerId } from '@/lib/jellyfin';
 import { scheduleLibrarySync } from '@/lib/library-sync';
@@ -18,6 +21,15 @@ export const metadata: Metadata = {
 let backfillScheduled = false;
 
 export default async function JustAddedPage() {
+  // IA stage 2: under the flag Just added lives in Browse, on the request host.
+  if (await navV2()) {
+    const h = await headers();
+    const host = (h.get('x-forwarded-host') ?? h.get('host') ?? '').split(',')[0].toLowerCase();
+    const proto = h.get('x-forwarded-proto')?.split(',')[0] ?? 'https';
+    const target = '/browse?scope=on&sort=new';
+    // Off the reference host (local dev) a relative path is enough.
+    redirect(host.startsWith('reference.') ? `${proto}://request.${host.slice('reference.'.length)}${target}` : target);
+  }
   const { titles, pendingBackfill } = await recentTitles(60).catch(() => ({ titles: [], pendingBackfill: false }));
   // New addedAt column: if not yet filled, fill it via one background sync (once per process)
   if (pendingBackfill && !backfillScheduled) {

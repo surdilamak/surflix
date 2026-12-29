@@ -9,7 +9,7 @@
  */
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Icons } from './icons';
 import { HubDialog } from './hub-dialog';
 import { JellyseerrMediaItem } from '@/lib/jellyseerr';
@@ -18,12 +18,21 @@ import { useViewer } from '@/components/connections/viewer-provider';
 import { SignInGate, ViewerNameField } from './viewer-gate';
 import { FollowButton } from './follow-button';
 import { markRequested } from '@/lib/hooks/use-requested';
+import { usePushStatus } from '@/lib/hooks/use-push-status';
+import { StatusChip } from './status-chip';
+import { NotifyPrompt } from './notify-prompt';
 
 interface RequestFormModalProps {
   item: JellyseerrMediaItem | null;
   open: boolean;
   onClose: () => void;
   onSuccess: () => void;
+  /**
+   * 'toast' (default, v1): the page closes the dialog and shows its toast in onSuccess.
+   * 'inline' (IA stage 2): the dialog itself turns into the result, the Requested chip and one sentence,
+   * with the notification prompt under it (S2-08). onSuccess still fires (for refreshes); no toast.
+   */
+  successMode?: 'toast' | 'inline';
 }
 
 const GUEST_INFO_KEY = 'surflix_guest_info';
@@ -34,7 +43,7 @@ const KNOWN_CODES = new Set(['alreadyAvailable', 'alreadyProcessing', 'alreadyRe
 // Quick note suggestions (dictionary keys hub.form.s1..s4; note text follows the selected language)
 const NOTE_KEYS = ['s1', 's2', 's3', 's4'] as const;
 
-export function RequestFormModal({ item, open, onClose, onSuccess }: RequestFormModalProps) {
+export function RequestFormModal({ item, open, onClose, onSuccess, successMode = 'toast' }: RequestFormModalProps) {
   const { t } = useLang();
   const viewer = useViewer();
   const [guestId, setGuestId] = useState<string | undefined>(undefined);
@@ -45,6 +54,13 @@ export function RequestFormModal({ item, open, onClose, onSuccess }: RequestForm
   // 409 alreadyRequested: 'follow' = someone else's open request (offer Notify me), 'mine' = the viewer's own
   const [duplicate, setDuplicate] = useState<null | 'follow' | 'mine'>(null);
   const [following, setFollowing] = useState(false);
+  // inline success: the guest id the request was filed under (feeds the push prompt)
+  const [sent, setSent] = useState<null | { guestId: string | null; pinged: boolean }>(null);
+  const push = usePushStatus();
+  const sentRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (sent) sentRef.current?.focus();
+  }, [sent]);
 
   useEffect(() => {
     if (open && typeof window !== 'undefined') {
@@ -63,6 +79,7 @@ export function RequestFormModal({ item, open, onClose, onSuccess }: RequestForm
       setError(null);
       setDuplicate(null);
       setFollowing(false);
+      setSent(null);
     }
   }, [open]);
 
@@ -123,6 +140,10 @@ export function RequestFormModal({ item, open, onClose, onSuccess }: RequestForm
 
       // every surface showing this title switches to "You requested this" without a reload
       markRequested(item.mediaType, item.id);
+      if (successMode === 'inline') {
+        setSent({ guestId: typeof data.guestId === 'string' ? data.guestId : guestId ?? null, pinged: push.status === 'subscribed' });
+        setLoading(false);
+      }
       onSuccess();
     } catch (err) {
       setError(t('hub.remark.network'));
@@ -159,7 +180,22 @@ export function RequestFormModal({ item, open, onClose, onSuccess }: RequestForm
         </button>
       </div>
 
-      {viewer.status !== 'in' ? (
+      {sent ? (
+        // Request sent: the form turns into its result, in place (no toast, review M4/T6)
+        <div className="space-y-4">
+          <div role="status" className="space-y-3">
+            <StatusChip status="PENDING_ADMIN" />
+            {/* focus lands here: the submit button it replaces is gone */}
+            <p ref={sentRef} tabIndex={-1} className="rq2-lead outline-none">{t(sent.pinged ? 'hub.sent.linePinged' : 'hub.sent.line')}</p>
+          </div>
+          {!sent.pinged && <NotifyPrompt guestId={sent.guestId} />}
+          <div className="flex justify-end">
+            <button type="button" onClick={onClose} className="rq-btn rq-btn-secondary">
+              {t('hub.form.close')}
+            </button>
+          </div>
+        </div>
+      ) : viewer.status !== 'in' ? (
         <SignInGate />
       ) : (
       <div className="space-y-3">

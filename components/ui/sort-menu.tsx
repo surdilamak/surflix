@@ -23,9 +23,11 @@ interface SortMenuProps<T extends string> {
   options: SortOption<T>[];
   onChange: (value: T) => void;
   className?: string;
+  /** chip text when it should differ from the chosen option (e.g. "Genre" while "Any genre" is chosen) */
+  chipLabel?: string;
 }
 
-export function SortMenu<T extends string>({ label, value, options, onChange, className }: SortMenuProps<T>) {
+export function SortMenu<T extends string>({ label, value, options, onChange, className, chipLabel }: SortMenuProps<T>) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
@@ -109,7 +111,7 @@ export function SortMenu<T extends string>({ label, value, options, onChange, cl
         }}
         className={cn('rq2-fchip rq2-sort', open && 'rq2-sort--open', className)}
       >
-        <span>{current?.label}</span>
+        <span>{chipLabel ?? current?.label}</span>
         <Icons.ChevronDown className="rq2-sort-chev" aria-hidden="true" />
       </button>
       {open && (
