@@ -14,7 +14,7 @@ import ts from 'typescript';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'one-domain-'));
-for (const f of ['site-paths', 'one-domain', 'server-links']) {
+for (const f of ['site-paths', 'one-domain', 'server-links', 'safe-next']) {
   const src = fs.readFileSync(path.join(root, 'lib', `${f}.ts`), 'utf8');
   const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
     .replace(/from '\.\/([\w-]+)'/g, "from './$1.mjs'");
@@ -23,6 +23,7 @@ for (const f of ['site-paths', 'one-domain', 'server-links']) {
 const sp = await import(pathToFileURL(path.join(out, 'site-paths.mjs')));
 const od = await import(pathToFileURL(path.join(out, 'one-domain.mjs')));
 const sl = await import(pathToFileURL(path.join(out, 'server-links.mjs')));
+const sn = await import(pathToFileURL(path.join(out, 'safe-next.mjs')));
 
 let fail = 0;
 const eq = (name, got, want) => {
@@ -51,10 +52,12 @@ eq('on: telegram open link', sl.adminRequestsPath(), '/admin/requests');
 const rows = [
   ['request', '/', '', '/'],
   ['request', '/', '?open=movie:5', '/?open=movie:5'],
-  ['request', '/browse', '?type=tv', '/browse?type=tv'],
+  ['request', '/browse', '?type=tv', '/catalog?type=tv'],
+  ['request', '/catalog', '?type=tv', '/catalog?type=tv'],
+  ['apex', '/browse', '?sort=new', '/catalog?sort=new'],
   ['request', '/requests', '', '/me/requests'],
-  ['request', '/trending', '', '/browse?sort=trending'],
-  ['request', '/library', '?x=1', '/browse?scope=on&x=1'],
+  ['request', '/trending', '', '/catalog?sort=trending'],
+  ['request', '/library', '?x=1', '/catalog?scope=on&x=1'],
   ['request', '/login', '', '/admin/login'],
   ['request', '/admin/pending', '', '/admin/pending'],
   ['request', '/referensi/galaxy', '?pending=1', '/explore/galaxy?pending=1'],
@@ -64,12 +67,13 @@ const rows = [
   ['reference', '/', '?saga=star-wars', '/explore/order/star-wars'],
   ['reference', '/movie/603', '', '/explore/connections/movie/603'],
   ['reference', '/tv/1', '?a=b', '/explore/connections/tv/1?a=b'],
-  ['reference', '/new', '', '/browse?scope=on&sort=new'],
+  ['reference', '/new', '', '/catalog?scope=on&sort=new'],
   ['reference', '/galaxy', '?select=movie:1', '/explore/galaxy?select=movie:1'],
   ['reference', '/timeline', '', '/explore/order'],
   ['reference', '/timeline/x', '?film=movie:1', '/explore/order/x?film=movie:1'],
   ['reference', '/timeline', '?saga=x', '/explore/order/x'],
-  ['reference', '/browse', '', '/browse'],
+  ['reference', '/browse', '', '/catalog'],
+  ['reference', '/catalog', '', '/catalog'],
   ['reference', '/me', '', '/me'],
   ['reference', '/requests', '', '/me/requests'],
   ['reference', '/weird', '', '/weird'],
@@ -92,6 +96,8 @@ const inner = [
   ['/explore/galaxy', '/referensi/galaxy'],
   ['/explore', null],
   ['/browse', null],
+  ['/catalog', '/browse'],
+  ['/catalog?x=1', '/browse'],
 ];
 for (const [p, want] of inner) eq(`toInternal ${p}`, sp.toInternal(p), want);
 
@@ -101,6 +107,14 @@ eq('refPublicPath /movie/62', sp.refPublicPath('/movie/62'), '/explore/connectio
 eq('hostKind request', sp.hostKind('request.surflix.my.id'), 'request');
 eq('hostKind www apex', sp.hostKind('www.surflix.my.id'), 'apex');
 eq('hostKind request.surdilamak', sp.hostKind('request.surdilamak.my.id'), 'legacy');
+
+// safe `next` (return path after sign-in)
+for (const [raw, want] of [
+  ['/catalog?open=movie:5&request=1', '/catalog?open=movie:5&request=1'],
+  ['/', '/'], ['/me/requests', '/me/requests'],
+  ['//evil.com', null], ['/\\evil.com', null], ['https://evil.com', null], ['javascript:alert(1)', null],
+  ['evil.com', null], ['', null], [undefined, null], ['/%2fevil.com', null], ['/a\nb', null], ['/a\\b', null],
+]) eq(`safeNext ${JSON.stringify(raw)}`, sn.safeNext(raw), want);
 
 fs.rmSync(out, { recursive: true, force: true });
 console.log(fail ? `\n${fail} FAILED` : '\nall passed');

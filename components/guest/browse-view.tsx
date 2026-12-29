@@ -34,6 +34,9 @@ import { SortMenu } from '@/components/ui/sort-menu';
 import { PosterCard } from '@/components/ui/poster-card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { DetailModal } from '@/components/ui/detail-modal';
+import { useOneDomain } from '@/components/one-domain-context';
+import { useViewerOptional } from '@/components/connections/viewer-provider';
+import { OpenParamV3, fetchTitleItem } from './open-param';
 import { RequestFormModal } from '@/components/ui/request-form-modal';
 import { RemarkFormModal } from '@/components/ui/remark-form-modal';
 import { Toast } from '@/components/ui/toast';
@@ -146,6 +149,10 @@ function BrowseInner() {
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
+  // IA v3 (ONE_DOMAIN): this page is the Catalog at /catalog (middleware rewrite of /browse)
+  const one = useOneDomain();
+  const viewer = useViewerOptional();
+  const here = one ? '/catalog' : pathname;
   const config = useAppConfig();
   const mine = useMyRequests();
   const state = useMemo(() => readState(new URLSearchParams(sp.toString())), [sp]);
@@ -178,9 +185,9 @@ function BrowseInner() {
       if (next.year) p.set('year', next.year);
       if (next.sort !== defaultSort(next.scope)) p.set('sort', next.sort);
       const qs = p.toString();
-      router.replace(`${pathname}${qs ? `?${qs}` : ''}`, { scroll: false });
+      router.replace(`${here}${qs ? `?${qs}` : ''}`, { scroll: false });
     },
-    [state, router, pathname]
+    [state, router, here]
   );
 
   // the field follows the URL (bar search, back/forward); typing updates the URL after 400ms
@@ -318,7 +325,7 @@ function BrowseInner() {
   return (
     <div className="rq-wrap rq2-browse pb-16 pt-6 md:pt-10">
       <header className="rq2-browse-head">
-        <h1 className="rq2-title">{t('hub.browse2.title')}</h1>
+        <h1 className="rq2-title">{t(one ? 'hub.browse3.title' : 'hub.browse2.title')}</h1>
         {/* the library size, the same line in every scope and state (QA m8). Its row is always kept, so
             the page never shifts; in an empty result it is hidden, not removed (it would read as a
             count of the results next to "Nothing found"). */}
@@ -331,6 +338,8 @@ function BrowseInner() {
         </p>
       </header>
 
+      {/* IA v3: search lives in the bar (131:59); the page field only shows while a query is active, to clear it */}
+      {(!one || state.q) && (
       <form role="search" className="rq2-browse-search" onSubmit={(e) => { e.preventDefault(); go({ q: field.trim().length >= 2 ? field.trim() : '' }); }}>
         <label htmlFor="rq2-browse-q" className="sr-only">{t('hub.browse2.search.label')}</label>
         <Search className="rq2-browse-search-glyph" aria-hidden="true" />
@@ -350,6 +359,7 @@ function BrowseInner() {
           </button>
         )}
       </form>
+      )}
 
       <ScopeSwitch sticky value={state.scope} onChange={(scope) => go({ scope, sort: state.sort === defaultSort(state.scope) ? defaultSort(scope) : state.sort })} className="mt-4" />
 
@@ -400,6 +410,22 @@ function BrowseInner() {
 
         {/* On Surflix + query + nothing: one line, then the outside row (review Q2) */}
         {status === 'ready' && items.length === 0 && hasQuery && state.scope === 'on' && outside && (outside.items.length > 0 || outside.error) && (
+          one ? (
+            // IA v3 empty search (136:5330): name the scope searched, one way out, then the Not on Surflix yet group
+            <div>
+              <h2 className="rq2-heading rq3-none-h">{t('pb.search.empty.title', { q: state.q })}</h2>
+              <button type="button" className="rq-btn rq-btn-secondary mt-4" onClick={() => go({ scope: 'all' })}>
+                {t('pb.search.empty.action')}
+              </button>
+              {outside.items.length > 0 && (
+                <div className="mt-10">
+                  <h2 className="rq2-heading">{t('hub.ql.missing.title')}</h2>
+                  {viewer?.status === 'out' && <p className="rq2-small mt-2 text-rq-muted">{t('pb.search.empty.hint.out')}</p>}
+                  <div className="rq-posters mt-4">{outside.items.map((it) => poster(it, 'missing'))}</div>
+                </div>
+              )}
+            </div>
+          ) : (
           <div>
             <p className="rq2-lead rq2-browse-none text-white">{t('hub.browse2.noneOn', { q: state.q })}</p>
             {outside.items.length > 0 ? (
@@ -417,6 +443,7 @@ function BrowseInner() {
               </button>
             )}
           </div>
+          )
         )}
 
         {/* nothing anywhere for the query */}
@@ -468,7 +495,22 @@ function BrowseInner() {
         )}
       </section>
 
-      <DetailModal
+{one && (
+        <Suspense fallback={null}>
+          <OpenParamV3
+            signedIn={viewer?.status === 'in'}
+            known={!!viewer && viewer.status !== 'loading'}
+            onOpen={async (type, id, request) => {
+              const got = await fetchTitleItem(type, id);
+              if (!got) return setToast({ message: t('hub.open.error'), variant: 'error' });
+              setSelected(got.item);
+              if (request && !got.houseRuleBlocked) setRequestOpen(true);
+              else setDetailOpen(true);
+            }}
+          />
+        </Suspense>
+      )}
+            <DetailModal
         item={selected}
         open={detailOpen}
         onClose={() => setDetailOpen(false)}

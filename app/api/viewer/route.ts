@@ -2,7 +2,7 @@
  * Viewer (Jellyfin account) endpoints for the Reference portal.
  *
  *   GET    -> { loggedIn:false } or { loggedIn:true, name, via:'form'|'jellyfin', played:[...], later:[...], guestId } (keys like "movie:123")
- *   POST   -> { username, password } checked against Jellyfin, sets the viewer cookie
+ *   POST   -> { username, password, next? } checked against Jellyfin, sets the viewer cookie
  *   DELETE -> clears the cookies (own session and the Jellyfin plugin cookie)
  *
  * Signed in = own cookie (form login) OR a valid `surflix_sso` cookie from the Jellyfin plugin (lib/sso-cookie.ts).
@@ -15,10 +15,11 @@ import { clearViewerCookieLines, getViewer, getViewerSession } from '@/lib/viewe
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { prisma } from '@/lib/db';
 import { resolveCanonicalGuestId } from '@/lib/guest';
+import { safeNext } from '@/lib/safe-next';
 
 export const dynamic = 'force-dynamic';
 
-const schema = z.object({ username: z.string().min(1).max(100), password: z.string().max(200) });
+const schema = z.object({ username: z.string().min(1).max(100), password: z.string().max(200), next: z.string().max(600).optional() });
 const NO_STORE = { 'Cache-Control': 'private, no-store' };
 
 export async function GET() {
@@ -71,7 +72,8 @@ export async function POST(req: NextRequest) {
   session.userId = viewer.userId;
   session.name = viewer.name;
   await session.save();
-  return NextResponse.json({ ok: true, name: viewer.name }, { headers: NO_STORE });
+  // `next`: the same-origin path to return to (e.g. /catalog?open=movie:1&request=1), or null when absent/unsafe
+  return NextResponse.json({ ok: true, name: viewer.name, next: safeNext(body.next) }, { headers: NO_STORE });
 }
 
 export async function DELETE() {

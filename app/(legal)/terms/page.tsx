@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { oneDomain } from '@/lib/nav-flag';
+import { APEX } from '@/lib/site-paths';
 
 export const metadata: Metadata = {
   title: 'Terms of Use · Surflix',
@@ -7,7 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://surflix.my.id/terms' },
 };
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const one = await oneDomain(); // T10: the Reference link is same-origin under ONE_DOMAIN
   return (
     <main className="lg-wrap">
       <Link href="/" className="lg-back">← Surflix</Link>
@@ -43,7 +46,7 @@ export default function TermsPage() {
 
       <h2>4. The Reference portal</h2>
       <p>
-        <a href="https://reference.surflix.my.id">Surflix Reference</a> is a map of how films and
+        <a href={one ? '/explore/connections' : `https://reference.${APEX}`}>Surflix Reference</a> is a map of how films and
         series connect. Much of it is written by hand and some of it is an opinion rather than a
         fact — where a link rests on a critic&apos;s reading rather than a filmmaker&apos;s
         statement, the page says so. Treat it as a well-researched guide, not an authority. Posters

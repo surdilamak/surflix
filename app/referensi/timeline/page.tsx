@@ -8,7 +8,7 @@ import { redirect } from 'next/navigation';
 import { listSagas, sagaMembership } from '@/lib/connections';
 import { SagaIndex } from '@/components/connections/saga-index';
 import { SagaIndexV2 } from '@/components/connections/v2/saga-index';
-import { navV2 } from '@/lib/nav-flag';
+import { navV2, oneDomain } from '@/lib/nav-flag';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +19,11 @@ export const metadata: Metadata = {
 
 export default async function WatchOrderIndexPage({ searchParams }: { searchParams: Promise<{ saga?: string }> }) {
   const { saga } = await searchParams;
-  if (saga) redirect(`./timeline/${saga}`); // old ?saga= link
+  if (saga) {
+    // old ?saga= link; one-domain: the public URL (the relative path would resolve to /explore/timeline/x)
+    if (await oneDomain()) redirect(`/explore/order/${encodeURIComponent(saga)}`);
+    redirect(`./timeline/${saga}`);
+  }
   const [sagas, membership] = await Promise.all([listSagas().catch(() => []), sagaMembership().catch(() => ({}))]);
   const jellyfinUrl = (process.env.NEXT_PUBLIC_JELLYFIN_URL || process.env.JELLYFIN_URL || '').replace(/\/+$/, '');
   // IA stage 2 round 2: Figma 106:3796 / 106:3975 (v1 below unchanged)

@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
+import { useOneDomain } from '@/components/one-domain-context';
 import { useLang } from '@/components/connections/lang-provider';
 import { useViewer } from '@/components/connections/viewer-provider';
 import { StatusChip, type GuestStatus } from '@/components/ui/status-chip';
@@ -50,6 +51,7 @@ export function SignInLine({ text }: { text: string }) {
 
 export function FollowingSection() {
   const { t } = useLang();
+  const one = useOneDomain();
   const viewer = useViewer();
   const [items, setItems] = useState<FollowItem[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -96,7 +98,7 @@ export function FollowingSection() {
   const shown = all ? items : items.slice(0, FIRST);
 
   return (
-    <MeSection id="following" title={t('hub.me.section.following')} caption={viewer.status === 'in' ? t('hub.me.following.caption') : undefined}>
+    <MeSection id="following" title={t(one ? 'hub.me.section.following3' : 'hub.me.section.following')} caption={viewer.status === 'in' ? t('hub.me.following.caption') : undefined}>
       {viewer.status === 'out' && <SignInLine text={t('hub.me.following.signIn')} />}
       {viewer.status === 'in' && state === 'loading' && <div className="rq2-skel h-24" aria-hidden="true" />}
       {viewer.status === 'in' && state === 'error' && (

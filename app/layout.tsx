@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { oneDomain } from '@/lib/nav-flag';
+import { defaultLang } from '@/lib/lang-server';
+import { OneDomainProvider } from '@/components/one-domain-context';
 
 const SITE_URL = 'https://surflix.my.id';
 const SITE_TITLE = 'Surflix · Personal Media Hub';
@@ -59,11 +62,15 @@ export const viewport: Viewport = {
   colorScheme: 'dark',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // ONE_DOMAIN (T9): passed to client components through context, so SSR and hydration build the same links.
+  // data-default-lang: the first-visit language (Accept-Language, flag on only) until the person picks one.
+  const one = await oneDomain();
+  const firstLang = one ? await defaultLang() : 'en';
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" data-one-domain={one ? '' : undefined} data-default-lang={firstLang}>
       <body className="min-h-screen bg-rq-bg text-white antialiased">
-        {children}
+        <OneDomainProvider value={one}>{children}</OneDomainProvider>
       </body>
     </html>
   );

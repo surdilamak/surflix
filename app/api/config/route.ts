@@ -7,6 +7,7 @@
 
 import { NextResponse } from 'next/server';
 import { getServerId } from '@/lib/jellyfin';
+import { defaultLang } from '@/lib/lang-server';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -17,5 +18,7 @@ export async function GET() {
     jellyfinServerId: await getServerId(),
     appName: process.env.NEXT_PUBLIC_APP_NAME || 'Surflix',
     appUrl: process.env.NEXT_PUBLIC_APP_URL || '',
+    // language to use while the visitor has no surflix_lang cookie (the cookie is only written on a choice)
+    defaultLang: await defaultLang(),
   });
 }

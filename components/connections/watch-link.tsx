@@ -9,6 +9,7 @@
 
 import { useLang } from './lang-provider';
 import { useViewer } from './viewer-provider';
+import { useOneDomain } from '@/components/one-domain-context';
 
 export function WatchLink({
   href,
@@ -21,6 +22,11 @@ export function WatchLink({
   signInText?: string;
 }) {
   const viewer = useViewer();
+  const { t } = useLang();
+  // IA v3 (T19, copy deck D1): signed out, a text Watch button says "Account needed" (not "Sign in to
+  // watch"); the click opens the sign-in dialog, which offers Get access for people without an account
+  const one = useOneDomain();
+  const outText = one && signInText ? t('hub.ql.chip.account') : signInText;
   if (viewer.status === 'in') {
     return (
       <a {...rest} className={className} href={href} target="_blank" rel="noopener">
@@ -39,7 +45,7 @@ export function WatchLink({
         viewer.openLogin('watch');
       }}
     >
-      {viewer.status === 'out' ? (signInText ?? children) : children}
+      {viewer.status === 'out' ? (outText ?? children) : children}
     </a>
   );
 }

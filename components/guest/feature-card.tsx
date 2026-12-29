@@ -25,12 +25,13 @@ export function FeatureCard({
   watchLabel,
   watchAria,
   onDetails,
+  onWatch,
 }: {
   title: string;
   /** "2024 · Movie" (review H4: the same order everywhere) */
   meta: string;
-  /** why it is here: "You requested this" / "You asked to hear when it was ready" */
-  line: string;
+  /** why it is here: "You requested this" / "You asked to hear when it was ready" (IA v3: none, F9) */
+  line?: string;
   backdropPath: string | null;
   posterPath: string | null;
   watchHref: string;
@@ -38,6 +39,8 @@ export function FeatureCard({
   watchAria: string;
   /** opens the title's details (the title is a button) */
   onDetails?: () => void;
+  /** IA v3: called when Play is pressed (marks the ready title as seen) */
+  onWatch?: () => void;
 }) {
   const backdrop = tmdbImage(backdropPath, 'w1280');
   const poster = tmdbImage(posterPath, 'w342');
@@ -52,8 +55,8 @@ export function FeatureCard({
         <p className="rq2-feature-title">{title}</p>
       )}
       <p className="rq2-feature-meta">{meta}</p>
-      <p className="rq2-feature-line">{line}</p>
-      <a href={watchHref} target="_blank" rel="noopener" className="rq-btn rq-btn-primary rq2-feature-watch" aria-label={watchAria}>
+      {line && <p className="rq2-feature-line">{line}</p>}
+      <a href={watchHref} target="_blank" rel="noopener" className="rq-btn rq-btn-primary rq2-feature-watch" aria-label={watchAria} onClick={onWatch}>
         {watchLabel}
         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
       </a>

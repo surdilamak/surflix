@@ -9,6 +9,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { relLabel } from '@/lib/i18n';
 import { REL_COLOR } from '@/lib/portal-data';
+import { oneDomainEnv } from '@/lib/one-domain';
+
+/** Footer text on the cards: the apex once ONE_DOMAIN is on (env only, crawlers carry no cookie). */
+const cardHost = () => (oneDomainEnv() ? 'surflix.my.id' : 'reference.surflix.my.id');
 
 const W = 1200;
 const H = 630;
@@ -122,7 +126,7 @@ export async function filmCard(f: OgFilm): Promise<Response> {
                 </div>
               </div>
             ))}
-            <div style={{ display: 'flex', fontSize: 22, color: MUTED, marginTop: 28 }}>reference.surflix.my.id</div>
+            <div style={{ display: 'flex', fontSize: 22, color: MUTED, marginTop: 28 }}>{cardHost()}</div>
           </div>
         </div>
       </div>
@@ -149,7 +153,7 @@ export async function defaultCard(): Promise<Response> {
             Homages, borrowed looks, shared directors and shared universes.
           </div>
         </div>
-        <div style={{ display: 'flex', fontSize: 22, color: MUTED }}>reference.surflix.my.id</div>
+        <div style={{ display: 'flex', fontSize: 22, color: MUTED }}>{cardHost()}</div>
       </div>
     ),
     { width: W, height: H, fonts: f2, headers }

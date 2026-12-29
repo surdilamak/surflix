@@ -43,3 +43,9 @@
 }
 .gs-access-cta:hover { background: rgba(255, 255, 255, 0.16); }
 .gs-access-cta:focus-visible { outline: 3px solid var(--accent, #ff5200); outline-offset: 2px; }
+/* IA v3: "No account yet? Get access" opens the Get access dialog on top of this one */
+.ref-viewer-dialog .ref-viewer-access { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; font-size: 14px; }
+.ref-viewer-dialog .ref-viewer-access-btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0; border-radius: 6px;
+  background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+}

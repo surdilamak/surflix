@@ -22,10 +22,18 @@
  * Legacy domains (also rewritten to landing for transition):
  * - surdilamak.my.id, www.surdilamak.my.id
  *
+ * ONE_DOMAIN (env, or the per-browser cookie surflix_host=one|split): everything lives on surflix.my.id.
+ * See oneDomain() below. Flag off = the rules above, untouched.
+ *
  * Static assets (/_next, /api, /favicon, etc.) — bypass via matcher config.
  */
 
 import { NextResponse, type NextRequest } from 'next/server';
+import { APEX, hostKind, toApex, toInternal } from './lib/site-paths';
+import { HOST_COOKIE, oneDomainFrom } from './lib/one-domain';
+
+/** Cookies that mean "signed in": the Home at `/` is the member Home, otherwise the landing (one-domain only). */
+const SIGNED_IN_COOKIES = ['surflix_viewer', 'surflix_sso'];
 
 /**
  * Canonical host. `www.*` is deliberately NOT here: it is redirected to the apex first
@@ -57,6 +65,49 @@ function apexOf(hostname: string): string | undefined {
   return stripped.includes('.') ? stripped : undefined;
 }
 
+
+/**
+ * One-domain branch (plan ONE-DOMAIN-PLAN T6, IA-V3 §1/§5/§10). Only runs when the flag is on.
+ *  - old hosts (request.*, reference.*, surdilamak, request.surdilamak): lib/site-paths toApex(), 307 + no-store
+ *    (soak phase: a rollback is a flag flip; becomes 308 + max-age in wave 4). /api/* is never redirected.
+ *  - apex: /referensi/*, /landing/*, /login, /browse, /requests, /trending, /library redirect to their public URL;
+ *    /explore/{connections,order,galaxy} and /catalog are rewritten to the internal routes;
+ *    `/` is the landing without a viewer/sso cookie, otherwise Home (app/(guest)/page.tsx).
+ *  - no guest bridge (IA-V3 §10): signed-out requests no longer exist.
+ * Hosts that are not ours (localhost, IP, tests) are treated as the apex, redirecting on their own origin.
+ */
+function oneDomainResponse(request: NextRequest, hostname: string, proto: string): NextResponse | null {
+  const { pathname, search } = request.nextUrl;
+  const kind = hostKind(hostname);
+  const target = toApex(kind, pathname, search);
+  if (target !== null) {
+    const current = `${pathname.replace(/\/+$/, '') || '/'}${search}`;
+    const old = kind === 'request' || kind === 'reference' || kind === 'legacy';
+    if (old || target !== current) {
+      const base = kind === 'other' ? request.nextUrl.origin : `${proto}://${APEX}`;
+      const res = NextResponse.redirect(`${base}${target}`, 307);
+      res.headers.set('Cache-Control', 'no-store');
+      return res;
+    }
+  }
+  if (kind === 'request' || kind === 'reference' || kind === 'legacy') return NextResponse.next(); // /api/*
+  const inner = toInternal(pathname);
+  if (inner) {
+    const url = request.nextUrl.clone();
+    url.pathname = inner;
+    return NextResponse.rewrite(url);
+  }
+  if (pathname === '/') {
+    const signedIn = SIGNED_IN_COOKIES.some((c) => request.cookies.has(c));
+    if (!signedIn) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/landing';
+      return NextResponse.rewrite(url);
+    }
+  }
+  return NextResponse.next();
+}
+
 export function middleware(request: NextRequest) {
   const hostname = request.headers.get('host')?.toLowerCase().split(':')[0] ?? '';
   const { pathname } = request.nextUrl;
@@ -73,6 +124,12 @@ export function middleware(request: NextRequest) {
   // here so it lives in code and is read together with the other host rules.
   if (apex && hostname.startsWith('www.')) {
     return NextResponse.redirect(`${proto}://${apex}${pathname}${request.nextUrl.search}`, 308);
+  }
+
+  // ONE_DOMAIN on: the branch above owns every other rule. Off: everything below is unchanged.
+  if (oneDomainFrom(request.cookies.get(HOST_COOKIE)?.value)) {
+    const res = oneDomainResponse(request, hostname, proto);
+    if (res) return res;
   }
 
   // UX-26: server-rendered links are built before the browser host is known, so they can come out as

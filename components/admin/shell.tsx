@@ -50,7 +50,7 @@ function Foot({ onNavigate }: { onNavigate?: () => void }) {
   const router = useRouter();
   async function logout() {
     await fetch('/api/admin/login', { method: 'DELETE' });
-    router.push('/login');
+    router.push('/admin/login');
   }
   return (
     <div className="ad-side-foot">

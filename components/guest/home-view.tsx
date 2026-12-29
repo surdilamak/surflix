@@ -77,10 +77,10 @@ interface Feature {
   requestId?: string;
 }
 
-type Rail = { status: 'loading' | 'ready' | 'error'; items: BrowseItem[] };
+export type Rail = { status: 'loading' | 'ready' | 'error'; items: BrowseItem[] };
 
 /** One poster rail from /api/browse; `url` null = not needed on this page. */
-function useRail(url: string | null): Rail & { retry: () => void } {
+export function useRail(url: string | null): Rail & { retry: () => void } {
   const [rail, setRail] = useState<Rail>({ status: 'loading', items: [] });
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -102,7 +102,7 @@ function useRail(url: string | null): Rail & { retry: () => void } {
 }
 
 /** True once `active` has lasted 300ms: skeletons never flash on fast loads (CREATIVE-DIRECTION §3). */
-function useLate(active: boolean) {
+export function useLate(active: boolean) {
   const [late, setLate] = useState(false);
   useEffect(() => {
     if (!active) return setLate(false);
@@ -112,7 +112,7 @@ function useLate(active: boolean) {
   return late;
 }
 
-function RailSkeleton() {
+export function RailSkeleton() {
   return (
     <div className="rq-posters rq-posters--row rq2-rail" aria-hidden="true">
       {Array.from({ length: 14 }).map((_, i) => (
@@ -125,7 +125,7 @@ function RailSkeleton() {
   );
 }
 
-function InlineError({ onRetry }: { onRetry: () => void }) {
+export function InlineError({ onRetry }: { onRetry: () => void }) {
   const { t } = useLang();
   return (
     <div className="rq2-home-error" role="alert">
@@ -502,7 +502,7 @@ export function HomeView() {
 }
 
 /** Reads ?open=<movie|tv>:<id> once per value, hands it to the page, then drops it from the URL. */
-function OpenParam({ onOpen }: { onOpen: (type: 'movie' | 'tv', id: number) => void }) {
+export function OpenParam({ onOpen }: { onOpen: (type: 'movie' | 'tv', id: number) => void }) {
   const params = useSearchParams();
   const value = params.get('open');
   const handled = useRef<string | null>(null);

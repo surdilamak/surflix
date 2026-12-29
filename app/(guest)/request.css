@@ -641,3 +641,17 @@ button.rq2-feature-title:hover { text-decoration: underline; text-underline-offs
   .rq2-feature-watch { margin-top: 16px; }
   .rq2-feature-skel { aspect-ratio: auto; height: clamp(360px, 36vw, 520px); max-height: none; }
 }
+
+/* ── IA v3 (ONE_DOMAIN) quick-look status tile (Figma 132:216): lock first, one reason, one accent ── */
+.rq3-ql-tile { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--rq-r, 8px); background: var(--rq-raised); }
+.rq3-ql-tile-h { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; line-height: 1.2; color: var(--rq-ink); }
+.rq3-ql-tile-h svg { width: 20px; height: 20px; flex: none; }
+.rq3-ql-tile-line { margin: 0; font-size: 14px; line-height: 1.4; color: var(--rq-muted); }
+.rq3-ql-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.rq3-ql-actions > * { width: 100%; }
+.rq-btn.rq3-textbtn { background: transparent; color: var(--rq-ink); font-weight: 500; }
+.rq-btn.rq3-textbtn:hover { background: var(--rq-raised-hover); }
+@media (min-width: 768px) {
+  .rq3-ql-actions { flex-direction: row; align-items: center; }
+  .rq3-ql-actions > * { width: auto; }
+}

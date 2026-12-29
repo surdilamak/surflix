@@ -12,7 +12,7 @@
  * 5. Send Telegram notif to admin
  *
  * Every error carries a `code` (alreadyAvailable, alreadyProcessing, alreadyRequested, needsLogin, invalid,
- * rateLimited). The client translates the code through lib/i18n-hub.ts (`hub.err.<code>`); `error` is an
+ * rateLimited, houseRule). The client translates the code through lib/i18n-hub.ts (`hub.err.<code>`); `error` is an
  * English fallback for logs and tools, never shown to visitors.
  */
 
@@ -26,8 +26,9 @@ import { getYear } from '@/lib/utils';
 import { getViewer } from '@/lib/viewer-session';
 import { guestForViewer } from '@/lib/viewer-guest';
 import { DUPLICATE_BLOCK_STATUSES } from '@/lib/notifications';
+import { isHouseRuleBlocked, originCountriesOf } from '@/lib/house-rule';
 
-type ErrorCode = 'alreadyAvailable' | 'alreadyProcessing' | 'alreadyRequested' | 'needsLogin' | 'invalid' | 'rateLimited';
+type ErrorCode = 'alreadyAvailable' | 'alreadyProcessing' | 'alreadyRequested' | 'needsLogin' | 'invalid' | 'rateLimited' | 'houseRule';
 
 function fail(code: ErrorCode, error: string, status: number, extra: Record<string, unknown> = {}) {
   // the boolean flag (e.g. `alreadyAvailable: true`) is kept for older clients that still read it
@@ -86,6 +87,12 @@ export async function POST(req: NextRequest) {
   // 1b. Check in Jellyseerr — is it already in the library, downloading, or queued?
   try {
     const detail = await jellyseerr.getMediaDetail(body.mediaType, body.tmdbId);
+    // House rule: made in Indonesia cannot be requested, whatever any flag says. Needs the Jellyseerr detail, so
+    // it cannot be enforced while Jellyseerr is down (the request then waits in the admin queue, where it is rejected).
+    if (isHouseRuleBlocked(originCountriesOf(detail))) {
+      console.warn(`[Request API] house rule: blocked ${body.mediaType}:${body.tmdbId} (made in Indonesia)`);
+      return fail('houseRule', 'Film dan serial buatan Indonesia tidak bisa direquest di Surflix.', 422);
+    }
     const status = detail.mediaInfo?.status;
     if (status === JELLYSEERR_STATUS.AVAILABLE) {
       return fail('alreadyAvailable', 'Title is already available.', 409);

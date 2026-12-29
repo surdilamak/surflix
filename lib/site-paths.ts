@@ -6,19 +6,21 @@
  *   /explore/connections/{movie|tv}/{id}  -> /referensi/{movie|tv}/{id}
  *   /explore/order, /explore/order/{id}   -> /referensi/timeline, /referensi/timeline/{id}
  *   /explore/galaxy                       -> /referensi/galaxy
+ *   /catalog[/*]                          -> /browse[/*]   (the page folder keeps its name)
  *
  * Old URL -> apex URL (one hop, query kept, see toApex):
- *   request.*  /requests -> /me/requests      /trending -> /browse?sort=trending
- *              /library  -> /browse?scope=on  /login    -> /admin/login
+ *   request.*  /requests -> /me/requests      /trending -> /catalog?sort=trending
+ *              /library  -> /catalog?scope=on  /login    -> /admin/login
+ *              /browse -> /catalog (any host, query kept; IA-V3 §10 renames Browse to Catalog)
  *              /referensi/*                   -> by the reference.* rows
  *              /api/*                         -> NOT redirected (webhooks, Telegram, push, OG)
  *              anything else                  -> same path
  *   reference. /                -> /explore/connections   (/?saga=x -> /explore/order/x)
  *              /{movie|tv}/{id} -> /explore/connections/{movie|tv}/{id}
- *              /new             -> /browse?scope=on&sort=new
+ *              /new             -> /catalog?scope=on&sort=new
  *              /galaxy          -> /explore/galaxy
  *              /timeline[/{id}] -> /explore/order[/{id}]   (/timeline?saga=x -> /explore/order/x)
- *              hub-only paths (/browse, /me, /explore, /help, ...) -> same path (requests rules apply)
+ *              hub-only paths (/browse -> /catalog, /me, /explore, /help, ...) -> same path (requests rules apply)
  *   apex       /referensi/*, /landing[/*], /login -> the rows above, /*, /admin/login
  *   surdilamak.my.id and request.surdilamak.my.id -> the same rows, against the apex
  */
@@ -76,7 +78,7 @@ export function refPublicPath(p = ''): string {
     }
     return q('/explore/connections');
   }
-  if (path === '/new') return q('/browse', 'scope=on&sort=new');
+  if (path === '/new') return q('/catalog', 'scope=on&sort=new');
   if (path === '/galaxy') return q('/explore/galaxy');
   if (path === '/timeline' || path.startsWith('/timeline/')) {
     const rest = path.slice('/timeline'.length);
@@ -91,7 +93,7 @@ export function refPublicPath(p = ''): string {
 }
 
 /** Paths that exist only on the Request Hub (never on reference.*). */
-const HUB_ONLY = ['/browse', '/me', '/explore', '/requests', '/trending', '/library', '/help', '/verify', '/admin', '/terms', '/privacy'];
+const HUB_ONLY = ['/browse', '/catalog', '/me', '/explore', '/requests', '/trending', '/library', '/help', '/verify', '/admin', '/terms', '/privacy'];
 const isHubOnly = (p: string) => HUB_ONLY.some((h) => p === h || p.startsWith(`${h}/`));
 
 /** Rules for request.*, the apex and legacy hosts (everything that is not reference.*). */
@@ -105,8 +107,9 @@ function genericToApex(path: string, query: string): string | null {
     return refPublicPath(`${path.slice('/referensi'.length) || '/'}${query ? `?${query}` : ''}`);
   }
   if (path === '/requests') return withQuery('/me/requests', '', query);
-  if (path === '/trending') return withQuery('/browse', 'sort=trending', query);
-  if (path === '/library') return withQuery('/browse', 'scope=on', query);
+  if (path === '/browse' || path.startsWith('/browse/')) return withQuery(`/catalog${path.slice('/browse'.length)}`, '', query);
+  if (path === '/trending') return withQuery('/catalog', 'sort=trending', query);
+  if (path === '/library') return withQuery('/catalog', 'scope=on', query);
   if (path === '/login') return withQuery('/admin/login', '', query);
   return withQuery(path, '', query);
 }
@@ -135,6 +138,7 @@ export function toInternal(pathname: string): string | null {
   if (path === '/explore/order') return '/referensi/timeline';
   if (path.startsWith('/explore/order/')) return `/referensi/timeline/${path.slice('/explore/order/'.length)}`;
   if (path === '/explore/galaxy') return '/referensi/galaxy';
+  if (path === '/catalog' || path.startsWith('/catalog/')) return `/browse${path.slice('/catalog'.length)}`;
   return null;
 }
 

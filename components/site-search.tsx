@@ -19,6 +19,8 @@
  */
 'use client';
 
+import { useOneDomain } from '@/components/one-domain-context';
+import { hubPublicPath } from '@/lib/portal-urls';
 import { useEffect, useId, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -52,6 +54,7 @@ const DEBOUNCE = 300;
 export function SiteSearch({ host }: { host: SiteHost }) {
   const { t } = useLang();
   const { hubHref } = usePortal();
+  const one = useOneDomain();
   const router = useRouter();
   const config = useAppConfig();
   const [open, setOpen] = useState(false); // the small-screen field (below 1280)
@@ -128,7 +131,8 @@ export function SiteSearch({ host }: { host: SiteHost }) {
   function go(path: string) {
     setPanel(false);
     setOpen(false);
-    if (host === 'hub') router.push(path);
+    if (one) router.push(hubPublicPath(path)); // one domain: same origin, Browse is /catalog
+    else if (host === 'hub') router.push(path);
     else window.location.assign(hubHref(path));
   }
   const browsePath = (s: string) => (s ? `/browse?scope=all&q=${encodeURIComponent(s)}` : '/browse?scope=all');

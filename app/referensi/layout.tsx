@@ -14,7 +14,8 @@ import { AccountMenu } from '@/components/connections/account-menu';
 import { ViewerProvider } from '@/components/connections/viewer-provider';
 import { PortalBar } from '@/components/portal-bar';
 import { SiteBar, SiteTabs } from '@/components/site-bar';
-import { navV2 } from '@/lib/nav-flag';
+import { navV2, oneDomain } from '@/lib/nav-flag';
+import { APEX } from '@/lib/site-paths';
 import './referensi.css';
 import './ref-v2.css';
 
@@ -34,9 +35,14 @@ const barFont = localFont({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  // Absolute URL for og:image / canonical (link previews need the full URL)
-  metadataBase: new URL(process.env.NEXT_PUBLIC_REFERENCE_URL || 'https://reference.surflix.my.id'),
+export async function generateMetadata(): Promise<Metadata> {
+  // One-domain: previews and og:image carry the apex; otherwise today's reference host.
+  const base = (await oneDomain()) ? `https://${APEX}` : process.env.NEXT_PUBLIC_REFERENCE_URL || 'https://reference.surflix.my.id';
+  return { ...baseMetadata, metadataBase: new URL(base) };
+}
+
+const baseMetadata: Metadata = {
+  // metadataBase (absolute URL for og:image / canonical) is added by generateMetadata above
   title: 'Surflix Reference: every film leaves a trail',
   description: 'A map of how the films and series on Surflix connect: homages, borrowed looks, shared directors and shared universes.',
   openGraph: {

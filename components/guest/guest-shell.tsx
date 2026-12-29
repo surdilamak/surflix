@@ -92,7 +92,8 @@ function HubBar() {
 /** The area a Hub path belongs to (the bar never sniffs the host). */
 function areaOf(pathname: string): SiteArea | undefined {
   if (pathname === '/') return 'home';
-  if (pathname === '/browse' || pathname.startsWith('/browse/')) return 'browse';
+  // /catalog is the public URL of the same page under ONE_DOMAIN (a middleware rewrite to /browse)
+  if (pathname === '/browse' || pathname.startsWith('/browse/') || pathname === '/catalog' || pathname.startsWith('/catalog/')) return 'browse';
   if (pathname === '/explore' || pathname.startsWith('/explore/')) return 'explore';
   if (pathname === '/me' || pathname.startsWith('/me/') || pathname === '/help') return 'me';
   return undefined;

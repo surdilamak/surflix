@@ -7,6 +7,7 @@ import localFont from 'next/font/local';
 import { translate } from '@/lib/i18n';
 import { getServerLang } from '@/lib/lang-server';
 import './landing.css';
+import { oneDomain } from '@/lib/nav-flag';
 
 // Fonts are vendored in the repo so the build does not need to fetch them from Google.
 // Fetching at build time broke CI three times in one day.
@@ -22,7 +23,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: translate(lang, 'lp.meta.title'), description: translate(lang, 'lp.meta.desc') };
 }
 
-export default function LandingLayout({ children }: { children: React.ReactNode }) {
+export default async function LandingLayout({ children }: { children: React.ReactNode }) {
+  // ONE_DOMAIN: the page brings the Hub chrome (.rq-root); only the font comes from here
+  if (await oneDomain()) {
+    return <div className={font.className} style={{ ['--rq-font' as string]: font.style.fontFamily, ['--sb-font' as string]: font.style.fontFamily }}>{children}</div>;
+  }
   return (
     <div className={`lp-root ${font.className}`}>
       {children}

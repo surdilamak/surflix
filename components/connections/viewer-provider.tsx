@@ -8,6 +8,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useLang } from './lang-provider';
 import { GetAccess } from './get-access';
+import { useOneDomain } from '@/components/one-domain-context';
+import { GetAccessButton } from '@/components/get-access-dialog';
 import './viewer-dialog.css';
 
 interface ViewerCtx {
@@ -28,11 +30,22 @@ interface ViewerCtx {
    * 'request' (Request Hub form), 'watch' (a Watch button), 'track' (My requests). No context = the
    * default lead about watched marks on maps.
    */
-  openLogin: (context?: LoginContext) => void;
+  openLogin: (context?: LoginContext, opts?: LoginOptions) => void;
   logout: () => Promise<void>;
 }
 
 export type LoginContext = 'request' | 'watch' | 'track';
+
+/**
+ * IA v3 return path (F3): `onSuccess` runs once the sign-in worked (e.g. open the request form for the
+ * title the person was looking at); `next` is the same-origin URL to come back to, sent to POST
+ * /api/viewer (which only echoes a safe path). Sign-in is in-page, so the URL rarely changes; when the
+ * page has to reload (the signed-out Home), the browser goes to `next`.
+ */
+export interface LoginOptions {
+  next?: string;
+  onSuccess?: () => void;
+}
 
 /** Contact for visitors who have no Surflix account yet (lives with the Get access disclosure). */
 export { ADMIN_EMAIL } from './get-access';
@@ -52,6 +65,8 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const after = useRef<LoginOptions | null>(null);
+  const one = useOneDomain();
 
   const apply = useCallback((d: { loggedIn?: boolean; name?: string; via?: 'form' | 'jellyfin'; played?: string[]; later?: string[]; guestId?: string | null }) => {
     if (d.loggedIn) {
@@ -111,11 +126,14 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch('/api/viewer', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: form.get('username'), password: form.get('password') }),
+        body: JSON.stringify({ username: form.get('username'), password: form.get('password'), ...(after.current?.next ? { next: after.current.next } : {}) }),
       });
       if (res.ok) {
         await refresh();
         setOpen(false);
+        const then = after.current;
+        after.current = null;
+        then?.onSuccess?.();
       } else {
         const code = res.status === 401 ? 'credentials' : res.status === 429 ? 'rate' : 'unavailable';
         setError(t(`viewer.err.${code}`));
@@ -127,8 +145,9 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const openLogin = useCallback((ctx?: LoginContext) => {
+  const openLogin = useCallback((ctx?: LoginContext, opts?: LoginOptions) => {
     setError(null);
+    after.current = opts && typeof opts === 'object' && !('nativeEvent' in opts) ? opts : null;
     // ignore non-string arguments so `onClick={viewer.openLogin}` (which passes the event) still works
     setContext(typeof ctx === 'string' ? ctx : null);
     setOpen(true);
@@ -190,10 +209,19 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      <dialog ref={dialogRef} className="ref-viewer-dialog" onClose={() => setOpen(false)} aria-labelledby="ref-viewer-title">
+      <dialog
+        ref={dialogRef}
+        className="ref-viewer-dialog"
+        onClose={() => {
+          setOpen(false);
+          after.current = null;
+        }}
+        aria-labelledby="ref-viewer-title"
+      >
         <form onSubmit={submit}>
           <h2 id="ref-viewer-title">{t('viewer.title')}</h2>
-          <p>{t(context ? `viewer.lead.${context}` : 'viewer.lead')}</p>
+          {/* IA v3: from the bar or the Account sheet the lead is about the account, not about map marks */}
+          <p>{t(context ? `viewer.lead.${context}` : one ? 'viewer.lead.generic' : 'viewer.lead')}</p>
           <label>
             {t('viewer.user')}
             <input name="username" autoComplete="username" required maxLength={100} />
@@ -204,7 +232,14 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
           </label>
           {error && <p role="alert" className="ref-viewer-error">{error}</p>}
           <small>{t('viewer.privacy')}</small>
-          <GetAccess />
+          {one ? (
+            <div className="ref-viewer-access">
+              {t('hub.noAccount')}{' '}
+              <GetAccessButton className="ref-viewer-access-btn" signIn={() => {}} />
+            </div>
+          ) : (
+            <GetAccess />
+          )}
           <div className="ref-viewer-actions">
             <button type="button" onClick={() => setOpen(false)}>{t('viewer.cancel')}</button>
             <button type="submit" disabled={busy}>{busy ? t('viewer.busy') : t('viewer.submit')}</button>

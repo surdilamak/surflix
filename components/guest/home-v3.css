@@ -1,0 +1,71 @@
+/*
+ * Home v3 (IA v3, ONE_DOMAIN): the pieces landing-v2.css (lp2-*) and request.css (rq2-*) do not have.
+ * Figma 127:5367 / 128:5037 (signed out), 129:588 / 129:2370 (signed in), build notes 134:3574.
+ */
+.rq3-home { display: block; }
+.rq3-moved-wrap { padding-top: 16px; }
+.rq3-moved-wrap .rq2-moved { margin-bottom: 0; }
+.rq3-narrow-only { display: inline; }
+.rq3-wide-only { display: none; }
+@media (min-width: 1024px) { .rq3-narrow-only { display: none; } .rq3-wide-only { display: inline; } }
+
+/* signed-out content sits inside the hub chrome: no full-screen height of its own */
+.lp-root.rq3-out { min-height: 0; background: transparent; }
+.rq3-out .lp2 { padding-bottom: 64px; }
+
+/* Explore door: its three parts as small links above the stretched card link (F2) */
+.rq3-door-links { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 0 8px; margin: 8px 0 0 -12px; }
+.rq3-door-links a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--r, 8px);
+  color: var(--ink); font-size: 15px; font-weight: 500;
+}
+.rq3-door-links a:hover { background: var(--surface-2); }
+.rq3-door-links a:focus-visible { outline: 3px solid var(--accent); outline-offset: 0; }
+@media (min-width: 768px) and (max-width: 1023px) { .rq3-door-links { grid-column: 2; } }
+
+/* Watch door: a button that opens Get access, plus the Account needed chip */
+.rq3-door-h { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.lp-root .rq3-door-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.rq3-chip {
+  position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 2px 8px; border-radius: 4px;
+  background: var(--surface-2); color: var(--ink); font-size: 13px; font-weight: 500; line-height: 16px; letter-spacing: 0;
+}
+.rq3-chip svg { width: 14px; height: 14px; }
+
+.rq3-out-rail .rq2-shead { margin-bottom: 16px; }
+.rq3-figures { margin-top: 24px; }
+
+/* phone rails: 150px cards, 12px gap, so ~2.3 show and the next one peeks (F17) */
+@media (max-width: 767px) {
+  .rq3-rail.rq2-rail { gap: 12px; }
+  .rq3-rail.rq2-rail.rq-posters--row > .rq2-rail-item { flex-basis: 150px; }
+}
+/* desktop: a short rail is left-aligned at poster width, never stretched (P5) */
+.rq3-ready-rail { margin-top: 16px; }
+
+.rq3-empty { display: flex; flex-direction: column; gap: 8px; }
+.rq3-empty .rq2-textbtn { display: inline-flex; min-height: 44px; vertical-align: middle; }
+
+/* connection spotlight (127:5136): copy left, the pair right; one Secondary button */
+.rq3-spot {
+  display: flex; flex-direction: column; gap: 24px; padding: 24px; border-radius: var(--rq-r, 8px); background: var(--rq-surface);
+}
+.rq3-spot-copy { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+.rq3-spot-copy p { margin: 0; }
+.rq3-spot-body { color: var(--rq-muted); font-size: 16px; line-height: 1.5; }
+.rq3-spot-cta { align-self: flex-start; display: inline-flex; gap: 8px; margin-top: 8px; }
+.rq3-spot-cta svg { width: 16px; height: 16px; }
+.rq3-spot-pair { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; max-width: 420px; }
+.rq3-spot-poster { display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 6px; background: var(--rq-raised); }
+.rq3-spot-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rq3-spot-rel { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--rq-muted); font-size: 13px; line-height: 16px; }
+.rq3-spot-line { width: 48px; height: 2px; background: var(--rq-raised-hover, #2e2e33); }
+.rq3-spot-word { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.rq3-spot-dot { width: 8px; height: 8px; border-radius: 999px; background: #8a8576; }
+.rq3-spot-rel[data-rel='homage'] .rq3-spot-dot { background: #f7941d; }
+.rq3-spot-rel[data-rel='inspired'] .rq3-spot-dot { background: #4f8ff0; }
+.rq3-spot-rel[data-rel='remake'] .rq3-spot-dot { background: #1f9d7d; }
+@media (min-width: 1024px) {
+  .rq3-spot { flex-direction: row; align-items: center; justify-content: space-between; padding: 32px 40px; }
+  .rq3-spot-pair { flex: none; width: 360px; }
+}

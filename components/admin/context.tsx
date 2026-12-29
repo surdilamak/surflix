@@ -49,7 +49,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     async (path: string, init?: RequestInit) => {
       const res = await fetch(path, init);
       if (res.status === 401) {
-        router.push('/login');
+        router.push('/admin/login');
       }
       const data = await res.json().catch(() => ({}));
       return { res, data };

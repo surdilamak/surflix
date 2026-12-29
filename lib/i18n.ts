@@ -41,8 +41,8 @@ const en: Dict = {
   'viewer.cancel': 'Cancel',
   'access.subject': 'Surflix access',
   'access.cta': 'Email admin@surflix.my.id',
-  'access.how': 'Email admin@surflix.my.id with your name and how you know Idrus. He replies with your login.',
-  'access.body': 'Surflix is private, for friends and family. Idrus makes each account by hand, so there is no sign-up form.',
+  'access.how': 'Email admin@surflix.my.id with your name and how you know Surdi. He replies with your login.',
+  'access.body': 'Surflix is private, for friends and family. Surdi makes each account by hand, so there is no sign-up form.',
   'access.title': 'Get access to Surflix',
   'access.link': 'Get access',
   // Get access dialog (IA stage 2, review Q-K1)
@@ -371,8 +371,8 @@ const id: Dict = {
   'viewer.cancel': 'Batal',
   'access.subject': 'Akses Surflix',
   'access.cta': 'Kirim email ke admin@surflix.my.id',
-  'access.how': 'Kirim email ke admin@surflix.my.id dengan namamu dan bagaimana kamu mengenal Idrus. Dia akan membalas dengan data loginmu.',
-  'access.body': 'Surflix bersifat pribadi, untuk teman dan keluarga. Idrus membuat tiap akun secara manual, jadi tidak ada form pendaftaran.',
+  'access.how': 'Kirim email ke admin@surflix.my.id dengan namamu dan bagaimana kamu mengenal Surdi. Dia akan membalas dengan data loginmu.',
+  'access.body': 'Surflix bersifat pribadi, untuk teman dan keluarga. Surdi membuat tiap akun secara manual, jadi tidak ada form pendaftaran.',
   'access.title': 'Minta akses ke Surflix',
   'access.link': 'Minta akses',
   // Get access dialog (IA stage 2, review Q-K1)

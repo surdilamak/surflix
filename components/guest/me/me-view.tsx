@@ -11,6 +11,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useLang } from '@/components/connections/lang-provider';
+import { useOneDomain } from '@/components/one-domain-context';
 import { RequestsSection } from './requests-section';
 import { FollowingSection } from './following-section';
 import { LaterSection } from './later-section';
@@ -19,6 +20,8 @@ import { ME_SECTIONS, type MeSectionKey } from './sections';
 
 export function MeView({ section }: { section?: MeSectionKey }) {
   const { t } = useLang();
+  // IA v3 (ONE_DOMAIN): the page is "Your account" and Following is "Notified about" (copy deck §15)
+  const one = useOneDomain();
   const scrolled = useRef(false);
 
   // land on the section from the URL once (hash #help is handled by the browser after render)
@@ -31,7 +34,7 @@ export function MeView({ section }: { section?: MeSectionKey }) {
 
   return (
     <div className="rq-wrap rq2-me pb-16 pt-6 md:pt-10">
-      <h1 className="rq2-title">{t('hub.me.title')}</h1>
+      <h1 className="rq2-title">{t(one ? 'hub.me.title3' : 'hub.me.title')}</h1>
 
       <nav className="rq2-me-nav mt-4 md:mt-6" aria-label={t('hub.me.nav')}>
         {ME_SECTIONS.map((s) => (
@@ -44,7 +47,7 @@ export function MeView({ section }: { section?: MeSectionKey }) {
             className="rq2-me-tab"
             onClick={() => document.getElementById(s.key)?.scrollIntoView({ block: 'start' })}
           >
-            {t(s.label)}
+            {t(one && s.key === 'following' ? 'hub.me.section.following3' : s.label)}
           </Link>
         ))}
       </nav>

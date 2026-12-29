@@ -5,7 +5,8 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { navV2 } from '@/lib/nav-flag';
+import { navV2, oneDomain } from '@/lib/nav-flag';
+import { refPublicPath } from '@/lib/site-paths';
 import { recentTitles } from '@/lib/connections';
 import { getServerId } from '@/lib/jellyfin';
 import { scheduleLibrarySync } from '@/lib/library-sync';
@@ -22,6 +23,8 @@ let backfillScheduled = false;
 
 export default async function JustAddedPage() {
   // IA stage 2: under the flag Just added lives in Browse, on the request host.
+  // One-domain: the path map says where it went (/catalog?scope=on&sort=new on the same host).
+  if (await oneDomain()) redirect(refPublicPath('/new'));
   if (await navV2()) {
     const h = await headers();
     const host = (h.get('x-forwarded-host') ?? h.get('host') ?? '').split(',')[0].toLowerCase();

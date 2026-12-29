@@ -10,6 +10,7 @@ import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { useLang } from '@/components/connections/lang-provider';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { useViewerOptional } from '@/components/connections/viewer-provider';
+import { useOneDomain } from '@/components/one-domain-context';
 import { Icons } from './icons';
 
 /**
@@ -21,6 +22,7 @@ export function Footer({ v2 = false }: { v2?: boolean } = {}) {
   const viewer = useViewerOptional();
   const { t } = useLang();
   const { homeHref } = usePortal();
+  const one = useOneDomain();
   const [stats, setStats] = useState<{ moviesCount: number; seriesCount: number } | null>(null);
 
   useEffect(() => {
@@ -42,8 +44,9 @@ export function Footer({ v2 = false }: { v2?: boolean } = {}) {
           <div className="flex flex-col items-start gap-2">
             <Image src="/logo-wordmark.png" alt="Surflix" width={1354} height={372} className="h-8 w-auto" />
             <p className="rq-small text-rq-muted">
-              {t('hub.name')}
-              {stats && (stats.moviesCount > 0 || stats.seriesCount > 0) &&
+              {/* One domain: the frame's brand line, no portal name and no counts (the Home figures carry them). */}
+              {one ? t('hub.footer.name3') : t('hub.name')}
+              {!one && stats && (stats.moviesCount > 0 || stats.seriesCount > 0) &&
                 ` · ${t('hub.footer.stats', { m: stats.moviesCount.toLocaleString(), s: stats.seriesCount.toLocaleString() })}`}
             </p>
           </div>

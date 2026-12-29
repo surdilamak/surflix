@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { jellyseerr } from '@/lib/jellyseerr';
 import { markOnSurflix } from '@/lib/library-overlay';
+import { isHouseRuleBlocked, originCountriesOf } from '@/lib/house-rule';
 
 // In-memory cache per item
 const cache = new Map<string, { data: any; expiresAt: number }>();
@@ -67,6 +68,8 @@ export async function GET(req: NextRequest) {
     // Runtime
     const runtime = type === 'movie' ? detail.runtime : detail.episodeRunTime?.[0];
 
+    const originCountries = originCountriesOf(detail);
+
     const response = {
       id: detail.id,
       mediaType: type,
@@ -89,6 +92,9 @@ export async function GET(req: NextRequest) {
       numberOfSeasons: detail.numberOfSeasons,
       numberOfEpisodes: detail.numberOfEpisodes,
       status: detail.status,
+      // House rule: made in Indonesia = cannot be requested (POST /api/request answers `houseRule`)
+      originCountries,
+      houseRuleBlocked: isHouseRuleBlocked(originCountries),
       // Surflix-specific
       mediaInfo: detail.mediaInfo,
     };

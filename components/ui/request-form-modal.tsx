@@ -38,7 +38,7 @@ interface RequestFormModalProps {
 const GUEST_INFO_KEY = 'surflix_guest_info';
 
 /** Error codes POST /api/request can return; anything else falls back to hub.err.unknown */
-const KNOWN_CODES = new Set(['alreadyAvailable', 'alreadyProcessing', 'alreadyRequested', 'needsLogin', 'invalid', 'rateLimited']);
+const KNOWN_CODES = new Set(['alreadyAvailable', 'alreadyProcessing', 'alreadyRequested', 'needsLogin', 'invalid', 'rateLimited', 'houseRule']);
 
 // Quick note suggestions (dictionary keys hub.form.s1..s4; note text follows the selected language)
 const NOTE_KEYS = ['s1', 's2', 's3', 's4'] as const;

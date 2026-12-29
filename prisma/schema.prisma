@@ -94,6 +94,9 @@ model Request {
   approvedAt  DateTime?
   rejectedAt  DateTime?
   availableAt DateTime?
+  // When the requester first opened /me/requests or the title after it became ready; null = the account dot is lit.
+  // Additive column (prisma db push adds it at container start); lib/ready-seen.ts backfills the old rows once.
+  readySeenAt DateTime?
 
   guest Guest @relation(fields: [guestId], references: [id], onDelete: Cascade)
 

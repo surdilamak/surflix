@@ -7,6 +7,7 @@ import { usePortal } from '@/lib/hooks/use-portal';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { useLang } from './lang-provider';
 import { useViewerOptional } from './viewer-provider';
+import { useOneDomain } from '@/components/one-domain-context';
 
 /**
  * `v2` (IA stage 2 bar only): the contact link becomes Help & contact on the Hub, and the Jellyfin
@@ -17,13 +18,14 @@ export function PortalFooter({ v2 = false }: { v2?: boolean } = {}) {
   const config = useAppConfig();
   const viewer = useViewerOptional();
   const { t } = useLang();
+  const one = useOneDomain();
   const showWatch = !!config?.jellyfinUrl && (!v2 || viewer?.status === 'in');
 
   return (
     <footer className="ref-footer">
-      <span>{t('footer.what')}</span>
+      <span>{one ? t('hub.footer.name3') : t('footer.what')}</span>
       <nav>
-        <a href={hubHref('/')}>{t('nav.hub')}</a>
+        {one ? <a href="/catalog">{t('pb.nav.catalog')}</a> : <a href={hubHref('/')}>{t('nav.hub')}</a>}
         {showWatch && (
           <a href={config?.jellyfinUrl} target="_blank" rel="noopener">
             {t('detail.watch')}

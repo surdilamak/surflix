@@ -33,6 +33,9 @@ import { NotifyBell } from '@/components/notify-bell';
 import { BottomTabs } from '@/components/bottom-tabs';
 import { GetAccessButton } from '@/components/get-access-dialog';
 import { SiteSearch } from '@/components/site-search';
+import { SkipLink } from '@/components/skip-link';
+import { useOneDomain } from '@/components/one-domain-context';
+import { SiteBarV3, SiteTabsV3 } from '@/components/site-bar-v3';
 import { AREAS, AreaLink, type SiteArea, type SiteHost } from '@/components/site-links';
 import './portal-bar.css';
 import './site-bar.css';
@@ -145,40 +148,32 @@ function Account({ host }: { host: SiteHost }) {
   );
 }
 
-/** The first focusable element on the page: jumps past the bar to the page content. */
-function SkipLink({ to }: { to: string }) {
-  const { t } = useLang();
-  return (
-    <a
-      className="sb-skip"
-      href={`#${to}`}
-      onClick={(e) => {
-        const el = document.getElementById(to);
-        if (!el) return;
-        e.preventDefault();
-        // the target is a landmark, not a control: make it focusable for this jump only
-        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
-        el.focus({ preventScroll: true });
-        el.scrollIntoView({ block: 'start' });
-      }}
-    >
-      {t('pb.skip')}
-    </a>
-  );
-}
-
 /**
  * Bottom tabs (<1024px) with the open-request count. Mount it AFTER the page content and footer
  * (QA m10), so keyboard and screen-reader order reaches the page first; the tabs are fixed, so the
  * DOM position does not change where they show.
  */
-export function SiteTabs({ area, host }: { area?: SiteArea; host: SiteHost }) {
+export function SiteTabs({ area, host, onLangChange }: { area?: SiteArea; host: SiteHost; onLangChange?: (l: 'en' | 'id') => void }) {
+  // ONE_DOMAIN: the IA v3 tabs (Home · Catalog · Explore · Account, with the Account sheet)
+  if (useOneDomain()) return <SiteTabsV3 area={area} onLangChange={onLangChange} />;
+  return <SiteTabsV2 area={area} host={host} />;
+}
+
+function SiteTabsV2({ area, host }: { area?: SiteArea; host: SiteHost }) {
   const pathname = usePathname();
   const mine = useMyRequests(pathname); // shared store, one request for the bar and the tabs
   return <BottomTabs area={area} host={host} open={mine.open} />;
 }
 
-export function SiteBar({
+type SiteBarProps = Parameters<typeof SiteBarV2>[0];
+
+export function SiteBar(props: SiteBarProps) {
+  // ONE_DOMAIN: the IA v3 bar (segmented nav, Sign in as the one accent, avatar menu). Flag off: v2 as it was.
+  if (useOneDomain()) return <SiteBarV3 area={props.area} onLangChange={props.onLangChange} skipTo={props.skipTo} />;
+  return <SiteBarV2 {...props} />;
+}
+
+function SiteBarV2({
   area,
   host,
   onLangChange,

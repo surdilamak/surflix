@@ -18,6 +18,11 @@ import { FollowButton } from './follow-button';
 import { ReferenceSection } from '@/components/connections/reference-section';
 import { JellyseerrMediaItem } from '@/lib/jellyseerr';
 import { useLang } from '@/components/connections/lang-provider';
+import { useViewerOptional } from '@/components/connections/viewer-provider';
+import { useOneDomain } from '@/components/one-domain-context';
+import { GetAccessButton } from '@/components/get-access-dialog';
+import { markReadySeen } from '@/lib/hooks/use-account-summary';
+import { ArrowUpRight, Lock } from 'lucide-react';
 
 interface DetailModalProps {
   item: JellyseerrMediaItem | null;
@@ -44,6 +49,8 @@ interface DetailData {
   backdropPath?: string;
   releaseDate?: string;
   voteAverage?: number;
+  /** IA v3 house rule: made in Indonesia, cannot be requested (GET /api/detail, one-domain wave 2) */
+  houseRuleBlocked?: boolean;
 }
 
 export function DetailModal({ item, open, onClose, onRequest, onRequestImprovement }: DetailModalProps) {
@@ -117,6 +124,71 @@ function ModalContent({
   const isProcessing = state === 'processing';
   // downloading in Jellyseerr, whichever button is shown (Request improvement stays offered)
   const isDownloading = base === 'processing';
+  const viewer = useViewerOptional();
+  const one = useOneDomain();
+  const signedOut = viewer?.status === 'out';
+  // IA v3: a signed-in viewer opening a ready title has seen it (clears the account dot)
+  useEffect(() => {
+    if (one && open && isAvailable && viewer?.status === 'in' && (item.mediaType === 'movie' || item.mediaType === 'tv')) {
+      markReadySeen({ tmdbId: item.id, mediaType: item.mediaType });
+    }
+  }, [one, open, isAvailable, viewer?.status, item.id, item.mediaType]);
+
+  /**
+   * IA v3 (ONE_DOMAIN) quick-look states (Figma 132:216): the lock comes first, one reason, one accent.
+   *  - house rule (made in Indonesia), signed in or out: the reason, no button (F18)
+   *  - signed out, on Surflix: "Account needed", Sign in (accent), Get access (text) (F1)
+   *  - signed out, not on Surflix: "Not on Surflix yet", Sign in to request (accent), Get access (text);
+   *    after sign-in the request form opens on the same URL (F3)
+   */
+  let v3Block: React.ReactNode = null;
+  if (one && !isAvailable && detail?.houseRuleBlocked) {
+    v3Block = (
+      <div className="rq3-ql-tile">
+        <p className="rq3-ql-tile-h">{t('hub.form.houseRuleBlocked.title')}</p>
+        <p className="rq3-ql-tile-line">{t('hub.form.houseRuleBlocked.body')}</p>
+      </div>
+    );
+  } else if (one && signedOut && isAvailable) {
+    v3Block = (
+      <div className="rq3-ql-tile">
+        <p className="rq3-ql-tile-h">
+          <Lock aria-hidden="true" />
+          {t('hub.ql.chip.account')}
+        </p>
+        <p className="rq3-ql-tile-line">{t('hub.ql.onSurflix.line')}</p>
+        <div className="rq3-ql-actions">
+          <button type="button" className="rq-btn rq-btn-primary" onClick={() => viewer?.openLogin('watch')}>
+            {t('viewer.signinShort')}
+          </button>
+          <GetAccessButton className="rq-btn rq3-textbtn" />
+        </div>
+      </div>
+    );
+  } else if (one && signedOut && state === 'none') {
+    v3Block = (
+      <div className="rq3-ql-tile">
+        <p className="rq3-ql-tile-h">{t('hub.ql.missing.title')}</p>
+        <p className="rq3-ql-tile-line">{t('hub.ql.missing.line')}</p>
+        <div className="rq3-ql-actions">
+          <button
+            type="button"
+            className="rq-btn rq-btn-primary"
+            onClick={() => {
+              // come back to this URL with the request form open (?open=…&request=1), never to Home
+              const u = new URL(window.location.href);
+              u.searchParams.set('open', `${item.mediaType}:${item.id}`);
+              u.searchParams.set('request', '1');
+              viewer?.openLogin('request', { next: u.pathname + u.search, onSuccess: () => onRequest(item) });
+            }}
+          >
+            {t('hub.ql.signinRequest')}
+          </button>
+          <GetAccessButton className="rq-btn rq3-textbtn" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -154,8 +226,16 @@ function ModalContent({
             )}
           </p>
         </div>
+        {v3Block ?? (
         <div className="flex flex-col gap-2">
-          {isAvailable ? (
+          {isAvailable && one && viewer?.status === 'in' ? (
+            <a href={watchHref} target="_blank" rel="noopener" className="rq-btn rq-btn-primary w-full" aria-label={t('hub.home3.play.aria', { title })}>
+              <span className="inline-flex items-center justify-center gap-1.5">
+                {t('hub.home3.play')}
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </a>
+          ) : isAvailable ? (
             <WatchLink href={watchHref} className="rq-btn rq-btn-primary w-full" signInText={t('viewer.watchSignin')}>
               <span className="inline-flex items-center justify-center gap-1.5">
                 <Icons.Play className="h-4 w-4" />
@@ -164,7 +244,7 @@ function ModalContent({
             </WatchLink>
           ) : state === 'mine' ? (
             <>
-              <a href="/requests" className="rq-btn rq-btn-secondary w-full" aria-describedby="rq-detail-mine">
+              <a href={one ? '/me/requests' : '/requests'} className="rq-btn rq-btn-secondary w-full" aria-describedby="rq-detail-mine">
                 <span className="inline-flex items-center justify-center gap-1.5">
                   <Icons.Clock className="h-4 w-4" aria-hidden="true" />
                   {t('hub.follow.mine')}
@@ -238,6 +318,7 @@ function ModalContent({
             </button>
           )}
         </div>
+        )}
 
         {/* Link to the Reference portal — shown if this film has a reference map */}
         {(item.mediaType === 'movie' || item.mediaType === 'tv') && (

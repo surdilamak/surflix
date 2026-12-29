@@ -9,7 +9,8 @@
 import type { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
 import { listSagas, sitemapFilms } from '@/lib/connections';
-import { navV2 } from '@/lib/nav-flag';
+import { navV2, oneDomain } from '@/lib/nav-flag';
+import { APEX, hostKind } from '@/lib/site-paths';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +21,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = `${proto}://${host}`;
 
   const v2 = await navV2();
+
+  // One-domain: the apex serves ONE merged list (IA-V3 §1). The old hosts keep their own lists during the soak.
+  if (hostKind(host) === 'apex' && (await oneDomain())) {
+    const [films, sagas] = await Promise.all([sitemapFilms().catch(() => []), listSagas(0).catch(() => [])]);
+    const o = `${proto}://${APEX}`;
+    return [
+      { url: `${o}/`, changeFrequency: 'weekly', priority: 1 },
+      { url: `${o}/catalog`, changeFrequency: 'daily', priority: 0.6 },
+      { url: `${o}/explore`, changeFrequency: 'weekly', priority: 0.6 },
+      { url: `${o}/explore/connections`, changeFrequency: 'weekly', priority: 0.8 },
+      { url: `${o}/explore/galaxy`, changeFrequency: 'weekly', priority: 0.8 },
+      { url: `${o}/explore/order`, changeFrequency: 'monthly', priority: 0.8 },
+      ...sagas.map((s) => ({ url: `${o}/explore/order/${s.id}`, changeFrequency: 'monthly' as const, priority: 0.7 })),
+      ...films.map((f) => ({
+        url: `${o}/explore/connections/${f.mediaType}/${f.tmdbId}`,
+        lastModified: f.lastModified,
+        changeFrequency: 'monthly' as const,
+        priority: 0.6,
+      })),
+    ];
+  }
 
   if (host.startsWith('reference.')) {
     // listSagas() is exactly the same list that the /timeline index renders,

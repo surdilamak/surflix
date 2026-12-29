@@ -66,3 +66,11 @@
   .ga-close, .ga-copy, .ga-addr-text { transition: none; }
   .ga-copy:active { transform: none; }
 }
+/* IA v3 (F1): "Already watch on Surflix? You have an account. Sign in." as the dialog's last line */
+.ga-already { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+.ga-already-btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0; border-radius: 6px;
+  background: none; color: var(--ga-ink); font: inherit; font-weight: 600; text-decoration: underline;
+  text-underline-offset: 4px; cursor: pointer;
+}
+.ga-already-btn:hover { background: var(--ga-raised-hover); }

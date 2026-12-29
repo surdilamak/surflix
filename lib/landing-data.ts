@@ -140,7 +140,7 @@ export interface LandingV2Data {
   watch: LandingFilm[];
   browse: LandingFilm[];
   /** a real approved connection with both titles in the library, or null (the window is then left out) */
-  pair: { from: LandingFilm; to: LandingFilm; relationship: string } | null;
+  pair: { from: LandingFilm; to: LandingFilm; relationship: string; reason?: string | null; reasonId?: string | null } | null;
 }
 
 /**
@@ -195,6 +195,7 @@ export async function getLandingV2Data(): Promise<LandingV2Data> {
     hero: patch(hero),
     watch: patch(watch),
     browse: patch(browse),
-    pair: pick ? { from: pick.from, to: pick.to, relationship: pick.relationship } : null,
+    // the curated reason (EN / ID) is the IA v3 spotlight heading; never a sentence written here
+    pair: pick ? { from: pick.from, to: pick.to, relationship: pick.relationship, reason: pick.reason ?? null, reasonId: pick.reasonId ?? null } : null,
   };
 }

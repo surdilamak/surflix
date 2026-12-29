@@ -15,6 +15,10 @@ import { CoffeeButton, LandingFx } from './landing-fx';
 import { LandingBar, LandingTabs, LandingViewer, LandingWatch } from './landing-viewer';
 import { navV2 } from '@/lib/nav-flag';
 import { LandingV2 } from './landing-v2';
+import { oneDomain } from '@/lib/nav-flag';
+import { HomeV3Page } from '@/components/guest/home-v3-page';
+import { GuestShell } from '@/components/guest/guest-shell';
+import '../(guest)/request.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -115,6 +119,17 @@ function Mosaic({ cols, rows, img, alt, specials, only }: { cols: number; rows: 
 }
 
 export default async function LandingPage({ searchParams }: { searchParams?: Promise<{ lang?: string }> }) {
+  // IA v3 (ONE_DOMAIN): `/` is one page for both states. This route (the middleware's `/` without a session
+  // cookie) renders the same Home v3 in the same Hub chrome as app/(guest)/page.tsx.
+  if (await oneDomain()) {
+    return (
+      <div className="rq-root flex min-h-svh flex-col">
+        <GuestShell v2>
+          <HomeV3Page />
+        </GuestShell>
+      </div>
+    );
+  }
   const lang = await getServerLang((await searchParams)?.lang);
   const v2 = await navV2(); // IA stage 2 bar (flag prop only)
   const t = (key: string, vars?: Record<string, string | number>) => translate(lang, key, vars);

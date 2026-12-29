@@ -15,10 +15,26 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Check, Copy, X } from 'lucide-react';
 import { useLang } from '@/components/connections/lang-provider';
 import { ADMIN_EMAIL } from '@/components/connections/get-access';
+import { useViewerOptional } from '@/components/connections/viewer-provider';
+import { useOneDomain } from '@/components/one-domain-context';
 import './get-access-dialog.css';
 
-export function GetAccessButton({ className, children }: { className?: string; children?: React.ReactNode }) {
+export function GetAccessButton({
+  className,
+  children,
+  signIn,
+}: {
+  className?: string;
+  children?: React.ReactNode;
+  /**
+   * IA v3: what the dialog's "Sign in" link does (F1). Default: open the sign-in dialog. Inside the
+   * sign-in dialog itself pass a no-op: closing this dialog shows the sign-in form again.
+   */
+  signIn?: () => void;
+}) {
   const { t } = useLang();
+  const viewer = useViewerOptional();
+  const one = useOneDomain();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
@@ -92,6 +108,22 @@ export function GetAccessButton({ className, children }: { className?: string; c
             </button>
           </div>
           <p className="ga-line">{t('access.sayWho')}</p>
+          {one && viewer?.status !== 'in' && (
+            <p className="ga-line ga-already">
+              {t('access.already')}{' '}
+              <button
+                type="button"
+                className="ga-already-btn"
+                onClick={() => {
+                  setOpen(false);
+                  if (signIn) signIn();
+                  else viewer?.openLogin();
+                }}
+              >
+                {t('access.alreadySignIn')}
+              </button>
+            </p>
+          )}
           <p className="ga-sr" aria-live="polite">{copied ? t('access.copiedLong') : ''}</p>
         </div>
       </dialog>
