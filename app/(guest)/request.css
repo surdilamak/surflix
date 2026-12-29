@@ -247,24 +247,28 @@ textarea.rq-input { padding-block: 12px; }
 @keyframes rq2-track-fill { from { transform: scaleX(0); } to { transform: none; } }
 
 /* --- Scope switch: 3 segments, short labels under 768px ------------------- */
+/* Catalog toolbar v3 (53:250): the nav pill recipe, the same values as `.sb3-nav` in components/site-bar.css
+   (lifted track, full radius, 4px padding, 2px gap, 52px; active segment lifted-hover + shadow, accent-hover
+   label 4.72:1). Phone: full width, three equal segments, sticky under the bar in a room-coloured band. */
 .rq2-scope-wrap { background: var(--rq-bg); }
 .rq2-scope-wrap--sticky { position: sticky; top: var(--rq2-sticky-top); z-index: 20; padding-block: 8px; }
 @media (min-width: 768px) { .rq2-scope-wrap--sticky { position: static; padding-block: 0; } }
-.rq2-scope { display: flex; gap: 4px; padding: 4px; border-radius: var(--rq-r); background: var(--rq-surface); }
+.rq2-scope { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--rq-raised); }
 @media (min-width: 768px) { .rq2-scope { display: inline-flex; } }
 .rq2-scope-seg {
-  flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 16px;
-  border: 0; border-radius: 6px; background: transparent; color: var(--rq-muted);
+  flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 12px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--rq-muted);
   font-size: 15px; font-weight: 500; line-height: 1.2; white-space: nowrap; cursor: pointer;
-  transition: background 0.15s, color 0.15s, transform 0.15s var(--rq-ease);
+  transition: background-color 0.15s, color 0.15s;
 }
-.rq2-scope-seg:hover { color: var(--rq-ink); background: var(--rq-raised); }
-.rq2-scope-seg:active { transform: scale(0.98); }
-.rq2-scope-seg--on, .rq2-scope-seg--on:hover { background: var(--rq-raised-hover); color: var(--rq-ink); font-weight: 600; }
+.rq2-scope-seg:hover { color: var(--rq-ink); }
+.rq2-scope-seg--on, .rq2-scope-seg--on:hover {
+  background: var(--rq-raised-hover); color: var(--rq-accent-hover); font-weight: 600; box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.4);
+}
 .rq2-scope-seg:focus-visible { outline-offset: -2px; }
 .rq2-scope-full { display: none; }
 @media (min-width: 768px) {
-  .rq2-scope-seg { flex: none; padding: 0 20px; }
+  .rq2-scope-seg { flex: none; padding: 0 16px; }
   .rq2-scope-full { display: inline; }
   .rq2-scope-short { display: none; }
 }
@@ -303,6 +307,115 @@ textarea.rq-input { padding-block: 12px; }
 .rq2-sort-item:hover, .rq2-sort-item:focus-visible { background: var(--rq-raised-hover); }
 .rq2-sort-item:focus-visible { outline-offset: -2px; }
 .rq2-sort-check { width: 16px; height: 16px; }
+
+/* --- Catalog toolbar v3 (143:4185, CATALOG-TOOLBAR.md) --------------------- */
+/* scope -> toolbar 16 (8 on phones, under the sticky band's own 8px); toolbar -> chips 12; -> grid 24 */
+.rq3-toolbar-wrap { margin-top: 8px; }
+@media (min-width: 768px) { .rq3-toolbar-wrap { margin-top: 16px; } }
+.rq3-toolbar { display: flex; align-items: center; gap: 12px; }
+.rq3-wide { display: none; align-items: center; gap: 12px; }
+.rq3-sort-slot { margin-left: auto; }
+@media (min-width: 768px) {
+  .rq3-wide { display: flex; }
+  .rq3-filters { display: none !important; }
+}
+
+/* Type segmented: same family as the scope switch; toolbar = 44px track, 40px visible segments, ink active label.
+   Each button is the full 44px track height (target >= 44); the visible pill is ::before, inset 2px, so the
+   drawing matches 143:4251 (2px padding, 2px gap) while the hit area does not shrink. */
+.rq3-seg { display: inline-flex; flex: none; padding: 0 1px; border-radius: 999px; background: var(--rq-raised); }
+.rq3-seg-btn {
+  position: relative; isolation: isolate; min-height: 44px; padding: 0 17px; border: 0; border-radius: 999px; background: transparent;
+  color: var(--rq-muted); font-size: 15px; font-weight: 500; line-height: 1.2; white-space: nowrap; cursor: pointer;
+  transition: color 0.15s;
+}
+.rq3-seg-btn::before {
+  content: ''; position: absolute; inset: 2px 1px; z-index: -1; border-radius: 999px; background: transparent;
+  transition: background-color 0.15s;
+}
+.rq3-seg-btn:hover { color: var(--rq-ink); }
+.rq3-seg-btn--on, .rq3-seg-btn--on:hover { color: var(--rq-ink); }
+.rq3-seg-btn--on::before { background: var(--rq-raised-hover); box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.4); }
+.rq3-seg-btn:focus-visible { outline-offset: -2px; }
+/* sheet: fills the width, 52px track, 44px segments; the track is the room colour on the lifted sheet (145:4822) */
+.rq3-seg--sheet { display: flex; padding: 3px; background: var(--rq-bg); }
+.rq3-seg--sheet .rq3-seg-btn { flex: 1 1 0; min-height: 46px; }
+.rq3-seg--sheet .rq3-seg-btn::before { inset: 1px; }
+
+/* Dropdown button: Empty / Set / Open / Focus (143:4272) */
+.rq3-dd {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 16px;
+  border: 1px solid transparent; border-radius: var(--rq-r); background: var(--rq-raised); color: var(--rq-ink);
+  font-size: 15px; font-weight: 400; line-height: 1.2; white-space: nowrap; cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.rq3-dd:hover { background: var(--rq-raised-hover); }
+.rq3-dd .rq2-sort-chev { margin-right: 0; color: var(--rq-muted); }
+.rq3-dd--set { background: var(--rq-raised-hover); border-color: var(--rq-ink); font-weight: 500; }
+.rq3-dd--set .rq2-sort-chev { color: var(--rq-ink); }
+.rq3-dd.rq2-sort--open { background: var(--rq-raised-hover); border-color: var(--rq-muted); }
+
+/* Sort button: no fill, "Sort:" muted + value ink; Open = lifted fill (143:4291). Phones show "Sort" only (131:172). */
+.rq3-sortbtn {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px 0 12px; margin-right: -8px;
+  border: 0; border-radius: var(--rq-r); background: transparent; color: var(--rq-muted);
+  font-size: 15px; font-weight: 400; line-height: 1.2; white-space: nowrap; cursor: pointer;
+  transition: background-color 0.15s;
+}
+.rq3-sortbtn:hover, .rq3-sortbtn.rq2-sort--open { background: var(--rq-raised); }
+.rq3-sortbtn .rq2-sort-chev { margin-right: 0; }
+.rq3-sortbtn-v { display: none; }
+.rq3-sortbtn-text > .rq3-sortbtn-v { color: var(--rq-ink); font-weight: 500; white-space: pre; }
+@media (min-width: 768px) { .rq3-sortbtn-v { display: inline; } }
+
+/* Filters button (phone): Rest / Set "Filters (n)" / Focus (144:4218) */
+.rq3-filters {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border: 1px solid transparent; border-radius: var(--rq-r); background: var(--rq-raised); color: var(--rq-ink);
+  font-size: 15px; font-weight: 500; line-height: 1.2; white-space: nowrap; cursor: pointer;
+}
+.rq3-filters:hover { background: var(--rq-raised-hover); }
+.rq3-filters svg { width: 20px; height: 20px; }
+.rq3-filters--set { background: var(--rq-raised-hover); border-color: var(--rq-ink); }
+
+/* Active chips + Clear all; Type chip on phones only; the row hides at >=768 when only Type is set */
+.rq3-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+@media (min-width: 768px) {
+  .rq3-chip--phone, .rq3-chips--phone { display: none !important; }
+}
+.rq3-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px 0 16px;
+  border: 0; border-radius: 999px; background: var(--rq-raised); color: var(--rq-ink);
+  font-size: 15px; font-weight: 500; line-height: 1.2; white-space: nowrap; cursor: pointer;
+  transition: background-color 0.15s;
+}
+.rq3-chip:hover { background: var(--rq-raised-hover); }
+.rq3-chip-x { display: grid; place-items: center; width: 28px; height: 28px; color: var(--rq-muted); }
+.rq3-chip:hover .rq3-chip-x { color: var(--rq-ink); }
+.rq3-chip-x svg { width: 16px; height: 16px; }
+
+/* Filters sheet (145:4822): the Account sheet frame (.sb3-sheet) with 16px gaps */
+.rq3-fsheet { gap: 16px; padding-top: 8px; font-family: var(--rq-font), system-ui, sans-serif; }
+.rq3-fsheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rq3-fsheet-title { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.2; }
+.rq3-field { display: flex; flex-direction: column; gap: 8px; }
+.rq3-field-label { font-size: 13px; font-weight: 500; line-height: 16px; color: var(--rq-muted); }
+.rq3-select { position: relative; display: flex; align-items: center; }
+.rq3-select select {
+  appearance: none; width: 100%; min-height: 44px; padding: 0 44px 0 16px;
+  border: 1px solid var(--rq-raised-hover); border-radius: var(--rq-r); background: var(--rq-raised); color: var(--rq-ink);
+  font-family: inherit; font-size: 16px; font-weight: 500; line-height: 1.2; cursor: pointer; /* 16px: no iOS zoom */
+}
+.rq3-select select[data-set] { border-color: var(--rq-ink); }
+.rq3-select select:focus-visible { outline: 2px solid var(--rq-accent); outline-offset: 2px; }
+.rq3-select svg { position: absolute; right: 14px; width: 20px; height: 20px; color: var(--rq-ink); pointer-events: none; }
+.rq3-fsheet-show { width: 100%; min-height: 48px; }
+.rq3-fsheet .rq2-textbtn { font-size: 15px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rq2-scope-seg, .rq3-seg-btn, .rq3-seg-btn::before, .rq3-dd, .rq3-sortbtn, .rq3-chip { transition: none; }
+  .rq2-sort-pop { animation: none; }
+}
 
 /* --- Poster (variant="v2"): at most one marker ---------------------------- */
 .rq2-poster { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }

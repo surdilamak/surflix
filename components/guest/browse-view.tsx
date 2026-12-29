@@ -1,8 +1,8 @@
 /**
  * Browse v2 (IA stage 2, S2-03/S2-04/S2-05): the one catalogue.
  *
- * Title + count line, a search field, the scope switch (sticky under the bar on phones), one scrolling
- * chip row (Films · Series · Genre · Year · sort last), the poster grid with at most one marker per
+ * Title + count line, a search field, the scope switch (sticky under the bar on phones), the Catalog
+ * toolbar (catalog-toolbar.tsx: Type · Genre · Year · Sort, active chips, the phone Filters sheet), the poster grid with at most one marker per
  * poster, and load more. The URL is the state: `scope`, `q`, `type`, `genre`, `year`, `sort`;
  * changing scope keeps the query and filters.
  *
@@ -29,8 +29,7 @@ import { useLang } from '@/components/connections/lang-provider';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { useMyRequests, progressOf } from '@/lib/hooks/use-my-requests';
 import { ScopeSwitch, type BrowseScope } from '@/components/ui/scope-switch';
-import { FilterChip } from '@/components/ui/filter-chip';
-import { SortMenu } from '@/components/ui/sort-menu';
+import { CatalogToolbar } from './catalog-toolbar';
 import { PosterCard } from '@/components/ui/poster-card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { DetailModal } from '@/components/ui/detail-modal';
@@ -40,7 +39,6 @@ import { OpenParamV3, fetchTitleItem } from './open-param';
 import { RequestFormModal } from '@/components/ui/request-form-modal';
 import { RemarkFormModal } from '@/components/ui/remark-form-modal';
 import { Toast } from '@/components/ui/toast';
-import { cn } from '@/lib/utils';
 
 type Sort = 'new' | 'trending' | 'soon';
 type MediaType = 'movie' | 'tv';
@@ -361,37 +359,24 @@ function BrowseInner() {
       </form>
       )}
 
-      <ScopeSwitch sticky value={state.scope} onChange={(scope) => go({ scope, sort: state.sort === defaultSort(state.scope) ? defaultSort(scope) : state.sort })} className="mt-4" />
+      <ScopeSwitch sticky value={state.scope} onChange={(scope) => go({ scope, sort: state.sort === defaultSort(state.scope) ? defaultSort(scope) : state.sort })} className="mt-2 md:mt-4" />
 
-      <div className="rq2-chiprow mt-4" role="group" aria-label={t('hub.browse2.filter.label')}>
-        <FilterChip label={t('hub.browse2.filter.movie')} on={state.type === 'movie'} onToggle={() => go({ type: state.type === 'movie' ? '' : 'movie' })} />
-        <FilterChip label={t('hub.browse2.filter.tv')} on={state.type === 'tv'} onToggle={() => go({ type: state.type === 'tv' ? '' : 'tv' })} />
-        <SortMenu
-          label={t('hub.browse2.filter.genre')}
-          chipLabel={state.genre ? genres[state.genre] ?? t('hub.browse2.filter.genre') : t('hub.browse2.filter.genre')}
-          value={state.genre}
-          options={genreOptions}
-          onChange={(genre) => go({ genre })}
-          className={cn(state.genre && 'rq2-fchip--on')}
+      <div className="rq3-toolbar-wrap">
+        <CatalogToolbar
+          filters={{ type: state.type, genre: state.genre, year: state.year }}
+          onFilters={(patch) => go(patch)}
+          genreOptions={genreOptions}
+          yearOptions={yearOptions}
+          genreName={(id) => genres[id] ?? t('hub.browse2.filter.genre')}
+          sort={state.sort}
+          sortOptions={sortOptions}
+          onSort={(sort) => go({ sort })}
+          countUrl={(f) => (state.scope === 'on' ? apiQuery({ ...state, ...f }, 1, 1) : null)}
         />
-        <SortMenu
-          label={t('hub.browse2.filter.year')}
-          chipLabel={state.year || t('hub.browse2.filter.year')}
-          value={state.year}
-          options={yearOptions}
-          onChange={(year) => go({ year })}
-          className={cn(state.year && 'rq2-fchip--on')}
-        />
-        <SortMenu label={t('hub.browse2.sort.label')} value={state.sort} options={sortOptions} onChange={(sort) => go({ sort })} />
-        {filtered && (
-          <button type="button" className="rq2-textbtn" onClick={() => go({ type: '', genre: '', year: '' })}>
-            {t('hub.browse2.filter.clear')}
-          </button>
-        )}
       </div>
 
       {state.scope === 'on' && state.sort === 'trending' && (
-        <p className="rq2-small mt-4 text-rq-muted">{t('hub.browse2.trendingNote')}</p>
+        <p className="rq2-small mt-3 text-rq-muted">{t('hub.browse2.trendingNote')}</p>
       )}
 
       <section className="mt-6" aria-live="polite" aria-busy={status === 'loading'}>
