@@ -9,6 +9,7 @@
 import { prisma } from './db';
 import { resolveCanonicalGuestId, sweepMergedGuestRows } from './guest';
 import { sendPushToGuest } from './push';
+import { myRequestsLink } from './server-links';
 import { buildInboxText, notificationTypeForStatus, type NotificationType } from './notif-messages';
 
 /** Requests that were approved and are on their way (can still become AVAILABLE). */
@@ -28,7 +29,7 @@ interface Media {
 /** Link target: `/?open=<movie|tv>:<tmdbId>` for items about a title, `/requests` for other own-request updates. */
 const TITLE_LINK_TYPES: NotificationType[] = ['request_available', 'request_partial', 'follow_available', 'follow_cancelled'];
 function urlFor(type: NotificationType, m: Media): string {
-  return TITLE_LINK_TYPES.includes(type) ? `/?open=${m.mediaType}:${m.tmdbId}` : '/requests';
+  return TITLE_LINK_TYPES.includes(type) ? `/?open=${m.mediaType}:${m.tmdbId}` : myRequestsLink();
 }
 
 /**

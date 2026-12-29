@@ -8,6 +8,7 @@
  */
 
 import { Resend } from 'resend';
+import { myRequestsLink } from './server-links';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY!;
 const EMAIL_FROM = process.env.EMAIL_FROM || 'Surflix <noreply@surdilamak.my.id>';
@@ -92,7 +93,7 @@ export async function sendApprovalNotification(params: {
     <p style="font-size: 14px; color: rgba(255,255,255,0.7); margin: 0 0 24px;">
       Hi ${params.guestName}, request lo udah di-approve dan lagi di-download. Lo akan dapet email lagi pas udah ready di Jellyfin.
     </p>
-    <a href="${APP_URL}/requests" style="display: inline-block; background: rgba(255,255,255,0.1); color: #fff; padding: 12px 24px; border-radius: 100px; text-decoration: none; font-weight: 500; font-size: 14px;">
+    <a href="${APP_URL}${myRequestsLink()}" style="display: inline-block; background: rgba(255,255,255,0.1); color: #fff; padding: 12px 24px; border-radius: 100px; text-decoration: none; font-weight: 500; font-size: 14px;">
       Lihat status →
     </a>
   </div>

@@ -1,12 +1,14 @@
 /**
- * GET /api/nav?v=v2|v1|clear
+ * GET /api/nav?v=v2|v1|clear   or   /api/nav?host=one|split|clear
  *
  * Per-browser opt-in for the IA stage 2 navigation. Sets (v2, v1) or clears (clear) the cookie
  * `surflix_nav` on the parent domain, then redirects (302) back to the Referer when it is one of
  * our hosts, otherwise to `/`. No other effect.
+ * `host=` does the same for the ONE_DOMAIN opt-in cookie `surflix_host` (one = on, split = off).
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { NAV_COOKIE } from '@/lib/nav-flag';
+import { HOST_COOKIE } from '@/lib/one-domain';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,9 +27,13 @@ function cookieDomain(host: string): string | undefined {
 }
 
 export async function GET(req: NextRequest) {
-  const v = req.nextUrl.searchParams.get('v');
-  if (v !== 'v2' && v !== 'v1' && v !== 'clear') {
-    return NextResponse.json({ error: 'v must be v2, v1 or clear', code: 'badParam' }, { status: 400 });
+  const hostParam = req.nextUrl.searchParams.get('host');
+  const v = hostParam !== null ? hostParam : req.nextUrl.searchParams.get('v');
+  const cookieName = hostParam !== null ? HOST_COOKIE : NAV_COOKIE;
+  const allowed = hostParam !== null ? ['one', 'split', 'clear'] : ['v2', 'v1', 'clear'];
+  if (v === null || !allowed.includes(v)) {
+    const msg = hostParam !== null ? 'host must be one, split or clear' : 'v must be v2, v1 or clear';
+    return NextResponse.json({ error: msg, code: 'badParam' }, { status: 400 });
   }
 
   const host = (req.headers.get('x-forwarded-host') || req.headers.get('host') || '').split(':')[0].toLowerCase();
@@ -46,7 +52,7 @@ export async function GET(req: NextRequest) {
   const res = NextResponse.redirect(target, 302);
   res.headers.set('Cache-Control', 'private, no-store');
   const domain = cookieDomain(host);
-  res.cookies.set(NAV_COOKIE, v === 'clear' ? '' : v, {
+  res.cookies.set(cookieName, v === 'clear' ? '' : v, {
     path: '/',
     sameSite: 'lax',
     secure: proto === 'https',

@@ -44,6 +44,8 @@ services:
       VIEWER_COOKIE_DOMAIN: ${VIEWER_COOKIE_DOMAIN:-}
       # IA stage 2 navigation flag: 1 = new navigation for everyone, unset = old navigation (cookie surflix_nav overrides)
       NAV_V2: ${NAV_V2:-}
+      # One-domain mode (apex serves everything, old hosts redirect): 1 = on for everyone, unset = off (cookie surflix_host overrides per browser)
+      ONE_DOMAIN: ${ONE_DOMAIN:-}
       SSO_SHARED_SECRET: ${SSO_SHARED_SECRET:-}
       ADMIN_USERNAME: ${ADMIN_USERNAME}
       ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH}

@@ -3,7 +3,8 @@
  *
  * Webhook receiver from Jellyseerr.
  * Setup in Jellyseerr: Settings → Notifications → Webhook
- *   URL: https://request.surflix.my.id/api/webhooks/jellyseerr
+ *   URL: the internal http://192.168.68.8:3737/api/webhooks/jellyseerr (no public hostname needed),
+ *        or https://surflix.my.id/api/webhooks/jellyseerr. /api is never redirected.
  *   Auth Header: Bearer <WEBHOOK_SECRET>
  *
  * Events we listen to:

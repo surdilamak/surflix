@@ -4,6 +4,8 @@
  * The payload carries text in two languages in `i18n`; the sender chooses via pickNotifLang().
  */
 
+import { myRequestsLink } from './server-links';
+
 export type NotifLang = 'en' | 'id';
 
 export interface NotifPayload {
@@ -55,7 +57,7 @@ export function buildStatusChangeNotif(opts: {
     default:
       return null;
   }
-  return { title: id.title, body: id.body, url: '/requests', tag: `status-${status}`, i18n: { en, id } };
+  return { title: id.title, body: id.body, url: myRequestsLink(), tag: `status-${status}`, i18n: { en, id } };
 }
 
 /** Pick the text for the language; without i18n it falls back to the default title/body. */

@@ -16,6 +16,7 @@ import {
 } from '@/lib/telegram';
 import { sendAvailableNotification } from '@/lib/email';
 import { notifyRequestStatus } from '@/lib/notifications';
+import { adminRequestsPath } from '@/lib/server-links';
 
 export const dynamic = 'force-dynamic';
 
@@ -204,7 +205,7 @@ async function handleCallbackQuery(callbackQuery: any) {
   else if (action === 'open') {
     await answerCallbackQuery(
       callbackQuery.id,
-      `Open: ${APP_URL}/admin/pending`
+      `Open: ${APP_URL}${adminRequestsPath()}`
     );
   }
 
