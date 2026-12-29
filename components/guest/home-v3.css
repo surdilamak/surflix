@@ -26,6 +26,8 @@
 /* Watch door: a button that opens Get access, plus the Account needed chip */
 .rq3-door-h { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .lp-root .rq3-door-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+/* 44px tall target, same line box: padding given back by margin (QA m1) */
+.lp-root .rq3-door-btn { display: inline-flex; align-items: center; min-height: 44px; padding-block: 8px; margin-block: -8px; }
 .rq3-chip {
   position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 2px 8px; border-radius: 4px;
   background: var(--surface-2); color: var(--ink); font-size: 13px; font-weight: 500; line-height: 16px; letter-spacing: 0;
@@ -53,6 +55,7 @@
 .rq3-spot-copy { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
 .rq3-spot-copy p { margin: 0; }
 .rq3-spot-body { color: var(--rq-muted); font-size: 16px; line-height: 1.5; }
+.rq3-spot-body--clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .rq3-spot-cta { align-self: flex-start; display: inline-flex; gap: 8px; margin-top: 8px; }
 .rq3-spot-cta svg { width: 16px; height: 16px; }
 .rq3-spot-pair { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; max-width: 420px; }

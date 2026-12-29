@@ -25,6 +25,7 @@ import { posterUrl } from '@/lib/jellyfin';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { useLang } from '@/components/connections/lang-provider';
+import { useOneDomain } from '@/components/one-domain-context';
 
 interface ExplorePoster {
   tmdbId: number;
@@ -93,6 +94,7 @@ function ExploreCard({
 export function ExploreView() {
   const { t, lang } = useLang();
   const { referenceHref } = usePortal();
+  const one = useOneDomain();
   const config = useAppConfig();
   const [data, setData] = useState<ExploreData | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -185,7 +187,7 @@ export function ExploreView() {
           <h2 className="rq2-heading">{t('hub.explore.newStrip')}</h2>
           <p className="rq2-ex-strip-desc">{t('hub.explore.newStrip.desc')}</p>
         </div>
-        <Link href="/browse?scope=on&sort=new" className="rq-btn rq-btn-secondary">
+        <Link href={one ? '/catalog?scope=on&sort=new' : '/browse?scope=on&sort=new'} className="rq-btn rq-btn-secondary">
           {t('hub.explore.newStrip.cta')}
         </Link>
       </div>

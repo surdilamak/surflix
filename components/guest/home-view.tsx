@@ -146,14 +146,9 @@ export function HomeView() {
   const viewerKnown = !!viewer && viewer.status !== 'loading';
 
   // ---- who, and the greeting (client clock, after mount) -------------------------------------
-  const [localName, setLocalName] = useState<string | null>(null);
   const [hour, setHour] = useState<number | null>(null);
   const [showMoved, setShowMoved] = useState(false);
   useEffect(() => {
-    try {
-      const n = JSON.parse(localStorage.getItem('surflix_guest_info') || '{}').name;
-      if (typeof n === 'string' && n.trim()) setLocalName(n.trim());
-    } catch {}
     setHour(new Date().getHours());
     const start = NAV_SWITCH_DATE ? Date.parse(NAV_SWITCH_DATE) : NaN;
     const inWindow = Number.isNaN(start) || Date.now() < start + MOVED_DAYS * DAY;
@@ -163,7 +158,8 @@ export function HomeView() {
     } catch {}
     setShowMoved(inWindow && !hidden);
   }, []);
-  const name = (signedIn ? viewer?.name : localName)?.split(' ')[0] || null;
+  // signed out: no name, a stored one may be the last person's (QA M1)
+  const name = (signedIn ? viewer?.name : null)?.split(' ')[0] || null;
   const greeting =
     name && hour !== null
       ? t(hour < 12 ? 'hub.home2.greet.morning' : hour < 18 ? 'hub.home2.greet.afternoon' : 'hub.home2.greet.evening', { name })

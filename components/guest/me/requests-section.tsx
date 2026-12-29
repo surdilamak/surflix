@@ -14,6 +14,8 @@ import { useMyRequests, watchHrefFor } from '@/lib/hooks/use-my-requests';
 import { usePushStatus } from '@/lib/hooks/use-push-status';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MeSection } from './me-section';
+import { SignInLine } from './following-section';
+import { useViewer } from '@/components/connections/viewer-provider';
 import { RequestCard } from './request-card';
 
 const FIRST = 8;
@@ -23,6 +25,7 @@ export function RequestsSection() {
   const { t } = useLang();
   const one = useOneDomain();
   const config = useAppConfig();
+  const viewer = useViewer();
   const mine = useMyRequests();
   const push = usePushStatus();
   const [all, setAll] = useState(false);
@@ -67,12 +70,15 @@ export function RequestsSection() {
         </div>
       )}
 
-      {mine.state === 'ready' && mine.requests.length === 0 && (
+      {/* signed out there is no requests state: requests belong to an account (IA-V3 §10.5, QA M1) */}
+      {viewer.status === 'out' && <SignInLine text={t('hub.me.requests.signIn')} />}
+
+      {viewer.status === 'in' && mine.state === 'ready' && mine.requests.length === 0 && (
         <EmptyState
           variant="v2"
           sentence={t('hub.me.requests.empty')}
           why={t('hub.me.requests.emptyWhy')}
-          action={{ label: t('hub.me.requests.emptyCta'), href: one ? '/catalog' : '/browse' }}
+          action={{ label: t(one ? 'hub.me.requests.emptyCta.v3' : 'hub.me.requests.emptyCta'), href: one ? '/catalog' : '/browse' }}
         />
       )}
 

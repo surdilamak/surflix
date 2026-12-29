@@ -20,6 +20,7 @@
  */
 'use client';
 
+import { clearLocalGuestData } from '@/lib/guest-local';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -200,7 +201,7 @@ function AvatarMenu({ summary }: { summary: AccountSummary }) {
           </div>
           <div className="sb3-group">
             {viewer.via === 'jellyfin' ? (
-              <a role="menuitem" tabIndex={-1} className="sb3-item" href={streaming} target="_blank" rel="noopener" onClick={() => setOpen(false)}>
+              <a role="menuitem" tabIndex={-1} className="sb3-item" href={streaming} target="_blank" rel="noopener" onClick={() => { clearLocalGuestData(); setOpen(false); }}>
                 <LogOut aria-hidden="true" />
                 <span className="sb3-item-label">{t('viewer.signoutJellyfin')}</span>
                 <ArrowUpRight className="sb3-item-out" aria-hidden="true" />
@@ -330,6 +331,8 @@ function AccountSheet({
     const el = ref.current;
     el?.querySelector<HTMLElement>('button, a, [tabindex="0"]')?.focus();
     const onKey = (e: KeyboardEvent) => {
+      // a dialog opened from the sheet (Get access, sign-in) owns the keyboard until it closes (QA m3)
+      if (document.querySelector('dialog[open]')) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose(true);
@@ -401,7 +404,7 @@ function AccountSheet({
             <div className="sb3-group">
               {viewer.via === 'jellyfin' ? (
                 <>
-                  <a className="sb3-item" href={streaming} target="_blank" rel="noopener">
+                  <a className="sb3-item" href={streaming} target="_blank" rel="noopener" onClick={clearLocalGuestData}>
                     <LogOut aria-hidden="true" />
                     <span className="sb3-item-label">{t('viewer.signoutJellyfin')}</span>
                     <ArrowUpRight className="sb3-item-out" aria-hidden="true" />

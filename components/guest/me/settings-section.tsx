@@ -10,6 +10,7 @@
  */
 'use client';
 
+import { clearLocalGuestData } from '@/lib/guest-local';
 import { useEffect, useState } from 'react';
 import { useLang } from '@/components/connections/lang-provider';
 import { useViewer } from '@/components/connections/viewer-provider';
@@ -109,7 +110,7 @@ export function SettingsSection() {
                 <span className="rq2-label">{t('hub.me.settings.signedInAs', { name: viewer.name ?? '' })}</span>
                 {viewer.via === 'jellyfin' ? (
                   // a Jellyfin sign-in ends in Jellyfin; leaving Surflix, so ↗ and a new tab
-                  <a className="rq-btn rq-btn-secondary" href={streaming} target="_blank" rel="noopener" aria-describedby="rq2-set-signout-note">
+                  <a className="rq-btn rq-btn-secondary" href={streaming} target="_blank" rel="noopener" aria-describedby="rq2-set-signout-note" onClick={clearLocalGuestData}>
                     {t('viewer.signout')}
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     <span className="sr-only">{t('pb.newTab')}</span>
@@ -138,13 +139,18 @@ export function SettingsSection() {
           <div className="rq2-help-body">
             <p>{t('hub.me.help.rule')}</p>
             <p>{t('hub.me.help.how')}</p>
-            <div>
-              <p className="rq2-label text-white">{t('access.title')}</p>
-              <p className="mt-1">{t('access.body')}</p>
-              <p className="mt-1">{t('access.how')}</p>
-              <a className="rq2-textbtn rq2-textbtn--edge mt-1" href={mailto}>{t('access.cta')}</a>
-            </div>
-            <a className="rq2-textbtn rq2-textbtn--edge" href={`mailto:${ADMIN_EMAIL}`}>{t('hub.me.help.contact')}</a>
+            {/* one contact line (QA m2): signed out, the Get access text names the address and the link
+                writes to it; signed in, only the plain contact line */}
+            {viewer.status === 'in' ? (
+              <a className="rq2-textbtn rq2-textbtn--edge" href={`mailto:${ADMIN_EMAIL}`}>{t('hub.me.help.contact')}</a>
+            ) : (
+              <div>
+                <p className="rq2-label text-white">{t('access.title')}</p>
+                <p className="mt-1">{t('access.body')}</p>
+                <p className="mt-1">{t('access.how')}</p>
+                <a className="rq2-textbtn rq2-textbtn--edge mt-1" href={mailto}>{t('hub.me.help.write')}</a>
+              </div>
+            )}
           </div>
         </div>
       </div>

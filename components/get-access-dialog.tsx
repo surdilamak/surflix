@@ -81,10 +81,12 @@ export function GetAccessButton({
         className="ga-dlg"
         aria-labelledby={titleId}
         onCancel={(e) => {
+          if (e.target !== e.currentTarget) return;
           e.preventDefault();
           setOpen(false);
         }}
-        onClose={() => {
+        onClose={(e) => {
+          if (e.target !== e.currentTarget) return;
           setOpen(false);
           setCopied(false);
         }}

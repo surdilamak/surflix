@@ -251,7 +251,7 @@ function ModalContent({
                 </span>
               </a>
               <p id="rq-detail-mine" className="rq-small text-center text-rq-muted">
-                {t('hub.follow.mineHint')}
+                {t(one ? 'hub.follow.mineHint.v3' : 'hub.follow.mineHint')}
               </p>
             </>
           ) : state === 'follow' ? (
@@ -380,11 +380,12 @@ function ModalContent({
           </div>
         )}
 
-        {state === 'none' && (
+        {/* a house-rule title has no request path, so no review footnote (QA M5) */}
+        {state === 'none' && !(one && detail?.houseRuleBlocked) && (
           <div className="flex items-start gap-2 rounded-rq bg-rq-raised p-3">
             <Icons.Info className="mt-px h-4 w-4 shrink-0 text-rq-accent" />
             <p className="rq-small text-white">
-              {t('hub.detail.review')}
+              {t(one ? 'hub.detail.review.v3' : 'hub.detail.review')}
             </p>
           </div>
         )}

@@ -4,6 +4,7 @@
  */
 'use client';
 
+import { clearLocalGuestData } from '@/lib/guest-local';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLang } from './lang-provider';
 import { useViewer } from './viewer-provider';
@@ -59,7 +60,7 @@ export function AccountMenu({ inline = false }: { inline?: boolean }) {
       <div className="pb-account pb-account--inline">
         <p className="pb-account-who">{t('viewer.signedInAs', { name })}</p>
         {viaJellyfin ? (
-          <a className="pb-account-btn" href={streaming} target="_blank" rel="noopener">
+          <a className="pb-account-btn" href={streaming} target="_blank" rel="noopener" onClick={clearLocalGuestData}>
             {t('viewer.signoutJellyfin')}
           </a>
         ) : (
@@ -92,7 +93,7 @@ export function AccountMenu({ inline = false }: { inline?: boolean }) {
           <p className="pb-account-who">{t('viewer.signedInAs', { name })}</p>
           {viaJellyfin ? (
             <>
-              <a role="menuitem" href={streaming} target="_blank" rel="noopener" onClick={() => setOpen(false)}>
+              <a role="menuitem" href={streaming} target="_blank" rel="noopener" onClick={() => { clearLocalGuestData(); setOpen(false); }}>
                 {t('viewer.signoutJellyfin')}
               </a>
               <p className="pb-account-note">{t('viewer.viaJellyfin')}</p>

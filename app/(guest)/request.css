@@ -618,6 +618,8 @@ textarea.rq-input { padding-block: 12px; }
   font-size: 24px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em;
 }
 button.rq2-feature-title:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* a 44px target without moving the words: the padding is given back by the margin (QA m1) */
+button.rq2-feature-title { min-height: 44px; padding-block: 8px; margin-block: -8px; }
 .rq2-feature-meta { font-size: 14px; line-height: 1.4; color: var(--rq-muted); }
 .rq2-feature-line { font-size: 16px; line-height: 1.4; color: var(--rq-ink); }
 .rq2-feature-watch { margin-top: 12px; }

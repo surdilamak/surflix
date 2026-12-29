@@ -67,12 +67,12 @@ export function Footer({ v2 = false }: { v2?: boolean } = {}) {
             {/* Legal pages are owned by the apex: homeHref() points to surflix.my.id from
                 any subdomain, so there is no redirect. */}
             <nav className="rq-small flex flex-wrap gap-x-4 text-rq-muted md:justify-end">
-              <a href={homeHref('/terms')} className="inline-flex min-h-11 items-center hover:text-white">{t('hub.footer.terms')}</a>
-              <a href={homeHref('/privacy')} className="inline-flex min-h-11 items-center hover:text-white">{t('hub.footer.privacy')}</a>
+              <a href={homeHref('/terms')} className="-mx-1 inline-flex min-h-11 items-center px-1 hover:text-white">{t('hub.footer.terms')}</a>
+              <a href={homeHref('/privacy')} className="-mx-1 inline-flex min-h-11 items-center px-1 hover:text-white">{t('hub.footer.privacy')}</a>
               {v2 ? (
-                <a href="/me/settings#help" className="inline-flex min-h-11 items-center hover:text-white">{t('hub.me.help.title')}</a>
+                <a href="/me/settings#help" className="-mx-1 inline-flex min-h-11 items-center px-1 hover:text-white">{t('hub.me.help.title')}</a>
               ) : (
-                <a href="mailto:admin@surflix.my.id" className="inline-flex min-h-11 items-center hover:text-white">{t('hub.footer.contact')}</a>
+                <a href="mailto:admin@surflix.my.id" className="-mx-1 inline-flex min-h-11 items-center px-1 hover:text-white">{t('hub.footer.contact')}</a>
               )}
             </nav>
           </div>

@@ -22,6 +22,7 @@
  */
 'use client';
 
+import { clearLocalGuestData } from '@/lib/guest-local';
 import { useEffect, useId, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
@@ -122,7 +123,7 @@ function Account({ host }: { host: SiteHost }) {
           </AreaLink>
           {viewer.via === 'jellyfin' ? (
             <>
-              <a role="menuitem" className="sb-pop-item" href={streaming} target="_blank" rel="noopener" onClick={() => setOpen(false)}>
+              <a role="menuitem" className="sb-pop-item" href={streaming} target="_blank" rel="noopener" onClick={() => { clearLocalGuestData(); setOpen(false); }}>
                 {t('viewer.signout')}
                 <ArrowUpRight className="sb-pop-out" aria-hidden="true" />
                 <span className="sb-sr">{t('pb.newTab')}</span>

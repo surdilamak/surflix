@@ -10,6 +10,7 @@ import { useLang } from './lang-provider';
 import { GetAccess } from './get-access';
 import { useOneDomain } from '@/components/one-domain-context';
 import { GetAccessButton } from '@/components/get-access-dialog';
+import { clearLocalGuestData, hadViewer, markViewerSeen } from '@/lib/guest-local';
 import './viewer-dialog.css';
 
 interface ViewerCtx {
@@ -70,12 +71,9 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
 
   const apply = useCallback((d: { loggedIn?: boolean; name?: string; via?: 'form' | 'jellyfin'; played?: string[]; later?: string[]; guestId?: string | null }) => {
     if (d.loggedIn) {
-      // a new device: pick up the Request Hub history of this account so My Requests is not empty
-      try {
-        if (d.guestId && !JSON.parse(localStorage.getItem('surflix_guest_info') || '{}').guestId) {
-          localStorage.setItem('surflix_guest_info', JSON.stringify({ name: d.name ?? '', guestId: d.guestId }));
-        }
-      } catch {}
+      // the account's requests are read by its own guestId (useMyRequests), never copied into this
+      // browser's storage: a copy would outlive the session (QA M1). Only note that a session existed.
+      markViewerSeen();
       setStatus('in');
       setName(d.name ?? null);
       setVia(d.via ?? 'form');
@@ -83,6 +81,8 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
       setPlayed(new Set(d.played ?? []));
       setLater(new Set(d.later ?? []));
     } else {
+      // a session that ended elsewhere (signed out in Watch, or expired): forget its local data too
+      if (hadViewer()) clearLocalGuestData();
       setStatus('out');
       setName(null);
       setVia(null);
@@ -113,6 +113,7 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
   }, [open]);
 
   const logout = useCallback(async () => {
+    clearLocalGuestData(); // before the network call, so a failed DELETE still leaves nothing behind
     await fetch('/api/viewer', { method: 'DELETE' }).catch(() => {});
     apply({ loggedIn: false });
   }, [apply]);
@@ -212,7 +213,10 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
       <dialog
         ref={dialogRef}
         className="ref-viewer-dialog"
-        onClose={() => {
+        onClose={(e) => {
+          // React passes a nested dialog's close (Get access, stacked on top) up the tree: ignore it, so
+          // one Esc closes only the top dialog and the typed sign-in form stays (QA m3)
+          if (e.target !== e.currentTarget) return;
           setOpen(false);
           after.current = null;
         }}

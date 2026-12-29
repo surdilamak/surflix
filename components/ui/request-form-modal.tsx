@@ -15,6 +15,7 @@ import { HubDialog } from './hub-dialog';
 import { JellyseerrMediaItem } from '@/lib/jellyseerr';
 import { useLang } from '@/components/connections/lang-provider';
 import { useViewer } from '@/components/connections/viewer-provider';
+import { useOneDomain } from '@/components/one-domain-context';
 import { SignInGate, ViewerNameField } from './viewer-gate';
 import { FollowButton } from './follow-button';
 import { markRequested } from '@/lib/hooks/use-requested';
@@ -45,6 +46,7 @@ const NOTE_KEYS = ['s1', 's2', 's3', 's4'] as const;
 
 export function RequestFormModal({ item, open, onClose, onSuccess, successMode = 'toast' }: RequestFormModalProps) {
   const { t } = useLang();
+  const one = useOneDomain();
   const viewer = useViewer();
   const [guestId, setGuestId] = useState<string | undefined>(undefined);
   const [note, setNote] = useState('');
@@ -266,8 +268,8 @@ export function RequestFormModal({ item, open, onClose, onSuccess, successMode =
             <p className="rq-small text-white">
               {duplicate === 'mine' ? (
                 <>
-                  {t('hub.err.alreadyRequestedMine')}{' '}
-                  <a href="/requests" className="underline underline-offset-4">{t('hub.nav.requests')}</a>
+                  {t(one ? 'hub.err.alreadyRequestedMine.v3' : 'hub.err.alreadyRequestedMine')}{' '}
+                  <a href={one ? '/me/requests' : '/requests'} className="underline underline-offset-4">{t(one ? 'pb.acct.requests' : 'hub.nav.requests')}</a>
                 </>
               ) : (
                 t(following ? 'hub.follow.followingHint' : 'hub.err.alreadyRequestedFollow')

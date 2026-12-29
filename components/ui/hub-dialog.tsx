@@ -66,6 +66,8 @@ export function HubDialog({ open, onClose, labelledBy, size = 'form', sheet = fa
       aria-labelledby={labelledBy}
       className={`rq-dialog rq-dialog--${size}${sheet ? ' rq-dialog--sheet' : ''}`}
       onCancel={(e) => {
+        // a nested dialog's cancel reaches here through React's tree: only the top dialog closes (QA m3)
+        if (e.target !== e.currentTarget) return;
         // Escape: let React state drive the close so parents stay in sync
         e.preventDefault();
         onClose();

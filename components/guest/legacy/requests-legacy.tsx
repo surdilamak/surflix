@@ -44,9 +44,9 @@ export default function RequestsLegacy() {
     setBootstrapped(true);
   }, []);
 
-  // the account wins over this browser's history; re-evaluated when /api/viewer resolves
-  const guestId = (viewer.status === 'in' && viewer.guestId) || localGuestId;
-  const guestName = (viewer.status === 'in' && viewer.name) || localName;
+  // the account's history only: signed out, this browser's leftover id may be someone else's (QA M1)
+  const guestId = viewer.status === 'in' ? viewer.guestId || localGuestId : null;
+  const guestName = viewer.status === 'in' ? viewer.name || localName : null;
   const ready = bootstrapped && viewer.status !== 'loading';
   // 'loading' counts as signed in, so a change seen before /api/viewer resolves cannot fire twice
   const signedIn = viewer.status !== 'out';

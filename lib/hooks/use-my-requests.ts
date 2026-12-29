@@ -2,8 +2,8 @@
  * useMyRequests (IA stage 2): the visitor's own requests, shared by the bar badge, the Browse poster
  * markers, My Surflix and (wave 3) Home. Replaces the guest layout's usePendingCount for v2.
  *
- * Whose requests: the signed-in account's guestId, else this browser's (localStorage
- * `surflix_guest_info`), so signed-out cookie guests still see theirs.
+ * Whose requests: the signed-in account's guestId only. Signed out there is no requests state: a
+ * leftover `surflix_guest_info` in this browser may belong to the last person who used it (QA M1).
  *
  * One store per page, not per caller: every mounted hook reads the same snapshot, and a fetch is shared
  * while it is in flight. It refetches on REQUESTED_EVENT (a request was just sent), when the tab comes
@@ -106,14 +106,6 @@ function load(guestId: string | null, force = false): Promise<void> {
   return p;
 }
 
-function localGuestId(): string | null {
-  try {
-    return JSON.parse(localStorage.getItem('surflix_guest_info') || '{}').guestId ?? null;
-  } catch {
-    return null;
-  }
-}
-
 export interface MyRequestsResult {
   /** 'idle' until the viewer is known; 'ready' with an empty list when this browser has no guest id */
   state: Snapshot['state'];
@@ -132,7 +124,7 @@ export function useMyRequests(refreshKey?: unknown): MyRequestsResult {
   const viewerReady = !viewer || viewer.status !== 'loading';
   const accountId = viewer?.status === 'in' ? viewer.guestId : null;
 
-  const resolveId = useCallback(() => accountId ?? localGuestId(), [accountId]);
+  const resolveId = useCallback(() => accountId, [accountId]);
 
   useEffect(() => {
     if (!viewerReady) return;

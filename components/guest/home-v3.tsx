@@ -684,15 +684,18 @@ function SignedIn({ data, posterBase }: { data: LandingV2Data | null; posterBase
   }
   const pair = data?.pair ?? null;
   if (pair) {
-    const reason = (lang === 'id' ? pair.reasonId || pair.reason : pair.reason || pair.reasonId) || `${pair.from.title} → ${pair.to.title}`;
+    // QA M2: the heading is one short line built from the relationship type; the curated reason (often a
+    // long, sourced sentence) is the body, clamped to two lines
+    const reason = (lang === 'id' ? pair.reasonId || pair.reason : pair.reason || pair.reasonId) || null;
+    const headline = t(`hub.home3.spot.h.${REL_KEY[pair.relationship] ? pair.relationship : 'visual'}`, { a: pair.from.title, b: pair.to.title });
     sections.push({
       key: 'spot',
       node: () => (
         <section className="rq3-spot" aria-labelledby="rq3-h-spot">
           <div className="rq3-spot-copy">
             <p className="rq2-small text-rq-muted">{t('hub.home3.spot.kicker')}</p>
-            <h2 id="rq3-h-spot" className="rq2-heading">{reason}</h2>
-            <p className="rq3-spot-body">{t('hub.home3.spot.body', { title: pair.from.title })}</p>
+            <h2 id="rq3-h-spot" className="rq2-heading">{headline}</h2>
+            <p className={reason ? 'rq3-spot-body rq3-spot-body--clamp' : 'rq3-spot-body'}>{reason ?? t('hub.home3.spot.body', { title: pair.from.title })}</p>
             <Link className="rq-btn rq-btn-secondary rq3-spot-cta" href={`/explore/connections/${pair.from.mediaType}/${pair.from.tmdbId}`}>
               {t('hub.home3.spot.cta')}
               <ArrowRight aria-hidden="true" />

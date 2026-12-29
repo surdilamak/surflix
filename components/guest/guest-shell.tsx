@@ -44,12 +44,8 @@ function usePendingCount(): number {
 
   useEffect(() => {
     if (viewer.status === 'loading') return;
-    let guestId = viewer.status === 'in' ? viewer.guestId : null;
-    if (!guestId) {
-      try {
-        guestId = JSON.parse(localStorage.getItem('surflix_guest_info') || '{}').guestId ?? null;
-      } catch {}
-    }
+    // signed out: no count, even if this browser still holds an old guest id (QA M1)
+    const guestId = viewer.status === 'in' ? viewer.guestId : null;
     if (!guestId) {
       setCount(0);
       return;

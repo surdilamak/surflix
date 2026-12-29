@@ -341,7 +341,7 @@ function BrowseInner() {
       {/* IA v3: search lives in the bar (131:59); the page field only shows while a query is active, to clear it */}
       {(!one || state.q) && (
       <form role="search" className="rq2-browse-search" onSubmit={(e) => { e.preventDefault(); go({ q: field.trim().length >= 2 ? field.trim() : '' }); }}>
-        <label htmlFor="rq2-browse-q" className="sr-only">{t('hub.browse2.search.label')}</label>
+        <label htmlFor="rq2-browse-q" className="sr-only">{t(one ? 'hub.browse3.search.label' : 'hub.browse2.search.label')}</label>
         <Search className="rq2-browse-search-glyph" aria-hidden="true" />
         <input
           id="rq2-browse-q"
