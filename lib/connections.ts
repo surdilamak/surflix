@@ -786,3 +786,95 @@ export async function sagaHere(title: string, year: number | null, span = 5): Pr
     })),
   };
 }
+
+// ---------------------------------------------------------------------------
+// Explore index (GET /api/explore): counts + two poster previews
+// ---------------------------------------------------------------------------
+
+export interface ExplorePoster {
+  tmdbId: number;
+  mediaType: string;
+  title: string;
+  jellyfinId: string;
+}
+
+export interface ExploreStats {
+  /** null when any of the three numbers failed: the UI then shows no number at all. */
+  counts: { connections: number; titlesWithConnections: number; sagas: number } | null;
+  previews: {
+    connections: ExplorePoster[];
+    saga: { id: string; name: string; items: ExplorePoster[] } | null;
+  };
+}
+
+const EXPLORE_PREVIEW_SAGA = 'alien';
+const EXPLORE_POSTERS = 6;
+
+/**
+ * Counts (unique connected pairs, titles with at least one connection, sagas) and the preview posters:
+ * the saga `alien` if present, otherwise the saga with the most titles in the library; the connections
+ * preview is the 6 titles of that saga with the most connections to other titles of the same saga.
+ * Never throws: a failed part comes back as null / empty.
+ */
+export async function exploreStats(): Promise<ExploreStats> {
+  let connections: number | null = null;
+  let titlesWithConnections: number | null = null;
+  let sagaCount: number | null = null;
+  let rows: Row[] = [];
+  let sagas: SagaCard[] = [];
+
+  try {
+    rows = await approvedRows();
+    const adj = buildAdjacency(rows);
+    titlesWithConnections = adj.size;
+    connections = [...adj.values()].reduce((n, m) => n + m.size, 0) / 2;
+  } catch (err) {
+    console.error('[explore] connections count failed:', (err as Error).message);
+  }
+  try {
+    sagas = await listSagas(1000);
+    sagaCount = sagas.length;
+  } catch (err) {
+    console.error('[explore] sagas count failed:', (err as Error).message);
+  }
+
+  const counts =
+    connections != null && titlesWithConnections != null && sagaCount != null
+      ? { connections, titlesWithConnections, sagas: sagaCount }
+      : null;
+
+  const previews: ExploreStats['previews'] = { connections: [], saga: null };
+  try {
+    const inLib = (s: SagaCard) => s.entries.filter((e) => e.tmdbId != null && e.mediaType && e.jellyfinId);
+    const chosen =
+      sagas.find((s) => s.id === EXPLORE_PREVIEW_SAGA && inLib(s).length > 0) ??
+      [...sagas].sort((a, b) => inLib(b).length - inLib(a).length)[0];
+    if (chosen && inLib(chosen).length > 0) {
+      const members = inLib(chosen);
+      const poster = (e: SagaEntry): ExplorePoster => ({
+        tmdbId: e.tmdbId!, mediaType: e.mediaType!, title: e.title, jellyfinId: e.jellyfinId!,
+      });
+      previews.saga = {
+        id: chosen.id,
+        name: chosen.name,
+        items: [...members].sort((a, b) => a.story - b.story).slice(0, EXPLORE_POSTERS).map(poster),
+      };
+      const adj = buildAdjacency(rows);
+      const keys = new Set(members.map((e) => fk(e.mediaType!, e.tmdbId!)));
+      const inside = (e: SagaEntry) => {
+        const n = adj.get(fk(e.mediaType!, e.tmdbId!));
+        return n ? [...n.keys()].filter((o) => keys.has(o)).length : 0;
+      };
+      previews.connections = members
+        .map((e) => ({ e, n: inside(e) }))
+        .filter((x) => x.n > 0)
+        .sort((a, b) => b.n - a.n || a.e.title.localeCompare(b.e.title))
+        .slice(0, EXPLORE_POSTERS)
+        .map((x) => poster(x.e));
+    }
+  } catch (err) {
+    console.error('[explore] previews failed:', (err as Error).message);
+  }
+
+  return { counts, previews };
+}

@@ -11,7 +11,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { authenticateUser, getPlayedKeys, getWatchLater } from '@/lib/jellyfin';
-import { clearViewer, getViewer, getViewerSession } from '@/lib/viewer-session';
+import { clearViewerCookieLines, getViewer, getViewerSession } from '@/lib/viewer-session';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { prisma } from '@/lib/db';
 import { resolveCanonicalGuestId } from '@/lib/guest';
@@ -75,6 +75,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE() {
-  await clearViewer();
-  return NextResponse.json({ ok: true }, { headers: NO_STORE });
+  // A plain Response: NextResponse would merge the Set-Cookie lines by name and drop one of two same-name deletions.
+  const headers = new Headers({ 'Content-Type': 'application/json', ...NO_STORE });
+  for (const line of clearViewerCookieLines()) headers.append('Set-Cookie', line);
+  return new Response(JSON.stringify({ ok: true }), { headers });
 }

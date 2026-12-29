@@ -44,12 +44,16 @@ export async function GET(req: NextRequest) {
           orderBy: { requestedAt: 'desc' },
           select: {
             id: true,
+            tmdbId: true,
             title: true,
             mediaType: true,
             posterPath: true,
+            backdropPath: true,
+            releaseDate: true,
             status: true,
             requestedAt: true,
             approvedAt: true,
+            rejectedAt: true,
             availableAt: true,
             adminNote: true,
           },
@@ -67,6 +71,7 @@ export async function GET(req: NextRequest) {
     });
   } catch (err: any) {
     console.error('[Requests by Guest] Error:', err.message);
-    return NextResponse.json({ requests: [] });
+    // 500, not an empty list: the client must show an error instead of "nothing requested yet"
+    return NextResponse.json({ error: 'Could not load requests' }, { status: 500 });
   }
 }

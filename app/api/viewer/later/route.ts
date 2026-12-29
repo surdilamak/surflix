@@ -15,6 +15,7 @@ import {
   removeFromWatchLater,
 } from '@/lib/jellyfin';
 import { getViewer } from '@/lib/viewer-session';
+import { prisma } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,5 +53,45 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error('[viewer] watch-later failed:', err);
     return NextResponse.json({ error: 'unavailable' }, { status: 502, headers: NO_STORE });
+  }
+}
+
+/**
+ * GET /api/viewer/later -> { items: [{ tmdbId, mediaType, title, year, jellyfinId }] }
+ * The viewer's "Watch later" playlist joined with the library snapshot, newest saved first.
+ * Titles no longer in the library are left out.
+ */
+export async function GET() {
+  const session = await getViewer();
+  if (!session) return NextResponse.json({ error: 'signin' }, { status: 401, headers: NO_STORE });
+
+  let keys: string[];
+  try {
+    const state = await getWatchLater(session.userId);
+    keys = Array.from(state.entries.keys()).reverse(); // playlist order = order added
+  } catch (err) {
+    console.error('[viewer] watch-later list failed:', err);
+    return NextResponse.json({ error: 'unavailable', code: 'upstream' }, { status: 502, headers: NO_STORE });
+  }
+  if (!keys.length) return NextResponse.json({ items: [] }, { headers: NO_STORE });
+
+  try {
+    const wanted = keys.map((key) => {
+      const [mediaType, id] = key.split(':');
+      return { key, mediaType, tmdbId: parseInt(id, 10) };
+    });
+    const rows = await prisma.libraryTitle.findMany({
+      where: { tmdbId: { in: wanted.map((w) => w.tmdbId) } },
+      select: { tmdbId: true, mediaType: true, title: true, year: true, jellyfinId: true },
+    });
+    const byKey = new Map(rows.map((r) => [`${r.mediaType}:${r.tmdbId}`, r]));
+    const items = wanted
+      .map((w) => byKey.get(w.key))
+      .filter((r): r is NonNullable<typeof r> => !!r)
+      .map((r) => ({ tmdbId: r.tmdbId, mediaType: r.mediaType, title: r.title, year: r.year, jellyfinId: r.jellyfinId }));
+    return NextResponse.json({ items }, { headers: NO_STORE });
+  } catch (err) {
+    console.error('[viewer] watch-later join failed:', err);
+    return NextResponse.json({ error: 'unavailable', code: 'db' }, { status: 500, headers: NO_STORE });
   }
 }

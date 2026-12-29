@@ -12,15 +12,35 @@ import { JellyseerrMediaItem } from '@/lib/jellyseerr';
 import { useLang } from '@/components/connections/lang-provider';
 import { useRequested } from '@/lib/hooks/use-requested';
 
+export type PosterMarker = 'none' | 'ready' | 'progress';
+
 interface PosterCardProps {
   item: JellyseerrMediaItem;
   onClick?: () => void;
   size?: 'sm' | 'md' | 'lg';
   showProgress?: boolean;
   progress?: number; // 0-100, if currently downloading
+  /**
+   * 'v1' (default) is the current Hub poster with its colour badges, unchanged.
+   * 'v2' (IA stage 2) drops the badges for at most one marker, set by the caller per scope.
+   */
+  variant?: 'v1' | 'v2';
+  /** v2 only: ready = green check disc bottom-left; progress = 3px accent bar along the bottom edge */
+  marker?: PosterMarker;
+  /** v2 only: words for the marker (screen readers); defaults to Ready to watch / Request progress */
+  markerLabel?: string;
+  /** v2 only: show the pointer-only "Request" hint on hover/focus (titles not on Surflix) */
+  requestHint?: boolean;
+  /** v2 only: poster URL override (e.g. a Jellyfin poster for titles on Surflix) */
+  posterSrc?: string | null;
 }
 
-export function PosterCard({ item, onClick, size = 'md', showProgress, progress }: PosterCardProps) {
+export function PosterCard(props: PosterCardProps) {
+  if (props.variant === 'v2') return <PosterCardV2 {...props} />;
+  return <PosterCardV1 {...props} />;
+}
+
+function PosterCardV1({ item, onClick, size = 'md', showProgress, progress }: PosterCardProps) {
   const { t } = useLang();
   const title = item.title || item.name || 'Untitled';
   const date = item.releaseDate || item.firstAirDate;
@@ -116,6 +136,65 @@ export function PosterCard({ item, onClick, size = 'md', showProgress, progress 
             )}
         </p>
       </div>
+    </button>
+  );
+}
+
+/**
+ * IA stage 2 poster (CREATIVE-DIRECTION §3 "Poster markers", REVAMP-REVIEW B6/I1):
+ * - at most one marker: the ready disc (2px bg ring) or the progress bar (1px bg line above it);
+ * - no rating, no colour badges; caption = title (one line, ellipsis) then year · type;
+ * - missing art = a surface tile with the title, never a broken-image icon;
+ * - the "Request" hint shows only on hover-capable pointers and on keyboard focus.
+ * Styles: `.rq2-poster*` in app/(guest)/request.css.
+ */
+function PosterCardV2({ item, onClick, marker = 'none', markerLabel, requestHint, posterSrc, progress }: PosterCardProps) {
+  const { t } = useLang();
+  const title = item.title || item.name || 'Untitled';
+  const year = getYear(item.releaseDate || item.firstAirDate);
+  const poster = posterSrc !== undefined ? posterSrc : tmdbImage(item.posterPath, 'w342');
+  const type = item.mediaType === 'tv' ? t('hub.poster.series') : t('hub.poster.movie');
+  const words =
+    markerLabel ?? (marker === 'ready' ? t('hub.status.AVAILABLE') : marker === 'progress' ? t('hub.track.label') : '');
+  const fill = progress === undefined ? 100 : Math.max(0, Math.min(100, progress));
+
+  return (
+    <button type="button" onClick={onClick} className="rq2-poster">
+      <span className="rq2-poster-art">
+        {poster ? (
+          <Image
+            src={poster}
+            alt=""
+            fill
+            className="rq2-poster-img"
+            sizes="(max-width: 519px) 50vw, (max-width: 767px) 33vw, (max-width: 959px) 25vw, 200px"
+          />
+        ) : (
+          <span className="rq2-poster-missing" aria-hidden="true">{title}</span>
+        )}
+        {marker === 'ready' && (
+          <span className="rq2-marker-ready" aria-hidden="true">
+            <Icons.Check className="rq2-marker-ready-icon" />
+          </span>
+        )}
+        {marker === 'progress' && (
+          <span className="rq2-marker-bar" aria-hidden="true">
+            <span className="rq2-marker-bar-fill" style={{ width: `${fill}%` }} />
+          </span>
+        )}
+        {marker === 'none' && requestHint && (
+          <span className="rq2-poster-hint" aria-hidden="true">
+            <Icons.Plus className="rq2-poster-hint-icon" />
+            {t('hub.poster.request')}
+          </span>
+        )}
+      </span>
+      <span className="rq2-poster-title">{title}</span>
+      <span className="rq2-poster-meta">
+        {year ? `${year} · ${type}` : type}
+        {words && <span className="sr-only"> · {words}</span>}
+        {marker === 'none' && requestHint && <span className="sr-only"> · {t('hub.status.NONE')}</span>}
+      </span>
     </button>
   );
 }

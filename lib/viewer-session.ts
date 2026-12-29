@@ -43,15 +43,35 @@ export async function getViewer(): Promise<{ userId: string; name: string; via: 
   return sso ? { ...sso, via: 'jellyfin' } : null;
 }
 
-/** Sign out here: drop our session and the plugin cookie (otherwise the plugin cookie would sign them straight back in). */
-export async function clearViewer() {
-  (await getViewerSession()).destroy();
-  const jar = await cookies();
-  if (jar.get(SSO_COOKIE)) {
-    jar.set(SSO_COOKIE, '', {
-      maxAge: 0,
-      path: '/',
-      ...(process.env.VIEWER_COOKIE_DOMAIN ? { domain: process.env.VIEWER_COOKIE_DOMAIN } : {}),
-    });
+/** One expired Set-Cookie line. `domain` undefined = the host-only variant of the cookie. */
+function expiredCookie(name: string, httpOnly: boolean, domain?: string): string {
+  return [
+    `${name}=`,
+    'Path=/',
+    'Expires=Thu, 01 Jan 1970 00:00:00 GMT',
+    'Max-Age=0',
+    ...(domain ? [`Domain=${domain}`] : []),
+    ...(httpOnly ? ['HttpOnly'] : []),
+    ...(process.env.NODE_ENV === 'production' ? ['Secure'] : []),
+    'SameSite=Lax',
+  ].join('; ');
+}
+
+/**
+ * Sign out here: expire our session and the plugin cookie (otherwise the plugin cookie would sign them straight back in).
+ *
+ * A browser can hold a host-only cookie and a domain cookie with the same name (for example from before
+ * VIEWER_COOKIE_DOMAIN was set). Clearing only one leaves the other alive, so both variants of both cookies are
+ * expired. Next merges `Set-Cookie` headers by cookie NAME, so two deletions of one name cannot go through the
+ * cookie jar or a `NextResponse`: this returns the raw `Set-Cookie` lines, and the caller must send them on a plain
+ * `Response` (`new Response(body, { headers })` with one `headers.append('Set-Cookie', line)` per line).
+ */
+export function clearViewerCookieLines(): string[] {
+  const domain = process.env.VIEWER_COOKIE_DOMAIN || undefined;
+  const lines: string[] = [];
+  for (const name of [viewerSessionOptions.cookieName, SSO_COOKIE]) {
+    lines.push(expiredCookie(name, true)); // host-only variant
+    if (domain) lines.push(expiredCookie(name, true, domain)); // domain variant
   }
+  return lines;
 }

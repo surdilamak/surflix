@@ -12,6 +12,7 @@ import { prisma } from '@/lib/db';
 import { getViewer } from '@/lib/viewer-session';
 import { guestForViewer } from '@/lib/viewer-guest';
 import { OPEN_STATUSES } from '@/lib/notifications';
+import { resolveCanonicalGuestId } from '@/lib/guest';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 type Code = 'needsLogin' | 'invalid' | 'notOpen' | 'alreadyAvailable' | 'rateLimited';
@@ -83,4 +84,66 @@ export async function DELETE(req: NextRequest) {
   const guest = await guestForViewer(viewer, undefined, langOf(req));
   await prisma.titleFollow.deleteMany({ where: { guestId: guest.id, tmdbId: body.tmdbId, mediaType: body.mediaType } });
   return NextResponse.json({ success: true, following: false });
+}
+
+type FollowState = 'requested' | 'approved' | 'downloading' | 'partly' | 'ready' | 'closed';
+
+const STATE_BY_STATUS: Record<string, FollowState> = {
+  PENDING_ADMIN: 'requested',
+  APPROVED: 'approved',
+  ON_SCHEDULE: 'approved',
+  PROCESSING: 'downloading',
+  PARTIALLY_AVAILABLE: 'partly',
+};
+
+/**
+ * GET /api/follow: the signed-in viewer's followed titles, newest first, each with a derived `state`:
+ * in the library -> ready; else the newest open request decides; else closed. Read-only (creates no Guest).
+ */
+export async function GET() {
+  const viewer = await getViewer();
+  if (!viewer) return fail('needsLogin', 'Sign in with a Surflix account.', 401);
+
+  try {
+    const linked = await prisma.guest.findUnique({ where: { jellyfinUserId: viewer.userId }, select: { id: true } });
+    const guestId = linked ? ((await resolveCanonicalGuestId(linked.id)) ?? linked.id) : null;
+    if (!guestId) return NextResponse.json({ items: [] }, { headers: { 'Cache-Control': 'private, no-store' } });
+
+    const follows = await prisma.titleFollow.findMany({ where: { guestId }, orderBy: { createdAt: 'desc' }, take: 100 });
+    if (!follows.length) return NextResponse.json({ items: [] }, { headers: { 'Cache-Control': 'private, no-store' } });
+
+    const ids = Array.from(new Set(follows.map((f) => f.tmdbId)));
+    const [lib, open] = await Promise.all([
+      prisma.libraryTitle.findMany({ where: { tmdbId: { in: ids } }, select: { tmdbId: true, mediaType: true } }),
+      prisma.request.findMany({
+        where: { tmdbId: { in: ids }, status: { in: OPEN_STATUSES } },
+        orderBy: { requestedAt: 'desc' },
+        select: { tmdbId: true, mediaType: true, status: true },
+      }),
+    ]);
+    const inLibrary = new Set(lib.map((l) => `${l.mediaType}:${l.tmdbId}`));
+    const newestOpen = new Map<string, string>();
+    for (const r of open) {
+      const key = `${r.mediaType}:${r.tmdbId}`;
+      if (!newestOpen.has(key)) newestOpen.set(key, r.status); // rows are newest first
+    }
+
+    const items = follows.map((f) => {
+      const key = `${f.mediaType}:${f.tmdbId}`;
+      const state: FollowState = inLibrary.has(key) ? 'ready' : (STATE_BY_STATUS[newestOpen.get(key) ?? ''] ?? 'closed');
+      return {
+        tmdbId: f.tmdbId,
+        mediaType: f.mediaType,
+        title: f.title,
+        posterPath: f.posterPath,
+        followedAt: f.createdAt,
+        notifiedAt: f.notifiedAt,
+        state,
+      };
+    });
+    return NextResponse.json({ items }, { headers: { 'Cache-Control': 'private, no-store' } });
+  } catch (err) {
+    console.error('[follow] list failed:', (err as Error).message);
+    return NextResponse.json({ error: 'Could not load followed titles.', code: 'db' }, { status: 500 });
+  }
 }

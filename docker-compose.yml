@@ -37,6 +37,8 @@ services:
       # Auth
       SESSION_SECRET: ${SESSION_SECRET}
       VIEWER_COOKIE_DOMAIN: ${VIEWER_COOKIE_DOMAIN:-}
+      # IA stage 2 navigation flag: 1 = new navigation for everyone, unset = old navigation (cookie surflix_nav overrides)
+      NAV_V2: ${NAV_V2:-}
       SSO_SHARED_SECRET: ${SSO_SHARED_SECRET:-}
       ADMIN_USERNAME: ${ADMIN_USERNAME}
       ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH}
