@@ -53,7 +53,7 @@ import '@/app/landing/landing-v2.css';
 import './home-v3.css';
 
 /** The day ONE_DOMAIN is switched on for everyone (YYYY-MM-DD); empty = not yet, so the note shows. */
-export const ONE_DOMAIN_SWITCH_DATE = '';
+export const ONE_DOMAIN_SWITCH_DATE = '2026-12-30';
 const MOVED_DAYS = 14;
 const MOVED_KEY = 'surflix_moved_note_v3';
 const READY_DAYS = 14;
