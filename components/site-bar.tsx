@@ -193,10 +193,11 @@ export function SiteBar({
   /** id of the element the skip link moves focus to */
   skipTo?: string;
   /**
-   * id of a page element holding its own Primary Get access (the landing hero, review M5 / Q1): while
-   * that element is on screen the bar's Get access is Secondary, so there is one accent per viewport.
+   * ids of page elements holding their own Primary Get access (the landing hero door and the bottom
+   * Get access band, review M5 / Q1, round 2 QA M1): while any of them is on screen the bar's Get
+   * access is Secondary, so there is one accent per viewport.
    */
-  quietAccess?: string;
+  quietAccess?: string | string[];
 }) {
   const { t } = useLang();
   const viewer = useViewerOptional();
@@ -209,18 +210,30 @@ export function SiteBar({
   // starts quiet when a hero door is named: at load the hero is in view (no flash of two accents)
   const [heroDoorInView, setHeroDoorInView] = useState(!!quietAccess);
 
+  const quietKey = Array.isArray(quietAccess) ? quietAccess.join(' ') : quietAccess || '';
   useEffect(() => {
-    if (!quietAccess || status !== 'out') return;
-    const el = document.getElementById(quietAccess);
-    if (!el || typeof IntersectionObserver === 'undefined') {
+    if (!quietKey || status !== 'out') return;
+    const els = quietKey
+      .split(' ')
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => !!el);
+    if (!els.length || typeof IntersectionObserver === 'undefined') {
       setHeroDoorInView(false);
       return;
     }
+    // quiet while ANY watched element is on screen; one entry per element, kept in a map
+    const seen = new Map<Element, boolean>();
     // the sticky bar covers the top 56px, so a button under it counts as out of view
-    const io = new IntersectionObserver(([e]) => setHeroDoorInView(e.isIntersecting), { rootMargin: '-56px 0px 0px 0px' });
-    io.observe(el);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) seen.set(e.target, e.isIntersecting);
+        setHeroDoorInView([...seen.values()].some(Boolean));
+      },
+      { rootMargin: '-56px 0px 0px 0px' },
+    );
+    els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [quietAccess, status]);
+  }, [quietKey, status]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);

@@ -51,6 +51,10 @@ html a.sb-skip:focus, html a.sb-skip:focus-visible { transform: none; outline: 2
 :root:has(.sb-tabs) { --tabs-h: calc(64px + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 1024px) { :root:has(.sb-tabs) { --tabs-h: 0px; } }
 body:has(.sb-tabs) { padding-bottom: var(--tabs-h, 0px); }
+/* round 2 QA M2: a control focused by keyboard (or jumped to) stops above the fixed tabs, not under them */
+:root:has(.sb-tabs) { scroll-padding-bottom: calc(var(--tabs-h, 0px) + 16px); }
+/* and below the sticky top bar when tabbing upward */
+:root:has(.sb-bar) { scroll-padding-top: calc(56px + env(safe-area-inset-top, 0px) + 16px); }
 
 /* ── Top bar ─────────────────────────────────────────────────────────────────────────────── */
 .sb-bar {

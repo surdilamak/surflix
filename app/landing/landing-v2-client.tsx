@@ -5,7 +5,7 @@
  *  - LpHeroDoor: signed out, [Get access] (Primary) [Sign in] and the admin line under them;
  *    signed in, [Watch ↗] (Primary, Jellyfin) [Browse]. While the session loads, the signed-out row
  *    is laid out but hidden, so nothing shifts. Its wrapper id is what the bar watches (quietAccess).
- *  - LpBand: the Get access band, signed out only.
+ *  - LpBand: the Get access band, signed out only. The bar watches its id too (round 2 QA M1).
  *  - LpWatchLink: the Watch door's link is a WatchLink, so a signed-out visitor gets the sign-in
  *    dialog, never the Jellyfin URL.
  */
@@ -19,6 +19,7 @@ import { GetAccessButton } from '@/components/get-access-dialog';
 import { ADMIN_EMAIL } from '@/components/connections/get-access';
 
 export const LP2_DOOR_ID = 'lp2-door';
+export const LP2_BAND_ID = 'lp2-band';
 
 export function LpHeroDoor({ watchHref, browseHref }: { watchHref: string; browseHref: string }) {
   const { t } = useLang();
@@ -57,7 +58,7 @@ export function LpBand() {
   if (viewer.status !== 'out') return null;
   return (
     <div className="lp2-wrap lp2-section">
-    <section className="lp2-band" aria-labelledby="lp2-band-h">
+    <section id={LP2_BAND_ID} className="lp2-band" aria-labelledby="lp2-band-h">
       <div className="lp2-band-copy">
         <h2 id="lp2-band-h" className="lp2-h3">{t('lp2.band.h')}</h2>
         <p className="lp2-body lp2-muted">{t('lp2.band.text', { email: ADMIN_EMAIL })}</p>

@@ -280,7 +280,11 @@
   border-radius: 50%; background: var(--bg); color: var(--ink); font-size: 12px;
 }
 .ref-v2 .rx-scap { display: block; margin-top: 10px; }
-.ref-v2 .rx-scap b { display: block; font-size: var(--rx-small); font-weight: 500; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* round 2 QA m1: titles wrap to two lines (the frame wraps), then clamp */
+.ref-v2 .rx-scap b {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  font-size: var(--rx-small); font-weight: 500; line-height: 1.3; overflow-wrap: anywhere;
+}
 .ref-v2 .rx-scap small { display: block; margin-top: 2px; font-size: var(--rx-micro); color: var(--muted); }
 .ref-v2 .rx-strack[data-far=''] .rx-scap { visibility: hidden; }
 

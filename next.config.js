@@ -2,6 +2,13 @@
 const nextConfig = {
   output: 'standalone',
   reactStrictMode: true,
+  // Blocking metadata for every visitor (no streamed metadata). Next 15.5 streams <title>/<meta> for
+  // non-bot browsers through Suspense boundaries, one of them inside the page container; React 19.3
+  // reveals those on a throttled timer, and when that DOM swap lands mid-hydration the page root
+  // fails to hydrate (React #418, round 2 QA M3: about 1 in 30 loads of /referensi on a phone).
+  // Blocking metadata is fine for search engines too (Reference is indexed); the cost is that a page's
+  // first byte waits for its generateMetadata.
+  htmlLimitedBots: /.*/,
   images: {
     remotePatterns: [
       {

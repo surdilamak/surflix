@@ -309,8 +309,22 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
       const camAspect = width / height;
       const usable = Math.max(0.5, (width - inset) / height);
       // far enough that the ring + cases (±1.1) fit in the USABLE WIDTH & stage height
-      const zW = (rx + 1.15) / (tanHalf * usable);
-      const zH = (yAmp + 1.75) / tanHalf;
+      let zW = (rx + 1.15) / (tanHalf * usable);
+      if (v2 && inset > 0) {
+        // round 2 QA M5: with the floating panel the ring sits off-axis, so cases on the near half of
+        // the ring (closer to the camera, up to rz) project wider than the flat fit above allows and
+        // the left side got clipped. Fit the worst point of the near half instead:
+        // z >= max over angle of [(rx|cos| + 1.15) / k + rz sin] / (1 - inset/width), k = tanHalf * aspect,
+        // whose maximum is sqrt(A^2 + B^2) + C. A 4% margin covers the selected case's enlargement.
+        const k = tanHalf * camAspect;
+        const A = rx / k;
+        const C = 1.15 / k;
+        zW = Math.max(zW, ((Math.hypot(A, rz) + C) / (1 - inset / width)) * 1.04);
+      }
+      let zH = (yAmp + 1.75) / tanHalf;
+      // round 2 QA M5, height-limited stages (2560): the front case is the lowest and the nearest
+      // (depth rz), so its bottom edge needs the camera rz further back than the flat fit
+      if (v2 && inset > 0) zH = Math.max(zH, ((yAmp + 1.75) / tanHalf + rz) * 1.04);
       const z = Math.max(zW, zH, 7) / zoom;
       // shift the camera right by half the panel footprint, so the ring moves left on screen
       const worldPerPx = (2 * z * tanHalf * camAspect) / width;
@@ -455,7 +469,9 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
     // ── selection: bring the case to the front & enlarge it
     let selectedIdx = 0;
     let rotTarget: number | null = null;
-    let autorotate = true;
+    // round 2 QA M4: no drift under prefers-reduced-motion (v2 only; v1 unchanged)
+    const reduceMotion = v2 && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let autorotate = !reduceMotion;
     const apply = (i: number) => {
       selectedIdx = i;
       anchors.forEach((a, idx) => {
@@ -616,8 +632,9 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
         const g = a.anchor.children[0];
         const ph = a.anchor.userData.phase || 0;
         a.lift += (a.liftTarget - a.lift) * Math.min(0.18 * dt, 1);
-        g.position.y = Math.sin(t * 0.8 + ph) * 0.07 + a.lift;
-        g.rotation.z = Math.sin(t * 0.5 + ph) * 0.025;
+        // no idle bob under reduced motion (v2 only); the selection lift still eases
+        g.position.y = (reduceMotion ? 0 : Math.sin(t * 0.8 + ph) * 0.07) + a.lift;
+        g.rotation.z = reduceMotion ? 0 : Math.sin(t * 0.5 + ph) * 0.025;
       });
 
       if (Math.abs(zoomTarget - zoom) > 0.0005) {
@@ -806,7 +823,8 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
             </div>
           </div>
           <p className="rx-fm-story" id="rx-fm-story" data-clamp={long && !fullStory ? '' : undefined}>
-            {edge ? storyText ?? reason(edge) : t('stage.default')}
+            {/* round 2 QA m3: the kicker already says "The title you opened"; the body does not repeat it */}
+            {edge ? storyText ?? reason(edge) : t('rx.fm.openedBody')}
           </p>
           {(hasOwnMap || long || (node.jellyfinId && jellyfinUrl && viewer.status === 'in')) && (
             <div className="rx-fm-actions">
