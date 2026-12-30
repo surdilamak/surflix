@@ -52,10 +52,16 @@ export const normLang = (v: string | null | undefined): DetailLang => (v === 'id
  * One cached raw Jellyseerr detail per `type-id-lang`, with in-flight sharing. Returns null when the lookup
  * fails (cached for 5 minutes so a down source is not hammered).
  */
-export function getDetailCached(type: 'movie' | 'tv', id: number, lang: DetailLang = 'en'): Promise<any | null> {
+export function getDetailCached(
+  type: 'movie' | 'tv',
+  id: number,
+  lang: DetailLang = 'en',
+  opts: { retryMiss?: boolean } = {},
+): Promise<any | null> {
   const key = `${type}-${id}-${lang}`;
   const hit = detailCache.get(key);
-  if (hit && hit.expiresAt > Date.now()) return Promise.resolve(hit.data);
+  // `retryMiss`: the title page's "Try again" must not be answered by a cached failure
+  if (hit && hit.expiresAt > Date.now() && !(opts.retryMiss && hit.data == null)) return Promise.resolve(hit.data);
   let p = detailInflight.get(key);
   if (!p) {
     p = jellyseerr

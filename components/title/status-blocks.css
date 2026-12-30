@@ -1,0 +1,34 @@
+/*
+ * Title page status blocks (signed out + signed in), on top of status-tile.css. tp-* classes, unlayered,
+ * on the rq-* tokens of the guest root. Measurements: TITLE-PAGE.md "Status tile" and the frames named in
+ * status-signed-in.tsx.
+ */
+
+/* small muted line under the action row (review note, declined "what now") */
+.tp-small { margin: 0; font-size: 13px; line-height: 1.4; color: var(--rq-muted); }
+
+/* inline outcome of a click (Watch later, Notify me, a sent note); empty = takes no room */
+.tp-msg { margin: 0; font-size: 13px; line-height: 1.4; color: var(--rq-ink); }
+.tp-msg:empty { display: none; }
+
+/* declined: the admin's note under its label (153-5908) */
+.tp-note { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.tp-note-label { margin: 0; font-size: 13px; line-height: 1.4; color: var(--rq-muted); }
+.tp-note-text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--rq-ink); overflow-wrap: anywhere; }
+
+/* the request track inside the tile (152-6145, 162-6212) */
+.tp-track { margin-top: 8px; }
+
+/* a Text button that stays its own width at every size (house rule help link) */
+.tp-actions > .tp-btn--inline, .tp-btn--inline { width: fit-content; min-height: 44px; }
+
+/* "Get a ping when it's ready?" card: a second shelf tile under the status tile, 24 apart (162-6212) */
+.tp-ping { margin-top: 24px; }
+.tp-ping-h { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--rq-ink); }
+.tp-ping--done { margin: 16px 0 0; font-size: 14px; line-height: 1.4; color: var(--rq-ink); }
+
+/* the visible focus on every button and link in a block (Play gets it after the sign-in return) */
+.tp-status .tp-btn:focus-visible,
+.tp-status a:focus-visible { outline: 2px solid var(--rq-ink); outline-offset: 2px; }
+/* after the sign-in return the ring shows even when the dialog was used by mouse (163-7455) */
+.tp-status .tp-btn[data-returned]:focus { outline: 2px solid var(--rq-ink); outline-offset: 2px; }

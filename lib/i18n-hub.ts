@@ -1157,7 +1157,7 @@ export const hubId: Dict = {
   'hub.browse3.show': 'Tampilkan {n} judul',
   'hub.browse3.show.one': 'Tampilkan 1 judul',
   'hub.browse3.show.any': 'Tampilkan judul',
-  'hub.detail.connections': 'Lihat keterhubungannya ({n})',
+  'hub.detail.connections': 'Lihat koneksinya ({n})',
   'hub.detail.refMap': 'Lihat peta referensi ({n})',
   'hub.detail.review.v3': 'Admin meninjau tiap request sebelum ditambahkan. Cek statusnya di Request.',
   'hub.follow.mineHint.v3': 'Pantau request-mu di Request.',

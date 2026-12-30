@@ -1,0 +1,105 @@
+/*
+ * Title page sections (tp-*), TITLE-PAGE.md "Sections", "Connection row", "Watch order", "Cast and crew".
+ * Unlayered, on the rq-* tokens of the guest root. Mobile first; 768 and 1200 are the breakpoints.
+ * Gaps: section to section 40 below 768 and 64 from 768; heading to content 16; row to row 8.
+ * Below 768 the page has no padding (the hero bleeds), so the sections carry 16 themselves.
+ */
+
+.tp-sections { display: flex; flex-direction: column; gap: 40px; padding-inline: 16px; }
+.tp-sections-main, .tp-sections-side { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
+
+.tp-sec { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.tp-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; }
+.tp-sec-h { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; color: var(--rq-ink); }
+
+/* header link from 768; below 768 the same link sits under the content as a zero-padding Text button */
+.tp-sec-link {
+  display: inline-flex; align-items: center; min-height: 48px; width: fit-content;
+  font-size: 15px; font-weight: 500; line-height: 1.2; color: var(--rq-ink); text-decoration: none;
+}
+.tp-sec-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.tp-sec-link--head { display: none; }
+
+/* posters: Jellyfin image or the placeholder with the title in it */
+.tp-poster { display: block; flex: none; border-radius: 6px; background: var(--rq-raised); object-fit: cover; }
+.tp-poster--empty {
+  overflow: hidden; padding: 8px;
+  font-size: 11px; line-height: 1.3; color: var(--rq-muted); overflow-wrap: anywhere;
+}
+
+/* How it connects */
+.tp-conn-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tp-conn {
+  display: flex; align-items: center; gap: 16px; min-height: 108px; padding: 12px;
+  border-radius: var(--rq-r, 8px); background: var(--rq-surface); color: var(--rq-ink); text-decoration: none;
+  transition: background-color 0.18s;
+}
+.tp-conn:hover { background: var(--rq-raised); }
+.tp-conn-poster { width: 56px; height: 84px; }
+.tp-conn-body { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.tp-conn-title { font-size: 15px; font-weight: 500; line-height: 1.3; }
+.tp-conn-rel { font-size: 13px; font-weight: 500; line-height: 1.3; color: var(--rq-muted); }
+.tp-conn-reason {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  font-size: 13px; line-height: 1.4; color: var(--rq-muted);
+}
+.tp-conn-chev { width: 20px; height: 20px; flex: none; color: var(--rq-muted); }
+
+/* Watch order */
+.tp-saga-line { margin: 0; font-size: 13px; line-height: 1.4; color: var(--rq-muted); }
+.tp-saga-name { color: var(--rq-ink); text-decoration: underline; text-underline-offset: 3px; }
+.tp-saga-name:hover { text-decoration-thickness: 2px; }
+.tp-saga {
+  display: flex; gap: 16px; margin: 0; padding: 2px; list-style: none;
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.tp-saga::-webkit-scrollbar { display: none; }
+/* below 768 the strip bleeds to the screen edge, so a cut-off poster says "scroll" (frame 152-5654) */
+@media (max-width: 767.98px) { .tp-saga { margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; } }
+.tp-saga-item { flex: none; width: 120px; }
+.tp-saga-link { display: flex; flex-direction: column; gap: 4px; color: var(--rq-ink); text-decoration: none; }
+a.tp-saga-link:hover .tp-saga-cap { text-decoration: underline; text-underline-offset: 3px; }
+.tp-saga-poster { width: 120px; height: 180px; margin-bottom: 4px; }
+.tp-saga-item[data-here] .tp-saga-poster { outline: 2px solid var(--rq-ink); outline-offset: 0; }
+.tp-saga-cap { font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--rq-ink); }
+.tp-saga-sub { font-size: 12px; line-height: 1.3; color: var(--rq-muted); }
+.tp-saga-item[data-here] .tp-saga-sub { color: var(--rq-ink); font-weight: 500; }
+
+/* Seasons */
+.tp-seasons { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tp-season {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0; padding: 12px; border-radius: var(--rq-r, 8px); background: var(--rq-surface);
+}
+.tp-season-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tp-season-name { font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--rq-ink); }
+.tp-season-eps { font-size: 13px; line-height: 1.3; color: var(--rq-muted); }
+.tp-season--summary { font-size: 15px; line-height: 1.4; color: var(--rq-ink); }
+
+/* Cast and crew: stacked below 768, a 96 label column from 768 */
+.tp-crew { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 16px; border-radius: var(--rq-r, 8px); background: var(--rq-surface); }
+.tp-crew-row { display: flex; flex-direction: column; gap: 4px; }
+.tp-crew-row dt { font-size: 13px; line-height: 1.4; color: var(--rq-muted); }
+.tp-crew-row dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--rq-ink); }
+
+@media (min-width: 768px) {
+  .tp-sections, .tp-sections-main, .tp-sections-side { gap: 64px; }
+  .tp-sections { padding-inline: 0; }
+  .tp-sec-h { font-size: 24px; }
+  .tp-sec-link--head { display: inline-flex; flex: none; }
+  .tp-sec-link--foot { display: none; }
+  .tp-conn-reason { -webkit-line-clamp: 1; }
+  .tp-crew-row { flex-direction: row; gap: 16px; }
+  .tp-crew-row dt { flex: none; width: 96px; padding-top: 1px; }
+  .tp-crew { gap: 12px; }
+}
+
+/* two columns from 1200: main fills, side 440 (S1); one 720 column when main has nothing */
+@media (min-width: 1200px) {
+  .tp-sections--split { display: grid; grid-template-columns: minmax(0, 1fr) 440px; column-gap: 48px; align-items: start; }
+  .tp-sections--single { max-width: 720px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-conn { transition: none; }
+}
