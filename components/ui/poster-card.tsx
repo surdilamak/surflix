@@ -217,6 +217,12 @@ function PosterCardV2({ item, onClick, marker = 'none', markerLabel, requestHint
           e.preventDefault();
           onClick();
         }}
+        onKeyDown={(e) => {
+          // keep the old button's Space activation (Enter already arrives as a plain click)
+          if (e.key !== ' ' || !onClick) return;
+          e.preventDefault();
+          onClick();
+        }}
       >
         {body}
       </a>

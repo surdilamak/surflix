@@ -68,7 +68,11 @@ function withQuery(target: string, own: string, orig: string): string {
 
 /** Remove one key from a raw query string, keeping the rest as written. */
 function dropParam(query: string, key: string): string {
-  return query.split('&').filter((kv) => kv && kv.split('=')[0] !== key).join('&');
+  const keyOf = (kv: string) => {
+    const k = kv.split('=')[0];
+    try { return decodeURIComponent(k.replace(/\+/g, ' ')); } catch { return k; }
+  };
+  return query.split('&').filter((kv) => kv && keyOf(kv) !== key).join('&');
 }
 
 /** Reference-portal path (as seen on reference.*, e.g. `/movie/62`) -> public apex path. */
