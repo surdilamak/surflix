@@ -13,7 +13,8 @@
  * Empty: On Surflix + query → one line and the "Found outside the library" row (`outside`); the outside
  * lookup failed → Search everything; nothing anywhere → noneQuery + Clear search; filters with no result
  * → emptyScope + Try {next scope}. Loading: one skeleton for the grid after 300ms. Error: inline + Retry.
- * Every poster opens the existing DetailModal (the title page is stage 3).
+ * Every poster opens the existing DetailModal on a plain click. With ONE_DOMAIN each poster is also a real
+ * link to `/title/{type}/{id}` (middle-click, ⌘-click, long-press, no-JS reach the page).
  *
  * API: GET /api/browse (.planning/api/API-CONTRACT.md, IA stage 2).
  */
@@ -282,6 +283,8 @@ function BrowseInner() {
         progress={own ? progressOf(own.status) : undefined}
         markerLabel={own ? t('hub.poster.yours', { status: t(`hub.status.${own.status}`) }) : undefined}
         requestHint={!it.onSurflix && !own}
+        // the title page is one-domain only (TITLE-PAGE-PLAN §1.3); a plain click keeps the quick-look
+        href={one ? `/title/${it.mediaType}/${it.tmdbId}` : undefined}
         onClick={() => open(it)}
       />
     );

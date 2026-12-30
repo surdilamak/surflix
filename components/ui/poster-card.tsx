@@ -33,6 +33,12 @@ interface PosterCardProps {
   requestHint?: boolean;
   /** v2 only: poster URL override (e.g. a Jellyfin poster for titles on Surflix) */
   posterSrc?: string | null;
+  /**
+   * v2 only: the title page (`/title/{type}/{id}`). The card becomes a real link, so middle-click,
+   * ⌘/Ctrl-click, long-press and no-JS reach the page; a plain left-click (or Enter) still runs `onClick`
+   * (the quick-look), as before (TITLE-PAGE-PLAN §1.5).
+   */
+  href?: string;
 }
 
 export function PosterCard(props: PosterCardProps) {
@@ -148,7 +154,7 @@ function PosterCardV1({ item, onClick, size = 'md', showProgress, progress }: Po
  * - the "Request" hint shows only on hover-capable pointers and on keyboard focus.
  * Styles: `.rq2-poster*` in app/(guest)/request.css.
  */
-function PosterCardV2({ item, onClick, marker = 'none', markerLabel, requestHint, posterSrc, progress }: PosterCardProps) {
+function PosterCardV2({ item, onClick, marker = 'none', markerLabel, requestHint, posterSrc, progress, href }: PosterCardProps) {
   const { t } = useLang();
   const title = item.title || item.name || 'Untitled';
   const year = getYear(item.releaseDate || item.firstAirDate);
@@ -158,8 +164,8 @@ function PosterCardV2({ item, onClick, marker = 'none', markerLabel, requestHint
     markerLabel ?? (marker === 'ready' ? t('hub.status.AVAILABLE') : marker === 'progress' ? t('hub.track.label') : '');
   const fill = progress === undefined ? 100 : Math.max(0, Math.min(100, progress));
 
-  return (
-    <button type="button" onClick={onClick} className="rq2-poster">
+  const body = (
+    <>
       <span className="rq2-poster-art">
         {poster ? (
           <Image
@@ -197,6 +203,28 @@ function PosterCardV2({ item, onClick, marker = 'none', markerLabel, requestHint
         {words && <span className="sr-only"> · {words}</span>}
         {marker === 'none' && requestHint && <span className="sr-only"> · {t('hub.status.NONE')}</span>}
       </span>
+    </>
+  );
+
+  if (href) {
+    return (
+      <a
+        href={href}
+        className="rq2-poster"
+        onClick={(e) => {
+          // only a plain primary click opens the quick-look; anything else is the browser's link
+          if (!onClick || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          onClick();
+        }}
+      >
+        {body}
+      </a>
+    );
+  }
+  return (
+    <button type="button" onClick={onClick} className="rq2-poster">
+      {body}
     </button>
   );
 }

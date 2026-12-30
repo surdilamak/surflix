@@ -17,8 +17,9 @@
  * signed-out page needs nothing personal from the server.
  *
  * Both `/` routes render this (app/(guest)/page.tsx and app/landing/page.tsx under the flag), so it does
- * not matter which one the middleware picks. Keeps the `?open=<movie|tv>:<id>` deep link; `&request=1`
- * (the return path after "Sign in to request", F3) opens the request form once signed in.
+ * not matter which one the middleware picks. Every title tile is a real link to `/title/{type}/{id}`; a
+ * plain left-click opens the quick-look instead. `/?open=` is redirected to the title page by the
+ * middleware (site-paths), so OpenParamV3 here only catches a client-side `?open=` that skipped it.
  * Styles: landing-v2.css (lp2-*, signed-out content inside .lp-root), request.css (rq2-*), home-v3.css (rq3-*).
  */
 'use client';
@@ -67,6 +68,9 @@ const REL_KEY: Record<string, string> = {
 };
 
 type Opener = (item: JellyseerrMediaItem) => void;
+
+/** The title page (stage 3). Tiles link here; a plain click still opens the quick-look (TITLE-PAGE-PLAN §1.5). */
+const titleHref = (type: 'movie' | 'tv', id: number) => `/title/${type}/${id}`;
 const OpenCtx = createContext<Opener>(() => {});
 
 interface FollowItem {
@@ -241,6 +245,7 @@ function RailPoster({ it, posterBase }: { it: BrowseItem; posterBase: string }) 
         progress={own ? progressOf(own.status) : undefined}
         markerLabel={own ? t('hub.poster.yours', { status: t(`hub.status.${own.status}`) }) : undefined}
         requestHint={false}
+        href={titleHref(it.mediaType, it.tmdbId)}
         onClick={() => open(toMediaItem(it))}
       />
     </div>
@@ -587,6 +592,7 @@ function SignedIn({ data, posterBase }: { data: LandingV2Data | null; posterBase
                       item={asItem(r)}
                       posterSrc={r.jellyfinId ? src(r.jellyfinId) || null : undefined}
                       marker="none"
+                      href={titleHref(r.mediaType, r.tmdbId)}
                       onClick={() => open(asItem(r))}
                     />
                   </div>

@@ -2,13 +2,16 @@
  * Detail Modal v6: native <dialog> (HubDialog) so it is a real modal for keyboard and screen readers
  * (focus trap, Escape, focus return, labelled by the title).
  * - Phones (< 768px): bottom sheet. Larger: centered. Both are pure CSS (request.css .rq-dialog--sheet).
- * - The primary action follows useTitleState: Watch / You requested this / Notify me / Downloading /
+ * - The primary action follows useTitleState: Play ↗ / You requested this / Notify me / Downloading /
  *   Already requested / Request.
+ * - With ONE_DOMAIN (title page, stage 3 wave 4): the title is a link to `/title/{type}/{id}` and the
+ *   status tile ends with an "Open page" Text button (Dimas C3), so one click reaches the page.
  */
 'use client';
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { tmdbImage, getYear } from '@/lib/utils';
 import { useTitleState } from '@/lib/hooks/use-title-state';
 import { WatchLink } from '@/components/connections/watch-link';
@@ -127,6 +130,13 @@ function ModalContent({
   const viewer = useViewerOptional();
   const one = useOneDomain();
   const signedOut = viewer?.status === 'out';
+  // the title page exists only with ONE_DOMAIN (TITLE-PAGE-PLAN §1.3)
+  const pageHref = one && (item.mediaType === 'movie' || item.mediaType === 'tv') ? `/title/${item.mediaType}/${item.id}` : null;
+  const openPage = pageHref ? (
+    <Link href={pageHref} className="rq-btn rq3-textbtn">
+      {t('hub.title.openPage')}
+    </Link>
+  ) : null;
   // IA v3: a signed-in viewer opening a ready title has seen it (clears the account dot)
   useEffect(() => {
     if (one && open && isAvailable && viewer?.status === 'in' && (item.mediaType === 'movie' || item.mediaType === 'tv')) {
@@ -147,6 +157,7 @@ function ModalContent({
       <div className="rq3-ql-tile">
         <p className="rq3-ql-tile-h">{t('hub.form.houseRuleBlocked.title')}</p>
         <p className="rq3-ql-tile-line">{t('hub.form.houseRuleBlocked.body')}</p>
+        {openPage && <div className="rq3-ql-actions">{openPage}</div>}
       </div>
     );
   } else if (one && signedOut && isAvailable) {
@@ -162,6 +173,7 @@ function ModalContent({
             {t('viewer.signinShort')}
           </button>
           <GetAccessButton className="rq-btn rq3-textbtn" />
+          {openPage}
         </div>
       </div>
     );
@@ -185,6 +197,7 @@ function ModalContent({
             {t('hub.ql.signinRequest')}
           </button>
           <GetAccessButton className="rq-btn rq3-textbtn" />
+          {openPage}
         </div>
       </div>
     );
@@ -211,7 +224,15 @@ function ModalContent({
 
       <div className="space-y-4 p-4 md:p-5">
         <div>
-          <h2 id="rq-detail-title" className="rq-h2 text-2xl!">{title}</h2>
+          <h2 id="rq-detail-title" className="rq-h2 text-2xl!">
+            {pageHref ? (
+              <Link href={pageHref} className="underline-offset-4 hover:underline">
+                {title}
+              </Link>
+            ) : (
+              title
+            )}
+          </h2>
           {detail?.tagline && (
             <p className="rq-small mt-1 text-rq-muted">{detail.tagline}</p>
           )}
@@ -237,9 +258,10 @@ function ModalContent({
             </a>
           ) : isAvailable ? (
             <WatchLink href={watchHref} className="rq-btn rq-btn-primary w-full" signInText={t('viewer.watchSignin')}>
+              {/* D16.2: the same word as the title page, "Play ↗" (the arrow is an icon) */}
               <span className="inline-flex items-center justify-center gap-1.5">
-                <Icons.Play className="h-4 w-4" />
-                {t('hub.detail.watch')}
+                {t('hub.home3.play')}
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </span>
             </WatchLink>
           ) : state === 'mine' ? (
@@ -317,6 +339,7 @@ function ModalContent({
               </span>
             </button>
           )}
+          {openPage}
         </div>
         )}
 

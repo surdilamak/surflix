@@ -14,6 +14,7 @@
  *              /help     -> /me/settings#help (query kept, before the fragment)
  *              /admin/pending -> /admin/requests  /admin/history -> /admin/requests?view=history
  *              /admin (old hosts only) -> /admin/login (see toApex)
+ *              /?open=(movie|tv):N -> /title/{movie|tv}/N (open dropped, other params kept, e.g. request=1)
  *              /browse -> /catalog (any host, query kept; IA-V3 §10 renames Browse to Catalog)
  *              /referensi/*                   -> by the reference.* rows
  *              /api/*                         -> NOT redirected (webhooks, Telegram, push, OG)
@@ -108,6 +109,12 @@ function genericToApex(path: string, query: string): string | null {
   }
   if (path === '/referensi' || path.startsWith('/referensi/')) {
     return refPublicPath(`${path.slice('/referensi'.length) || '/'}${query ? `?${query}` : ''}`);
+  }
+  // Title page switch (TITLE-PAGE-PLAN T7): the old deep link `/?open=movie:78` goes straight to the page, one hop.
+  // `open` is dropped, every other param (`request=1`, utm, ...) is kept as written. A malformed `open` is left alone.
+  if (path === '/') {
+    const m = /^(movie|tv):(\d{1,9})$/.exec(new URLSearchParams(query).get('open') ?? '');
+    if (m) return withQuery(`/title/${m[1]}/${Number(m[2])}`, '', dropParam(query, 'open'));
   }
   if (path === '/requests') return withQuery('/me/requests', '', query);
   if (path === '/browse' || path.startsWith('/browse/')) return withQuery(`/catalog${path.slice('/browse'.length)}`, '', query);

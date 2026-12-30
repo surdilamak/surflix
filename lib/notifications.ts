@@ -26,10 +26,10 @@ interface Media {
   posterPath?: string | null;
 }
 
-/** Link target: `/?open=<movie|tv>:<tmdbId>` for items about a title, `/requests` for other own-request updates. */
+/** Link target: `/title/<movie|tv>/<tmdbId>` for items about a title, `/requests` for other own-request updates. */
 const TITLE_LINK_TYPES: NotificationType[] = ['request_available', 'request_partial', 'follow_available', 'follow_cancelled'];
 function urlFor(type: NotificationType, m: Media): string {
-  return TITLE_LINK_TYPES.includes(type) ? `/?open=${m.mediaType}:${m.tmdbId}` : myRequestsLink();
+  return TITLE_LINK_TYPES.includes(type) ? `/title/${m.mediaType}/${m.tmdbId}` : myRequestsLink();
 }
 
 /**
