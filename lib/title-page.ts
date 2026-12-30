@@ -144,7 +144,12 @@ async function build(type: TitleType, id: number, lang: DetailLang, retry: boole
   if (!detail) {
     // 500 for an unknown id and "source down" look the same: ask the health endpoint
     const up = detailRes === TIMED_OUT ? false : await within(jellyseerr.ping(), PING_TIMEOUT_MS);
-    if (up === true) return { kind: 'notFound' };
+    if (up === true) {
+      // the miss may be a cached failure from an outage that just ended: ask Jellyseerr once more
+      if (!retry && detailRes !== TIMED_OUT) return build(type, id, lang, true);
+      // a title in our library is never "not found": show what we have
+      if (!lib) return { kind: 'notFound' };
+    }
 
     let title = lib?.title ?? '';
     let year = lib?.year ?? null;

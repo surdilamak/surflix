@@ -55,7 +55,7 @@ const REFERENCE_HOSTNAMES = new Set(['reference.surflix.my.id']);
  * reference.* (usePortal() resolves after mount), which the rewrite below would turn into
  * /referensi/<path> 404s. These paths never existed on reference.*, so they go to request.* (308).
  */
-const HUB_ONLY = ['/browse', '/me', '/explore', '/requests', '/trending', '/library', '/help'];
+const HUB_ONLY = ['/browse', '/me', '/explore', '/requests', '/trending', '/library', '/help', '/title'];
 const isHubOnly = (p: string) => HUB_ONLY.some((h) => p === h || p.startsWith(`${h}/`));
 
 /** Legal pages are owned by the apex: one copy for all three sites. */

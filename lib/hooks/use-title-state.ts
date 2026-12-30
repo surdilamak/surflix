@@ -22,8 +22,8 @@
  *  - 'soon'       `state` is 'none' and the release date is after today (still requestable, plan Q5)
  * `openStatus` is the status of the open Surflix request (chip and track for 'mine' and 'follow').
  *
- * `opts.orphanFollow` (title page only): in 'processing' / 'requested' the open-request lookup cannot say
- * whether the viewer follows (there is no Surflix request to hang it on), so the hook reads GET /api/follow.
+ * `following` comes from GET /api/requests/open in every state, including a title busy in Jellyseerr only
+ * (the route sets it without an open Surflix request), so no second lookup is needed.
  *
  * The open-request lookup (GET /api/requests/open) runs again when the viewer signs in or out,
  * because `following` and `mine` depend on who is looking.
@@ -93,15 +93,9 @@ export interface TitleStateResult {
   closed: ClosedRequest | null;
 }
 
-export interface TitleStateOptions {
-  /** title page: read GET /api/follow for 'processing' / 'requested' (no Surflix request to ask about) */
-  orphanFollow?: boolean;
-}
-
 export function useTitleState(
   item: JellyseerrMediaItem | null,
   active = true,
-  opts: TitleStateOptions = {},
 ): TitleStateResult {
   const config = useAppConfig();
   const viewer = useViewer();
@@ -186,25 +180,6 @@ export function useTitleState(
             ? 'follow'
             : base;
 
-  // title page: busy in Jellyseerr only, so whether the viewer follows comes from their follow list
-  const orphan = !!opts.orphanFollow && active && viewerStatus === 'in' && (state === 'processing' || state === 'requested');
-  const [orphanFollowing, setOrphanFollowing] = useState<boolean | null>(null);
-  useEffect(() => {
-    setOrphanFollowing(null);
-    if (!orphan || !id || !type) return;
-    let cancelled = false;
-    fetch('/api/follow', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (cancelled) return;
-        const items: { tmdbId?: number; mediaType?: string }[] = Array.isArray(d?.items) ? d.items : [];
-        setOrphanFollowing(items.some((f) => f.tmdbId === id && f.mediaType === type));
-      })
-      .catch(() => !cancelled && setOrphanFollowing(false));
-    return () => {
-      cancelled = true;
-    };
-  }, [orphan, id, type, tick]);
 
   const releaseDate = item?.releaseDate || item?.firstAirDate || null;
   const closed = state === 'none' ? (info?.closed ?? null) : null;
@@ -223,14 +198,7 @@ export function useTitleState(
               : 'none'
         : state;
 
-  const following = orphan ? !!orphanFollowing : !!info?.following;
-  const setFollowingAny = useCallback(
-    (on: boolean) => {
-      setFollowing(on);
-      setOrphanFollowing((v) => (v === null ? v : on));
-    },
-    [setFollowing],
-  );
+  const following = !!info?.following;
 
   const home = config?.jellyfinUrl || '#';
   const watchHref = jellyfinId && config?.jellyfinUrl ? watchUrl(jellyfinId, config.jellyfinUrl, config.jellyfinServerId) : home;
@@ -239,7 +207,7 @@ export function useTitleState(
     base,
     watchHref,
     following,
-    setFollowing: setFollowingAny,
+    setFollowing: setFollowing,
     recheck,
     page,
     openStatus: state === 'mine' || state === 'follow' ? (info?.status ?? (justRequested ? 'PENDING_ADMIN' : null)) : null,

@@ -103,6 +103,15 @@ try {
     const c = (await call('/api/requests/open?type=movie&id=7102', { ck: ckA })).j.closed;
     eq(c?.status, 'FAILED', 'status'); eq(c?.adminNote, null, 'note');
   });
+  // Wave 3: following without an open Surflix request (title busy in Jellyseerr only)
+  await check('W3 requests/open: following true for a follower with no open request', async () => {
+    const j = (await call('/api/requests/open?type=movie&id=7005', { ck: await cookie(ids.c) })).j;
+    eq(j.open, false, 'open'); eq(j.following, true, 'following'); eq(j.mine, false, 'mine');
+  });
+  await check('W3 requests/open: following false for a non-follower and for anonymous', async () => {
+    eq((await call('/api/requests/open?type=movie&id=7005', { ck: ckB })).j.following, false, 'other account');
+    eq((await call('/api/requests/open?type=movie&id=7005')).j.following, false, 'anonymous');
+  });
   await check('T4 another account: closed null', async () => { eq((await call('/api/requests/open?type=movie&id=7101', { ck: ckB })).j.closed, null, 'closed'); });
   await check('T4 newer open request: closed null', async () => {
     const j = (await call('/api/requests/open?type=movie&id=7103', { ck: ckA })).j;

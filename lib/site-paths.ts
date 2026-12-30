@@ -96,7 +96,7 @@ export function refPublicPath(p = ''): string {
 }
 
 /** Paths that exist only on the Request Hub (never on reference.*). */
-const HUB_ONLY = ['/browse', '/catalog', '/me', '/explore', '/requests', '/trending', '/library', '/help', '/verify', '/admin', '/terms', '/privacy'];
+const HUB_ONLY = ['/browse', '/catalog', '/me', '/explore', '/requests', '/trending', '/library', '/help', '/verify', '/admin', '/terms', '/privacy', '/title'];
 const isHubOnly = (p: string) => HUB_ONLY.some((h) => p === h || p.startsWith(`${h}/`));
 
 /** Rules for request.*, the apex and legacy hosts (everything that is not reference.*). */

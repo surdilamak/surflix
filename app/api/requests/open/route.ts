@@ -9,6 +9,8 @@
  * treats it as available (Watch) whatever Jellyseerr says, because lists built from our own tables carry no
  * Jellyseerr status at all.
  *
+ * `following` is also set when there is no open Surflix request (title busy in Jellyseerr only).
+ *
  * `closed` (title page): for a signed-in viewer only, their OWN newest request on this title when it ended
  * REJECTED or FAILED and nothing is open (with the admin note). Never set for anonymous visitors or for
  * someone else's request. Additive: old clients ignore it.
@@ -56,17 +58,19 @@ export async function GET(req: NextRequest) {
         }
       }
     }
-    if (viewer && row) {
+    // `following` no longer needs an open Surflix request: a title that is only busy in Jellyseerr can be followed
+    // too (POST /api/follow). `mine` still needs an open request of their own.
+    if (viewer) {
       const guest = await findGuestForViewer(viewer);
       const [f, own] = guest ? await Promise.all([
         prisma.titleFollow.findUnique({
           where: { guestId_tmdbId_mediaType: { guestId: guest.id, tmdbId: id, mediaType: type } },
           select: { id: true },
         }),
-        prisma.request.findFirst({
+        row ? prisma.request.findFirst({
           where: { guestId: guest.id, tmdbId: id, mediaType: type, status: { in: OPEN_STATUSES } },
           select: { id: true },
-        }),
+        }) : Promise.resolve(null),
       ]) : [null, null];
       following = !!f;
       mine = !!own;

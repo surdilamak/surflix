@@ -587,7 +587,7 @@ export const hubEn: Dict = {
   'hub.title.nf.cta': 'Search the catalog',
   'hub.title.down.title': 'This title isn\'t loading right now',
   'hub.title.down.body': 'It is on our side, not yours. Try again in a minute.',
-  'hub.title.partial': 'Details aren\'t loading right now. Try again.',
+  'hub.title.partial': 'Details aren\'t loading right now.',
   'hub.title.offline': 'You\'re offline. Check your connection and try again.',
   'hub.title.copyLink': 'Copy link',
   'hub.title.copyLink.done': 'Link copied',
@@ -598,6 +598,8 @@ export const hubEn: Dict = {
   'hub.title.later.saved': 'Saved to Watch later',
   'hub.title.later.remove': 'Remove from Watch later',
   'hub.title.signedin.live': 'Signed in. Press Play to watch.',
+  'hub.title.track.step': 'Step {n} of {total}: {status}',
+  'hub.title.houseRule.how': 'How requests work',
 
   // home devices
   'hub.devices.h': 'Watch on your devices',
@@ -615,7 +617,7 @@ export const hubEn: Dict = {
   'hub.devices.free': 'Free',
   'hub.devices.android.h': 'Android phone or tablet',
   'hub.devices.android.app': 'Jellyfin',
-  'hub.devices.android.line': 'The Jellyfin app for Android. It is the app\'s own name; it connects to Surflix.',
+  'hub.devices.android.line': 'The official app. It works with Surflix.',
   'hub.devices.android.store': 'Open in Google Play',
   'hub.devices.androidtv.h': 'Android TV, Google TV or Fire TV',
   'hub.devices.androidtv.app': 'Jellyfin for Android TV',
@@ -1208,7 +1210,7 @@ export const hubId: Dict = {
   'hub.title.nf.cta': 'Cari di katalog',
   'hub.title.down.title': 'Judul ini belum bisa dimuat',
   'hub.title.down.body': 'Masalahnya di sisi kami, bukan kamu. Coba lagi sebentar lagi.',
-  'hub.title.partial': 'Detailnya belum bisa dimuat. Coba lagi.',
+  'hub.title.partial': 'Detailnya belum bisa dimuat.',
   'hub.title.offline': 'Kamu sedang offline. Periksa koneksimu, lalu coba lagi.',
   'hub.title.copyLink': 'Salin tautan',
   'hub.title.copyLink.done': 'Tautan disalin',
@@ -1219,6 +1221,8 @@ export const hubId: Dict = {
   'hub.title.later.saved': 'Tersimpan di Tonton nanti',
   'hub.title.later.remove': 'Hapus dari Tonton nanti',
   'hub.title.signedin.live': 'Sudah masuk. Tekan Putar untuk menonton.',
+  'hub.title.track.step': 'Langkah {n} dari {total}: {status}',
+  'hub.title.houseRule.how': 'Cara kerja permintaan',
 
   // home devices
   'hub.devices.h': 'Tonton di perangkatmu',
@@ -1236,7 +1240,7 @@ export const hubId: Dict = {
   'hub.devices.free': 'Gratis',
   'hub.devices.android.h': 'HP atau tablet Android',
   'hub.devices.android.app': 'Jellyfin',
-  'hub.devices.android.line': 'Aplikasi Jellyfin untuk Android. Itu nama aplikasinya; isinya tersambung ke Surflix.',
+  'hub.devices.android.line': 'Aplikasi resminya. Bisa dipakai dengan Surflix.',
   'hub.devices.android.store': 'Buka di Google Play',
   'hub.devices.androidtv.h': 'Android TV, Google TV, atau Fire TV',
   'hub.devices.androidtv.app': 'Jellyfin for Android TV',

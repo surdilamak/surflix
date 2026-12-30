@@ -131,12 +131,8 @@ export function ActionRow({ children, className }: { children: React.ReactNode; 
   return <div className={cn('tp-actions', className)}>{children}</div>;
 }
 
-export type TitleButtonKind = 'primary' | 'secondary' | 'text';
-
-/** classes for a button or link in the action row: `<a className={tpBtn('primary')}>` */
-export function tpBtn(kind: TitleButtonKind, className?: string): string {
-  return cn('tp-btn', `tp-btn--${kind}`, className);
-}
+// tpBtn lives in a plain module so server components can call it too
+export { tpBtn, type TitleButtonKind } from './tp-btn';
 
 /** checking state: a chip-sized block (screen-reader text belongs to the caller, e.g. hub.title.checking) */
 export function ChipSkeleton() {

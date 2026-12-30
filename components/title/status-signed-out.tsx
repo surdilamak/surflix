@@ -95,8 +95,8 @@ export function StatusHouseRule({ helpLink }: { helpLink?: boolean }) {
       <StatusChip state="houseRule" />
       <StatusLine>{t('hub.form.houseRuleBlocked.body')}</StatusLine>
       {helpLink && (
-        <Link href="/help" className={tpBtn('text', 'tp-btn--inline')}>
-          {t('hub.me.help.title')}
+        <Link href="/me/settings#help" className={tpBtn('text', 'tp-btn--inline')}>
+          {t('hub.title.houseRule.how')}
         </Link>
       )}
     </StatusTile>

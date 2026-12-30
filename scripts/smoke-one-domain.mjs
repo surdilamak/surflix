@@ -94,6 +94,12 @@ if (ONE) {
     [REQ, '/admin/pending', '/admin/requests'],
     [REQ, '/admin/history', '/admin/requests?view=history'],
     [APEX, '/admin/pending', '/admin/requests'],
+    // title page (wave 3): /title is hub-only, so old hosts go to the apex in one hop
+    [REQ, '/title/movie/603', '/title/movie/603'],
+    [REQ, '/title/tv/1399?request=1', '/title/tv/1399?request=1'],
+    [REF, '/title/movie/603', '/title/movie/603'],
+    [LEG, '/title/tv/1399', '/title/tv/1399'],
+    [LEGREQ, '/title/movie/603', '/title/movie/603'],
   ];
   // One hop (PROD-QA F1): the Location must answer without another redirect. Two kinds of target cannot be
   // 200 here, by design, and are asserted as what they are instead:
@@ -103,6 +109,7 @@ if (ONE) {
   //  - an unknown path (or a saga id that does not exist, `x`) keeps its path and is the apex 404.
   const AUTH_ONLY = new Set(['/admin/requests']);
   const NOT_FOUND = new Set(['/weird', '/explore/order/x']);
+  const TITLE_PAGE = (p) => p.startsWith('/title/'); // the page route is built in parallel: 200 or 404 both mean 'no redirect'
   for (const [h, p, to] of rows) {
     await check(`ONE ${h}${p} -> 307 ${to} (one hop)`, async () => {
       const r = await redirectsTo(h, p, A + to, 307);
@@ -115,6 +122,8 @@ if (ONE) {
         eq(new URL(hop.headers.location, A).pathname, '/admin/login', 'auth-only target');
       } else if (NOT_FOUND.has(next.pathname)) {
         eq(hop.status, 404, 'unknown path stays a 404');
+      } else if (TITLE_PAGE(next.pathname)) {
+        if (hop.status !== 200 && hop.status !== 404) throw new Error(`second hop must not redirect, got ${hop.status}`);
       } else {
         eq(hop.status, 200, `final ${next.pathname}${next.search} (not another redirect)`);
       }

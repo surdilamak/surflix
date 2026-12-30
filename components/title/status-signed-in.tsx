@@ -200,6 +200,8 @@ function RequestBlock({ details, soon, onRequest }: { details: TitleStatusInput;
 }
 
 const TRACKED = new Set(['PENDING_ADMIN', 'APPROVED', 'ON_SCHEDULE', 'PROCESSING']);
+/** step number of a tracked status on the four-step track */
+const STEP_OF: Record<string, number> = { PENDING_ADMIN: 1, APPROVED: 2, ON_SCHEDULE: 2, PROCESSING: 3 };
 
 function MineBlock({ status }: { status: string | null }) {
   const { t } = useLang();
@@ -208,6 +210,8 @@ function MineBlock({ status }: { status: string | null }) {
     <StatusTile>
       <StatusChip state={chipForRequestStatus(s)} />
       <StatusLine>{t(`hub.status.${s}.hint`)}</StatusLine>
+      {/* text alternative for the track (Uli m5): "Step 3 of 4: Downloading" */}
+      <p className="sr-only">{t('hub.title.track.step', { n: STEP_OF[s] ?? 1, total: 4, status: t(`hub.status.${s}`) })}</p>
       <StatusTrack status={s} className="tp-track" />
       <ActionRow>
         <Link href={ME_REQUESTS} className={tpBtn('secondary')}>

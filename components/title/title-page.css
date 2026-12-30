@@ -1,0 +1,141 @@
+/*
+ * Title page: page frame, hero and errors (tp-*), TITLE-PAGE.md "Structure and measured values".
+ * Unlayered, on the rq-* tokens of the guest root (room = --rq-bg). Mobile first; 768 and 1200 are the
+ * breakpoints (1200 = the "1440" layout, the same switch the sections use).
+ *
+ * Page padding 0 below 768 (the hero bleeds; sections carry 16), 24 at 768, 32 from 1200.
+ * Hero to first section: 40 below 768, 64 from 768.
+ *
+ * Scrim: one gradient of the room colour, never a second overlay (Dimas M1). Stops were set by measuring text
+ * contrast over a very bright real backdrop (Blade Runner 2049, w1280) and the LOTR art at 1440/768/390:
+ *  - below 768: the art shows in the band's top 96px; the head always starts below it, on the solid part,
+ *    however many lines the title takes (a % stop cannot follow a 4-line title).
+ *  - 768-1199: the details fill the width, so text reaches the right edge: solid to 60% of the hero, then
+ *    down to a 75% floor (the art stays a dim texture). Spec: solid to 50%, clear (not enough there).
+ *  - 1200+: the stops follow the fixed details column (312 + 720 px from the hero's left): solid until 180px
+ *    before its end, clear 344px after it, never less than the spec's 40% / 70% of the hero.
+ * Gradient stops live in the backdrop's box (65% of the hero, starting at 35%): hero x -> x - 53.846%.
+ */
+
+.tp-page { display: flex; flex-direction: column; gap: 40px; padding: 0 0 40px; }
+
+/* ── hero, below 768: band (backdrop + poster + title), then the body ─────────────────────────── */
+.tp-hero {
+  position: relative; isolation: isolate;
+  display: grid;
+  grid-template-columns: 16px 96px 16px minmax(0, 1fr) 16px;
+  /* art strip (96) + head (min 144) = the 240 band for a one-line title; a long title grows the head row */
+  grid-template-rows: minmax(96px, auto) minmax(144px, auto) auto auto;
+}
+.tp-hero--plain { grid-template-rows: 0 auto auto auto; }
+
+.tp-backdrop { grid-row: 1 / 3; grid-column: 1 / -1; position: relative; z-index: -1; overflow: hidden; background: var(--rq-bg); }
+.tp-backdrop-img { object-fit: cover; object-position: center 30%; }
+/* phone: the art fades out by the end of the top strip; the head sits on solid room below it */
+.tp-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, transparent 0, color-mix(in srgb, var(--rq-bg) 55%, transparent) 56px, var(--rq-bg) 104px);
+}
+
+.tp-hero-art { grid-row: 1 / 3; grid-column: 2; align-self: end; padding: 16px 0; }
+.tp-hero-poster {
+  display: block; width: 96px; height: 144px; border-radius: 6px;
+  background: var(--rq-raised); object-fit: cover;
+}
+.tp-hero-poster--empty {
+  overflow: hidden; padding: 8px;
+  font-size: 12px; line-height: 1.3; color: var(--rq-muted); overflow-wrap: anywhere;
+}
+
+.tp-head { grid-row: 2; grid-column: 4; align-self: end; display: flex; flex-direction: column; gap: 8px; padding: 16px 0; min-width: 0; }
+.tp-type { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--rq-muted); }
+.tp-title {
+  margin: 0; font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -0.03em;
+  color: var(--rq-ink); overflow-wrap: break-word; hyphens: manual;
+}
+.tp-facts { margin: 0; font-size: 13px; line-height: 1.4; color: var(--rq-muted); }
+
+.tp-body { grid-row: 3; grid-column: 2 / 5; display: flex; flex-direction: column; gap: 24px; padding-top: 16px; min-width: 0; }
+.tp-synopsis-wrap { display: flex; flex-direction: column; gap: 8px; max-width: 600px; }
+.tp-tagline { margin: 0; font-size: 13px; line-height: 1.4; color: var(--rq-muted); }
+.tp-synopsis { margin: 0; font-size: 17px; line-height: 1.5; color: var(--rq-ink); max-width: 600px; }
+.tp-partial { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+
+/* Copy link: last in the DOM; below 768 at the end of the hero body, a zero-padding Text button */
+.tp-copy { grid-row: 4; grid-column: 2 / 5; padding-top: 16px; }
+
+/* ── errors (404, source down) ─────────────────────────────────────────────────────────────── */
+.tp-page--error { padding: 40px 16px 64px; }
+.tp-error { display: flex; flex-direction: column; gap: 8px; max-width: 720px; }
+.tp-error-h { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; color: var(--rq-ink); }
+.tp-error-body { margin: 0 0 8px; font-size: 15px; line-height: 1.5; color: var(--rq-muted); }
+
+/* visible focus on the page's own links and buttons (the status blocks style theirs) */
+.tp-page a:focus-visible, .tp-page button:focus-visible {
+  outline: 2px solid var(--rq-ink); outline-offset: 2px; border-radius: var(--rq-r, 8px);
+}
+
+/* ── 768 and up: backdrop on the room, poster left, details column right ─────────────────────── */
+@media (min-width: 768px) {
+  .tp-page { gap: 64px; padding: 0 24px 64px; }
+  .tp-page--error { padding: 64px 24px; }
+  .tp-error-h { font-size: 32px; }
+
+  .tp-hero, .tp-hero--plain {
+    /* stops in the backdrop's box; 768-1199: solid to 60% of the hero, then to a 75% floor at the edge */
+    --tp-solid-at: calc((60% - 35%) / 0.65);
+    --tp-clear-at: 100%;
+    --tp-floor: 75%;
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 24px; row-gap: 8px;
+    padding: 24px 0;
+  }
+  .tp-backdrop { position: absolute; top: 0; right: 0; bottom: 0; width: 65%; grid-row: auto; grid-column: auto; }
+  .tp-backdrop-img { object-position: center top; }
+  /* left scrim (solid, then down to --tp-floor) + bottom scrim (the last 160px fade to the room) */
+  .tp-scrim {
+    background:
+      linear-gradient(to right,
+        var(--rq-bg) 0%,
+        var(--rq-bg) var(--tp-solid-at),
+        color-mix(in srgb, var(--rq-bg) var(--tp-floor), transparent) var(--tp-clear-at)),
+      linear-gradient(to top, var(--rq-bg) 0, transparent 160px);
+  }
+
+  .tp-hero-art { grid-row: 1 / -1; grid-column: 1; align-self: start; padding: 0; }
+  .tp-hero-poster { width: 200px; height: 300px; border-radius: var(--rq-r, 8px); }
+  .tp-hero-poster--empty { padding: 16px; font-size: 18px; font-weight: 500; }
+
+  /* the head's parts join the hero grid: type word on row 1 (with Copy link), title row 2, facts row 3 */
+  .tp-head { display: contents; }
+  .tp-type { grid-row: 1; grid-column: 2; align-self: center; padding-right: 160px; }
+  .tp-title { grid-row: 2; grid-column: 2; font-size: 48px; }
+  .tp-facts { grid-row: 3; grid-column: 2; font-size: 14px; }
+  .tp-body { grid-row: 4; grid-column: 2; padding-top: 16px; }
+  .tp-synopsis { font-size: 18px; }
+
+  .tp-copy { grid-row: 1; grid-column: 2; justify-self: end; align-self: center; padding: 0; margin: -12px 0; }
+}
+
+/* ── 1200 and up ("1440"): poster 280x420, details column 720, title 64, scrim solid to 40% ─────── */
+@media (min-width: 1200px) {
+  .tp-page { padding: 0 32px 64px; }
+  .tp-page--error { padding: 80px 32px; }
+  .tp-hero, .tp-hero--plain {
+    /* hero x 852px (column end - 180) and 1376px (column end + 344), never less than 40% / 70% of the hero */
+    --tp-solid-at: max(7.692%, calc(852px - 53.846%));
+    --tp-clear-at: max(53.846%, calc(1376px - 53.846%));
+    --tp-floor: 0%;
+    grid-template-columns: 280px minmax(0, 720px);
+    column-gap: 32px;
+  }
+  .tp-hero-poster { width: 280px; height: 420px; }
+  .tp-title { font-size: 64px; }
+  /* one column when main is empty (S1): aligned with the details column */
+  .tp-page .tp-sections--single { margin-left: 312px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-page * { scroll-behavior: auto; }
+}
