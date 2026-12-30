@@ -8,6 +8,10 @@
  * `inLibrary`: the title is in the LibraryTitle snapshot (the source of truth for "on Surflix"). The client
  * treats it as available (Watch) whatever Jellyseerr says, because lists built from our own tables carry no
  * Jellyseerr status at all.
+ *
+ * `closed` (title page): for a signed-in viewer only, their OWN newest request on this title when it ended
+ * REJECTED or FAILED and nothing is open (with the admin note). Never set for anonymous visitors or for
+ * someone else's request. Additive: old clients ignore it.
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
@@ -15,6 +19,7 @@ import { getViewer } from '@/lib/viewer-session';
 import { findGuestForViewer } from '@/lib/viewer-guest';
 import { DUPLICATE_BLOCK_STATUSES as OPEN_STATUSES } from '@/lib/notifications';
 import { isInLibrary } from '@/lib/library-overlay';
+import type { ClosedRequest } from '@/lib/title-page-types';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,9 +41,23 @@ export async function GET(req: NextRequest) {
     // For a signed-in viewer: do they follow the title, and is the open request theirs?
     let following = false;
     let mine = false;
+    let closed: ClosedRequest | null = null;
     const viewer = await getViewer().catch(() => null);
-    if (viewer && row) {
+    if (viewer) {
       const guest = await findGuestForViewer(viewer); // read-only: no guest row is created or touched
+      if (guest && !row) {
+        const newest = await prisma.request.findFirst({
+          where: { guestId: guest.id, tmdbId: id, mediaType: type },
+          select: { status: true, adminNote: true },
+          orderBy: { requestedAt: 'desc' },
+        });
+        if (newest && (newest.status === 'REJECTED' || newest.status === 'FAILED')) {
+          closed = { status: newest.status, adminNote: newest.adminNote ?? null };
+        }
+      }
+    }
+    if (viewer && row) {
+      const guest = await findGuestForViewer(viewer);
       const [f, own] = guest ? await Promise.all([
         prisma.titleFollow.findUnique({
           where: { guestId_tmdbId_mediaType: { guestId: guest.id, tmdbId: id, mediaType: type } },
@@ -52,9 +71,9 @@ export async function GET(req: NextRequest) {
       following = !!f;
       mine = !!own;
     }
-    return NextResponse.json({ open: !!row, status: row?.status ?? null, following, mine, inLibrary });
+    return NextResponse.json({ open: !!row, status: row?.status ?? null, following, mine, inLibrary, closed }, { headers: viewer ? { 'Cache-Control': 'private, no-store' } : undefined });
   } catch (err) {
     console.error('[GET /api/requests/open]', (err as Error).message);
-    return NextResponse.json({ open: false, status: null, following: false, mine: false, inLibrary: false }, { status: 500 });
+    return NextResponse.json({ open: false, status: null, following: false, mine: false, inLibrary: false, closed: null }, { status: 500 });
   }
 }

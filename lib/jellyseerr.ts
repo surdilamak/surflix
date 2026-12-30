@@ -158,8 +158,9 @@ class JellyseerrClient {
   /**
    * Get detail for movie/TV (more complete than search)
    */
-  async getMediaDetail(mediaType: 'movie' | 'tv', tmdbId: number) {
-    const { data } = await this.client.get(`/${mediaType}/${tmdbId}`);
+  async getMediaDetail(mediaType: 'movie' | 'tv', tmdbId: number, opts: { language?: 'en' | 'id' } = {}) {
+    // Without `language` Jellyseerr uses the API key user's locale (English). Existing callers are unchanged.
+    const { data } = await this.client.get(`/${mediaType}/${tmdbId}`, opts.language ? { params: { language: opts.language } } : undefined);
     return data;
   }
 

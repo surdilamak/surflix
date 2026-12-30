@@ -4,9 +4,13 @@
  * every page (Hub, Explore, the signed-out Home) gets it from the same call.
  *
  * Desktop (>=1024): Logo · segmented pill [Home | Catalog | Explore] · search field · spacer · right slot.
- *   Signed out: EN/ID · Sign in (Primary, the bar's one accent on every page; no Get access in the bar).
+ *   Signed out: EN/ID · Sign in (Primary, the bar's one accent; no Get access in the bar). A page that holds
+ *   its own Primary Sign in passes `signIn="secondary"` (the title page, state "Signed out (title page)",
+ *   Figma 156:6194 / phone 128:5228), so there is one accent per screen. Phone and desktop share the button.
  *   Signed in: bell · Watch ↗ (Secondary, Jellyfin home) · EN/ID · avatar with chevron and the unseen-Ready dot.
  *   The accent is static per route: no scroll observer (IA-V3 §10.8, spec 136:6175).
+ * Active=None: a path that belongs to no area (`area` undefined, e.g. /title/...) marks no pill segment and
+ *   no tab with aria-current (Figma 156:6148 / 156:6173, tabs 156:6240 / 156:6263).
  * Tablet (768-1023): the nav lives in the bottom tabs; EN/ID stays in the bar.
  * Phone (<768): logo · spacer · search icon · Sign in (out) or bell · Watch ↗ (in). Language is in the
  *   Account sheet. Tabs: Home · Catalog · Explore · Account (a button that toggles the sheet).
@@ -234,10 +238,13 @@ export function SiteBarV3({
   area,
   onLangChange,
   skipTo = 'content',
+  signIn = 'primary',
 }: {
   area?: SiteArea;
   onLangChange?: (l: 'en' | 'id') => void;
   skipTo?: string;
+  /** signed out: the bar's Sign in kind; 'secondary' where the page holds its own Primary Sign in */
+  signIn?: 'primary' | 'secondary';
 }) {
   const { t } = useLang();
   const viewer = useViewerOptional();
@@ -296,7 +303,7 @@ export function SiteBarV3({
           {status === 'loading' && <span className="sb-wait" aria-hidden="true" />}
           {status === 'in' && <AvatarMenu summary={summary} />}
           {status === 'out' && (
-            <button type="button" className="sb-btn sb-btn--primary sb3-signin" onClick={() => viewer?.openLogin()}>
+            <button type="button" className={`sb-btn sb-btn--${signIn} sb3-signin`} data-kind={signIn} onClick={() => viewer?.openLogin()}>
               {t('hub.nav.signIn')}
             </button>
           )}

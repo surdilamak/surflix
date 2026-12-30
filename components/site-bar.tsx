@@ -166,11 +166,14 @@ function SiteTabsV2({ area, host }: { area?: SiteArea; host: SiteHost }) {
   return <BottomTabs area={area} host={host} open={mine.open} />;
 }
 
-type SiteBarProps = Parameters<typeof SiteBarV2>[0];
+type SiteBarProps = Parameters<typeof SiteBarV2>[0] & {
+  /** v3 only: the signed-out Sign in kind (title page = 'secondary'); v2 ignores it */
+  signIn?: 'primary' | 'secondary';
+};
 
-export function SiteBar(props: SiteBarProps) {
+export function SiteBar({ signIn, ...props }: SiteBarProps) {
   // ONE_DOMAIN: the IA v3 bar (segmented nav, Sign in as the one accent, avatar menu). Flag off: v2 as it was.
-  if (useOneDomain()) return <SiteBarV3 area={props.area} onLangChange={props.onLangChange} skipTo={props.skipTo} />;
+  if (useOneDomain()) return <SiteBarV3 area={props.area} onLangChange={props.onLangChange} skipTo={props.skipTo} signIn={signIn} />;
   return <SiteBarV2 {...props} />;
 }
 

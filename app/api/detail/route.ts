@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { jellyseerr } from '@/lib/jellyseerr';
 import { markOnSurflix } from '@/lib/library-overlay';
+import { normLang } from '@/lib/title-facts';
 import { isHouseRuleBlocked, originCountriesOf } from '@/lib/house-rule';
 
 // In-memory cache per item
@@ -23,14 +24,15 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid params' }, { status: 400 });
   }
 
-  const key = `${type}-${id}`;
+  const lang = normLang(req.cookies.get('surflix_lang')?.value);
+  const key = `${type}-${id}-${lang}`;
   const cached = cache.get(key);
   if (cached && cached.expiresAt > Date.now()) {
     return NextResponse.json((await markOnSurflix([cached.data]))[0]);
   }
 
   try {
-    const detail = await jellyseerr.getMediaDetail(type as 'movie' | 'tv', parseInt(id));
+    const detail = await jellyseerr.getMediaDetail(type as 'movie' | 'tv', parseInt(id), { language: lang });
 
     // Extract director from credits.crew
     let director: string | null = null;

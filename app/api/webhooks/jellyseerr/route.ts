@@ -16,7 +16,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { sendAvailableNotification } from '@/lib/email';
 import { notifyRequestFailed } from '@/lib/telegram';
-import { ACTIVE_STATUSES, markAvailable, notifyRequestStatus } from '@/lib/notifications';
+import { ACTIVE_STATUSES, markAvailable, notifyOrphanFollowers, notifyRequestStatus } from '@/lib/notifications';
 import { scheduleLibrarySync } from '@/lib/library-sync';
 
 async function pushIfChanged(
@@ -89,6 +89,12 @@ export async function POST(req: NextRequest) {
   });
 
   if (requests.length === 0) {
+    // Busy in Jellyseerr only (no Surflix request): followers still get their "ready" ping, once.
+    // Partly available only counts for a series (a movie is either there or not).
+    if (event === 'MEDIA_AVAILABLE' || (event === 'MEDIA_PARTIALLY_AVAILABLE' && mediaType === 'tv')) {
+      const n = await notifyOrphanFollowers({ tmdbId, mediaType }, { title: media.title || media.name });
+      if (n > 0) console.log(`[Webhook] ${event}: notified ${n} follower(s) of ${mediaType}:${tmdbId}`);
+    }
     console.log(`[Webhook] ${event}: no active request for ${mediaType}:${tmdbId} (ignored)`);
     return NextResponse.json({ message: 'No matching request' });
   }

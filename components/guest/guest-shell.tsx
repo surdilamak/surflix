@@ -85,7 +85,10 @@ function HubBar() {
   );
 }
 
-/** The area a Hub path belongs to (the bar never sniffs the host). */
+/**
+ * The area a Hub path belongs to (the bar never sniffs the host). Paths outside the four areas
+ * (/title/..., the legal pages) return undefined: the bar and tabs show Active=None.
+ */
 function areaOf(pathname: string): SiteArea | undefined {
   if (pathname === '/') return 'home';
   // /catalog is the public URL of the same page under ONE_DOMAIN (a middleware rewrite to /browse)
@@ -95,9 +98,14 @@ function areaOf(pathname: string): SiteArea | undefined {
   return undefined;
 }
 
+/** a title page holds its own Primary Sign in, so the bar's turns Secondary there (ruling 1) */
+function signInKindOf(pathname: string): 'primary' | 'secondary' {
+  return pathname.startsWith('/title/') ? 'secondary' : 'primary';
+}
+
 function HubBarV2() {
   const pathname = usePathname();
-  return <SiteBar host="hub" area={areaOf(pathname)} />;
+  return <SiteBar host="hub" area={areaOf(pathname)} signIn={signInKindOf(pathname)} />;
 }
 
 /** the bottom tabs, mounted after the content and footer so they come last in tab order (QA m10) */

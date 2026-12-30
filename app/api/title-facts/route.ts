@@ -6,7 +6,7 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getTitleFacts } from '@/lib/title-facts';
+import { getTitleFacts, normLang } from '@/lib/title-facts';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
     id: req.nextUrl.searchParams.get('id'),
   });
   if (!parsed.success) return NextResponse.json({ error: 'Invalid params' }, { status: 400 });
-  const facts = await getTitleFacts(parsed.data.type, parsed.data.id);
+  const facts = await getTitleFacts(parsed.data.type, parsed.data.id, normLang(req.cookies.get('surflix_lang')?.value));
   if (!facts) return NextResponse.json({ error: 'No details available' }, { status: 404 });
-  return NextResponse.json(facts, { headers: { 'Cache-Control': 'public, max-age=300, s-maxage=21600, stale-while-revalidate=86400' } });
+  return NextResponse.json(facts, { headers: { 'Cache-Control': 'public, max-age=300, s-maxage=21600, stale-while-revalidate=86400', Vary: 'Cookie' } });
 }

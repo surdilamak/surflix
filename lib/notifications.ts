@@ -190,6 +190,43 @@ export async function markAvailable(
 }
 
 /**
+ * Followers of a title that became available without any Surflix request flipping (it was busy in Jellyseerr
+ * only: asked there directly, or monitored by Radarr/Sonarr). Same claim (TitleFollow.notifiedAt) and dedupe key
+ * as markAvailable, so a follower is never notified twice. A follower who also requested the title and already
+ * got its "ready" notification is skipped. Returns how many followers were notified. Never throws.
+ */
+export async function notifyOrphanFollowers(
+  where: { tmdbId: number; mediaType: string },
+  fallback: { title?: string | null; posterPath?: string | null } = {}
+): Promise<number> {
+  try {
+    const follows = await prisma.titleFollow.findMany({ where: { ...where, notifiedAt: null } });
+    if (follows.length === 0) return 0;
+    const ready = await prisma.request.findMany({ where: { ...where, status: 'AVAILABLE' }, select: { guestId: true } });
+    const gotReady = new Set<string>();
+    for (const r of ready) gotReady.add((await resolveCanonicalGuestId(r.guestId)) ?? r.guestId);
+    let sent = 0;
+    for (const f of follows) {
+      const claim = await prisma.titleFollow.updateMany({ where: { id: f.id, notifiedAt: null }, data: { notifiedAt: new Date() } });
+      if (claim.count !== 1) continue;
+      const gid = (await resolveCanonicalGuestId(f.guestId)) ?? f.guestId;
+      if (gotReady.has(gid)) continue;
+      const ok = await notifyGuest(
+        f.guestId,
+        'follow_available',
+        { tmdbId: f.tmdbId, mediaType: f.mediaType, title: f.title || fallback.title || 'A title you follow', posterPath: f.posterPath ?? fallback.posterPath ?? null },
+        { dedupeKey: `follow:${f.id}:AVAILABLE` }
+      );
+      if (ok) sent++;
+    }
+    return sent;
+  } catch (err) {
+    console.warn('[Notify] notifyOrphanFollowers failed:', (err as Error).message);
+    return 0;
+  }
+}
+
+/**
  * After a library sync: active requests whose title is now in LibraryTitle become AVAILABLE.
  * Movies only (decided 2026-12-28). TV is left to the Jellyseerr webhook: the Request table does not store
  * which seasons were asked for, a series appears in Jellyfin with its first episode, and a new season of a
@@ -200,7 +237,10 @@ export async function reconcileAvailableFromLibrary(): Promise<{ checked: number
     where: { status: { in: ACTIVE_STATUSES }, mediaType: 'movie' },
     select: { id: true, tmdbId: true, mediaType: true },
   });
-  if (active.length === 0) return { checked: 0, updated: 0 };
+  if (active.length === 0) {
+    await reconcileOrphanFollowers();
+    return { checked: 0, updated: 0 };
+  }
   const lib = await prisma.libraryTitle.findMany({
     where: { tmdbId: { in: [...new Set(active.map((a) => a.tmdbId))] } },
     select: { tmdbId: true, mediaType: true },
@@ -223,7 +263,27 @@ export async function reconcileAvailableFromLibrary(): Promise<{ checked: number
   if (updated > 0) {
     await prisma.eventLog.create({ data: { type: 'library.reconcile', payload: JSON.stringify({ checked: active.length, updated }) } });
   }
+  await reconcileOrphanFollowers();
   return { checked: active.length, updated };
+}
+
+/** Movies that are now in the library and still have un-notified followers (no Surflix request was involved). */
+async function reconcileOrphanFollowers(): Promise<void> {
+  try {
+    const pending = await prisma.titleFollow.findMany({
+      where: { mediaType: 'movie', notifiedAt: null },
+      select: { tmdbId: true },
+      distinct: ['tmdbId'],
+    });
+    if (pending.length === 0) return;
+    const lib = await prisma.libraryTitle.findMany({
+      where: { mediaType: 'movie', tmdbId: { in: pending.map((p) => p.tmdbId) } },
+      select: { tmdbId: true },
+    });
+    for (const l of lib) await notifyOrphanFollowers({ tmdbId: l.tmdbId, mediaType: 'movie' });
+  } catch (err) {
+    console.warn('[Notify] reconcileOrphanFollowers failed:', (err as Error).message);
+  }
 }
 
 // ── Retention + housekeeping ─────────────────────────────────────────────────────────────

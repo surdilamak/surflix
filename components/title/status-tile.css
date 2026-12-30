@@ -1,0 +1,68 @@
+/*
+ * Title page status tile (tp-*), TITLE-PAGE.md "Status tile" + "Action row". Unlayered, on the rq-* tokens
+ * set by .rq-root (app/(guest)/request.css). Mobile first; 768 is the one breakpoint here.
+ * Shelf = --rq-surface, lifted = --rq-raised, room = --rq-bg.
+ */
+
+.tp-status {
+  display: flex; flex-direction: column; gap: 8px;
+  width: 100%; max-width: 560px;
+  padding: 16px; border-radius: var(--rq-r, 8px);
+  background: var(--rq-surface); color: var(--rq-ink);
+}
+
+/* chip: lifted on the shelf; ready green, problem red, neutral ink, quiet = text only (Not on Surflix) */
+.tp-chip {
+  display: inline-flex; width: fit-content; align-items: center; gap: 4px;
+  min-height: 24px; padding: 4px 8px; border-radius: 6px;
+  background: var(--rq-raised); color: var(--rq-ink);
+  font-size: 13px; font-weight: 500; line-height: 16px; white-space: nowrap;
+}
+.tp-chip--ready { color: var(--rq-ready); }     /* 7.75:1 on raised */
+.tp-chip--problem { color: var(--rq-problem); } /* 5.55:1 on raised */
+.tp-chip--quiet { padding-inline: 0; background: none; color: var(--rq-muted); } /* 6.9:1 on shelf */
+.tp-chip-icon { width: 16px; height: 16px; flex: none; margin-left: -2px; }
+
+.tp-status-line { margin: 0; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--rq-muted); }
+
+/* action row: stacked, full width below 768; a wrapping row from 768 (S7) */
+.tp-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.tp-actions > * { width: 100%; }
+
+/* 48px buttons (the Button component); one Primary per screen is the caller's job */
+.tp-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 24px;
+  border: 0; border-radius: var(--rq-r, 8px);
+  font: inherit; font-size: 15px; font-weight: 500; line-height: 1.2; text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.18s, transform 0.18s var(--rq-ease);
+}
+.tp-btn svg { width: 20px; height: 20px; flex: none; }
+.tp-btn:active { transform: scale(0.98); }
+.tp-btn:disabled, .tp-btn[aria-disabled='true'] { cursor: not-allowed; }
+.tp-btn--primary { background: var(--rq-accent); color: #0d0d0f; font-weight: 600; }
+.tp-btn--primary:hover { background: var(--rq-accent-hover); }
+.tp-btn--primary:active { background: var(--rq-accent-active); }
+.tp-btn--secondary { background: var(--rq-raised); color: var(--rq-ink); }
+.tp-btn--secondary:hover, .tp-btn--secondary[aria-pressed='true']:hover { background: var(--rq-raised-hover); }
+/* Text: no fill, 0 side padding so it sits flush with the row edge (override, not a new size) */
+.tp-btn--text { padding-inline: 0; background: none; color: var(--rq-ink); }
+.tp-btn--text:hover { color: var(--rq-ink); text-decoration: underline; text-underline-offset: 4px; }
+
+/* checking state: no shimmer, so nothing moves */
+.tp-skel { display: block; border-radius: 6px; background: var(--rq-raised); }
+.tp-skel--chip { width: 112px; height: 24px; }
+.tp-skel--btn { width: 100%; height: 48px; margin-top: 8px; border-radius: var(--rq-r, 8px); }
+
+@media (min-width: 768px) {
+  .tp-status { padding: 24px; }
+  .tp-actions { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .tp-actions > * { width: auto; }
+  .tp-skel--btn { width: 160px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-btn { transition: none; }
+  .tp-btn:active { transform: none; }
+}

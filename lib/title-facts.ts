@@ -38,6 +38,43 @@ const cache = new Map<string, { data: TitleFacts | null; expiresAt: number }>();
 /** concurrent callers (page metadata, the OG image, the client) share one lookup */
 const inflight = new Map<string, Promise<TitleFacts | null>>();
 
+/** Raw Jellyseerr detail, one entry per type-id-language (the language changes overview, tagline and genre names). */
+const DETAIL_TTL_OK = 30 * 60 * 1000;
+const DETAIL_MAX = 300;
+const detailCache = new Map<string, { data: any | null; expiresAt: number }>();
+const detailInflight = new Map<string, Promise<any | null>>();
+
+export type DetailLang = 'en' | 'id';
+/** Anything but 'id' is English (crawlers and visitors without a cookie get EN). */
+export const normLang = (v: string | null | undefined): DetailLang => (v === 'id' ? 'id' : 'en');
+
+/**
+ * One cached raw Jellyseerr detail per `type-id-lang`, with in-flight sharing. Returns null when the lookup
+ * fails (cached for 5 minutes so a down source is not hammered).
+ */
+export function getDetailCached(type: 'movie' | 'tv', id: number, lang: DetailLang = 'en'): Promise<any | null> {
+  const key = `${type}-${id}-${lang}`;
+  const hit = detailCache.get(key);
+  if (hit && hit.expiresAt > Date.now()) return Promise.resolve(hit.data);
+  let p = detailInflight.get(key);
+  if (!p) {
+    p = jellyseerr
+      .getMediaDetail(type, id, { language: lang })
+      .then((d) => d ?? null, (err) => {
+        console.error('[title-facts] detail failed:', (err as Error).message);
+        return null;
+      })
+      .then((d) => {
+        if (detailCache.size >= DETAIL_MAX) detailCache.delete(detailCache.keys().next().value as string);
+        detailCache.set(key, { data: d, expiresAt: Date.now() + (d ? DETAIL_TTL_OK : TTL_MISS) });
+        return d;
+      })
+      .finally(() => detailInflight.delete(key));
+    detailInflight.set(key, p);
+  }
+  return p;
+}
+
 const num = (v: unknown): number | null => {
   const n = typeof v === 'string' ? parseFloat(v) : typeof v === 'number' ? v : NaN;
   return Number.isFinite(n) ? n : null;
@@ -87,9 +124,10 @@ async function fromJellyseerrRatings(type: 'movie' | 'tv', id: number): Promise<
   return scores;
 }
 
-async function lookup(type: 'movie' | 'tv', id: number): Promise<TitleFacts | null> {
+async function lookup(type: 'movie' | 'tv', id: number, lang: DetailLang): Promise<TitleFacts | null> {
   try {
-    const d = await jellyseerr.getMediaDetail(type, id);
+    const d = await getDetailCached(type, id, lang);
+    if (!d) return null;
     const crew: Array<{ job?: string; name: string }> = d.credits?.crew || [];
     const directors = crew.filter((c) => c.job === 'Director' || c.job === 'Series Director').map((c) => c.name);
     const scores: TitleFacts['scores'] = {};
@@ -124,13 +162,13 @@ async function lookup(type: 'movie' | 'tv', id: number): Promise<TitleFacts | nu
   }
 }
 
-export function getTitleFacts(type: 'movie' | 'tv', id: number): Promise<TitleFacts | null> {
-  const key = `${type}-${id}`;
+export function getTitleFacts(type: 'movie' | 'tv', id: number, lang: DetailLang = 'en'): Promise<TitleFacts | null> {
+  const key = `${type}-${id}-${lang}`;
   const hit = cache.get(key);
   if (hit && hit.expiresAt > Date.now()) return Promise.resolve(hit.data);
   let p = inflight.get(key);
   if (!p) {
-    p = lookup(type, id)
+    p = lookup(type, id, lang)
       .then((facts) => {
         cache.set(key, { data: facts, expiresAt: Date.now() + (facts ? TTL_OK : TTL_MISS) });
         return facts;

@@ -3,7 +3,7 @@
  * DELETE /api/follow   { tmdbId, mediaType }                      -> unfollow
  *
  * Signed-in Surflix accounts only (401 { code: 'needsLogin' }). Followers get the same "ready" notification
- * as the requester. Title and poster are taken from the open request, not from the body. Following needs an open request on the title (otherwise 409 notOpen; if the title is
+ * as the requester. Title and poster are taken from the open request, not from the body. Following needs an open request on the title, or a Jellyseerr status of pending/processing (otherwise 409 notOpen; if the title is
  * already in the library, 409 alreadyAvailable). Idempotent: following twice is fine.
  */
 import { NextRequest, NextResponse } from 'next/server';
@@ -13,6 +13,7 @@ import { getViewer } from '@/lib/viewer-session';
 import { guestForViewer } from '@/lib/viewer-guest';
 import { OPEN_STATUSES } from '@/lib/notifications';
 import { resolveCanonicalGuestId } from '@/lib/guest';
+import { jellyseerr, JELLYSEERR_STATUS } from '@/lib/jellyseerr';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 type Code = 'needsLogin' | 'invalid' | 'notOpen' | 'alreadyAvailable' | 'rateLimited';
@@ -59,13 +60,27 @@ export async function POST(req: NextRequest) {
     select: { id: true, title: true, posterPath: true },
     orderBy: { requestedAt: 'desc' },
   });
-  if (!open) return fail('notOpen', 'This title has no open request to follow.', 409);
+  // No open Surflix request: still followable while Jellyseerr says it is pending/processing (asked there
+  // directly, or monitored by Radarr/Sonarr). The ping is delivered by notifyOrphanFollowers.
+  let target: { title: string; posterPath: string | null } | null = open ? { title: open.title, posterPath: open.posterPath ?? null } : null;
+  if (!target) {
+    try {
+      const d = await jellyseerr.getMediaDetail(body.mediaType, body.tmdbId);
+      const st = d?.mediaInfo?.status;
+      if (st === JELLYSEERR_STATUS.PENDING || st === JELLYSEERR_STATUS.PROCESSING) {
+        target = { title: d.title || d.name || body.title, posterPath: d.posterPath ?? body.posterPath ?? null };
+      }
+    } catch (err) {
+      console.warn('[follow] Jellyseerr status check failed:', (err as Error).message);
+    }
+  }
+  if (!target) return fail('notOpen', 'This title has no open request to follow.', 409);
 
   const guest = await guestForViewer(viewer, undefined, langOf(req));
   const key = { guestId_tmdbId_mediaType: { guestId: guest.id, tmdbId: body.tmdbId, mediaType: body.mediaType } };
   await prisma.titleFollow.upsert({
     where: key,
-    create: { guestId: guest.id, tmdbId: body.tmdbId, mediaType: body.mediaType, title: open.title, posterPath: open.posterPath ?? null },
+    create: { guestId: guest.id, tmdbId: body.tmdbId, mediaType: body.mediaType, title: target.title, posterPath: target.posterPath },
     update: { notifiedAt: null }, // re-following after a cancelled follow re-arms it
   });
   return NextResponse.json({ success: true, following: true });
