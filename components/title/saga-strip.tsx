@@ -4,7 +4,8 @@
  * year. The caption is clamped to 2 lines and the year line to 1, so every year sits on one baseline (Dimas
  * MF2); the full "{n} · {title}" stays in the DOM (the accessible name) and in `title` for a hover tooltip.
  * The current poster has a 2px ink outline and its second line reads "You are here". The strip scrolls
- * sideways when it does not fit (390); the current poster is scrolled into view once, horizontally only.
+ * sideways when it does not fit (390) and snaps to poster starts there (QA L6), so the left edge always shows a
+ * whole poster; the current poster is scrolled into view once, horizontally only, on a snap point.
  * Entries that are not on Surflix use the placeholder poster and are not links.
  * A client component only for that one scroll effect; everything else is static.
  */
@@ -34,14 +35,21 @@ export function SagaStrip({
     // scroll the current poster into view the 'nearest' way (Dimas P3): only as far as needed, so it rests on
     // the scroll padding at an item edge instead of being centred. Done by hand, horizontally only:
     // scrollIntoView would also scroll the page to the strip.
+    // QA L6: land on a snap point (an item start on the scroll padding), the first one at which the current
+    // poster is whole, so the left edge never shows half a caption.
     const list = listRef.current;
     const here = list?.querySelector<HTMLElement>('[data-here]');
     if (!list || !here || list.scrollWidth <= list.clientWidth) return;
     const pad = parseFloat(getComputedStyle(list).scrollPaddingInlineStart) || 0;
-    const start = here.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
-    const end = start + here.offsetWidth;
-    if (end > list.scrollLeft + list.clientWidth - pad) list.scrollLeft = end - list.clientWidth + pad;
-    else if (start < list.scrollLeft + pad) list.scrollLeft = Math.max(0, start - pad);
+    const box = list.getBoundingClientRect().left - list.scrollLeft;
+    const startOf = (el: Element) => el.getBoundingClientRect().left - box;
+    const end = startOf(here) + here.offsetWidth;
+    const max = list.scrollWidth - list.clientWidth;
+    const need = end - list.clientWidth + pad; // the smallest scroll that shows the current poster whole
+    if (need <= 0) return;
+    const snaps = [...list.children].map((li) => Math.max(0, startOf(li) - pad));
+    const at = snaps.find((s) => s >= need - 0.5);
+    list.scrollLeft = Math.min(max, at ?? max);
   }, []);
 
   // "Part of {name} · {n} of {total}": the saga name is a link, so split the sentence around it
@@ -60,7 +68,7 @@ export function SagaStrip({
         {saga.around.map((e) => {
           const cap = (
             <>
-              <TitlePoster title={e.title} jellyfinId={e.jellyfinId} jellyfinUrl={jellyfinUrl} width={120} height={180} className="tp-saga-poster" />
+              <TitlePoster type={e.type} jellyfinId={e.jellyfinId} jellyfinUrl={jellyfinUrl} width={120} height={180} className="tp-saga-poster" />
               <span className="tp-saga-cap">
                 {e.n} · {e.title}
               </span>

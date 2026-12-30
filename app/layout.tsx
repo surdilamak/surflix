@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { oneDomain } from '@/lib/nav-flag';
-import { defaultLang } from '@/lib/lang-server';
+import { headers } from 'next/headers';
+import { defaultLang, getServerLang } from '@/lib/lang-server';
 import { OneDomainProvider } from '@/components/one-domain-context';
-import { ogUrl } from '@/lib/og-url';
+import { ogUrl, PUBLIC_PATH_HEADER } from '@/lib/og-url';
 
 const SITE_URL = 'https://surflix.my.id';
 const SITE_TITLE = 'Surflix · Personal Media Hub';
@@ -74,8 +75,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // data-default-lang: the first-visit language (Accept-Language, flag on only) until the person picks one.
   const one = await oneDomain();
   const firstLang = one ? await defaultLang() : 'en';
+  // QA L4: the title page renders its text on the server in the visitor's language, so the first paint's
+  // <html lang> says so too. Only there: elsewhere the client's LangProvider sets `lang` after hydration, and
+  // admin / legal stay English, so a cookie-based value here would be wrong for them. The public-path header
+  // is set by the middleware on every apex request (flag on only) and never trusted from the client.
+  const path = one ? (await headers()).get(PUBLIC_PATH_HEADER) : null;
+  const lang = path?.startsWith('/title/') ? await getServerLang() : 'en';
   return (
-    <html lang="en" className="dark" data-one-domain={one ? '' : undefined} data-default-lang={firstLang}>
+    <html lang={lang} className="dark" data-one-domain={one ? '' : undefined} data-default-lang={firstLang}>
       <body className="min-h-screen bg-rq-bg text-white antialiased">
         <OneDomainProvider value={one}>{children}</OneDomainProvider>
       </body>

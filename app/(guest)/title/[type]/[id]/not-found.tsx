@@ -1,7 +1,8 @@
 /**
  * 404 for the title page (copy §16.4): an unknown id, a wrong type, a bad id, or the one-domain flag off.
  * Search the catalog (Primary) + Back to the start (Text). Next adds <meta name="robots" content="noindex"> to a
- * 404 (and the root layout marks every page noindex); generateMetadata gives "Title not found · Surflix".
+ * 404 itself, so this metadata sets `robots: null` (drops the root layout's tag): one robots meta, not two (QA L5).
+ * The X-Robots-Tag header (next.config.js) still says noindex, nofollow, noarchive. Title: "Title not found · Surflix".
  */
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -14,7 +15,7 @@ import '@/components/title/title-page.css';
 /** "Title not found · Surflix" in the visitor's language (copy §16.3) */
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getServerLang();
-  return { title: translate(lang, 'hub.title.meta.notfound'), robots: { index: false, follow: false } };
+  return { title: translate(lang, 'hub.title.meta.notfound'), robots: null };
 }
 
 export default async function TitleNotFound() {

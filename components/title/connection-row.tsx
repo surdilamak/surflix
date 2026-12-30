@@ -5,7 +5,7 @@
  */
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Film, Tv } from 'lucide-react';
 import { relLabel, type Lang } from '@/lib/i18n';
 import { posterUrl } from '@/lib/jellyfin';
 import type { ConnectionRow as Row, SagaStrip, TitleType } from '@/lib/title-page-types';
@@ -20,7 +20,7 @@ export function ConnectionRow({ row, lang, jellyfinUrl }: { row: Row; lang: Lang
   return (
     <li>
       <Link href={`/title/${row.type}/${row.tmdbId}`} className="tp-conn">
-        <TitlePoster title={row.title} jellyfinId={row.jellyfinId} jellyfinUrl={jellyfinUrl} width={56} height={84} className="tp-conn-poster" />
+        <TitlePoster type={row.type} jellyfinId={row.jellyfinId} jellyfinUrl={jellyfinUrl} width={56} height={84} className="tp-conn-poster" />
         <span className="tp-conn-body">
           <span className="tp-conn-title">{name}</span>
           <span className="tp-conn-rel">{relLabel(lang, row.relationship, row.direction, row.kind)}</span>
@@ -32,16 +32,20 @@ export function ConnectionRow({ row, lang, jellyfinUrl }: { row: Row; lang: Lang
   );
 }
 
-/** a poster from Jellyfin when the title is in the library, otherwise the placeholder with the title in it */
+/**
+ * A poster from Jellyfin when the title is in the library. Otherwise the same quiet slot as the hero (Dimas MF1,
+ * QA L1): surface fill, radius 8, one muted Film / Tv icon sized to the slot, no text (the caption names it).
+ * `type` null (a watch-order entry that is not on Surflix) draws the Film icon.
+ */
 export function TitlePoster({
-  title,
+  type,
   jellyfinId,
   jellyfinUrl,
   width,
   height,
   className,
 }: {
-  title: string;
+  type: TitleType | null;
   jellyfinId: string | null;
   jellyfinUrl: string;
   width: number;
@@ -61,9 +65,10 @@ export function TitlePoster({
       />
     );
   }
+  const Icon = type === 'tv' ? Tv : Film;
   return (
     <span className={`tp-poster tp-poster--empty ${className ?? ''}`} style={{ width, height }} aria-hidden="true">
-      {title}
+      <Icon className="tp-poster-icon" />
     </span>
   );
 }
