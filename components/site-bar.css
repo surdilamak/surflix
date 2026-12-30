@@ -287,7 +287,6 @@ body:has(.sb-tabs) { padding-bottom: var(--tabs-h, 0px); }
 .sb3 .sb-in { gap: 8px; }
 .sb3-nav { display: none; }
 .sb3-gap-wide { display: none; }
-.sb3-lang.sb3-lang-bar { display: none; }
 /* v3 phones keep the full wordmark (Figma 130:879 / 130:899) */
 .sb3 .sb-bar .sb-wordmark, .sb3.sb-bar .sb-wordmark { display: block; }
 .sb3 .sb-bar .sb-mark, .sb3.sb-bar .sb-mark { display: none; }
@@ -305,6 +304,9 @@ body:has(.sb-tabs) { padding-bottom: var(--tabs-h, 0px); }
 }
 .sb3-lang button:hover { color: var(--sb-ink); }
 .sb3-lang button[aria-pressed='true'] { background: var(--sb-raised-hover); color: var(--sb-ink); }
+/* in the avatar menu the pair are menuitemradio: same look, the menu's inset ring on focus */
+.sb3-lang button[aria-checked='true'] { background: var(--sb-raised-hover); color: var(--sb-ink); }
+.sb3-menu .sb3-lang button:focus-visible { outline: 2px solid var(--sb-accent); outline-offset: -2px; }
 
 /* segmented pill: raised track, 4px padding, 2px gap; the active segment is lifted with an accent-hover label
    (4.72:1 on #2e2e33) and keeps its fill on hover (spec 136:6174) */
@@ -408,9 +410,6 @@ a.sb3-item:hover, button.sb3-item:hover, .sb3-item:focus-visible { background: v
 .sb3-tabs .sb3-tab-account[data-current]:not([aria-expanded='true']) { color: var(--sb-accent); font-weight: 600; }
 .sb3-tabs .sb3-tab-account:hover { color: var(--sb-ink); }
 
-@media (min-width: 768px) {
-  .sb3-lang.sb3-lang-bar { display: inline-flex; }
-}
 @media (min-width: 1024px) {
   .sb3 .sb-in { min-height: 72px; gap: 24px; padding-block: 14px; }
   .sb3-nav { display: inline-flex; margin-left: 0; }

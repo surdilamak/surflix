@@ -641,7 +641,18 @@ export const hubEn: Dict = {
   'hub.devices.old.store': 'Open Streamyfin in App Store',
   'hub.devices.help': 'Not working? See Help & contact.',
   'hub.footer.lang': 'Language',
-  // retired when the title page and Home pass ship (still in use until then): hub.home3.soon, hub.detail.loading,
+  // devices picker v2 (README § Devices section v2): one step-1 heading per app, the pills, Hide / Show
+  'hub.devices.step1.app': 'Install {app}',
+  'hub.devices.pick': 'Your device',
+  'hub.devices.pill.android': 'Android',
+  'hub.devices.pill.androidtv': 'Android TV',
+  'hub.devices.pill.ios': 'iPhone/iPad',
+  'hub.devices.pill.appletv': 'Apple TV',
+  'hub.devices.hide': 'Hide',
+  'hub.devices.show': 'Show',
+  'hub.devices.collapsed': 'How to watch on your TV or phone',
+  // hub.home3.soon left the Home (Home pass) but the title page status tile still uses it.
+  // retired when the title page and Home pass ship (still in use until then): hub.detail.loading,
   // hub.follow.hint, hub.detail.requestedHint, hub.detail.refMap, hub.form.failed (stand-alone use)
 };
 
@@ -1264,6 +1275,15 @@ export const hubId: Dict = {
   'hub.devices.old.store': 'Buka Streamyfin di App Store',
   'hub.devices.help': 'Tidak jalan? Buka Bantuan & kontak.',
   'hub.footer.lang': 'Bahasa',
+  'hub.devices.step1.app': 'Pasang {app}',
+  'hub.devices.pick': 'Perangkatmu',
+  'hub.devices.pill.android': 'Android',
+  'hub.devices.pill.androidtv': 'Android TV',
+  'hub.devices.pill.ios': 'iPhone/iPad',
+  'hub.devices.pill.appletv': 'Apple TV',
+  'hub.devices.hide': 'Sembunyikan',
+  'hub.devices.show': 'Tampilkan',
+  'hub.devices.collapsed': 'Cara menonton di TV atau HP-mu',
 };
 
 export const GENRES_EN: Record<string, string> = {

@@ -10,7 +10,8 @@
  * Signed in (129:588 / 129:2370 / 129:598): the greeting line; Ready to watch (1 = the hero, 2+ = the hero
  * for the newest plus a short rail with See all → /me/requests?status=ready, F9); Your requests in
  * progress; Watch later (only with items); the empty-state line when there are no requests and nothing
- * saved (F19); New on Surflix, Trending, Coming soon; the connection spotlight.
+ * saved (F19); Watch on your devices (DevicesCard, 179:9667); New on Surflix, Trending; the connection
+ * spotlight. No Coming soon row (IA-V3 §10.9 item 2): it lives on as a Catalog sort.
  *
  * Which state: the viewer session (client). While it loads, the server's cookie hint picks the layout, so
  * the first paint is the right page in the common case. Personal rows are fetched on the client, so the
@@ -45,6 +46,7 @@ import { Toast } from '@/components/ui/toast';
 import { GetAccessButton } from '@/components/get-access-dialog';
 import { RequestCard } from '@/components/guest/me/request-card';
 import { toMediaItem, type BrowseItem } from '@/components/guest/browse-view';
+import { DevicesCard } from './devices-card';
 import { FeatureCard } from './feature-card';
 import { SectionHeader } from './section-header';
 import { InlineError, RailSkeleton, useLate, useRail, type Rail } from './home-view';
@@ -540,7 +542,6 @@ function SignedIn({ data, posterBase }: { data: LandingV2Data | null; posterBase
   const nothingPersonal = !topLoading && mine.state !== 'error' && ready.length === 0 && yours.length === 0 && later.status === 'ready' && later.items.length === 0;
 
   const trending = useRail('/api/browse?scope=all&sort=trending&limit=14');
-  const soon = useRail('/api/browse?scope=all&sort=soon&limit=14');
 
   const typeWord = (mt: string) => (mt === 'tv' ? t('hub.poster.series') : t('hub.poster.movie'));
   const asItem = (r: { tmdbId: number; mediaType: 'movie' | 'tv'; title: string; year?: string | number | null; posterPath?: string | null; jellyfinId?: string | null }) =>
@@ -665,6 +666,9 @@ function SignedIn({ data, posterBase }: { data: LandingV2Data | null; posterBase
     }
   }
 
+  // the how-to sits under the personal rows and above browse (README v2 § Home changes); every signed-in
+  // person sees it, since the code cannot tell a new account from a second TV
+  sections.push({ key: 'devices', node: (greet) => <DevicesCard greeting={greet} /> });
   sections.push({ key: 'new', node: (greet) => <NewRail posterBase={posterBase} greet={greet} /> });
   if (!(trending.status === 'ready' && trending.items.length === 0)) {
     sections.push({
@@ -673,17 +677,6 @@ function SignedIn({ data, posterBase }: { data: LandingV2Data | null; posterBase
         <section aria-labelledby="rq3-h-trending">
           <SectionHeader id="rq3-h-trending" title={t('hub.home3.trending')} greeting={greet} seeAll={{ href: '/catalog?scope=all&sort=trending', label: t('hub.sec.seeAll') }} />
           <RailBody rail={trending} empty={null} posterBase={posterBase} />
-        </section>
-      ),
-    });
-  }
-  if (!(soon.status === 'ready' && soon.items.length === 0)) {
-    sections.push({
-      key: 'soon',
-      node: (greet) => (
-        <section aria-labelledby="rq3-h-soon">
-          <SectionHeader id="rq3-h-soon" title={t('hub.home3.soon')} greeting={greet} seeAll={{ href: '/catalog?scope=all&sort=soon', label: t('hub.sec.seeAll') }} />
-          <RailBody rail={soon} empty={null} posterBase={posterBase} />
         </section>
       ),
     });

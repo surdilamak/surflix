@@ -16,11 +16,14 @@ import { Icons } from './icons';
 /**
  * `v2` (IA stage 2 bar only): adds a Help & contact link and hides the Jellyfin link unless the
  * viewer is signed in (same rule as the bar's Watch). v1 renders exactly as before.
+ * One domain + signed out, from 1024: the Language switch sits at the end of the links (IA-V3 §10.9
+ * item 4, Figma 127:5217 / 128:5668), since the v3 bar has no EN/ID and there is no account menu yet.
+ * Below 1024 the Account sheet carries it, signed in or out.
  */
 export function Footer({ v2 = false }: { v2?: boolean } = {}) {
   const config = useAppConfig();
   const viewer = useViewerOptional();
-  const { t } = useLang();
+  const { t, lang, setLang } = useLang();
   const { homeHref } = usePortal();
   const one = useOneDomain();
   const [stats, setStats] = useState<{ moviesCount: number; seriesCount: number } | null>(null);
@@ -36,6 +39,7 @@ export function Footer({ v2 = false }: { v2?: boolean } = {}) {
 
   const jellyfinUrl = config?.jellyfinUrl;
   const showWatch = !!jellyfinUrl && (!v2 || viewer?.status === 'in');
+  const showLang = one && v2 && viewer?.status === 'out';
 
   return (
     <footer className="rq-footer">
@@ -73,6 +77,24 @@ export function Footer({ v2 = false }: { v2?: boolean } = {}) {
                 <a href="/me/settings#help" className="-mx-1 inline-flex min-h-11 items-center px-1 hover:text-white">{t('hub.me.help.title')}</a>
               ) : (
                 <a href="mailto:admin@surflix.my.id" className="-mx-1 inline-flex min-h-11 items-center px-1 hover:text-white">{t('hub.footer.contact')}</a>
+              )}
+              {showLang && (
+                <span className="hidden items-center gap-3 lg:inline-flex">
+                  <span aria-hidden="true">{t('hub.footer.lang')}</span>
+                  <span className="inline-flex rounded-rq bg-rq-raised" role="group" aria-label={t('pb.lang')}>
+                    {(['en', 'id'] as const).map((l) => (
+                      <button
+                        key={l}
+                        type="button"
+                        aria-pressed={lang === l}
+                        onClick={() => setLang(l)}
+                        className={`min-h-11 min-w-11 rounded-rq px-2 font-medium ${lang === l ? 'bg-rq-raised-hover text-white' : 'text-rq-muted hover:text-white'}`}
+                      >
+                        {l.toUpperCase()}
+                      </button>
+                    ))}
+                  </span>
+                </span>
               )}
             </nav>
           </div>

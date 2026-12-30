@@ -4,19 +4,22 @@
  * every page (Hub, Explore, the signed-out Home) gets it from the same call.
  *
  * Desktop (>=1024): Logo · segmented pill [Home | Catalog | Explore] · search field · spacer · right slot.
- *   Signed out: EN/ID · Sign in (Primary, the bar's one accent; no Get access in the bar). A page that holds
+ *   Signed out: Sign in (Primary, the bar's one accent; no Get access in the bar). No EN/ID in the bar
+ *   (IA-V3 §10.9 item 4): signed out it is in the footer (>=1024) and the Account sheet (<1024). A page that holds
  *   its own Primary Sign in passes `signIn="secondary"` (the title page, state "Signed out (title page)",
  *   Figma 156:6194 / phone 128:5228), so there is one accent per screen. Phone and desktop share the button.
- *   Signed in: bell · Watch ↗ (Secondary, Jellyfin home) · EN/ID · avatar with chevron and the unseen-Ready dot.
+ *   Signed in: bell · Watch ↗ (Secondary, Jellyfin home) · avatar with chevron and the unseen-Ready dot;
+ *   Language is a row in the avatar menu (127:8), as in the phone sheet.
  *   The accent is static per route: no scroll observer (IA-V3 §10.8, spec 136:6175).
  * Active=None: a path that belongs to no area (`area` undefined, e.g. /title/...) marks no pill segment and
  *   no tab with aria-current (Figma 156:6148 / 156:6173, tabs 156:6240 / 156:6263).
- * Tablet (768-1023): the nav lives in the bottom tabs; EN/ID stays in the bar.
+ * Tablet (768-1023): the nav lives in the bottom tabs; Language is in the Account sheet, as on phones.
  * Phone (<768): logo · spacer · search icon · Sign in (out) or bell · Watch ↗ (in). Language is in the
  *   Account sheet. Tabs: Home · Catalog · Explore · Account (a button that toggles the sheet).
  *
  * Avatar menu: ARIA menu button. Enter/Space/ArrowDown opens on the first item, ArrowUp on the last;
- * arrows, Home and End move; Escape closes and returns focus to the avatar; Tab closes.
+ * arrows, Home and End move; Escape closes and returns focus to the avatar; Tab closes. The Language row
+ * is a group of two menuitemradio (EN, ID) in the same arrow order; picking one keeps the menu open.
  * Account sheet: sits above the tabs (the Account tab toggles it, review F14), a scrim covers the page
  * above the tabs; focus moves into it and is kept there, Escape closes and returns focus to the tab.
  * Counts: "{n} open · {r} ready" (zero parts hidden) from GET /api/me/summary; the dot = unseenReady > 0.
@@ -66,7 +69,16 @@ export function countLine(s: AccountSummary, t: T): string {
     .join(' · ');
 }
 
-function LangToggle({ onChange, className = '' }: { onChange?: (l: 'en' | 'id') => void; className?: string }) {
+export function LangToggle({
+  onChange,
+  className = '',
+  menu = false,
+}: {
+  onChange?: (l: 'en' | 'id') => void;
+  className?: string;
+  /** inside the avatar menu: two menuitemradio reached by the menu's arrow keys (roving, tabIndex -1) */
+  menu?: boolean;
+}) {
   const { t, lang, setLang } = useLang();
   return (
     <span className={`sb3-lang ${className}`} role="group" aria-label={t('pb.lang')}>
@@ -74,7 +86,7 @@ function LangToggle({ onChange, className = '' }: { onChange?: (l: 'en' | 'id') 
         <button
           key={l}
           type="button"
-          aria-pressed={lang === l}
+          {...(menu ? { role: 'menuitemradio', 'aria-checked': lang === l, tabIndex: -1 } : { 'aria-pressed': lang === l })}
           onClick={() => {
             setLang(l);
             onChange?.(l);
@@ -96,7 +108,7 @@ function useAccountRows() {
   return { t, viewer, streaming };
 }
 
-function AvatarMenu({ summary }: { summary: AccountSummary }) {
+function AvatarMenu({ summary, onLangChange }: { summary: AccountSummary; onLangChange?: (l: 'en' | 'id') => void }) {
   const { t, viewer, streaming } = useAccountRows();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -105,7 +117,7 @@ function AvatarMenu({ summary }: { summary: AccountSummary }) {
   const focusOnOpen = useRef<'first' | 'last' | null>(null);
   const menuId = useId();
 
-  const items = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+  const items = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]') ?? []);
   const close = useCallback((refocus: boolean) => {
     setOpen(false);
     if (refocus) btnRef.current?.focus();
@@ -201,6 +213,12 @@ function AvatarMenu({ summary }: { summary: AccountSummary }) {
           </div>
           <div className="sb3-group">
             {item('/me/settings', Settings, t('pb.acct.settings'))}
+            {/* Language (127:8): the same row as the phone sheet, between settings and help */}
+            <div className="sb3-item sb3-item--static" role="none">
+              <Globe aria-hidden="true" />
+              <span className="sb3-item-label" aria-hidden="true">{t('pb.lang')}</span>
+              <LangToggle onChange={onLangChange} menu />
+            </div>
             {item('/me/settings#help', Info, t('hub.me.help.title'))}
           </div>
           <div className="sb3-group">
@@ -299,9 +317,8 @@ export function SiteBarV3({
               <ArrowUpRight aria-hidden="true" />
             </a>
           )}
-          <LangToggle onChange={onLangChange} className="sb3-lang-bar" />
           {status === 'loading' && <span className="sb-wait" aria-hidden="true" />}
-          {status === 'in' && <AvatarMenu summary={summary} />}
+          {status === 'in' && <AvatarMenu summary={summary} onLangChange={onLangChange} />}
           {status === 'out' && (
             <button type="button" className={`sb-btn sb-btn--${signIn} sb3-signin`} data-kind={signIn} onClick={() => viewer?.openLogin()}>
               {t('hub.nav.signIn')}
