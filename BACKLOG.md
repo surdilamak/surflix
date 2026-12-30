@@ -24,6 +24,11 @@
 - [x] **Complete sitemap** (commit `c1d5297`): 65 saga pages and 2 Hub pages that were previously orphaned are now included. Prod: apex 1 · Hub 4 · Reference 911 URLs.
 - [x] **Google Search Console**: Domain property `surflix.my.id` (TXT verification) covering all subdomains; all three sitemaps submitted; all three hosts passed *Test live URL*. The old `www` property was a URL-prefix type, so it **never covered `reference.*`** at all.
 
+## 🟡 One-domain leftovers (2026-12-30)
+
+- [ ] **Admin login honours `?next=`**: a signed-out visit to an old deep admin link (`request.*/admin/requests`) takes two hops (apex `/admin/requests` -> `/admin/login`) because the old host cannot see the apex cookie. Fix: `/admin/login?next=<safe path>` (reuse `lib/safe-next.ts`) and send old-host `/admin/*` straight there. Small.
+- [ ] **Surflix -> Jellyfin sign-in** (idea, not planned yet): today SSO is one-way (Jellyfin plugin cookie signs you in to Surflix). Signing in on Surflix does not sign you in to streaming; Jellyfin keeps its token in its own localStorage. Would need a signed one-time ticket from Surflix and a plugin endpoint that creates the session. Needs a plan (Pram) and a security review (Raka).
+
 ## 🔵 Search Console follow-ups (check once, then forget)
 
 - [ ] **After the one-domain switch (2026-12-30)**: nothing to register. The existing Domain property `surflix.my.id` already covers the apex and every subdomain. Do **not** submit a sitemap: the site has been private since 2026-11-04 (`noindex` on every response), and the goal is for Google to drop it. What is left is the 2026-11-04 "Phase 2": Search Console -> Removals -> "Remove all URLs with this prefix" for `surflix.my.id`, `request.` and `reference.`; once Pages shows them gone, switch `robots.ts` to `Disallow: /` and delete the sitemap routes. Owner: Idrus.
