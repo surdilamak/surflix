@@ -3,8 +3,9 @@
  * `getTitlePage(type, id, lang)` -> `TitlePageData` (lib/title-page-types.ts). Server only.
  *
  * One Jellyseerr detail (via `getDetailCached`, 4 s budget) plus local reads (LibraryTitle, connections, saga).
- * Errors: detail fails -> `ping()` tells an unknown id (Jellyseerr answers 500) from a source that is down;
- * down + title known locally -> `partial`; down + unknown -> `down`.
+ * Errors: detail fails -> `ping()` (cached ~10 s) tells an unknown id (Jellyseerr answers 500) from a source that is down.
+ * `notFound` only when Jellyseerr is up, the detail misses twice and there is no LibraryTitle and no Request row.
+ * Known locally (library or a request) -> `partial`; nothing known and Jellyseerr down -> `down`.
  *
  * Season shape is coded to the UPSTREAM Jellyseerr shape and is UNVERIFIED until the Unraid spike:
  * any missing or partial season data gives `seasons: null` (the page then shows the summary line).
@@ -30,8 +31,22 @@ const PING_TIMEOUT_MS = 2000;
 const TTL_OK = 30 * 60 * 1000; // same as the raw detail cache, so jsStatus stays reasonably fresh
 const TTL_NOT_FOUND = 60 * 1000;
 const MAX = 300;
+/** notFound entries live in their own small map so a walk over random ids cannot evict real `ok` pages */
+const MAX_NOT_FOUND = 200;
+const PING_TTL = 10 * 1000;
 
 const cache = new Map<string, { data: TitlePageData; expiresAt: number }>();
+const notFoundCache = new Map<string, { data: TitlePageData; expiresAt: number }>();
+let pingCache: { up: boolean; expiresAt: number } | null = null;
+
+/** `jellyseerr.ping()` with a 2 s budget, remembered for ~10 s so a burst of misses does not become a burst of pings */
+async function pingCached(): Promise<boolean> {
+  if (pingCache && pingCache.expiresAt > Date.now()) return pingCache.up;
+  const r = await within(jellyseerr.ping(), PING_TIMEOUT_MS);
+  const up = r === true;
+  pingCache = { up, expiresAt: Date.now() + PING_TTL };
+  return up;
+}
 const inflight = new Map<string, Promise<TitlePageData>>();
 
 const TIMED_OUT = Symbol('timeout');
@@ -133,7 +148,7 @@ async function loadSaga(title: string, year: number | null): Promise<SagaStrip |
   }
 }
 
-async function build(type: TitleType, id: number, lang: DetailLang, retry: boolean): Promise<TitlePageData> {
+async function build(type: TitleType, id: number, lang: DetailLang, retry: boolean, knownUp = false): Promise<TitlePageData> {
   const started = Date.now();
   const [lib, detailRes] = await Promise.all([
     prisma.libraryTitle.findUnique({ where: { tmdbId_mediaType: { tmdbId: id, mediaType: type } } }).catch(() => null),
@@ -142,27 +157,29 @@ async function build(type: TitleType, id: number, lang: DetailLang, retry: boole
   const detail = detailRes === TIMED_OUT ? null : detailRes;
 
   if (!detail) {
-    // 500 for an unknown id and "source down" look the same: ask the health endpoint
-    const up = detailRes === TIMED_OUT ? false : await within(jellyseerr.ping(), PING_TIMEOUT_MS);
-    if (up === true) {
+    // 500 for an unknown id and "source down" look the same: ask the health endpoint (once; the re-run is told)
+    const up = detailRes === TIMED_OUT ? false : knownUp || (await pingCached());
+    if (up) {
       // the miss may be a cached failure from an outage that just ended: ask Jellyseerr once more
-      if (!retry && detailRes !== TIMED_OUT) return build(type, id, lang, true);
-      // a title in our library is never "not found": show what we have
-      if (!lib) return { kind: 'notFound' };
+      if (!retry && detailRes !== TIMED_OUT) return build(type, id, lang, true, true);
     }
+
+    // a title we know locally (library row or any Request row) is never "not found": a TMDB blip behind a
+    // healthy Jellyseerr looks exactly like an unknown id, so only a title with no local trace is a 404
+    const req = lib
+      ? null
+      : await prisma.request
+          .findFirst({ where: { tmdbId: id, mediaType: type }, orderBy: { requestedAt: 'desc' } })
+          .catch(() => null);
+    if (up && !lib && !req) return { kind: 'notFound' };
 
     let title = lib?.title ?? '';
     let year = lib?.year ?? null;
     let posterPath: string | null = null;
-    if (!title) {
-      const r = await prisma.request
-        .findFirst({ where: { tmdbId: id, mediaType: type }, orderBy: { requestedAt: 'desc' } })
-        .catch(() => null);
-      if (r) {
-        title = r.title;
-        year = yearOf(r.releaseDate);
-        posterPath = r.posterPath ?? null;
-      }
+    if (!title && req) {
+      title = req.title;
+      year = yearOf(req.releaseDate);
+      posterPath = req.posterPath ?? null;
     }
     if (!title) return { kind: 'down' };
     const [connections, saga] = await Promise.all([loadConnections(type, id, lang), loadSaga(title, year)]);
@@ -237,9 +254,11 @@ export function getTitlePage(
 ): Promise<TitlePageData> {
   if ((type !== 'movie' && type !== 'tv') || !Number.isInteger(id) || id <= 0) return Promise.resolve({ kind: 'notFound' });
   const key = `${type}-${id}-${lang}`;
-  const hit = cache.get(key);
+  const hit = cache.get(key) ?? notFoundCache.get(key);
   if (hit && hit.expiresAt > Date.now() && !(opts.retry && hit.data.kind !== 'ok')) return Promise.resolve(hit.data);
-  let p = inflight.get(key);
+  // a retry never joins a non-retry build (which may be reading a cached failure)
+  const flightKey = opts.retry ? `${key}#retry` : key;
+  let p = inflight.get(flightKey);
   if (!p) {
     p = build(type, id, lang, !!opts.retry)
       .catch((err): TitlePageData => {
@@ -248,14 +267,17 @@ export function getTitlePage(
       })
       .then((data) => {
         // only a good page and a confirmed unknown id are cached; partial/down must be retryable at once
-        if (data.kind === 'ok' || data.kind === 'notFound') {
+        if (data.kind === 'ok') {
           if (cache.size >= MAX) cache.delete(cache.keys().next().value as string);
-          cache.set(key, { data, expiresAt: Date.now() + (data.kind === 'ok' ? TTL_OK : TTL_NOT_FOUND) });
+          cache.set(key, { data, expiresAt: Date.now() + TTL_OK });
+        } else if (data.kind === 'notFound') {
+          if (notFoundCache.size >= MAX_NOT_FOUND) notFoundCache.delete(notFoundCache.keys().next().value as string);
+          notFoundCache.set(key, { data, expiresAt: Date.now() + TTL_NOT_FOUND });
         }
         return data;
       })
-      .finally(() => inflight.delete(key));
-    inflight.set(key, p);
+      .finally(() => inflight.delete(flightKey));
+    inflight.set(flightKey, p);
   }
   return p;
 }

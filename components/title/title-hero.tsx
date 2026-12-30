@@ -11,13 +11,17 @@
  *    280x420 (1200+) / 200x300 (768). Details column 720 / fills. Title display 64 / 48.
  *  - Below 768: the backdrop band (full bleed, min 220, bottom scrim) with the 96x144 poster beside the title
  *    (display 40), bottom aligned; then the hero body (status tile, synopsis 17px, Copy link). No sticky bar.
- *  - No backdrop: the room fill, no scrim. No poster: the placeholder with the title in it.
+ *  - No backdrop: the room fill, no scrim. No poster: a quiet placeholder in the same slot (shelf fill,
+ *    radius 8, one muted Film / Tv icon, no text: the H1 beside it already names the title; Dimas MF1).
+ *  - Below 768 the backdrop sits in a frame taller than the strip and shifted up, so the 96px art strip shows
+ *    the middle of the picture (about 25-65% of its height at 390), not the sky (Dimas SF1).
  *  - Facts line: year · runtime or seasons · TMDB score · genres, each part hidden when empty.
  *  - Synopsis: tagline (small) + overview; "No synopsis yet." when empty; the partial page puts
  *    `hub.title.partial` + Try again there instead.
  * Never blur, Ken Burns or parallax on the backdrop.
  */
 import Image from 'next/image';
+import { Film, Tv } from 'lucide-react';
 import { translate, type Lang } from '@/lib/i18n';
 import { posterUrl } from '@/lib/jellyfin';
 import type { TitlePageData } from '@/lib/title-page-types';
@@ -68,7 +72,7 @@ function HeroPoster({ data }: { data: Shown }) {
   }
   return (
     <span className="tp-hero-poster tp-hero-poster--empty" aria-hidden="true">
-      {d.title}
+      {d.type === 'tv' ? <Tv className="tp-hero-poster-icon" /> : <Film className="tp-hero-poster-icon" />}
     </span>
   );
 }
@@ -84,7 +88,9 @@ export function TitleHero({ data, lang }: { data: Shown; lang: Lang }) {
     <section className={`tp-hero ${backdrop ? 'tp-hero--art' : 'tp-hero--plain'}`} aria-labelledby="tp-title">
       {backdrop && (
         <div className="tp-backdrop" aria-hidden="true">
-          <Image src={backdrop} alt="" fill priority sizes="(min-width: 768px) 65vw, 100vw" className="tp-backdrop-img" />
+          <div className="tp-backdrop-frame">
+            <Image src={backdrop} alt="" fill priority sizes="(min-width: 768px) 65vw, 100vw" className="tp-backdrop-img" />
+          </div>
           <span className="tp-scrim" />
         </div>
       )}

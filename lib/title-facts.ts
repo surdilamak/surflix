@@ -62,7 +62,9 @@ export function getDetailCached(
   const hit = detailCache.get(key);
   // `retryMiss`: the title page's "Try again" must not be answered by a cached failure
   if (hit && hit.expiresAt > Date.now() && !(opts.retryMiss && hit.data == null)) return Promise.resolve(hit.data);
-  let p = detailInflight.get(key);
+  // a retry caller never joins a non-retry promise (and the other way round)
+  const flightKey = opts.retryMiss ? `${key}#retry` : key;
+  let p = detailInflight.get(flightKey);
   if (!p) {
     p = jellyseerr
       .getMediaDetail(type, id, { language: lang })
@@ -75,8 +77,8 @@ export function getDetailCached(
         detailCache.set(key, { data: d, expiresAt: Date.now() + (d ? DETAIL_TTL_OK : TTL_MISS) });
         return d;
       })
-      .finally(() => detailInflight.delete(key));
-    detailInflight.set(key, p);
+      .finally(() => detailInflight.delete(flightKey));
+    detailInflight.set(flightKey, p);
   }
   return p;
 }

@@ -58,6 +58,8 @@ if (MODE === 'up') {
   mock = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
     const m = u.pathname.match(/^\/api\/v1\/(movie|tv)\/(\d+)$/);
+    // outage switch: while `${DB}.outage` exists the whole mock answers 500 (status too), like a Jellyseerr that is down
+    if (fs.existsSync(`${DB}.outage`)) { res.statusCode = 500; res.end('{}'); return; }
     if (u.pathname === '/api/v1/status') { res.end('{"version":"mock"}'); return; }
     if (m && [7109, 7110].includes(Number(m[2]))) return; // never answers: the 4 s budget must cut it
     res.setHeader('content-type', 'application/json');
@@ -77,6 +79,7 @@ const lib = (id, type, title, year, jf) =>
 const cleanup = () => {
   sql(`DELETE FROM LibraryTitle WHERE id LIKE 'w2%'; DELETE FROM Request WHERE id LIKE 'w2%'; DELETE FROM Guest WHERE id='w2guest';`);
   try { fs.unlinkSync(`${DB}.mockids`); } catch {}
+  try { fs.unlinkSync(`${DB}.outage`); } catch {}
 };
 cleanup();
 for (const id of [7101, 7102, 7103, 7104]) lib(id, 'tv', `Library Show ${id}`, 2019, `jf${id}`);
@@ -84,6 +87,9 @@ lib(7109, 'movie', 'Library Hang', 2018, 'jf7109');
 lib(7120, 'movie', 'Library Movie H1', 2021, 'jf7120');
 sql(`INSERT INTO Guest (id,name,email,createdAt,lastActive) VALUES ('w2guest','W2','w2guest@cookie.local',datetime('now'),datetime('now'));`);
 sql(`INSERT INTO Request (id,guestId,tmdbId,mediaType,title,posterPath,releaseDate,status,requestedAt) VALUES ('w2req','w2guest',7110,'movie','Request Only Title','/p.jpg','2017-02-02','PENDING_ADMIN',datetime('now'));`);
+// 7111: requested, NOT in the library, and the mock answers 500 for it while /status is up (a TMDB blip)
+sql(`INSERT INTO Request (id,guestId,tmdbId,mediaType,title,posterPath,releaseDate,status,requestedAt) VALUES ('w2req2','w2guest',7111,'movie','Requested Blip Title','/q.jpg','2016-01-01','APPROVED',datetime('now'));`);
+lib(7121, 'movie', 'Library Outage Movie', 2020, 'jf7121');
 
 // a library movie with approved connections (and reasonEn), and a saga member that is in the library
 const conn = sql(`SELECT sourceTmdbId||'|'||sourceTitle||'|'||COALESCE(sourceYear,'') FROM FilmConnection WHERE status='APPROVED' AND sourceMediaType='movie' AND reasonEn IS NOT NULL AND reasonEn<>reason AND sourceTmdbId IN (SELECT tmdbId FROM LibraryTitle WHERE mediaType='movie') LIMIT 1;`).split('|');
@@ -94,7 +100,7 @@ for (const s of sagas) for (const e of s.entries) {
   const r = sql(`SELECT tmdbId FROM LibraryTitle WHERE mediaType='movie' AND year=${e.year} AND lower(title)='${q1(e.title.toLowerCase())}' LIMIT 1;`);
   if (r) sagaPick = { id: Number(r), saga: s.name };
 }
-const libIds = [Number(conn[0]), sagaPick?.id].filter(Boolean);
+const libIds = [Number(conn[0]), sagaPick?.id, 7121].filter(Boolean);
 fs.writeFileSync(`${DB}.mockids`, libIds.join(','));
 
 try {
@@ -134,6 +140,29 @@ try {
     });
     await check('unknown id (Jellyseerr 500, ping up) -> notFound', async () => {
       eq((await get('movie', 99999999)).data.kind, 'notFound', 'kind');
+    });
+    await check('S3: requested title, TMDB 500 behind a healthy Jellyseerr -> partial, not notFound', async () => {
+      const r = (await get('movie', 7111)).data;
+      eq(r.kind, 'partial', 'kind'); eq(r.details.title, 'Requested Blip Title', 'title');
+      const rr = (await get('movie', 7111, 'en', true)).data;
+      eq(rr.kind, 'partial', 'retry kind');
+    });
+    await check('S3: no LibraryTitle row and no Request row, ping up -> still notFound', async () => {
+      eq((await get('movie', 88888888, 'en', true)).data.kind, 'notFound', 'kind');
+    });
+    await check('post-outage recovery: a library title is never notFound, and is ok once the source is back', async () => {
+      fs.writeFileSync(`${DB}.outage`, '1');
+      const down = (await get('movie', 7121)).data;
+      truthy(down.kind === 'partial', `during the outage: ${down.kind}`);
+      const down2 = (await get('movie', 7121, 'en', true)).data;
+      truthy(down2.kind === 'partial', `retry during the outage: ${down2.kind}`);
+      fs.unlinkSync(`${DB}.outage`);
+      // the ping result is remembered ~10 s: the title must not be a 404 even then
+      const early = (await get('movie', 7121, 'en', true)).data;
+      truthy(early.kind !== 'notFound', `right after recovery: ${early.kind}`);
+      await new Promise((r) => setTimeout(r, 10500));
+      const back = (await get('movie', 7121, 'en', true)).data;
+      eq(back.kind, 'ok', 'after recovery');
     });
     await check('bad type/id never reaches the source', async () => {
       eq((await get('movie', 0)).data.kind, 'notFound', 'id 0');

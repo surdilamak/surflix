@@ -18,6 +18,9 @@
  */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import { headers } from 'next/headers';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { translate, type Lang } from '@/lib/i18n';
 import { getServerLang } from '@/lib/lang-server';
 import { oneDomain } from '@/lib/nav-flag';
@@ -42,12 +45,31 @@ function parse(p: Params): { type: TitleType; id: number } | null {
   return { type: p.type, id: Number(p.id) };
 }
 
+const MINUTE = 60 * 1000;
+/**
+ * Per-IP limit on page renders (S1). Memoised per request so generateMetadata and the page count once.
+ * Over the limit the page renders the `down` state: never a 404, and Jellyseerr is not called.
+ * `?retry=1` has its own, stricter budget. A rate-limit table error lets the request through.
+ */
+const overLimit = cache(async (retry: boolean): Promise<boolean> => {
+  try {
+    const ip = getClientIp(await headers());
+    const page = await checkRateLimit({ ipAddress: ip, endpoint: 'title-page', max: 60, windowMs: MINUTE });
+    if (!page.allowed) return true;
+    if (!retry) return false;
+    return !(await checkRateLimit({ ipAddress: ip, endpoint: 'title-retry', max: 10, windowMs: MINUTE })).allowed;
+  } catch {
+    return false;
+  }
+});
+
 async function load({ params, searchParams }: Props): Promise<{ lang: Lang; data: TitlePageData; type: TitleType; id: number; retry: boolean } | null> {
   const parsed = parse(await params);
   if (!parsed || !(await oneDomain())) return null;
   const retry = (await searchParams).retry === '1';
   const lang = await getServerLang();
-  return { lang, data: await getTitlePage(parsed.type, parsed.id, lang, { retry }), retry, ...parsed };
+  const data: TitlePageData = (await overLimit(retry)) ? { kind: 'down' } : await getTitlePage(parsed.type, parsed.id, lang, { retry });
+  return { lang, data, retry, ...parsed };
 }
 
 /** copy §16.3: "{title} ({year}) · Surflix", series "{title} (series, {year}) · Surflix"; no year drops it */
@@ -55,7 +77,7 @@ function pageTitle(lang: Lang, type: TitleType, title: string, year: number | nu
   const key = type === 'tv' ? 'hub.title.meta.series' : 'hub.title.meta.film';
   if (year) return translate(lang, key, { title, year });
   const tpl = translate(lang, key).replace(type === 'tv' ? ', {year}' : ' ({year})', '');
-  return tpl.replace('{title}', title);
+  return tpl.replace('{title}', () => title);
 }
 
 /** cut at a word to `max` characters, ending with "…" */
@@ -71,7 +93,7 @@ function description(lang: Lang, d: Pick<TitleDetails, 'type' | 'title' | 'year'
   if (d.overview) return clip(`${label}: ${d.overview.replace(/\s+/g, ' ').trim()}`, 155);
   const key = d.type === 'tv' ? 'hub.title.meta.fallback.series' : 'hub.title.meta.fallback.film';
   if (d.year) return translate(lang, key, { title: d.title, year: d.year });
-  return translate(lang, key).replace(' ({year})', '').replace('{title}', d.title);
+  return translate(lang, key).replace(' ({year})', '').replace('{title}', () => d.title);
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {

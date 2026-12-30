@@ -6,7 +6,7 @@
 
 .tp-status {
   display: flex; flex-direction: column; gap: 8px;
-  width: 100%; max-width: 560px;
+  width: 100%; max-width: 600px; /* the synopsis edge (Dimas P1) */
   padding: 16px; border-radius: var(--rq-r, 8px);
   background: var(--rq-surface); color: var(--rq-ink);
 }

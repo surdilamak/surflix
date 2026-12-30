@@ -1,7 +1,9 @@
 /**
  * Watch order strip (TITLE-PAGE.md "Watch order", ruling 6, Uli m9): "Part of {saga} · n of m" with the saga
  * linked to the watch order at this title, then up to 5 posters 120x180, captioned "{n} · {title}" and the
- * year. The current poster has a 2px ink outline and its second line reads "You are here". The strip scrolls
+ * year. The caption is clamped to 2 lines and the year line to 1, so every year sits on one baseline (Dimas
+ * MF2); the full "{n} · {title}" stays in the DOM (the accessible name) and in `title` for a hover tooltip.
+ * The current poster has a 2px ink outline and its second line reads "You are here". The strip scrolls
  * sideways when it does not fit (390); the current poster is scrolled into view once, horizontally only.
  * Entries that are not on Surflix use the placeholder poster and are not links.
  * A client component only for that one scroll effect; everything else is static.
@@ -29,10 +31,17 @@ export function SagaStrip({
 }) {
   const listRef = useRef<HTMLOListElement>(null);
   useEffect(() => {
+    // scroll the current poster into view the 'nearest' way (Dimas P3): only as far as needed, so it rests on
+    // the scroll padding at an item edge instead of being centred. Done by hand, horizontally only:
+    // scrollIntoView would also scroll the page to the strip.
     const list = listRef.current;
     const here = list?.querySelector<HTMLElement>('[data-here]');
     if (!list || !here || list.scrollWidth <= list.clientWidth) return;
-    list.scrollLeft = Math.max(0, here.offsetLeft - list.offsetLeft - (list.clientWidth - here.offsetWidth) / 2);
+    const pad = parseFloat(getComputedStyle(list).scrollPaddingInlineStart) || 0;
+    const start = here.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
+    const end = start + here.offsetWidth;
+    if (end > list.scrollLeft + list.clientWidth - pad) list.scrollLeft = end - list.clientWidth + pad;
+    else if (start < list.scrollLeft + pad) list.scrollLeft = Math.max(0, start - pad);
   }, []);
 
   // "Part of {name} · {n} of {total}": the saga name is a link, so split the sentence around it
@@ -59,14 +68,17 @@ export function SagaStrip({
             </>
           );
           const key = `${e.n}-${e.title}`;
+          const full = `${e.n} · ${e.title}`;
           return (
             <li key={key} className="tp-saga-item" data-here={e.here ? '' : undefined} aria-current={e.here ? 'true' : undefined}>
               {!e.here && e.type && e.tmdbId ? (
-                <Link href={`/title/${e.type}/${e.tmdbId}`} className="tp-saga-link">
+                <Link href={`/title/${e.type}/${e.tmdbId}`} className="tp-saga-link" title={full}>
                   {cap}
                 </Link>
               ) : (
-                <span className="tp-saga-link">{cap}</span>
+                <span className="tp-saga-link" title={full}>
+                  {cap}
+                </span>
               )}
             </li>
           );

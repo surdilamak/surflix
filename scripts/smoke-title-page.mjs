@@ -20,9 +20,9 @@ const check = async (n, fn) => { try { await fn(); pass++; console.log(`PASS  ${
 const eq = (a, b, w) => { if (a !== b) throw new Error(`${w}: expected ${b}, got ${a}`); };
 const truthy = (v, w) => { if (!v) throw new Error(w); };
 
-const req = (base, path, host = APEX, cookie = '') => new Promise((resolve, reject) => {
+const req = (base, path, host = APEX, cookie = '', extra = {}) => new Promise((resolve, reject) => {
   const c = ['surflix_host=one', cookie].filter(Boolean).join('; ');
-  const r = http.request({ host: base.hostname, port: base.port, path, headers: { host, 'x-forwarded-proto': 'https', cookie: c } }, (res) => {
+  const r = http.request({ host: base.hostname, port: base.port, path, headers: { host, 'x-forwarded-proto': 'https', cookie: c, ...extra } }, (res) => {
     let d = ''; res.on('data', (x) => (d += x)); res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: d }));
   });
   r.on('error', reject); r.end();
@@ -75,5 +75,26 @@ if (DOWN) {
     truthy(r.status !== 500, `got ${r.status}`);
   });
 } else { skip++; console.log('SKIP  Jellyseerr-down checks (set DOWN_BASE)'); }
+// S5: title-facts is language-dependent, so the HTTP cache must be private
+await check('title-facts: Cache-Control is private (no shared cache)', async () => {
+  const r = await req(BASE, `/api/title-facts?type=movie&id=${MOVIE}`);
+  if (r.status !== 200) throw new Error(`status ${r.status} (the mock must know MOVIE)`);
+  eq(r.headers['cache-control'], 'private, max-age=300', 'cache-control');
+});
+// S1: a burst from one IP gets the `down` state (200, never 404) once over 60 renders a minute
+await check('rate limit: over 60 renders/min from one IP -> 200 down page, never 404', async () => {
+  const ip = { 'x-forwarded-for': `203.0.113.${100 + Math.floor(Math.random() * 100)}` };
+  let last, saw404 = false;
+  for (let i = 0; i < 66; i++) {
+    last = await req(BASE, `/title/movie/${MOVIE}`, APEX, '', ip);
+    if (last.status === 404) saw404 = true;
+  }
+  truthy(!saw404, 'a 404 appeared during the burst');
+  eq(last.status, 200, 'status over the limit');
+  truthy(/isn(?:'|&#x27;|&#39;)t loading right now/i.test(last.body), 'over the limit it is the down state (EN copy)');
+  // another IP is not affected
+  const other = await req(BASE, `/title/movie/${MOVIE}`, APEX, '', { 'x-forwarded-for': '198.51.100.9' });
+  eq(other.status, 200, 'other IP');
+});
 console.log(`\n${pass} passed, ${fail} failed, ${skip} skipped`);
 process.exit(fail ? 1 : 0);

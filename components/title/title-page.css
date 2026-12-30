@@ -15,6 +15,10 @@
  *  - 1200+: the stops follow the fixed details column (312 + 720 px from the hero's left): solid until 180px
  *    before its end, clear 344px after it, never less than the spec's 40% / 70% of the hero.
  * Gradient stops live in the backdrop's box (65% of the hero, starting at 35%): hero x -> x - 53.846%.
+ *
+ * Phone art strip (Dimas SF1): the image sits in a frame of height H = max(240px, 16:9 of the width), moved up
+ * so the strip's middle (48px) lands on 45% of H. At 390 (H = 240, top -60) the 96px strip shows 25-65% of the
+ * picture, where TMDB backdrops keep their subject; wider phones show a narrower slice around the same 45%.
  */
 
 .tp-page { display: flex; flex-direction: column; gap: 40px; padding: 0 0 40px; }
@@ -29,8 +33,15 @@
 }
 .tp-hero--plain { grid-template-rows: 0 auto auto auto; }
 
-.tp-backdrop { grid-row: 1 / 3; grid-column: 1 / -1; position: relative; z-index: -1; overflow: hidden; background: var(--rq-bg); }
-.tp-backdrop-img { object-fit: cover; object-position: center 30%; }
+.tp-backdrop {
+  grid-row: 1 / 3; grid-column: 1 / -1; position: relative; z-index: -1; overflow: hidden; background: var(--rq-bg);
+  container-type: inline-size;
+}
+.tp-backdrop-frame {
+  --tp-art-h: max(240px, 56.25cqw);
+  position: absolute; left: 0; right: 0; top: calc(48px - 0.45 * var(--tp-art-h)); height: var(--tp-art-h);
+}
+.tp-backdrop-img { object-fit: cover; object-position: center 45%; }
 /* phone: the art fades out by the end of the top strip; the head sits on solid room below it */
 .tp-scrim {
   position: absolute; inset: 0;
@@ -42,10 +53,12 @@
   display: block; width: 96px; height: 144px; border-radius: 6px;
   background: var(--rq-raised); object-fit: cover;
 }
+/* no poster (Dimas MF1): same slot, quiet shelf fill, radius 8, one muted Film / Tv icon, no text */
 .tp-hero-poster--empty {
-  overflow: hidden; padding: 8px;
-  font-size: 12px; line-height: 1.3; color: var(--rq-muted); overflow-wrap: anywhere;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--rq-r, 8px); background: var(--rq-surface); color: var(--rq-muted);
 }
+.tp-hero-poster-icon { width: 24px; height: 24px; flex: none; }
 
 .tp-head { grid-row: 2; grid-column: 4; align-self: end; display: flex; flex-direction: column; gap: 8px; padding: 16px 0; min-width: 0; }
 .tp-type { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--rq-muted); }
@@ -91,7 +104,12 @@
     column-gap: 24px; row-gap: 8px;
     padding: 24px 0;
   }
-  .tp-backdrop { position: absolute; top: 0; right: 0; bottom: 0; width: 65%; grid-row: auto; grid-column: auto; }
+  /* right corners radius 8 like every other shape on the page; the left edge is under the solid scrim (P2) */
+  .tp-backdrop {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 65%; grid-row: auto; grid-column: auto;
+    border-radius: 0 var(--rq-r, 8px) var(--rq-r, 8px) 0;
+  }
+  .tp-backdrop-frame { inset: 0; height: auto; }
   .tp-backdrop-img { object-position: center top; }
   /* left scrim (solid, then down to --tp-floor) + bottom scrim (the last 160px fade to the room) */
   .tp-scrim {
@@ -105,7 +123,7 @@
 
   .tp-hero-art { grid-row: 1 / -1; grid-column: 1; align-self: start; padding: 0; }
   .tp-hero-poster { width: 200px; height: 300px; border-radius: var(--rq-r, 8px); }
-  .tp-hero-poster--empty { padding: 16px; font-size: 18px; font-weight: 500; }
+  .tp-hero-poster-icon { width: 32px; height: 32px; }
 
   /* the head's parts join the hero grid: type word on row 1 (with Copy link), title row 2, facts row 3 */
   .tp-head { display: contents; }

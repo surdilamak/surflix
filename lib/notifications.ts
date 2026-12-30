@@ -192,7 +192,8 @@ export async function markAvailable(
 /**
  * Followers of a title that became available without any Surflix request flipping (it was busy in Jellyseerr
  * only: asked there directly, or monitored by Radarr/Sonarr). Same claim (TitleFollow.notifiedAt) and dedupe key
- * as markAvailable, so a follower is never notified twice. A follower who also requested the title and already
+ * as markAvailable, so a follower is never notified twice. If sending fails, the claim is rolled back (retried on
+ * the next sync/webhook). A follower who also requested the title and already
  * got its "ready" notification is skipped. Returns how many followers were notified. Never throws.
  */
 export async function notifyOrphanFollowers(
@@ -217,7 +218,16 @@ export async function notifyOrphanFollowers(
         { tmdbId: f.tmdbId, mediaType: f.mediaType, title: f.title || fallback.title || 'A title you follow', posterPath: f.posterPath ?? fallback.posterPath ?? null },
         { dedupeKey: `follow:${f.id}:AVAILABLE` }
       );
-      if (ok) sent++;
+      if (ok) {
+        sent++;
+        continue;
+      }
+      // notifyGuest returns false for "already delivered" (dedupe row exists) and for a real failure. Only the
+      // failure may be retried, so give the claim back when no notification row exists for this follow.
+      const delivered = await prisma.notification
+        .findUnique({ where: { dedupeKey: `follow:${f.id}:AVAILABLE` }, select: { id: true } })
+        .catch(() => null);
+      if (!delivered) await prisma.titleFollow.updateMany({ where: { id: f.id }, data: { notifiedAt: null } }).catch(() => {});
     }
     return sent;
   } catch (err) {

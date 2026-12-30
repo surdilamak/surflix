@@ -3,7 +3,8 @@
  * DELETE /api/follow   { tmdbId, mediaType }                      -> unfollow
  *
  * Signed-in Surflix accounts only (401 { code: 'needsLogin' }). Followers get the same "ready" notification
- * as the requester. Title and poster are taken from the open request, not from the body. Following needs an open request on the title, or a Jellyseerr status of pending/processing (otherwise 409 notOpen; if the title is
+ * as the requester. The stored title and poster never come from the body: they are the open request's, else the
+ * LibraryTitle/Request row's, else Jellyseerr's, else a fixed placeholder (the body title is only validated, then ignored). Following needs an open request on the title, or a Jellyseerr status of pending/processing (otherwise 409 notOpen; if the title is
  * already in the library, 409 alreadyAvailable). Idempotent: following twice is fine.
  */
 import { NextRequest, NextResponse } from 'next/server';
@@ -51,7 +52,7 @@ export async function POST(req: NextRequest) {
 
   const inLibrary = await prisma.libraryTitle.findUnique({
     where: { tmdbId_mediaType: { tmdbId: body.tmdbId, mediaType: body.mediaType } },
-    select: { id: true },
+    select: { id: true, title: true },
   });
   if (inLibrary) return fail('alreadyAvailable', 'Title is already available.', 409);
 
@@ -62,13 +63,20 @@ export async function POST(req: NextRequest) {
   });
   // No open Surflix request: still followable while Jellyseerr says it is pending/processing (asked there
   // directly, or monitored by Radarr/Sonarr). The ping is delivered by notifyOrphanFollowers.
+  // never the client's text: a Request row for this id (any status) is the local fallback, else a placeholder
+  const PLACEHOLDER = 'A title you follow';
+  const known = open ? null : await prisma.request.findFirst({
+    where: { tmdbId: body.tmdbId, mediaType: body.mediaType },
+    select: { title: true, posterPath: true },
+    orderBy: { requestedAt: 'desc' },
+  });
   let target: { title: string; posterPath: string | null } | null = open ? { title: open.title, posterPath: open.posterPath ?? null } : null;
   if (!target) {
     try {
       const d = await jellyseerr.getMediaDetail(body.mediaType, body.tmdbId);
       const st = d?.mediaInfo?.status;
       if (st === JELLYSEERR_STATUS.PENDING || st === JELLYSEERR_STATUS.PROCESSING) {
-        target = { title: d.title || d.name || body.title, posterPath: d.posterPath ?? body.posterPath ?? null };
+        target = { title: d.title || d.name || known?.title || PLACEHOLDER, posterPath: d.posterPath ?? known?.posterPath ?? null };
       }
     } catch (err) {
       console.warn('[follow] Jellyseerr status check failed:', (err as Error).message);

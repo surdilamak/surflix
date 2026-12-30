@@ -46,34 +46,36 @@ export async function GET(req: NextRequest) {
     let closed: ClosedRequest | null = null;
     const viewer = await getViewer().catch(() => null);
     if (viewer) {
-      const guest = await findGuestForViewer(viewer); // read-only: no guest row is created or touched
-      if (guest && !row) {
-        const newest = await prisma.request.findFirst({
-          where: { guestId: guest.id, tmdbId: id, mediaType: type },
-          select: { status: true, adminNote: true },
-          orderBy: { requestedAt: 'desc' },
-        });
+      // one read-only lookup, already resolved to the canonical guest (the same one notifications use)
+      const guest = await findGuestForViewer(viewer);
+      if (guest) {
+        // `following` needs no open Surflix request: a title that is only busy in Jellyseerr can be followed too
+        // (POST /api/follow). `mine` still needs an open request of their own. `closed` only when nothing is open.
+        const [f, own, newest] = await Promise.all([
+          prisma.titleFollow.findUnique({
+            where: { guestId_tmdbId_mediaType: { guestId: guest.id, tmdbId: id, mediaType: type } },
+            select: { id: true },
+          }),
+          row
+            ? prisma.request.findFirst({
+                where: { guestId: guest.id, tmdbId: id, mediaType: type, status: { in: OPEN_STATUSES } },
+                select: { id: true },
+              })
+            : Promise.resolve(null),
+          row
+            ? Promise.resolve(null)
+            : prisma.request.findFirst({
+                where: { guestId: guest.id, tmdbId: id, mediaType: type },
+                select: { status: true, adminNote: true },
+                orderBy: { requestedAt: 'desc' },
+              }),
+        ]);
+        following = !!f;
+        mine = !!own;
         if (newest && (newest.status === 'REJECTED' || newest.status === 'FAILED')) {
           closed = { status: newest.status, adminNote: newest.adminNote ?? null };
         }
       }
-    }
-    // `following` no longer needs an open Surflix request: a title that is only busy in Jellyseerr can be followed
-    // too (POST /api/follow). `mine` still needs an open request of their own.
-    if (viewer) {
-      const guest = await findGuestForViewer(viewer);
-      const [f, own] = guest ? await Promise.all([
-        prisma.titleFollow.findUnique({
-          where: { guestId_tmdbId_mediaType: { guestId: guest.id, tmdbId: id, mediaType: type } },
-          select: { id: true },
-        }),
-        row ? prisma.request.findFirst({
-          where: { guestId: guest.id, tmdbId: id, mediaType: type, status: { in: OPEN_STATUSES } },
-          select: { id: true },
-        }) : Promise.resolve(null),
-      ]) : [null, null];
-      following = !!f;
-      mine = !!own;
     }
     return NextResponse.json({ open: !!row, status: row?.status ?? null, following, mine, inLibrary, closed }, { headers: viewer ? { 'Cache-Control': 'private, no-store' } : undefined });
   } catch (err) {

@@ -20,10 +20,13 @@ export async function checkRateLimit(params: {
   ipAddress: string;
   endpoint: string;
   max?: number;
+  /** optional shorter window (ms) for page-level limits; default is the hourly window */
+  windowMs?: number;
 }): Promise<RateLimitResult> {
   const max = params.max || RATE_LIMIT_MAX;
+  const windowMs = params.windowMs || WINDOW_MS;
   const now = new Date();
-  const windowStart = new Date(Math.floor(now.getTime() / WINDOW_MS) * WINDOW_MS);
+  const windowStart = new Date(Math.floor(now.getTime() / windowMs) * windowMs);
 
   // Cleanup old entries (best effort, don't block the request)
   prisma.rateLimit
@@ -50,7 +53,7 @@ export async function checkRateLimit(params: {
     },
   });
 
-  const resetAt = new Date(windowStart.getTime() + WINDOW_MS);
+  const resetAt = new Date(windowStart.getTime() + windowMs);
   const remaining = Math.max(0, max - record.count);
 
   return {

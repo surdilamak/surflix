@@ -61,8 +61,13 @@
 a.tp-saga-link:hover .tp-saga-cap { text-decoration: underline; text-underline-offset: 3px; }
 .tp-saga-poster { width: 120px; height: 180px; margin-bottom: 4px; }
 .tp-saga-item[data-here] .tp-saga-poster { outline: 2px solid var(--rq-ink); outline-offset: 0; }
-.tp-saga-cap { font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--rq-ink); }
-.tp-saga-sub { font-size: 12px; line-height: 1.3; color: var(--rq-muted); }
+/* caption: at most 2 lines, and always 2 lines tall, so the year line sits on one baseline (Dimas MF2) */
+.tp-saga-cap {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  min-height: calc(2 * 1.3em); overflow-wrap: break-word;
+  font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--rq-ink);
+}
+.tp-saga-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; line-height: 1.3; color: var(--rq-muted); }
 .tp-saga-item[data-here] .tp-saga-sub { color: var(--rq-ink); font-weight: 500; }
 
 /* Seasons */
