@@ -13,10 +13,17 @@ interface AppConfig {
   jellyfinServerId?: string;
   appName: string;
   appUrl: string;
+  /** Play and Watch go through /api/watch (sign in to Jellyfin web first). Env PLAY_HANDOFF or cookie surflix_play. */
+  playHandoff?: boolean;
 }
 
 let cachedConfig: AppConfig | null = null;
 let configPromise: Promise<AppConfig> | null = null;
+
+/** the same cached fetch outside React (sign-out needs it after the DELETE) */
+export function loadAppConfig(): Promise<AppConfig> {
+  return fetchConfig();
+}
 
 function fetchConfig(): Promise<AppConfig> {
   if (configPromise) return configPromise;

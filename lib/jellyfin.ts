@@ -305,6 +305,18 @@ export function watchUrl(jellyfinItemId: string, baseUrl?: string, serverId?: st
 }
 
 /**
+ * Play through the handoff (PLAN sso-direct-play M1): a relative Surflix URL. /api/watch signs the viewer in to
+ * Jellyfin web and starts the title, then the player returns to `back` (a Surflix path). Only used when
+ * /api/config says `playHandoff`; /api/watch itself falls back to watchUrl() on any failure.
+ */
+export function playUrl(jellyfinItemId: string, back: string): string {
+  return `/api/watch?item=${encodeURIComponent(jellyfinItemId)}&back=${encodeURIComponent(back)}`;
+}
+
+/** Watch (Jellyfin home) through the handoff, signed in. Same rule as playUrl. */
+export const WATCH_HOME_URL = '/api/watch?to=home';
+
+/**
  * Poster URL (Primary image) of a Jellyfin item. The image endpoint is public & CORS-enabled.
  */
 export function posterUrl(jellyfinItemId: string, baseUrl: string, maxWidth = 342): string {

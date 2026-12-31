@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Signing out…</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0d0f;color:#a3a3ab;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<p>Signing out…</p>
+<script>
+(function () {
+  'use strict';
+  var HOSTS = /*HOSTS*/[]/*END*/;
+  var base = location.pathname.replace(/\/SurflixSso\/SignOut\/?$/i, '');
+  var m = /[#&]r=([^&]+)/.exec(location.hash);
+  var target = '';
+  try { target = m ? decodeURIComponent(m[1]) : ''; } catch (e) {}
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+
+  function allowed(url) {
+    try {
+      var u = new URL(url);
+      if (u.protocol !== 'https:' || u.username || u.password || u.port) return false;
+      var h = u.hostname.toLowerCase();
+      if (h === location.hostname.toLowerCase()) return false;
+      for (var i = 0; i < HOSTS.length; i++) {
+        var pat = String(HOSTS[i]).toLowerCase();
+        if (pat.indexOf('*.') === 0 ? h.slice(-(pat.length - 1)) === pat.slice(1) : h === pat) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function leave() { location.replace(allowed(target) ? target : base + '/web/'); }
+
+  var token = '';
+  var deviceId = '';
+  try {
+    var creds = JSON.parse(localStorage.getItem('jellyfin_credentials') || '{}');
+    token = creds && creds.Servers && creds.Servers[0] && creds.Servers[0].AccessToken || '';
+    deviceId = localStorage.getItem('_deviceId2') || '';
+  } catch (e) {}
+
+  function clear() {
+    try {
+      var creds = JSON.parse(localStorage.getItem('jellyfin_credentials') || '{}');
+      if (creds && creds.Servers) {
+        for (var i = 0; i < creds.Servers.length; i++) { delete creds.Servers[i].AccessToken; delete creds.Servers[i].UserId; }
+        localStorage.setItem('jellyfin_credentials', JSON.stringify(creds));
+      }
+      localStorage.removeItem('enableAutoLogin');
+      sessionStorage.removeItem('surflix.play');
+    } catch (e) {}
+  }
+
+  if (!token) { clear(); leave(); return; }
+  var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  var t = setTimeout(function () { if (ctl) ctl.abort(); }, 5000);
+  fetch(base + '/Sessions/Logout', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Authorization': 'MediaBrowser Client="Jellyfin Web", Device="Browser", DeviceId="' + deviceId + '", Version="12.0.0", Token="' + token + '"' },
+    signal: ctl ? ctl.signal : undefined
+  }).catch(function () {}).then(function () { clearTimeout(t); clear(); leave(); });
+})();
+</script>
+</body>
+</html>

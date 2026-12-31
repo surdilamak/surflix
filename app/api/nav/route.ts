@@ -6,10 +6,13 @@
  * our hosts, otherwise to `/`. No other effect.
  * `host=` does the same for the ONE_DOMAIN opt-in cookie `surflix_host` (one = on, split = off).
  * `lp=cine|off|clear` does the same for the cinematic landing cookie `surflix_lp` (cine = on, off = off).
+ * `play=on|off|clear` does the same for the Play handoff cookie `surflix_play` (on = on, off = off, clear = follow
+ * env PLAY_HANDOFF). The cookie wins over the env both ways (lib/handoff-token.ts handoffEnabled).
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { LP_COOKIE, NAV_COOKIE } from '@/lib/nav-flag';
 import { HOST_COOKIE } from '@/lib/one-domain';
+import { PLAY_COOKIE } from '@/lib/handoff-token';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +34,7 @@ export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   const hostParam = sp.get('host');
   const lpParam = sp.get('lp');
+  const playParam = sp.get('play');
   let cookieName = NAV_COOKIE;
   let v = sp.get('v');
   let allowed = ['v2', 'v1', 'clear'];
@@ -45,6 +49,11 @@ export async function GET(req: NextRequest) {
     v = lpParam;
     allowed = ['cine', 'off', 'clear'];
     msg = 'lp must be cine, off or clear';
+  } else if (playParam !== null) {
+    cookieName = PLAY_COOKIE;
+    v = playParam;
+    allowed = ['on', 'off', 'clear'];
+    msg = 'play must be on, off or clear';
   }
   if (v === null || !allowed.includes(v)) {
     return NextResponse.json({ error: msg, code: 'badParam' }, { status: 400 });

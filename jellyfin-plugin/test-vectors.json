@@ -1,0 +1,91 @@
+{
+  "secret": "golden-vector-secret-not-real-0123456789",
+  "keyHex": "c31baf56bc27dc8f1f5fb39c72b6489a7d2633f2426ca379ddbc48ab1982c8a7",
+  "nonceHashOf": {
+    "nonce-golden-0123456789": "NwzA374uOldeRMoQhmJTj7rpgZZwYK_AC-SoU12G_WU"
+  },
+  "vectors": [
+    {
+      "name": "good",
+      "token": "eyJ2IjoxLCJ1IjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpIjoiZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTAiLCJyIjoiaHR0cHM6Ly9zdXJmbGl4Lm15LmlkL3RpdGxlL21vdmllLzYwMyIsImoiOiJqdGktZ29sZGVuLTAxMjM0NTY3ODkiLCJiIjoiTnd6QTM3NHVPbGRlUk1vUWhtSlRqN3JwZ1pad1lLX0FDLVNvVTEyR19XVSIsImUiOjE4MDAwMDAwNjB9.yxNze9RnHJdo3K4_wOVPcOM722BMBI7BekbkCDk5dWY",
+      "nonce": "nonce-golden-0123456789",
+      "now": 1800000010,
+      "expect": "ok",
+      "user": "0123456789abcdef0123456789abcdef",
+      "item": "fedcba9876543210fedcba9876543210",
+      "returnTo": "https://surflix.my.id/title/movie/603",
+      "jti": "jti-golden-0123456789"
+    },
+    {
+      "name": "good-home",
+      "token": "eyJ2IjoxLCJ1IjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpIjoiIiwiciI6Imh0dHBzOi8vcmVxdWVzdC5zdXJmbGl4Lm15LmlkLyIsImoiOiJqdGktZ29sZGVuLWhvbWUiLCJiIjoiTnd6QTM3NHVPbGRlUk1vUWhtSlRqN3JwZ1pad1lLX0FDLVNvVTEyR19XVSIsImUiOjE4MDAwMDAwNjB9.xXhhmDUJzN8MZEawzw1eYIoHn5CmhcW8MT_cAVOgw3k",
+      "nonce": "nonce-golden-0123456789",
+      "now": 1800000010,
+      "expect": "ok",
+      "user": "0123456789abcdef0123456789abcdef",
+      "item": "",
+      "returnTo": "https://request.surflix.my.id/",
+      "jti": "jti-golden-home"
+    },
+    {
+      "name": "tampered-signature",
+      "token": "eyJ2IjoxLCJ1IjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpIjoiZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTAiLCJyIjoiaHR0cHM6Ly9zdXJmbGl4Lm15LmlkL3RpdGxlL21vdmllLzYwMyIsImoiOiJqdGktZ29sZGVuLTAxMjM0NTY3ODkiLCJiIjoiTnd6QTM3NHVPbGRlUk1vUWhtSlRqN3JwZ1pad1lLX0FDLVNvVTEyR19XVSIsImUiOjE4MDAwMDAwNjB9.AxNze9RnHJdo3K4_wOVPcOM722BMBI7BekbkCDk5dWY",
+      "nonce": "nonce-golden-0123456789",
+      "now": 1800000010,
+      "expect": "signature"
+    },
+    {
+      "name": "tampered-payload",
+      "token": "eyJ2IjoxLCJ1IjoiZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYiLCJpIjoiZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTAiLCJyIjoiaHR0cHM6Ly9zdXJmbGl4Lm15LmlkL3RpdGxlL21vdmllLzYwMyIsImoiOiJqdGktZ29sZGVuLTAxMjM0NTY3ODkiLCJiIjoiTnd6QTM3NHVPbGRlUk1vUWhtSlRqN3JwZ1pad1lLX0FDLVNvVTEyR19XVSIsImUiOjE4MDAwMDAwNjB9.yxNze9RnHJdo3K4_wOVPcOM722BMBI7BekbkCDk5dWY",
+      "nonce": "nonce-golden-0123456789",
+      "now": 1800000010,
+      "expect": "signature"
+    },
+    {
+      "name": "wrong-secret",
+      "token": "eyJ2IjoxLCJ1IjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpIjoiZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTAiLCJyIjoiaHR0cHM6Ly9zdXJmbGl4Lm15LmlkL3RpdGxlL21vdmllLzYwMyIsImoiOiJqdGktZ29sZGVuLTAxMjM0NTY3ODkiLCJiIjoiTnd6QTM3NHVPbGRlUk1vUWhtSlRqN3JwZ1pad1lLX0FDLVNvVTEyR19XVSIsImUiOjE4MDAwMDAwNjB9.qQLRQQt_dNmxlueN75wS-Y0mZAhZHqUlkTj28s3WTSw",
+      "nonce": "nonce-golden-0123456789",
+      "now": 1800000010,
+      "expect": "signature"
+    },
+    {
+      "name": "expired",
+      "token": "eyJ2IjoxLCJ1IjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpIjoiZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTAiLCJyIjoiaHR0cHM6Ly9zdXJmbGl4Lm15LmlkL3RpdGxlL21vdmllLzYwMyIsImoiOiJqdGktZ29sZGVuLTAxMjM0NTY3ODkiLCJiIjoiTnd6QTM3NHVPbGRlUk1vUWhtSlRqN3JwZ1pad1lLX0FDLVNvVTEyR19XVSIsImUiOjE4MDAwMDAwNjB9.yxNze9RnHJdo3K4_wOVPcOM722BMBI7BekbkCDk5dWY",
+      "nonce": "nonce-golden-0123456789",
+      "now": 1800000061,
+      "expect": "expired"
+    },
+    {
+      "name": "last-second",
+      "token": "eyJ2IjoxLCJ1IjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpIjoiZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTAiLCJyIjoiaHR0cHM6Ly9zdXJmbGl4Lm15LmlkL3RpdGxlL21vdmllLzYwMyIsImoiOiJqdGktZ29sZGVuLTAxMjM0NTY3ODkiLCJiIjoiTnd6QTM3NHVPbGRlUk1vUWhtSlRqN3JwZ1pad1lLX0FDLVNvVTEyR19XVSIsImUiOjE4MDAwMDAwNjB9.yxNze9RnHJdo3K4_wOVPcOM722BMBI7BekbkCDk5dWY",
+      "nonce": "nonce-golden-0123456789",
+      "now": 1800000060,
+      "expect": "ok",
+      "user": "0123456789abcdef0123456789abcdef",
+      "item": "fedcba9876543210fedcba9876543210",
+      "returnTo": "https://surflix.my.id/title/movie/603",
+      "jti": "jti-golden-0123456789"
+    },
+    {
+      "name": "wrong-nonce",
+      "token": "eyJ2IjoxLCJ1IjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpIjoiZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTAiLCJyIjoiaHR0cHM6Ly9zdXJmbGl4Lm15LmlkL3RpdGxlL21vdmllLzYwMyIsImoiOiJqdGktZ29sZGVuLTAxMjM0NTY3ODkiLCJiIjoiTnd6QTM3NHVPbGRlUk1vUWhtSlRqN3JwZ1pad1lLX0FDLVNvVTEyR19XVSIsImUiOjE4MDAwMDAwNjB9.yxNze9RnHJdo3K4_wOVPcOM722BMBI7BekbkCDk5dWY",
+      "nonce": "another-nonce",
+      "now": 1800000010,
+      "expect": "nonce"
+    },
+    {
+      "name": "expiry-too-far-ahead",
+      "token": "eyJ2IjoxLCJ1IjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJpIjoiZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTAiLCJyIjoiaHR0cHM6Ly9zdXJmbGl4Lm15LmlkL3RpdGxlL21vdmllLzYwMyIsImoiOiJqdGktZ29sZGVuLTAxMjM0NTY3ODkiLCJiIjoiTnd6QTM3NHVPbGRlUk1vUWhtSlRqN3JwZ1pad1lLX0FDLVNvVTEyR19XVSIsImUiOjE4MDAwMDA1NjB9.i-q9VzZjDt01ozp72BZ6ZQR-l-AJM3ocu2h8PNDgNNY",
+      "nonce": "nonce-golden-0123456789",
+      "now": 1800000010,
+      "expect": "ahead"
+    },
+    {
+      "name": "garbage",
+      "token": "not-a-token",
+      "nonce": "nonce-golden-0123456789",
+      "now": 1800000010,
+      "expect": "format"
+    }
+  ]
+}

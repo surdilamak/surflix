@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Opening player…</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0d0f;color:#a3a3ab;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<p id="m">Opening player…</p>
+<script>
+(function () {
+  'use strict';
+  var HOSTS = /*HOSTS*/[]/*END*/;
+  var base = location.pathname.replace(/\/SurflixSso\/Handoff\/?$/i, '');
+  var m = /[#&]t=([A-Za-z0-9_.\-]+)/.exec(location.hash);
+  var token = m ? m[1] : '';
+  // Wipe the fragment at once: the token must not stay in the URL or the history.
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+
+  function go(url) { location.replace(url); }
+  var origin = location.origin;
+  function home() { go(origin + base + '/web/'); }
+
+  if (!token) { home(); return; }
+
+  // Only used to choose where to land if something fails. The server does the real checking.
+  var itemId = '';
+  try {
+    var p64 = token.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
+    while (p64.length % 4) p64 += '=';
+    var payload = JSON.parse(atob(p64));
+    if (typeof payload.i === 'string' && /^[0-9a-f]{32}$/.test(payload.i)) itemId = payload.i;
+  } catch (e) {}
+  function details() { go(origin + base + (itemId ? '/web/#/details?id=' + itemId : '/web/')); }
+
+  function allowed(url) {
+    try {
+      var u = new URL(url);
+      if (u.protocol !== 'https:' || u.username || u.password || u.port) return false;
+      var h = u.hostname.toLowerCase();
+      if (h === location.hostname.toLowerCase()) return false;
+      for (var i = 0; i < HOSTS.length; i++) {
+        var pat = String(HOSTS[i]).toLowerCase();
+        if (pat.indexOf('*.') === 0 ? h.slice(-(pat.length - 1)) === pat.slice(1) : h === pat) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function browserName() {
+    var ua = navigator.userAgent;
+    if (/Edg\//.test(ua)) return 'Edge';
+    if (/OPR\//.test(ua)) return 'Opera';
+    if (/Firefox\//.test(ua)) return 'Firefox';
+    if (/Chrome\//.test(ua)) return 'Chrome';
+    if (/Safari\//.test(ua)) return 'Safari';
+    return 'Browser';
+  }
+
+  var frame = null;
+  var done = false;
+
+  // Let Jellyfin web initialise in a hidden same-origin frame, so it creates its own device id and server entry.
+  function initWebClient(cb) {
+    var finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      var version = '';
+      try { version = frame.contentWindow.ApiClient.appVersion(); } catch (e) {}
+      cb(version);
+    }
+    try {
+      frame = document.createElement('iframe');
+      frame.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden';
+      frame.setAttribute('aria-hidden', 'true');
+      frame.src = base + '/web/index.html';
+      document.body.appendChild(frame);
+    } catch (e) { finish(); return; }
+    var started = Date.now();
+    var timer = setInterval(function () {
+      var ready = false;
+      try { ready = !!localStorage.getItem('_deviceId2'); } catch (e) {}
+      if (ready || Date.now() - started > 5000) {
+        clearInterval(timer);
+        setTimeout(finish, ready ? 300 : 0);
+      }
+    }, 100);
+  }
+
+  function seed(res, deviceId) {
+    var creds;
+    try { creds = JSON.parse(localStorage.getItem('jellyfin_credentials') || '{}'); } catch (e) { creds = {}; }
+    if (!creds || typeof creds !== 'object') creds = {};
+    if (!Array.isArray(creds.Servers)) creds.Servers = [];
+    var s = creds.Servers[0] || {};
+    s.Id = res.serverId;
+    s.ManualAddress = location.origin + base;
+    s.LastConnectionMode = 2;
+    s.DateLastAccessed = Date.now();
+    s.AccessToken = res.accessToken;
+    s.UserId = res.user && res.user.Id ? res.user.Id : s.UserId;
+    creds.Servers[0] = s;
+    localStorage.setItem('jellyfin_credentials', JSON.stringify(creds));
+    if (!localStorage.getItem('_deviceId2')) localStorage.setItem('_deviceId2', deviceId);
+    if (res.user) localStorage.setItem('user-' + res.user.Id + '-' + res.serverId, JSON.stringify(res.user));
+    localStorage.setItem('enableAutoLogin', 'true');
+  }
+
+  // A different user's token on this browser stays valid in Jellyfin unless we revoke it. Best effort, never blocks the handoff.
+  function dropPreviousUser(res, deviceId) {
+    try {
+      var creds = JSON.parse(localStorage.getItem('jellyfin_credentials') || '{}');
+      var old = creds && creds.Servers && creds.Servers[0];
+      var oldToken = old && old.AccessToken;
+      var oldUser = String((old && old.UserId) || '').replace(/-/g, '').toLowerCase();
+      var newUser = String((res.user && res.user.Id) || '').replace(/-/g, '').toLowerCase();
+      if (!oldToken || !oldUser || oldUser === newUser) return Promise.resolve();
+      var ctl2 = typeof AbortController === 'function' ? new AbortController() : null;
+      var t2 = setTimeout(function () { if (ctl2) ctl2.abort(); }, 3000);
+      return fetch(base + '/Sessions/Logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Authorization': 'MediaBrowser Client="Jellyfin Web", Device="Browser", DeviceId="' + deviceId + '", Version="12.0.0", Token="' + oldToken + '"' },
+        signal: ctl2 ? ctl2.signal : undefined
+      }).catch(function () {}).then(function () { clearTimeout(t2); });
+    } catch (e) { return Promise.resolve(); }
+  }
+
+  function fail() { if (done) return; done = true; details(); }
+
+  initWebClient(function (version) {
+    var deviceId = '';
+    try { deviceId = localStorage.getItem('_deviceId2') || ''; } catch (e) {}
+    if (!deviceId) deviceId = btoa(navigator.userAgent + '|' + Date.now()).replaceAll('=', '1');
+    if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); fail(); }, 15000);
+    fetch(base + '/SurflixSso/Redeem', {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ t: token, deviceId: deviceId, deviceName: browserName(), appVersion: version || '12.0.0' }),
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (r) {
+      if (!r.ok) throw new Error('redeem');
+      return r.json();
+    }).then(function (res) {
+      clearTimeout(t);
+      if (done) return;
+      if (!res || !res.accessToken || !res.serverId) throw new Error('shape');
+      done = true;
+      return dropPreviousUser(res, deviceId).then(function () { seed(res, deviceId); return res; });
+    }).then(function (res) {
+      if (!res) return;
+      var item = /^[0-9a-f]{32}$/.test(res.item || '') ? res.item : '';
+      if (!item) { home(); return; }
+      if (allowed(res.returnTo)) {
+        try { sessionStorage.setItem('surflix.play', JSON.stringify({ item: item, returnTo: res.returnTo, at: Date.now() })); } catch (e) {}
+      }
+      go(origin + base + '/web/#/details?id=' + item + '&serverId=' + encodeURIComponent(res.serverId));
+    }).catch(function () { clearTimeout(t); fail(); });
+  });
+})();
+</script>
+</body>
+</html>

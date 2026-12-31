@@ -15,4 +15,31 @@ public sealed class SsoSettings
     public TimeSpan Lifetime { get; } = TimeSpan.FromDays(30);
 
     public bool Enabled => !string.IsNullOrEmpty(Secret) && Secret.Length >= 16;
+
+    /// <summary>Play handoff (sign in + start a title from Surflix). On whenever the secret is valid.</summary>
+    public bool HandoffEnabled => Enabled;
+
+    /// <summary>Opt-in: SURFLIX_SSO_HANDOFF_ADMINS=true lets Jellyfin administrators use the handoff. Default false (they sign in with their password).</summary>
+    public bool HandoffAdmins { get; } = string.Equals(Environment.GetEnvironmentVariable("SURFLIX_SSO_HANDOFF_ADMINS"), "true", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Hosts the handoff may send the viewer back to (SURFLIX_SSO_RETURN_HOSTS, comma list: "example.com" or "*.example.com").
+    /// Default: the bare SURFLIX_SSO_DOMAIN and every subdomain of it. The Jellyfin host itself is always refused.
+    /// </summary>
+    public IReadOnlyList<string> ReturnHosts { get; } = BuildReturnHosts();
+
+    /// <summary>Optional override of the public Jellyfin origin (SURFLIX_SSO_PUBLIC_ORIGIN), if a proxy hides the real Host/Origin.</summary>
+    public string? PublicOrigin { get; } = Environment.GetEnvironmentVariable("SURFLIX_SSO_PUBLIC_ORIGIN")?.Trim().TrimEnd('/');
+
+    private static IReadOnlyList<string> BuildReturnHosts()
+    {
+        var explicitList = Environment.GetEnvironmentVariable("SURFLIX_SSO_RETURN_HOSTS");
+        if (!string.IsNullOrWhiteSpace(explicitList))
+        {
+            return explicitList.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        }
+
+        var domain = Environment.GetEnvironmentVariable("SURFLIX_SSO_DOMAIN")?.Trim().TrimStart('.');
+        return string.IsNullOrEmpty(domain) ? Array.Empty<string>() : new[] { domain, "*." + domain };
+    }
 }

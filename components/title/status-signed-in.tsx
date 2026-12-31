@@ -3,7 +3,7 @@
  * 152-5664, 152-5946, 152-6145, 153-5701, 153-5908, 162-6212, 162-6680, 162-6948, 162-7402, 163-7062).
  * One tile per state: chip, one line, the actions. One Primary at most.
  *
- *  - available / partly   Play ↗ (Primary, deep link, new tab) · Watch later (Secondary toggle, aria-pressed;
+ *  - available / partly   Play ↗ (Primary, deep link, new tab; with the Play handoff on: /api/watch, same tab, no ↗) · Watch later (Secondary toggle, aria-pressed;
  *                         when saved also "Remove from Watch later" as Text) · Suggest an improvement (Text →
  *                         RemarkFormModal). After a sign-in from this page Play gets focus and the status line
  *                         (role="status") reads "Signed in. Press Play to watch." (use-signin-return).
@@ -138,18 +138,31 @@ function ReadyBlock({ details, ts, item }: { details: TitleStatusInput; ts: Titl
         <span role="status">{liveKey ? t(liveKey) : t(partly ? 'hub.status.PARTIALLY_AVAILABLE.hint' : 'hub.status.AVAILABLE.hint')}</span>
       </StatusLine>
       <ActionRow>
-        <a
-          ref={playRef}
-          href={ts.watchHref}
-          target="_blank"
-          rel="noopener"
-          className={tpBtn('primary')}
-          aria-label={t('hub.home3.play.aria', { title: details.title })}
-          data-returned={liveKey ? '' : undefined}
-        >
-          {t('hub.home3.play')}
-          <ArrowUpRight aria-hidden="true" />
-        </a>
+        {ts.handoff ? (
+          // handoff on (PLAN sso-direct-play M1): same tab, so closing the player comes back to this page
+          <a
+            ref={playRef}
+            href={ts.playHref}
+            className={tpBtn('primary')}
+            aria-label={t('hub.title.play.aria', { title: details.title })}
+            data-returned={liveKey ? '' : undefined}
+          >
+            {t('hub.home3.play')}
+          </a>
+        ) : (
+          <a
+            ref={playRef}
+            href={ts.watchHref}
+            target="_blank"
+            rel="noopener"
+            className={tpBtn('primary')}
+            aria-label={t('hub.home3.play.aria', { title: details.title })}
+            data-returned={liveKey ? '' : undefined}
+          >
+            {t('hub.home3.play')}
+            <ArrowUpRight aria-hidden="true" />
+          </a>
+        )}
         <button type="button" className={tpBtn('secondary')} aria-pressed={saved} disabled={busy} onClick={toggleLater}>
           <Bookmark aria-hidden="true" fill={saved ? 'currentColor' : 'none'} />
           {t(saved ? 'hub.title.later.saved' : 'later.add')}

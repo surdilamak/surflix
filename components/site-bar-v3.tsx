@@ -49,6 +49,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
+import { WATCH_HOME_URL } from '@/lib/jellyfin';
 import { markReadySeen, useAccountSummary, type AccountSummary } from '@/lib/hooks/use-account-summary';
 import { useLang } from '@/components/connections/lang-provider';
 import { useViewerOptional } from '@/components/connections/viewer-provider';
@@ -304,6 +305,8 @@ function DefaultBar({
   const summary = useAccountSummary(pathname);
   const status = viewer?.status ?? 'out';
   const streaming = config?.jellyfinUrl || 'https://streaming.surflix.my.id';
+  // Watch ↗ through /api/watch?to=home (signed in to Jellyfin web) when the Play handoff is on; new tab either way
+  const watchHome = config?.playHandoff ? WATCH_HOME_URL : streaming;
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -336,7 +339,7 @@ function DefaultBar({
 
           {status === 'in' && <NotifyBell />}
           {status === 'in' && (
-            <a className="sb-btn sb-btn--secondary sb3-watch" href={streaming} target="_blank" rel="noopener" aria-label={t('pb.watch.aria')}>
+            <a className="sb-btn sb-btn--secondary sb3-watch" href={watchHome} target="_blank" rel="noopener" aria-label={t('pb.watch.aria')}>
               {t('nav.watch')}
               <ArrowUpRight aria-hidden="true" />
             </a>
@@ -494,6 +497,7 @@ function FloatBar({
   const summary = useAccountSummary(pathname);
   const status = viewer?.status ?? 'out';
   const streaming = config?.jellyfinUrl || 'https://streaming.surflix.my.id';
+  const watchHome = config?.playHandoff ? WATCH_HOME_URL : streaming;
   // while the viewer check loads, the server's session-cookie hint picks the slot, so the bar does not shift
   const session = useSessionHint();
   const pending = status === 'loading';
@@ -617,7 +621,7 @@ function FloatBar({
           {/* the bell's place while the check loads (the bell needs the viewer); Watch below is drawn already */}
           {!landing && pending && session && <span className="sb-wait" aria-hidden="true" />}
           {!landing && asIn && (
-            <a className="sb-btn sb-btn--secondary sb3-watch sb3f-watch" href={streaming} target="_blank" rel="noopener" aria-label={t('pb.watch.aria')}>
+            <a className="sb-btn sb-btn--secondary sb3-watch sb3f-watch" href={watchHome} target="_blank" rel="noopener" aria-label={t('pb.watch.aria')}>
               <span className="sb3f-watch-word">{t('nav.watch')}</span>
               <ArrowUpRight aria-hidden="true" />
             </a>

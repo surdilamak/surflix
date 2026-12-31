@@ -11,6 +11,7 @@ import { GetAccess } from './get-access';
 import { useOneDomain } from '@/components/one-domain-context';
 import { GetAccessButton } from '@/components/get-access-dialog';
 import { clearLocalGuestData, hadViewer, markViewerSeen } from '@/lib/guest-local';
+import { loadAppConfig } from '@/lib/hooks/use-app-config';
 import './viewer-dialog.css';
 
 interface ViewerCtx {
@@ -116,6 +117,14 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
     clearLocalGuestData(); // before the network call, so a failed DELETE still leaves nothing behind
     await fetch('/api/viewer', { method: 'DELETE' }).catch(() => {});
     apply({ loggedIn: false });
+    // Play handoff on (PLAN sso-direct-play M1, §12 Q2 = yes): also sign out Jellyfin web in this browser. The
+    // plugin's SignOut page posts /Sessions/Logout with the stored token, clears it and comes back here
+    // (returnTo is allow-listed there). Off: nothing more happens, exactly as before.
+    const config = await loadAppConfig().catch(() => null);
+    const jf = (config?.jellyfinUrl || '').replace(/\/+$/, '');
+    if (config?.playHandoff && jf) {
+      window.location.assign(`${jf}/SurflixSso/SignOut#r=${encodeURIComponent(window.location.href)}`);
+    }
   }, [apply]);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
