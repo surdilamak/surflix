@@ -46,6 +46,74 @@
   }
 }
 
+/*
+ * Motion tokens (.geeky/design/MOTION.md §1). Unlayered :root, outside @theme: they are not utilities.
+ * Site-wide, but nothing reads them until a surface opts in, so adding them changes nothing visible.
+ * --ease is the old name for --ease-out; landing.css and referensi.css still set their own --ease on their roots.
+ */
+:root {
+  --dur-press: 80ms;
+  --dur-quick: 150ms;
+  --dur-base: 240ms;
+  --dur-exit: 160ms;
+  --dur-image: 400ms;
+  --dur-reveal: 480ms;
+  --dur-continuity: 320ms;
+  --dur-celebrate: 400ms;
+  --dur-slide: 320ms; /* the nav's sliding active pill (spike round 3) */
+  --stagger: 60ms;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease: var(--ease-out);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  /* A damped spring (zeta 0.78) sampled over --dur-slide, 2% overshoot. Falls back to --ease-out (below). */
+  --ease-spring: var(--ease-out);
+
+  --rise: 16px;
+  --rise-sm: 8px;
+  --press-scale: 0.97;
+  --press-scale-tile: 0.98;
+  --hover-zoom: 1.03;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(0, 0.047, 0.158, 0.296, 0.439, 0.573, 0.689, 0.785, 0.86, 0.917, 0.958, 0.986, 1.004, 1.014, 1.019, 1.02, 1.019, 1.017, 1.014, 1.011, 1);
+  }
+}
+/* Reduced motion: one switch. Transforms off, reveals become a 120ms fade, the nav pill jumps. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rise: 0px; --rise-sm: 0px; --press-scale: 1; --press-scale-tile: 1; --hover-zoom: 1;
+    --dur-reveal: 120ms; --dur-image: 0ms; --dur-base: 0ms; --dur-exit: 0ms; --dur-continuity: 0ms;
+    --dur-slide: 0ms; --stagger: 0ms;
+  }
+}
+
+/*
+ * Reveal on scroll (MOTION.md §7), driven by components/reveal.tsx. The hidden start state applies only
+ * once the inline script in app/layout.tsx has set data-js-reveal on <html>: with JS off, or before that
+ * flag exists, everything is visible. [data-instant] = already in view at start, shown with no animation.
+ * Items inside a block rise with a 60ms stagger, capped at index 5 (the 6th item on waits 300ms).
+ */
+html[data-js-reveal] [data-reveal]:not([data-in]),
+html[data-js-reveal] [data-reveal]:not([data-in]) [data-reveal-item] {
+  opacity: 0;
+  transform: translateY(var(--rise));
+}
+html[data-js-reveal] [data-reveal],
+html[data-js-reveal] [data-reveal] [data-reveal-item] {
+  transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out);
+}
+html[data-js-reveal] [data-reveal] [data-reveal-item] {
+  transition-delay: calc(min(var(--i, 0), 5) * var(--stagger));
+}
+html[data-js-reveal] [data-reveal][data-instant],
+html[data-js-reveal] [data-reveal][data-instant] [data-reveal-item] {
+  transition: none;
+}
+
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 8px; }

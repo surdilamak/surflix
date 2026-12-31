@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
-import { oneDomain } from '@/lib/nav-flag';
+import { landingCinema, oneDomain } from '@/lib/nav-flag';
 import { headers } from 'next/headers';
 import { defaultLang, getServerLang } from '@/lib/lang-server';
 import { OneDomainProvider } from '@/components/one-domain-context';
+import { LandingFlagProvider } from '@/components/landing-flag-context';
 import { ogUrl, PUBLIC_PATH_HEADER } from '@/lib/og-url';
 
 const SITE_URL = 'https://surflix.my.id';
@@ -75,6 +76,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // data-default-lang: the first-visit language (Accept-Language, flag on only) until the person picks one.
   const one = await oneDomain();
   const firstLang = one ? await defaultLang() : 'en';
+  // Cinematic landing flag: meaningful only with ONE_DOMAIN on (it replaces SignedOut inside Home v3).
+  const cine = one && (await landingCinema());
   // QA L4: the title page renders its text on the server in the visitor's language, so the first paint's
   // <html lang> says so too. Only there: elsewhere the client's LangProvider sets `lang` after hydration, and
   // admin / legal stay English, so a cookie-based value here would be wrong for them. The public-path header
@@ -82,9 +85,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const path = one ? (await headers()).get(PUBLIC_PATH_HEADER) : null;
   const lang = path?.startsWith('/title/') ? await getServerLang() : 'en';
   return (
-    <html lang={lang} className="dark" data-one-domain={one ? '' : undefined} data-default-lang={firstLang}>
+    // suppressHydrationWarning covers the <html> element only: the inline script below sets data-js-reveal on it
+    // before React hydrates (the shared reveal utility gates on that attribute; without JS content stays visible).
+    <html lang={lang} className="dark" data-one-domain={one ? '' : undefined} data-default-lang={firstLang} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.setAttribute('data-js-reveal','')" }} />
+      </head>
       <body className="min-h-screen bg-rq-bg text-white antialiased">
-        <OneDomainProvider value={one}>{children}</OneDomainProvider>
+        <OneDomainProvider value={one}>
+          <LandingFlagProvider value={cine}>{children}</LandingFlagProvider>
+        </OneDomainProvider>
       </body>
     </html>
   );

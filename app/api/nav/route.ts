@@ -5,9 +5,10 @@
  * `surflix_nav` on the parent domain, then redirects (302) back to the Referer when it is one of
  * our hosts, otherwise to `/`. No other effect.
  * `host=` does the same for the ONE_DOMAIN opt-in cookie `surflix_host` (one = on, split = off).
+ * `lp=cine|off|clear` does the same for the cinematic landing cookie `surflix_lp` (cine = on, off = off).
  */
 import { NextRequest, NextResponse } from 'next/server';
-import { NAV_COOKIE } from '@/lib/nav-flag';
+import { LP_COOKIE, NAV_COOKIE } from '@/lib/nav-flag';
 import { HOST_COOKIE } from '@/lib/one-domain';
 
 export const dynamic = 'force-dynamic';
@@ -27,12 +28,25 @@ function cookieDomain(host: string): string | undefined {
 }
 
 export async function GET(req: NextRequest) {
-  const hostParam = req.nextUrl.searchParams.get('host');
-  const v = hostParam !== null ? hostParam : req.nextUrl.searchParams.get('v');
-  const cookieName = hostParam !== null ? HOST_COOKIE : NAV_COOKIE;
-  const allowed = hostParam !== null ? ['one', 'split', 'clear'] : ['v2', 'v1', 'clear'];
+  const sp = req.nextUrl.searchParams;
+  const hostParam = sp.get('host');
+  const lpParam = sp.get('lp');
+  let cookieName = NAV_COOKIE;
+  let v = sp.get('v');
+  let allowed = ['v2', 'v1', 'clear'];
+  let msg = 'v must be v2, v1 or clear';
+  if (hostParam !== null) {
+    cookieName = HOST_COOKIE;
+    v = hostParam;
+    allowed = ['one', 'split', 'clear'];
+    msg = 'host must be one, split or clear';
+  } else if (lpParam !== null) {
+    cookieName = LP_COOKIE;
+    v = lpParam;
+    allowed = ['cine', 'off', 'clear'];
+    msg = 'lp must be cine, off or clear';
+  }
   if (v === null || !allowed.includes(v)) {
-    const msg = hostParam !== null ? 'host must be one, split or clear' : 'v must be v2, v1 or clear';
     return NextResponse.json({ error: msg, code: 'badParam' }, { status: 400 });
   }
 

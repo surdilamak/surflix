@@ -199,3 +199,17 @@ export async function getLandingV2Data(): Promise<LandingV2Data> {
     pair: pick ? { from: pick.from, to: pick.to, relationship: pick.relationship, reason: pick.reason ?? null, reasonId: pick.reasonId ?? null } : null,
   };
 }
+
+/**
+ * The Explore pair for the cinematic landing: the approved `visual` row V2_PAIR (Akira > Blade Runner), else the first
+ * cinematic row (homage / inspired / visual / remake) with both titles in the library and neither in `exclude`
+ * (keys `mediaType:tmdbId`), else null (the band then shows text only).
+ */
+export async function getLandingPair(exclude: ReadonlySet<string> = new Set()): Promise<LandingPair | null> {
+  const { pairs } = await connected();
+  const k = (f: LandingFilm) => `${f.mediaType}:${f.tmdbId}`;
+  const free = (p: LandingPair) => !exclude.has(k(p.from)) && !exclude.has(k(p.to));
+  const exact = pairs.find((p) => p.from.tmdbId === V2_PAIR.from && p.to.tmdbId === V2_PAIR.to && p.from.mediaType === 'movie' && p.to.mediaType === 'movie');
+  if (exact && free(exact)) return exact;
+  return pairs.find((p) => p.relationship === 'visual' && free(p)) ?? pairs.find(free) ?? null;
+}
