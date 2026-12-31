@@ -1,7 +1,10 @@
 /*
  * SiteBar v3, look="float": the cinematic landing's glass capsules (landing-cinematic PLAN §3 M2; numbers from
- * .planning/design/landing-cinematic/INDEX.md v1.3 build spec §3). Only on `/`, signed out, with the flag on;
- * every other page keeps the 56/72px sticky bar in site-bar.css. Everything here is scoped to `.sb3f`.
+ * .planning/design/landing-cinematic/INDEX.md v1.3 build spec §3). With the cinematic flag on it is the bar of
+ * every page that renders SiteBarV3 (`data-mode`: landing / hero = /title/* / flat = the rest); flag off, every
+ * page keeps the 56/64/72px sticky bar in site-bar.css. Everything here is scoped to `.sb3f`.
+ * `--bar-h` (56px, 72px from 768, safe area NOT included) is set on :root only while this bar is mounted; the
+ * page CSS that sits under the bar reads `var(--bar-h, <the default bar's value>)`, so flag off is unchanged.
  *
  * Glass = room 40% + white 10%, blur(20px) saturate(150%), 1px inside edge white 18%, shadow 0 8 24 black 20%.
  * (Figma's Bar v4 rest fill reads room 100% by mistake; built from the INDEX numbers, per the brief.)
@@ -47,8 +50,12 @@
   min-height: 0; height: calc(var(--sb3f-h) + env(safe-area-inset-top, 0px)); gap: 8px;
   padding: env(safe-area-inset-top, 0px) var(--sb3f-m) 0;
 }
-:root:has(.sb3f) { scroll-padding-top: calc(56px + env(safe-area-inset-top, 0px) + 16px); }
-@media (min-width: 768px) { :root:has(.sb3f) { scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px) + 16px); } }
+:root:has(.sb3f) { --bar-h: 56px; scroll-padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 16px); }
+@media (min-width: 768px) { :root:has(.sb3f) { --bar-h: 72px; } }
+
+/* hero and flat pages: the fixed bar's place in the flow (a title page pulls its art hero up under it,
+   title-page.css). The landing renders none: its hero sits under the bar. */
+.sb3f-spacer { flex: none; height: calc(var(--bar-h, 56px) + env(safe-area-inset-top, 0px)); }
 
 /* scroll sentinels (site-bar-v3.tsx FloatBar): 1px, in the page flow's coordinate space, never seen */
 .sb3f-sentinel { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; visibility: hidden; }
@@ -65,7 +72,10 @@
 .sb-bar.sb3f .sb3-nav,
 .sb-bar.sb3f .sb-search,
 .sb-bar.sb3f .sb-search-icon,
-.sb-bar.sb3f .sb3f-signin {
+.sb-bar.sb3f .sb3f-signin,
+.sb-bar.sb3f .pb-bell,
+.sb-bar.sb3f .sb3f-watch,
+.sb-bar.sb3f .sb3-avatar {
   position: relative; isolation: isolate; border-radius: 999px; color: var(--sb-ink);
   background-color: var(--sb3f-room);
   background-image: linear-gradient(var(--sb3f-wash), var(--sb3f-wash));
@@ -78,13 +88,16 @@
 .sb-bar.sb3f .sb3-nav::before,
 .sb-bar.sb3f .sb-search::before,
 .sb-bar.sb3f .sb-search-icon::before,
-.sb-bar.sb3f .sb3f-signin::before {
+.sb-bar.sb3f .sb3f-signin::before,
+.sb-bar.sb3f .pb-bell::before,
+.sb-bar.sb3f .sb3f-watch::before,
+.sb-bar.sb3f .sb3-avatar::before {
   content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   background-color: rgb(13 13 15 / 0.25); opacity: 0;
   transition: opacity var(--dur-base) var(--ease-standard), background-color var(--dur-quick) var(--ease-out);
 }
-.sb-bar.sb3f[data-scrolled] :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin)::before { opacity: 1; }
-.sb-bar.sb3f[data-scrolled] :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin) { box-shadow: inset 0 0 0 1px var(--sb3f-edge), var(--sb3f-shadow-scrolled); }
+.sb-bar.sb3f[data-scrolled] :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin, .pb-bell, .sb3f-watch, .sb3-avatar)::before { opacity: 1; }
+.sb-bar.sb3f[data-scrolled] :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin, .pb-bell, .sb3f-watch, .sb3-avatar) { box-shadow: inset 0 0 0 1px var(--sb3f-edge), var(--sb3f-shadow-scrolled); }
 
 /* ── nav capsule (>=768): 52 high, 4px padding, 44px items ── */
 .sb-bar.sb3f .sb3-nav { display: none; margin-left: 0; padding: 4px; gap: 2px; }
@@ -112,8 +125,10 @@
 }
 
 /* ── search ── */
-/* the round button (<1280): 44 on phones, 52 from 768; opens SiteSearch's field over the bar */
-.sb-bar.sb3f .sb-search-icon { width: 44px; height: 44px; background-color: var(--sb3f-room); }
+/* the round button (<1280): 44 on phones, 52 from 768; opens SiteSearch's field over the bar. `display` is set here
+   because site-bar.css hides the v3 icon from 1024 (the default bar has its field there); without it 1024-1279 had
+   no search at all */
+.sb-bar.sb3f .sb-search-icon { display: inline-grid; width: 44px; height: 44px; background-color: var(--sb3f-room); }
 .sb-bar.sb3f .sb-search-icon:hover { background-color: var(--sb3f-room); }
 .sb-bar.sb3f .sb-search-icon svg { color: var(--sb3f-on-image); transition: color var(--dur-quick) var(--ease-out); }
 .sb-bar.sb3f .sb-search-icon:focus-visible::before { opacity: 1; background-color: rgb(13 13 15 / 0.3); }
@@ -123,7 +138,7 @@
 /* the open small-screen field: a room band over the bar (as on every other page), its field a focused capsule */
 .sb-bar.sb3f .sb-search { display: none; }
 .sb-bar.sb3f .sb-search[data-open] {
-  position: fixed; inset: 0 0 auto; z-index: 3; display: flex; align-items: center; gap: 8px;
+  position: fixed; inset: 0 0 auto; z-index: 3; display: flex; align-items: center; gap: 8px; width: auto; /* 1024-1279: not the v3 field width */
   height: calc(var(--sb3f-h) + env(safe-area-inset-top, 0px));
   padding: env(safe-area-inset-top, 0px) var(--sb3f-m) 0;
   border-radius: 0; background: var(--sb-bg); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
@@ -142,8 +157,12 @@
 .sb-bar.sb3f .sb-search .sb-search-glyph { color: var(--sb3f-on-image); transition: color var(--dur-quick) var(--ease-out); }
 
 @media (min-width: 768px) {
-  .sb-bar.sb3f .sb3-nav { display: inline-flex; }
+  .sb-bar.sb3f[data-mode='landing'] .sb3-nav { display: inline-flex; }
   .sb-bar.sb3f .sb-search-icon { width: 52px; height: 52px; }
+}
+/* hero / flat pages keep the bottom tabs below 1024 (as the default bar does), so the nav capsule starts there */
+@media (min-width: 1024px) {
+  .sb-bar.sb3f .sb3-nav { display: inline-flex; }
 }
 @media (min-width: 1280px) {
   .sb-bar.sb3f .sb3-nav .sb3-seg { padding: 0 16px; }
@@ -187,6 +206,27 @@
 }
 .sb-bar.sb3f .sb3f-signin:active { transform: none; }
 
+/* signed in (hero / flat pages): bell, Watch and the avatar are glass capsules like Sign in. Labels and icons are
+   white (the capsule's own tint carries the contrast); the chevron stays muted, as on the default bar. */
+.sb-bar.sb3f .pb-bell { width: 44px; height: 44px; color: var(--sb-ink); }
+.sb-bar.sb3f .pb-bell-badge { box-shadow: 0 0 0 2px #0d0d0f; }
+.sb-bar.sb3f .sb3f-watch { min-height: 44px; height: 44px; font-weight: 500; }
+.sb-bar.sb3f .sb3-avatar { color: var(--sb-ink); }
+.sb-bar.sb3f .sb3-chev { color: var(--sb3f-on-image); }
+.sb-bar.sb3f .sb3-dot { z-index: 1; box-shadow: 0 0 0 2px #0d0d0f; }
+@media (hover: hover) {
+  .sb-bar.sb3f :is(.pb-bell, .sb3f-watch):hover,
+  .sb-bar.sb3f .sb3-avatar-btn:hover .sb3-avatar {
+    background-color: rgb(13 13 15 / 0.4); background-image: linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.16));
+  }
+}
+.sb-bar.sb3f .sb3-avatar-btn[aria-expanded='true'] .sb3-avatar { background-image: linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.16)); }
+.sb-bar.sb3f .sb3f-watch:active { transform: none; }
+/* the avatar button's slot while the viewer check loads (44 circle + 4 gap + 16 chevron); shown where the avatar is */
+.sb-bar.sb3f .sb3f-wait-avatar { display: none; width: 64px; }
+@media (min-width: 1024px) { .sb-bar.sb3f .sb3f-wait-avatar { display: block; } }
+@media (max-width: 767px) { .sb-bar.sb3f .sb3f-watch { padding: 0 12px; gap: 4px; } }
+
 /* Get access (>=768): the width is always reserved; in = opacity + 8px slide on --dur-base ease-out, out on
    --dur-exit ease-in. Hidden = visibility hidden, so it is never a Tab stop while invisible. */
 .sb3f-cta { display: none; }
@@ -209,10 +249,24 @@
   .sb3f-group { position: static; width: auto; margin: 0 0 0 auto; gap: 8px; }
   .sb-bar.sb3f .sb3f-gap { display: none; }
 }
-/* 768-1023: the nav is in the bar, so the bottom tabs go (the Account sheet is the bar's Sign in / Get access) */
+/* 768-1023, hero / flat pages: the phone arrangement with the 72px bar (the nav and the account stay in the tabs) */
 @media (min-width: 768px) and (max-width: 1023px) {
-  :root:has(.sb3f) { --tabs-h: 0px; }
-  :root:has(.sb3f) .sb-tabs { display: none; }
+  .sb-bar.sb3f:not([data-mode='landing']) .sb3f-group { position: static; width: auto; margin: 0 0 0 auto; gap: 8px; }
+  .sb-bar.sb3f:not([data-mode='landing']) .sb3f-gap { display: none; }
+}
+/* 768-1023, landing: the nav is in the bar, so the bottom tabs go (the Account sheet is the bar's Sign in / Get access) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root:has(.sb3f[data-mode='landing']) { --tabs-h: 0px; }
+  :root:has(.sb3f[data-mode='landing']) .sb-tabs { display: none; }
+}
+
+/* phones: the search results sheet fills the screen under the bar (site-bar.css assumes the 56px sticky bar) */
+@media (max-width: 767px) {
+  .sb-bar.sb3f .sb-results { height: calc(100dvh - var(--bar-h, 56px) - env(safe-area-inset-top, 0px)); }
+}
+/* desktop toasts (components/ui/toast.tsx, top centre) sit under the fixed bar instead of over its capsules */
+@media (min-width: 768px) {
+  :root:has(.sb3f) .rq-toast-wrap { top: calc(var(--bar-h, 72px) + env(safe-area-inset-top, 0px) + 8px); }
 }
 
 /* ── focus: never orange in this bar ── */
@@ -225,6 +279,14 @@
   box-shadow: inset 0 0 0 1px var(--sb3f-edge-focus), var(--sb3f-ring), var(--sb3f-shadow);
 }
 .sb-bar.sb3f .sb3f-access:focus-visible { box-shadow: var(--sb3f-ring); }
+.sb-bar.sb3f :is(.pb-bell, .sb3f-watch):focus-visible { box-shadow: inset 0 0 0 1px var(--sb3f-edge), var(--sb3f-ring), var(--sb3f-shadow); }
+.sb-bar.sb3f .sb3-avatar-btn:focus-visible { outline: none; box-shadow: none; }
+.sb-bar.sb3f .sb3-avatar-btn:focus-visible .sb3-avatar {
+  outline: 2px solid #ffffff; outline-offset: 2px; box-shadow: inset 0 0 0 1px var(--sb3f-edge), var(--sb3f-ring), var(--sb3f-shadow);
+}
+/* the avatar menu and the bell's inbox are solid panels, not capsules: they keep the default bar's focus ring */
+.sb-bar.sb3f :is(.sb3-menu, .pb-inbox) :focus-visible { outline-color: var(--sb-accent); box-shadow: none; }
+.sb-bar.sb3f .sb3-menu .sb3-item:focus-visible, .sb-bar.sb3f .sb3-menu .sb3-lang button:focus-visible { outline-offset: -2px; }
 
 /* ── the progressive top blur (scrolled): edgeless, behind the logo and Sign in. Each layer fades its own opacity
    (an ancestor with opacity < 1 would become the backdrop root and blank the blur mid-fade). ── */
@@ -245,26 +307,26 @@
 
 /* ── reduced transparency, or no backdrop-filter: solid capsules; once scrolled a room gradient, no blur ── */
 @media (prefers-reduced-transparency: reduce) {
-  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin),
-  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin):hover {
+  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin, .pb-bell, .sb3f-watch, .sb3-avatar),
+  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin, .pb-bell, .sb3f-watch, .sb3-avatar):hover {
     background: var(--sb-raised); -webkit-backdrop-filter: none; backdrop-filter: none;
     box-shadow: inset 0 0 0 1px var(--sb3f-edge);
   }
-  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin)::before { display: none; }
+  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin, .pb-bell, .sb3f-watch, .sb3-avatar)::before { display: none; }
   .sb-bar.sb3f .sb3-ind, .sb-bar.sb3f .sb3-nav .sb3-seg[aria-current='page'] { --sb3f-pill: #0d0d0f; }
   .sb3f-topfade > i { display: none; }
   .sb3f-topfade::after { background: linear-gradient(#0d0d0f 0, #0d0d0f calc(100% - 24px), rgb(13 13 15 / 0)); }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin) { background: var(--sb-raised); box-shadow: inset 0 0 0 1px var(--sb3f-edge); }
-  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin)::before { display: none; }
+  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin, .pb-bell, .sb3f-watch, .sb3-avatar) { background: var(--sb-raised); box-shadow: inset 0 0 0 1px var(--sb3f-edge); }
+  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin, .pb-bell, .sb3f-watch, .sb3-avatar)::before { display: none; }
   .sb-bar.sb3f .sb3-ind, .sb-bar.sb3f .sb3-nav .sb3-seg[aria-current='page'] { --sb3f-pill: #0d0d0f; }
   .sb3f-topfade > i { display: none; }
   .sb3f-topfade::after { background: linear-gradient(#0d0d0f 0, #0d0d0f calc(100% - 24px), rgb(13 13 15 / 0)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin, .sb3f-cta),
-  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin)::before,
+  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin, .sb3f-cta, .pb-bell, .sb3f-watch, .sb3-avatar),
+  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin, .pb-bell, .sb3f-watch, .sb3-avatar)::before,
   .sb-bar.sb3f .sb3-nav .sb3-seg, .sb3f-topfade > i, .sb3f-topfade::after { transition: none; }
 }

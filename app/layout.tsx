@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { landingCinema, oneDomain } from '@/lib/nav-flag';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { defaultLang, getServerLang } from '@/lib/lang-server';
 import { OneDomainProvider } from '@/components/one-domain-context';
 import { LandingFlagProvider } from '@/components/landing-flag-context';
@@ -86,6 +86,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const firstLang = one ? await defaultLang() : 'en';
   // Cinematic landing flag: meaningful only with ONE_DOMAIN on (it replaces SignedOut inside Home v3).
   const cine = one && (await landingCinema());
+  // Float bar (flag on only): did the request carry a session cookie? Same cookie names as the middleware's `/` split.
+  const jar = cine ? await cookies() : null;
+  const session = !!jar && (jar.has('surflix_viewer') || jar.has('surflix_sso'));
   // QA L4: the title page renders its text on the server in the visitor's language, so the first paint's
   // <html lang> says so too. Only there: elsewhere the client's LangProvider sets `lang` after hydration, and
   // admin / legal stay English, so a cookie-based value here would be wrong for them. The public-path header
@@ -103,7 +106,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="min-h-screen bg-rq-bg text-white antialiased">
         <OneDomainProvider value={one}>
-          <LandingFlagProvider value={cine}>{children}</LandingFlagProvider>
+          <LandingFlagProvider value={cine} session={session}>{children}</LandingFlagProvider>
         </OneDomainProvider>
       </body>
     </html>

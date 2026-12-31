@@ -52,6 +52,7 @@ import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { markReadySeen, useAccountSummary, type AccountSummary } from '@/lib/hooks/use-account-summary';
 import { useLang } from '@/components/connections/lang-provider';
 import { useViewerOptional } from '@/components/connections/viewer-provider';
+import { useLandingCinema, useSessionHint } from '@/components/landing-flag-context';
 import { NotifyBell } from '@/components/notify-bell';
 import { GetAccessButton } from '@/components/get-access-dialog';
 import { SiteSearch } from '@/components/site-search';
@@ -268,8 +269,21 @@ export function SiteBarV3({
   /** 'float': the cinematic landing's glass capsules (site-bar-float.css); only `/`, signed out, flag on */
   look?: 'default' | 'float';
 }) {
-  if (look === 'float') return <FloatBar area={area} skipTo={skipTo} />;
+  const pathname = usePathname();
+  // The cinematic flag (ONE_DOMAIN + landingCinema()) puts the float look on every page that renders this bar
+  // (float-bar-sitewide brief): the landing keeps its own state machine, a title page floats over its hero, every
+  // other page starts glass with a spacer under the fixed bar. Flag off: the default bar, unchanged.
+  const cine = useLandingCinema();
+  if (look === 'float') return <FloatBar area={area} skipTo={skipTo} mode="landing" onLangChange={onLangChange} />;
+  if (cine) return <FloatBar area={area} skipTo={skipTo} mode={pathname.startsWith('/title/') ? 'hero' : 'flat'} onLangChange={onLangChange} />;
   return <DefaultBar area={area} onLangChange={onLangChange} skipTo={skipTo} signIn={signIn} />;
+}
+
+/** opening the requests list counts as seeing every ready request (clears the dot); both bar looks */
+function useMarkReadySeenOnRequests(status: string, pathname: string, summary: AccountSummary) {
+  useEffect(() => {
+    if (status === 'in' && pathname === '/me/requests' && summary.unseenReady > 0) markReadySeen({ all: true });
+  }, [status, pathname, summary.unseenReady]);
 }
 
 function DefaultBar({
@@ -299,10 +313,7 @@ function DefaultBar({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // opening the requests list counts as seeing every ready request (clears the dot)
-  useEffect(() => {
-    if (status === 'in' && pathname === '/me/requests' && summary.unseenReady > 0) markReadySeen({ all: true });
-  }, [status, pathname, summary.unseenReady]);
+  useMarkReadySeenOnRequests(status, pathname, summary);
 
   return (
     <>
@@ -447,10 +458,17 @@ function NavPill({ area, float = false }: { area?: SiteArea; float?: boolean }) 
 const BLUR_LAYERS: 2 | 4 = 4;
 
 /**
- * The float look (cinematic landing, INDEX v1.3 §3; signed-out `/` with the flag on, chosen by GuestShell).
- * Fixed over the hero, 72px (56px on phones), no band: logo · [nav capsule + search] centred on the viewport ·
- * Get access (>=768, after the hero) · Sign in (secondary capsule). Phones keep the bottom tabs; 768-1023 has
- * the nav in the bar instead (site-bar-float.css hides the tabs there).
+ * The float look (INDEX v1.3 §3): fixed, 72px (56px on phones), no band: logo · [nav capsule + search] centred on the
+ * viewport · right side. Three modes:
+ *  - `landing` (signed-out `/`, chosen by GuestShell): transparent over the hero, Get access (>=768, after the hero),
+ *    Sign in (secondary capsule) even while the viewer check loads (A1 F5). 768-1023 has the nav in the bar and no tabs.
+ *  - `hero` (/title/*, flag on): transparent over the title backdrop (title-page.css pulls the hero up under the bar),
+ *    glass once scrolled. A title without a backdrop (`.tp-hero--art` absent: plain hero, 404, loading) starts glass.
+ *  - `flat` (every other page, flag on): glass from the first paint, a spacer under the fixed bar keeps the content
+ *    where it was. 768-1023 keeps the bottom tabs and the Account sheet (language, account), so the nav capsule
+ *    shows from 1024 there, as on the default bar.
+ * Not landing: signed in = bell · Watch ↗ · avatar menu (>=1024), all glass capsules. While the viewer check loads, the
+ *   server's session-cookie hint (useSessionHint) draws Sign in or the signed-in slot, so nothing shifts at hydration.
  *  - Scrolled (glass tint 40% -> 55% + the progressive top blur): two IntersectionObserver sentinels, on at
  *    scrollY >= 24 and off below 8 (§2.4 item 2). No scroll listener.
  *  - Get access: in once `[data-lp-hero]` has left the view (behind the bar counts as left), out again when the
@@ -458,16 +476,38 @@ const BLUR_LAYERS: 2 | 4 = 4;
  *  - Input modality on the header (`data-modality`): the search field matches :focus-visible even on a click,
  *    so its light ring shows only after keyboard use; pointer focus is the subtle glass change only.
  */
-function FloatBar({ area, skipTo }: { area?: SiteArea; skipTo: string }) {
+function FloatBar({
+  area,
+  skipTo,
+  mode,
+  onLangChange,
+}: {
+  area?: SiteArea;
+  skipTo: string;
+  mode: 'landing' | 'hero' | 'flat';
+  onLangChange?: (l: 'en' | 'id') => void;
+}) {
   const { t } = useLang();
   const viewer = useViewerOptional();
+  const config = useAppConfig();
   const pathname = usePathname();
+  const summary = useAccountSummary(pathname);
   const status = viewer?.status ?? 'out';
+  const streaming = config?.jellyfinUrl || 'https://streaming.surflix.my.id';
+  // while the viewer check loads, the server's session-cookie hint picks the slot, so the bar does not shift
+  const session = useSessionHint();
+  const pending = status === 'loading';
+  const asIn = status === 'in' || (pending && session);
+  const asOut = status === 'out' || (pending && !session);
   const [scrolled, setScrolled] = useState(false);
   const [cta, setCta] = useState(false);
+  // hero mode: is there a backdrop under the bar? Assumed yes for the first paint; re-checked as the page streams in
+  const [art, setArt] = useState(true);
   const headerRef = useRef<HTMLElement>(null);
   const s8 = useRef<HTMLDivElement>(null);
   const s24 = useRef<HTMLDivElement>(null);
+
+  useMarkReadySeenOnRequests(status, pathname, summary);
 
   useEffect(() => {
     const a = s24.current;
@@ -484,7 +524,19 @@ function FloatBar({ area, skipTo }: { area?: SiteArea; skipTo: string }) {
     return () => io.disconnect();
   }, []);
 
+  useIsoLayoutEffect(() => {
+    if (mode !== 'hero') return;
+    const check = () => setArt(!!document.querySelector('.tp-hero--art'));
+    check();
+    // the title page streams (loading skeleton -> hero, or an error page): follow it without polling
+    const mo = new MutationObserver(check);
+    const root = document.getElementById(skipTo) ?? document.body;
+    mo.observe(root, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, [mode, pathname, skipTo]);
+
   useEffect(() => {
+    if (mode !== 'landing') return setCta(false);
     const hero = document.querySelector('[data-lp-hero]');
     const final = document.querySelector('[data-lp-final]');
     if (!hero) return setCta(false);
@@ -504,7 +556,7 @@ function FloatBar({ area, skipTo }: { area?: SiteArea; skipTo: string }) {
     io.observe(hero);
     if (final) io.observe(final);
     return () => io.disconnect();
-  }, [pathname]);
+  }, [pathname, mode]);
 
   useEffect(() => {
     const h = headerRef.current;
@@ -521,18 +573,29 @@ function FloatBar({ area, skipTo }: { area?: SiteArea; skipTo: string }) {
     };
   }, []);
 
+  // flat pages (and a title without art) never show a transparent bar over flat content
+  const glass = scrolled || mode === 'flat' || (mode === 'hero' && !art);
+  const landing = mode === 'landing';
+
   return (
     <>
       <SkipLink to={skipTo} />
       <div ref={s8} className="sb3f-sentinel" style={{ top: 6 }} aria-hidden="true" />
       <div ref={s24} className="sb3f-sentinel" style={{ top: 22 }} aria-hidden="true" />
-      <div className={`sb3f-topfade sb3f-topfade--${BLUR_LAYERS}`} data-on={scrolled ? '' : undefined} aria-hidden="true">
+      <div className={`sb3f-topfade sb3f-topfade--${BLUR_LAYERS}`} data-on={glass ? '' : undefined} aria-hidden="true">
         <i />
         <i />
         <i />
         <i />
       </div>
-      <header ref={headerRef} className="sb-bar sb3 sb3f" data-look="float" data-scrolled={scrolled ? '' : undefined} data-viewer={status}>
+      <header
+        ref={headerRef}
+        className="sb-bar sb3 sb3f"
+        data-look="float"
+        data-mode={mode}
+        data-scrolled={glass ? '' : undefined}
+        data-viewer={status}
+      >
         <div className="sb-in">
           <Link href="/" className="sb-logo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -545,18 +608,34 @@ function FloatBar({ area, skipTo }: { area?: SiteArea; skipTo: string }) {
             <SiteSearch host="hub" />
           </div>
           <span className="sb-gap sb3f-gap" />
-          <span className="sb3f-cta" data-show={cta ? '' : undefined}>
-            <GetAccessButton className="sb-btn sb-btn--primary sb3f-access" />
-          </span>
-          {/* Sign in while loading too: this bar only renders when the server hint already says signed out, and a
-              44px placeholder swapped for the wider button shifted the phone search icon at hydration (A1 F5) */}
-          {status !== 'in' && (
+          {landing && (
+            <span className="sb3f-cta" data-show={cta ? '' : undefined}>
+              <GetAccessButton className="sb-btn sb-btn--primary sb3f-access" />
+            </span>
+          )}
+          {!landing && status === 'in' && <NotifyBell />}
+          {/* the bell's place while the check loads (the bell needs the viewer); Watch below is drawn already */}
+          {!landing && pending && session && <span className="sb-wait" aria-hidden="true" />}
+          {!landing && asIn && (
+            <a className="sb-btn sb-btn--secondary sb3-watch sb3f-watch" href={streaming} target="_blank" rel="noopener" aria-label={t('pb.watch.aria')}>
+              <span className="sb3f-watch-word">{t('nav.watch')}</span>
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+          )}
+          {!landing && status === 'in' && <AvatarMenu summary={summary} onLangChange={onLangChange} />}
+          {/* and the avatar's (>=1024), so Watch does not move when the menu button arrives */}
+          {!landing && pending && session && <span className="sb-wait sb3f-wait-avatar" aria-hidden="true" />}
+          {/* landing: Sign in while loading too: this bar only renders there when the server hint already says signed
+              out, and a 44px placeholder swapped for the wider button shifted the phone search icon at hydration (A1 F5) */}
+          {(landing ? status !== 'in' : asOut) && (
             <button type="button" className="sb-btn sb-btn--secondary sb3-signin sb3f-signin" data-kind="secondary" onClick={() => viewer?.openLogin()}>
               {t('hub.nav.signIn')}
             </button>
           )}
         </div>
       </header>
+      {/* the fixed bar's place in the flow (not on the landing, whose hero sits under the bar) */}
+      {!landing && <div className="sb3f-spacer" aria-hidden="true" />}
     </>
   );
 }

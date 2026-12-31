@@ -60,7 +60,7 @@
 @media (max-width: 1279px) { .lc-hero { --px: 64px; } }
 @media (max-width: 767px) {
   /* above the tabs and under the 56px bar: 724 at 390 x 844 */
-  .lc-hero { --hero-h: max(560px, 100svh - 56px - var(--tabs-h, 64px)); --px: 40px; }
+  .lc-hero { --hero-h: max(560px, 100svh - var(--bar-h, 56px) - var(--tabs-h, 64px)); --px: 40px; }
 }
 
 .lc-hero-media { position: absolute; inset: calc(-1 * var(--px)) 0 0 0; z-index: -2; }

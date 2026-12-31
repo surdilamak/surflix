@@ -157,3 +157,41 @@
 @media (prefers-reduced-motion: reduce) {
   .tp-page * { scroll-behavior: auto; }
 }
+
+/* ── float bar (cinematic flag on, site-bar-float.css data-mode="hero"): the bar floats over the backdrop ─────
+   The bar leaves a spacer of --bar-h (+ safe area) in the flow; a hero with art pulls itself up under the bar by
+   the same amount and pushes its own content down by it, so the text lands where it did and only the art (and
+   its scrims) reach the top of the screen. A top scrim of the room colour sits under the bar's capsules and logo
+   (measured over real backdrops: capsule labels >= 4.5:1, see the float-bar-sitewide report). A plain hero, the
+   404 and the error page keep the spacer and the glass bar (no transparent bar over flat content). */
+:root:has(.sb3f[data-mode='hero']) .tp-hero--art {
+  --tp-bar: calc(var(--bar-h, 56px) + env(safe-area-inset-top, 0px));
+  --tp-top-scrim: linear-gradient(to bottom, color-mix(in srgb, var(--rq-bg) 70%, transparent) 0, color-mix(in srgb, var(--rq-bg) 35%, transparent) calc(var(--tp-bar) * 0.75), transparent calc(var(--tp-bar) + 24px));
+  margin-top: calc(-1 * var(--tp-bar));
+}
+@media (max-width: 767px) {
+  /* the 96px art strip moves down below the bar; the bar's band shows the top of the same picture */
+  :root:has(.sb3f[data-mode='hero']) .tp-hero--art {
+    grid-template-rows: minmax(calc(96px + var(--tp-bar)), auto) minmax(144px, auto) auto auto;
+  }
+  :root:has(.sb3f[data-mode='hero']) .tp-hero--art .tp-backdrop-frame { top: calc(var(--tp-bar) + 48px - 0.45 * var(--tp-art-h)); }
+  :root:has(.sb3f[data-mode='hero']) .tp-hero--art .tp-scrim {
+    background:
+      var(--tp-top-scrim),
+      linear-gradient(to bottom, transparent 0, transparent var(--tp-bar), color-mix(in srgb, var(--rq-bg) 55%, transparent) calc(var(--tp-bar) + 56px), var(--rq-bg) calc(var(--tp-bar) + 104px));
+  }
+}
+@media (min-width: 768px) {
+  :root:has(.sb3f[data-mode='hero']) .tp-hero--art { padding-top: calc(24px + var(--tp-bar)); }
+  /* the art meets the top of the screen: square there, rounded only where it ends on the page */
+  :root:has(.sb3f[data-mode='hero']) .tp-hero--art .tp-backdrop { border-radius: 0 0 var(--rq-r, 8px) 0; }
+  :root:has(.sb3f[data-mode='hero']) .tp-hero--art .tp-scrim {
+    background:
+      var(--tp-top-scrim),
+      linear-gradient(to right,
+        var(--rq-bg) 0%,
+        var(--rq-bg) var(--tp-solid-at),
+        color-mix(in srgb, var(--rq-bg) var(--tp-floor), transparent) var(--tp-clear-at)),
+      linear-gradient(to top, var(--rq-bg) 0, transparent 160px);
+  }
+}
