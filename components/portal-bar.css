@@ -23,6 +23,9 @@
 @view-transition { navigation: auto; }
 ::view-transition-group(root) { animation-duration: 0.22s; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
 ::view-transition-group(pb-bar) { animation: none; }
+/* the landing poster -> title page flight (landing-cinematic M5/M6): the title page's poster is the shared element,
+   desktop only (>= 1024); the landing names the clicked poster the same way (poster-sections.tsx) */
+@media (min-width: 1024px) { [data-tp-poster] { view-transition-name: tp-poster; } }
 
 .pb-in {
   display: flex; align-items: center; gap: 12px;
@@ -213,6 +216,7 @@
   .pb-row a, .pb-row-wrap, .pb-bar[data-row] .pb-in { transition: none; }
   .pb-switch a, .pb-lang button, .pb-nav a, .pb-bar::before { transition: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  [data-tp-poster] { view-transition-name: none; } /* no flight, no shared element: a plain swap */
 }
 
 /* account entry (Reference): far right of the bar, set apart from the page links */

@@ -15,7 +15,7 @@ import { CoffeeButton, LandingFx } from './landing-fx';
 import { LandingBar, LandingTabs, LandingViewer, LandingWatch } from './landing-viewer';
 import { navV2 } from '@/lib/nav-flag';
 import { LandingV2 } from './landing-v2';
-import { oneDomain } from '@/lib/nav-flag';
+import { landingCinema, oneDomain } from '@/lib/nav-flag';
 import { HomeV3Page } from '@/components/guest/home-v3-page';
 import { GuestShell } from '@/components/guest/guest-shell';
 import '../(guest)/request.css';
@@ -118,14 +118,16 @@ function Mosaic({ cols, rows, img, alt, specials, only }: { cols: number; rows: 
   );
 }
 
-export default async function LandingPage({ searchParams }: { searchParams?: Promise<{ lang?: string }> }) {
+export default async function LandingPage({ searchParams }: { searchParams?: Promise<{ lang?: string; lcday?: string }> }) {
   // IA v3 (ONE_DOMAIN): `/` is one page for both states. This route (the middleware's `/` without a session
   // cookie) renders the same Home v3 in the same Hub chrome as app/(guest)/page.tsx.
   if (await oneDomain()) {
     return (
       <div className="rq-root flex min-h-svh flex-col">
-        <GuestShell v2>
-          <HomeV3Page />
+        {/* hint "out": the middleware sends only cookie-less visitors here, so the bar can pick its look before
+            the viewer check answers. Only with the cinematic flag on, so the flag-off payload stays as it was. */}
+        <GuestShell v2 {...((await landingCinema()) ? { hint: 'out' as const } : {})}>
+          <HomeV3Page lcday={(await searchParams)?.lcday} />
         </GuestShell>
       </div>
     );

@@ -9,7 +9,7 @@
  * Reduced transparency, or no backdrop-filter: solid capsules (raised), the active pill turns room, and a room
  * gradient replaces the blur once scrolled.
  * Focus: never orange. Keyboard = 2px white ring at 2px offset with a 2px room gap (a spread shadow). Pointer
- * focus on search = the subtle glass change only (tint 58%, edge 28%, white icon, placeholder #d4d4d8 at 85%).
+ * focus on search = the subtle glass change only (tint 58%, edge 28%, white icon, placeholder #d4d4d8 at 90%, Kirana: headroom over the measured 4.60 at 85%).
  */
 .sb-bar.sb3f {
   --sb3f-h: 56px;
@@ -164,7 +164,7 @@
   .sb-bar.sb3f .sb-search:focus-within { width: 296px; margin-right: -16px; box-shadow: inset 0 0 0 1px var(--sb3f-edge-focus), var(--sb3f-shadow); }
   .sb-bar.sb3f .sb-search:focus-within::before { opacity: 1; background-color: rgb(13 13 15 / 0.3); } /* 40% -> 58% */
   .sb-bar.sb3f .sb-search:focus-within .sb-search-glyph { color: var(--sb-ink); }
-  .sb-bar.sb3f .sb-search:focus-within input::placeholder { color: rgb(212 212 216 / 0.85); }
+  .sb-bar.sb3f .sb-search:focus-within input::placeholder { color: rgb(212 212 216 / 0.9); }
   .sb-bar.sb3f .sb-results { top: calc(100% + 8px); }
 }
 

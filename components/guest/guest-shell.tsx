@@ -107,21 +107,38 @@ function signInKindOf(pathname: string): 'primary' | 'secondary' {
 }
 
 /**
- * ONE_DOMAIN renders SiteBarV3 directly (what SiteBar does there anyway), so the bar is one mounted component
- * whichever look it has: the nav pill can slide, and signing in on `/` swaps float -> default without a reload.
- * The float look (cinematic landing, PLAN M2): `/`, the cinematic flag on, and not signed in. While the viewer is
- * still loading the client cannot read the (httpOnly) session cookie, so `/` assumes signed out: the middleware
- * sends cookie-less visitors to the landing, and a signed-in visitor sees the float bar only until /api/viewer
- * answers (PLAN §4, accepted).
+ * Is this the cinematic landing (landing-cinematic M2/M6)? `/`, ONE_DOMAIN and the cinematic flag on, and the viewer
+ * not signed in. While the viewer check is still loading the client cannot read the (httpOnly) session cookie, so
+ * it follows the server's hint: app/landing/page.tsx (the middleware's `/` for cookie-less visitors) passes
+ * hint "out" and gets the float bar from the first paint; the (guest) route (a session cookie is present) passes
+ * none and keeps the default bar until the check says otherwise. So a signed-in visitor never sees the float flash.
  */
-function HubBarV2() {
+function useCinematicLanding(hint?: 'out'): boolean {
   const pathname = usePathname();
   const one = useOneDomain();
   const cine = useLandingCinema();
   const viewer = useViewer();
+  const out = viewer.status === 'loading' ? hint === 'out' : viewer.status === 'out';
+  return one && cine && pathname === '/' && out;
+}
+
+/**
+ * ONE_DOMAIN renders SiteBarV3 directly (what SiteBar does there anyway), so the bar is one mounted component
+ * whichever look it has: the nav pill can slide, and signing in on `/` swaps float -> default without a reload.
+ */
+function HubBarV2({ hint }: { hint?: 'out' }) {
+  const pathname = usePathname();
+  const one = useOneDomain();
+  const float = useCinematicLanding(hint);
   if (!one) return <SiteBar host="hub" area={areaOf(pathname)} signIn={signInKindOf(pathname)} />;
-  const float = cine && pathname === '/' && viewer.status !== 'in';
   return <SiteBarV3 area={areaOf(pathname)} signIn={signInKindOf(pathname)} look={float ? 'float' : 'default'} />;
+}
+
+/** The Hub footer; the cinematic landing has its own footer line (FooterLine) instead (M6, Kirana decision 1). */
+function ShellFooter({ v2, hint }: { v2: boolean; hint?: 'out' }) {
+  const cinematic = useCinematicLanding(hint);
+  if (cinematic) return null;
+  return <Footer v2={v2} />;
 }
 
 /** the bottom tabs, mounted after the content and footer so they come last in tab order (QA m10) */
@@ -130,14 +147,18 @@ function HubTabsV2() {
   return <SiteTabs host="hub" area={areaOf(pathname)} />;
 }
 
-export function GuestShell({ v2, children }: { v2: boolean; children: React.ReactNode }) {
+/**
+ * `hint`: "out" only from app/landing/page.tsx with the cinematic flag on (see useCinematicLanding). Left out
+ * everywhere else, so those pages render exactly as before.
+ */
+export function GuestShell({ v2, hint, children }: { v2: boolean; hint?: 'out'; children: React.ReactNode }) {
   return (
     <LangProvider>
       <ViewerProvider>
-        {v2 ? <HubBarV2 /> : <HubBar />}
+        {v2 ? <HubBarV2 hint={hint} /> : <HubBar />}
         {/* id: the skip link's target (v2) */}
         <main id={v2 ? 'content' : undefined} className="flex-1">{children}</main>
-        <Footer v2={v2} />
+        <ShellFooter v2={v2} hint={hint} />
         {v2 && <HubTabsV2 />}
       </ViewerProvider>
     </LangProvider>

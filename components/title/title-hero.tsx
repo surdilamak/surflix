@@ -63,11 +63,11 @@ function HeroPoster({ data }: { data: Shown }) {
   const jf = jellyfinBase();
   const sizes = '(min-width: 1200px) 280px, (min-width: 768px) 200px, 96px';
   if (tmdb) {
-    return <Image src={tmdb} alt="" width={280} height={420} sizes={sizes} priority className="tp-hero-poster" />;
+    return <Image src={tmdb} alt="" width={280} height={420} sizes={sizes} priority className="tp-hero-poster" data-tp-poster="" />;
   }
   if (d.jellyfinId && jf) {
     return (
-      <Image src={posterUrl(d.jellyfinId, jf, 560)} alt="" width={280} height={420} sizes={sizes} unoptimized priority className="tp-hero-poster" />
+      <Image src={posterUrl(d.jellyfinId, jf, 560)} alt="" width={280} height={420} sizes={sizes} unoptimized priority className="tp-hero-poster" data-tp-poster="" />
     );
   }
   return (

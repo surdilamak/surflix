@@ -25,6 +25,7 @@
  */
 'use client';
 
+import dynamic from 'next/dynamic';
 import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Lock, X } from 'lucide-react';
@@ -51,6 +52,9 @@ import { FeatureCard } from './feature-card';
 import { SectionHeader } from './section-header';
 import { InlineError, RailSkeleton, useLate, useRail, type Rail } from './home-view';
 import { OpenParamV3, fetchTitleItem } from './open-param';
+// loaded only when rendered (flag on): flag off ships no new JS and its page markup stays as it was. SSR stays on.
+const LandingCinema = dynamic(() => import('@/components/landing-cinema/landing-cinema').then((m) => m.LandingCinema));
+import type { CinemaData } from '@/lib/landing-cinema';
 import '@/app/landing/landing.css';
 import '@/app/landing/landing-v2.css';
 import './home-v3.css';
@@ -107,11 +111,26 @@ interface LaterItem {
 
 /* ─────────────────────────────────────────────────────────────────────────────────────────────── */
 
-export function HomeV3({ data, posterBase, hint }: { data: LandingV2Data | null; posterBase: string; hint: 'in' | 'out' }) {
+/**
+ * `cine`: the cinematic landing's data (landing-cinematic M6). `undefined` = the flag is off and the signed-out Home
+ * is today's SignedOut, unchanged; `null` = the flag is on but the data failed (plain-room hero, no posters).
+ */
+export function HomeV3({
+  data,
+  posterBase,
+  hint,
+  cine,
+}: {
+  data: LandingV2Data | null;
+  posterBase: string;
+  hint: 'in' | 'out';
+  cine?: CinemaData | null;
+}) {
   const { t } = useLang();
   const viewer = useViewer();
   const mine = useMyRequests();
   const show = viewer.status === 'loading' ? hint : viewer.status;
+  const cinematic = cine !== undefined && show !== 'in';
 
   const [selected, setSelected] = useState<JellyseerrMediaItem | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -140,8 +159,16 @@ export function HomeV3({ data, posterBase, hint }: { data: LandingV2Data | null;
     <OpenCtx.Provider value={openItem}>
       <div className="rq3-home">
         {show === 'in' && <h1 className="sr-only">{t('pb.nav.home')}</h1>}
-        <MovedNote signedIn={show === 'in'} />
-        {show === 'in' ? <SignedIn data={data} posterBase={posterBase} /> : <SignedOut data={data} posterBase={posterBase} />}
+        {/* same child positions as before the cinematic landing, so flag off renders (and numbers useId) as it did */}
+        {cinematic ? null : <MovedNote signedIn={show === 'in'} />}
+        {show === 'in' ? (
+          <SignedIn data={data} posterBase={posterBase} />
+        ) : cinematic ? (
+          // the hero keeps the first screen; the "Menus moved" note sits under it
+          <LandingCinema data={cine ?? null} posterBase={posterBase} afterHero={<MovedNote signedIn={false} />} />
+        ) : (
+          <SignedOut data={data} posterBase={posterBase} />
+        )}
       </div>
 
       <Suspense fallback={null}>
