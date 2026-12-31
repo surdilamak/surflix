@@ -46,6 +46,8 @@ services:
       NAV_V2: ${NAV_V2:-}
       # One-domain mode (apex serves everything, old hosts redirect): 1 = on for everyone, unset = off (cookie surflix_host overrides per browser)
       ONE_DOMAIN: ${ONE_DOMAIN:-}
+      # Cinematic landing + float glass bar site-wide: 1 = on for everyone, unset = off (cookie surflix_lp overrides per browser)
+      LANDING_CINEMA: ${LANDING_CINEMA:-}
       SSO_SHARED_SECRET: ${SSO_SHARED_SECRET:-}
       ADMIN_USERNAME: ${ADMIN_USERNAME}
       ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH}
