@@ -166,8 +166,8 @@ export function useMyRequests(refreshKey?: unknown): MyRequestsResult {
 /**
  * Where Watch ↗ goes for one title: its Jellyfin details page when the id is known, else the Jellyfin
  * home (the by-guest `jellyfinId` can be null until the library snapshot has the title).
- * With the handoff on (lib/play-link.ts) the title link is /api/watch?item=…&back=<this page> (render it in the
- * same tab: `isSameTabPlay`) and the home link is /api/watch?to=home (still a new tab).
+ * With the handoff on (lib/play-link.ts) the title link is /api/watch?item=…&back=<this page> and the home link
+ * is /api/watch?to=home; rendered the same way either way (new tab, ↗).
  */
 export function watchHrefFor(
   jellyfinId: string | null | undefined,

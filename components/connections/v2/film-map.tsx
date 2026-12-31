@@ -126,7 +126,7 @@ export function FilmMapV2({
           <div className="rx-fm-actions">
             {/* signed out the bar's Get access is the one accent, so Watch only appears once signed in */}
             {lib?.jellyfinId && jellyfinUrl && viewer.status === 'in' && (
-              <WatchButton href={watchUrl(lib.jellyfinId, jellyfinUrl, serverId)} className="rx-btn rx-btn--main rx-btn--primary" item={lib.jellyfinId} title={lib.title} arrow>
+              <WatchButton href={watchUrl(lib.jellyfinId, jellyfinUrl, serverId)} className="rx-btn rx-btn--main rx-btn--primary" item={lib.jellyfinId} arrow>
                 {t('detail.watch')}
               </WatchButton>
             )}

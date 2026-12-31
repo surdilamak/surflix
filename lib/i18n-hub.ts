@@ -499,8 +499,6 @@ export const hubEn: Dict = {
   'hub.home3.ready': 'Ready to watch',
   'hub.home3.play': 'Play',
   'hub.home3.play.aria': 'Play {title} (opens in a new tab)',
-  // Play through the handoff (same tab), title page only
-  'hub.title.play.aria': 'Play {title}',
   'hub.home3.yours': 'Your requests in progress',
   'hub.home3.trending': 'Trending',
   'hub.home3.soon': 'Coming soon',
@@ -1188,7 +1186,6 @@ export const hubId: Dict = {
   'hub.home3.ready': 'Siap ditonton',
   'hub.home3.play': 'Putar',
   'hub.home3.play.aria': 'Putar {title} (buka tab baru)',
-  'hub.title.play.aria': 'Putar {title}',
   'hub.home3.yours': 'Request kamu yang sedang diproses',
   'hub.home3.trending': 'Sedang tren',
   'hub.home3.soon': 'Segera hadir',

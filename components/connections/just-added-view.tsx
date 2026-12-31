@@ -30,7 +30,7 @@ function PosterLink({ mapped, map, watch, row, children }: { mapped: boolean; ma
       {children}
     </a>
   ) : (
-    <WatchLink className="ref-new-poster" href={watch} item={row.jellyfinId} playTitle={row.title}>
+    <WatchLink className="ref-new-poster" href={watch} item={row.jellyfinId}>
       {children}
     </WatchLink>
   );
@@ -80,7 +80,7 @@ export function JustAddedView({ rows, jellyfinUrl, serverId, now }: { rows: Row[
               </p>
               <p className="ref-new-links">
                 {lead.count > 0 && <a href={links(lead).map}>{t('new.openMap')}</a>}
-                <WatchLink href={links(lead).watch} signInText={t('viewer.watchSignin')} item={lead.jellyfinId} playTitle={lead.title} playChildren={t('hub.home3.play')}>{t('new.watch')}</WatchLink>
+                <WatchLink href={links(lead).watch} signInText={t('viewer.watchSignin')} item={lead.jellyfinId}>{t('new.watch')}</WatchLink>
               </p>
             </div>
           </article>
@@ -117,7 +117,7 @@ export function JustAddedView({ rows, jellyfinUrl, serverId, now }: { rows: Row[
                   </p>
                   <p className="ref-new-links">
                     {r.count > 0 && <a href={map}>{t('new.openMap')}</a>}
-                    <WatchLink href={watch} signInText={t('viewer.watchSignin')} item={r.jellyfinId} playTitle={r.title} playChildren={t('hub.home3.play')}>{t('new.watch')}</WatchLink>
+                    <WatchLink href={watch} signInText={t('viewer.watchSignin')} item={r.jellyfinId}>{t('new.watch')}</WatchLink>
                   </p>
                 </li>
               );

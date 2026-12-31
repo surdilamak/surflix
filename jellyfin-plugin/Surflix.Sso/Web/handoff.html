@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>Opening player…</title>
+<title>Signing you in…</title>
 <style>
 html,body{margin:0;height:100%;background:#0d0d0f;color:#a3a3ab;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 body{display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
-<p id="m">Opening player…</p>
+<p id="m">Signing you in…</p>
 <script>
 (function () {
   'use strict';
@@ -20,6 +20,10 @@ body{display:flex;align-items:center;justify-content:center}
   var base = location.pathname.replace(/\/SurflixSso\/Handoff\/?$/i, '');
   var m = /[#&]t=([A-Za-z0-9_.\-]+)/.exec(location.hash);
   var token = m ? m[1] : '';
+  // Autoplay is parked (backlog, PLAN sso-direct-play §13): web.js only starts playback when this page arms
+  // sessionStorage['surflix.play'], and it is only armed with an explicit "&autoplay=1" in the fragment, which
+  // Surflix never sends. Without it the viewer just lands on the details page, signed in.
+  var autoplay = /[#&]autoplay=1(?:&|$)/.test(location.hash);
   // Wipe the fragment at once: the token must not stay in the URL or the history.
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
 
@@ -162,7 +166,7 @@ body{display:flex;align-items:center;justify-content:center}
       if (!res) return;
       var item = /^[0-9a-f]{32}$/.test(res.item || '') ? res.item : '';
       if (!item) { home(); return; }
-      if (allowed(res.returnTo)) {
+      if (autoplay && allowed(res.returnTo)) {
         try { sessionStorage.setItem('surflix.play', JSON.stringify({ item: item, returnTo: res.returnTo, at: Date.now() })); } catch (e) {}
       }
       go(origin + base + '/web/#/details?id=' + item + '&serverId=' + encodeURIComponent(res.serverId));

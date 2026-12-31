@@ -104,7 +104,7 @@ export function FilmMapPage({ v2 = false }: { v2?: boolean }) {
         </p>
         <div className="ref-detail-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
           {lib?.jellyfinId && (
-            <WatchButton href={watchUrl(lib.jellyfinId, jellyfinUrl, config.jellyfinServerId)} item={lib.jellyfinId} title={lib.title}>
+            <WatchButton href={watchUrl(lib.jellyfinId, jellyfinUrl, config.jellyfinServerId)} item={lib.jellyfinId}>
               {t('detail.watch')}
             </WatchButton>
           )}
@@ -143,7 +143,7 @@ export function FilmMapPage({ v2 = false }: { v2?: boolean }) {
         <TitleScores type={source.mediaType} id={source.tmdbId} />
         <div className="ref-detail-actions" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 28px' }}>
           {source.jellyfinId && (
-            <WatchButton href={watchUrl(source.jellyfinId, jellyfinUrl, config.jellyfinServerId)} item={source.jellyfinId} title={source.title}>
+            <WatchButton href={watchUrl(source.jellyfinId, jellyfinUrl, config.jellyfinServerId)} item={source.jellyfinId}>
               {t('detail.watch')}
             </WatchButton>
           )}
@@ -235,7 +235,7 @@ export function FilmMapPage({ v2 = false }: { v2?: boolean }) {
                   and name already lead on); signed in, each row gets a secondary Watch next to Watch later. */}
               {n.jellyfinId && viewer.status === 'in' && (
                 <div className="ref-why-actions">
-                  <WatchButton href={watchUrl(n.jellyfinId, jellyfinUrl, config.jellyfinServerId)} className="ref-btn ref-btn--secondary" item={n.jellyfinId} title={n.title}>
+                  <WatchButton href={watchUrl(n.jellyfinId, jellyfinUrl, config.jellyfinServerId)} className="ref-btn ref-btn--secondary" item={n.jellyfinId}>
                     {t('detail.tap')}
                   </WatchButton>
                   <WatchLaterButton mediaType={n.mediaType} tmdbId={n.tmdbId} />

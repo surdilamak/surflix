@@ -305,9 +305,9 @@ export function watchUrl(jellyfinItemId: string, baseUrl?: string, serverId?: st
 }
 
 /**
- * Play through the handoff (PLAN sso-direct-play M1): a relative Surflix URL. /api/watch signs the viewer in to
- * Jellyfin web and starts the title, then the player returns to `back` (a Surflix path). Only used when
- * /api/config says `playHandoff`; /api/watch itself falls back to watchUrl() on any failure.
+ * Play through the handoff (PLAN sso-direct-play §13, sign in once): a relative Surflix URL. /api/watch signs the
+ * viewer in to Jellyfin web and lands on the title's details page (autoplay and the return to `back` are parked in
+ * the backlog). Only used when /api/config says `playHandoff`; /api/watch itself falls back to watchUrl() on any failure.
  */
 export function playUrl(jellyfinItemId: string, back: string): string {
   return `/api/watch?item=${encodeURIComponent(jellyfinItemId)}&back=${encodeURIComponent(back)}`;

@@ -575,7 +575,7 @@ export function SagaStage({
               {selected.note && <p className="rx-spanel-note">{selected.note[loc]}</p>}
               <div className="rx-spanel-actions">
                 {selected.jellyfinId ? (
-                  <WatchButton href={watchUrl(selected.jellyfinId, jellyfinUrl, serverId)} className={mainBtn} item={selected.jellyfinId} title={selected.title} arrow>
+                  <WatchButton href={watchUrl(selected.jellyfinId, jellyfinUrl, serverId)} className={mainBtn} item={selected.jellyfinId} arrow>
                     {t('tl.watch')}
                   </WatchButton>
                 ) : (
@@ -756,7 +756,7 @@ export function SagaStage({
               <div className="ref-panel-actions">
                 {selected.jellyfinId ? (
                   <>
-                    <WatchButton href={watchUrl(selected.jellyfinId, jellyfinUrl, serverId)} item={selected.jellyfinId} title={selected.title}>
+                    <WatchButton href={watchUrl(selected.jellyfinId, jellyfinUrl, serverId)} item={selected.jellyfinId}>
                       {t('tl.watch')}
                     </WatchButton>
                     <WatchLaterButton mediaType={selected.mediaType} tmdbId={selected.tmdbId} />

@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { watchUrl } from '@/lib/jellyfin';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
-import { isSameTabPlay, titlePlayHref } from '@/lib/play-link';
+import { titlePlayHref } from '@/lib/play-link';
 import { filmKey, posterOf, REL_VAR, type PortalFilm, type PortalRef } from '@/lib/portal-data';
 import { useLang } from './lang-provider';
 import { useViewer } from './viewer-provider';
@@ -175,15 +175,13 @@ export function ContactSheet({
                   : r.jellyfinId && jellyfinUrl && !gated
                     ? titlePlayHref(viewer.status === 'in' ? r.jellyfinId : null, config, watchUrl(r.jellyfinId, jellyfinUrl, serverId))
                     : '#';
-                // handoff Play (lib/play-link.ts): same tab, named "Play {title}" (the relation stays after it)
-                const play = isSameTabPlay(link);
                 return (
                   <a
                     key={rk}
                     className="ref-frame"
                     href={link}
-                    target={toMap || gated || play ? undefined : '_blank'}
-                    rel={toMap || gated || play ? undefined : 'noopener'}
+                    target={toMap || gated ? undefined : '_blank'}
+                    rel={toMap || gated ? undefined : 'noopener'}
                     onClick={(e) => {
                       if (tapSelect(e, key, rk)) return;
                       if (gated) {
@@ -196,7 +194,7 @@ export function ContactSheet({
                     onMouseLeave={() => hover(null)}
                     onFocus={() => focusOn({ run: key, ref: rk })}
                     onBlur={() => focusOn(null)}
-                    aria-label={`${play ? t('hub.title.play.aria', { title: r.title }) : r.title}: ${rel(r.relationship, r.direction, r.kind)}`}
+                    aria-label={`${r.title}: ${rel(r.relationship, r.direction, r.kind)}`}
                   >
                     {src && (
                       // eslint-disable-next-line @next/next/no-img-element

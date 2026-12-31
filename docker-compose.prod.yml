@@ -49,7 +49,7 @@ services:
       # Cinematic landing + float glass bar site-wide: 1 = on for everyone, unset = off (cookie surflix_lp overrides per browser)
       LANDING_CINEMA: ${LANDING_CINEMA:-}
       SSO_SHARED_SECRET: ${SSO_SHARED_SECRET:-}
-      # Play on the title page signs the viewer in to Jellyfin web and starts the title (needs the Surflix SSO plugin 1.1.0.0): 1 = on, unset = off
+      # Sign in to Jellyfin through Surflix when opening a title (Play / Watch links land on Jellyfin signed in, no autoplay; needs the Surflix SSO plugin 1.1.1.0): 1 = on, unset = off
       PLAY_HANDOFF: ${PLAY_HANDOFF:-}
       ADMIN_USERNAME: ${ADMIN_USERNAME}
       ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH}

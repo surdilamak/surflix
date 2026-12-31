@@ -1058,7 +1058,7 @@ export function Galaxy({
 
           <div className="ref-galaxy-actions">
             {node[4] && config?.jellyfinUrl && (
-              <WatchButton href={watchUrl(node[4], config.jellyfinUrl, config.jellyfinServerId)} item={node[4]} title={node[2]}>
+              <WatchButton href={watchUrl(node[4], config.jellyfinUrl, config.jellyfinServerId)} item={node[4]}>
                 {t('detail.watch')}
               </WatchButton>
             )}

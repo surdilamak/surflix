@@ -34,7 +34,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAppConfig } from './use-app-config';
 import { watchUrl } from '@/lib/jellyfin';
-import { isSameTabPlay, titlePlayHref } from '@/lib/play-link';
+import { titlePlayHref } from '@/lib/play-link';
 import { useViewer } from '@/components/connections/viewer-provider';
 import { useRequested } from './use-requested';
 import type { JellyseerrMediaItem } from '@/lib/jellyseerr';
@@ -82,12 +82,11 @@ export interface TitleStateResult {
   base: 'available' | 'processing' | 'requested' | 'none';
   watchHref: string;
   /**
-   * Play for this title (title page, quick look, trending hero). With `handoff` on (config.playHandoff and the
-   * Jellyfin item is known) it is /api/watch?item=…&back=<this page>, opened in the same tab; otherwise it
-   * equals `watchHref`. Decided by lib/play-link.ts, like every other Play link.
+   * Play for this title (title page, quick look, trending hero). With the Play handoff on (config.playHandoff and
+   * the Jellyfin item is known) it is /api/watch?item=…&back=<this page>, so Jellyfin opens signed in; otherwise
+   * it equals `watchHref`. Rendered the same way either way (new tab, ↗). Decided by lib/play-link.ts.
    */
   playHref: string;
-  handoff: boolean;
   /** the signed-in viewer follows this title (only meaningful in the 'follow' state) */
   following: boolean;
   setFollowing: (on: boolean) => void;
@@ -210,16 +209,14 @@ export function useTitleState(
 
   const home = config?.jellyfinUrl || '#';
   const watchHref = jellyfinId && config?.jellyfinUrl ? watchUrl(jellyfinId, config.jellyfinUrl, config.jellyfinServerId) : home;
-  // one rule for every Play link (lib/play-link.ts): handoff on -> /api/watch?item=…&back=<this page>, same tab;
-  // off -> watchHref. Only true after the client-side config and library lookups, so it never runs on the server
+  // one rule for every Play link (lib/play-link.ts): handoff on -> /api/watch?item=…&back=<this page>, off ->
+  // watchHref. Only differs after the client-side config and library lookups, so it never runs on the server
   const playHref = titlePlayHref(jellyfinId, config, watchHref);
-  const handoff = isSameTabPlay(playHref);
   return {
     state,
     base,
     watchHref,
     playHref,
-    handoff,
     following,
     setFollowing: setFollowing,
     recheck,

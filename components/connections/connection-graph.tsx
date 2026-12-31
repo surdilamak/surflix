@@ -841,7 +841,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
               )}
               {/* signed out the bar carries access; signed in a quiet Watch (the stage has no accent button) */}
               {node.jellyfinId && jellyfinUrl && viewer.status === 'in' && (
-                <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)} className="rx-btn" item={node.jellyfinId} title={node.title} arrow>
+                <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)} className="rx-btn" item={node.jellyfinId} arrow>
                   {t('detail.watch')}
                 </WatchButton>
               )}
@@ -935,7 +935,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
         <div className="ref-panel-actions">
           {/* signed out: no repeat of "Sign in to watch" here, the hero above the stage carries it */}
           {node.jellyfinId && jellyfinUrl && viewer.status === 'in' && (
-            <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)} item={node.jellyfinId} title={node.title}>
+            <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)} item={node.jellyfinId}>
               {t('detail.watch')}
             </WatchButton>
           )}

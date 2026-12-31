@@ -122,7 +122,7 @@ function ModalContent({
   loadingDetail,
 }: any) {
   const { t } = useLang();
-  const { state, base, watchHref, playHref, handoff, following, setFollowing, recheck } = useTitleState(item, open);
+  const { state, base, playHref, following, setFollowing, recheck } = useTitleState(item, open);
   const isAvailable = state === 'available';
   const isProcessing = state === 'processing';
   // downloading in Jellyseerr, whichever button is shown (Request improvement stays offered)
@@ -249,20 +249,15 @@ function ModalContent({
         </div>
         {v3Block ?? (
         <div className="flex flex-col gap-2">
-          {isAvailable && viewer?.status === 'in' && handoff ? (
-            // handoff Play (lib/play-link.ts): same tab, back to the page under this quick look
-            <a href={playHref} className="rq-btn rq-btn-primary w-full" aria-label={t('hub.title.play.aria', { title })}>
-              {t('hub.home3.play')}
-            </a>
-          ) : isAvailable && one && viewer?.status === 'in' ? (
-            <a href={watchHref} target="_blank" rel="noopener" className="rq-btn rq-btn-primary w-full" aria-label={t('hub.home3.play.aria', { title })}>
+          {isAvailable && one && viewer?.status === 'in' ? (
+            <a href={playHref} target="_blank" rel="noopener" className="rq-btn rq-btn-primary w-full" aria-label={t('hub.home3.play.aria', { title })}>
               <span className="inline-flex items-center justify-center gap-1.5">
                 {t('hub.home3.play')}
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </span>
             </a>
           ) : isAvailable ? (
-            <WatchLink href={watchHref} className="rq-btn rq-btn-primary w-full" signInText={t('viewer.watchSignin')}>
+            <WatchLink href={playHref} className="rq-btn rq-btn-primary w-full" signInText={t('viewer.watchSignin')}>
               {/* D16.2: the same word as the title page, "Play ↗" (the arrow is an icon) */}
               <span className="inline-flex items-center justify-center gap-1.5">
                 {t('hub.home3.play')}
