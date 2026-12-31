@@ -456,6 +456,39 @@ textarea.rq-input { padding-block: 12px; }
   .rq2-poster:hover .rq2-poster-hint { display: inline-flex; }
 }
 
+/* Watch later toggle on a library poster (Catalog, signed in). The slot wraps the card link and the
+   toggle as siblings, so the toggle never sits inside the link. Flat: a solid ink-on-bg tile, the accent
+   only when saved. 44px target, 32px visible tile 8px in from the art's corner (same inset as the ready
+   disc). Touch: always shown. Hover-capable pointers: an unsaved toggle shows on hover or focus, a saved
+   one always shows, so the grid stays quiet. */
+.rq2-poster-slot { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.rq2-poster-slot > .rq2-poster { flex: 1 1 auto; }
+.rq2-later {
+  position: absolute; top: 2px; right: 2px; z-index: 1; display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--rq-ink); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rq2-later-disc {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--rq-r);
+  background: var(--rq-bg); color: var(--rq-ink);
+  transition: background-color 0.15s var(--rq-ease), color 0.15s var(--rq-ease), opacity 0.15s var(--rq-ease);
+}
+.rq2-later[data-saved] .rq2-later-disc { background: var(--rq-accent); color: var(--rq-bg); }
+.rq2-later[aria-busy='true'] .rq2-later-disc { opacity: 0.7; }
+.rq2-later:active .rq2-later-disc { transform: scale(0.94); }
+.rq-root .rq2-later:focus-visible { outline: none; }
+.rq2-later:focus-visible .rq2-later-disc { outline: 2px solid var(--rq-ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--rq-bg); }
+@media (hover: hover) and (pointer: fine) {
+  .rq2-later:not([data-saved]) { opacity: 0; transition: opacity 0.15s var(--rq-ease); }
+  .rq2-poster-slot:hover .rq2-later, .rq2-poster-slot:focus-within .rq2-later { opacity: 1; }
+  .rq2-later:not([data-saved]):hover .rq2-later-disc { background: var(--rq-raised); }
+  .rq2-later[data-saved]:hover .rq2-later-disc { background: var(--rq-accent-hover); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rq2-later, .rq2-later-disc { transition: none; }
+  .rq2-later:active .rq2-later-disc { transform: none; }
+}
+
 /* --- Empty state (variant="v2"): words + one action, left-aligned --------- */
 .rq2-empty { max-width: 560px; padding-block: 40px; }
 .rq2-empty-sentence { font-size: 18px; font-weight: 500; line-height: 1.4; color: var(--rq-ink); }

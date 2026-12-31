@@ -39,6 +39,12 @@ interface PosterCardProps {
    * (the quick-look), as before (TITLE-PAGE-PLAN §1.5).
    */
   href?: string;
+  /**
+   * v2 only: a control drawn over the poster's top-right corner (e.g. the Watch later toggle). It is a
+   * sibling of the card link/button, never nested in it, so it keeps its own click and tab stop (after
+   * the card). Without it the DOM is exactly as before.
+   */
+  action?: React.ReactNode;
 }
 
 export function PosterCard(props: PosterCardProps) {
@@ -154,7 +160,18 @@ function PosterCardV1({ item, onClick, size = 'md', showProgress, progress }: Po
  * - the "Request" hint shows only on hover-capable pointers and on keyboard focus.
  * Styles: `.rq2-poster*` in app/(guest)/request.css.
  */
-function PosterCardV2({ item, onClick, marker = 'none', markerLabel, requestHint, posterSrc, progress, href }: PosterCardProps) {
+function PosterCardV2(props: PosterCardProps) {
+  const card = <PosterCardV2Body {...props} />;
+  if (!props.action) return card;
+  return (
+    <div className="rq2-poster-slot">
+      {card}
+      {props.action}
+    </div>
+  );
+}
+
+function PosterCardV2Body({ item, onClick, marker = 'none', markerLabel, requestHint, posterSrc, progress, href }: PosterCardProps) {
   const { t } = useLang();
   const title = item.title || item.name || 'Untitled';
   const year = getYear(item.releaseDate || item.firstAirDate);

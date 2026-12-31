@@ -16,7 +16,10 @@
  * Every poster opens the existing DetailModal on a plain click. With ONE_DOMAIN each poster is also a real
  * link to `/title/{type}/{id}` (middle-click, ⌘-click, long-press, no-JS reach the page).
  *
- * API: GET /api/browse (.planning/api/API-CONTRACT.md, IA stage 2).
+ * Watch later: signed in, every poster that is on Surflix carries a bookmark toggle (top-right, its own
+ * button after the card link). State comes from the viewer provider, so it matches the title page and /me.
+ *
+ * API: GET /api/browse (.planning/api/API-CONTRACT.md, IA stage 2); POST /api/viewer/later via the provider.
  */
 'use client';
 
@@ -36,6 +39,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { DetailModal } from '@/components/ui/detail-modal';
 import { useOneDomain } from '@/components/one-domain-context';
 import { useViewerOptional } from '@/components/connections/viewer-provider';
+import { WatchLaterToggle } from '@/components/connections/watch-later-button';
 import { OpenParamV3, fetchTitleItem } from './open-param';
 import { RequestFormModal } from '@/components/ui/request-form-modal';
 import { RemarkFormModal } from '@/components/ui/remark-form-modal';
@@ -286,6 +290,17 @@ function BrowseInner() {
         // the title page is one-domain only (TITLE-PAGE-PLAN §1.3); a plain click keeps the quick-look
         href={one ? `/title/${it.mediaType}/${it.tmdbId}` : undefined}
         onClick={() => open(it)}
+        // Watch later only for titles on Surflix; the toggle itself renders nothing signed out
+        action={
+          it.onSurflix && viewer?.status === 'in' ? (
+            <WatchLaterToggle
+              mediaType={it.mediaType}
+              tmdbId={it.tmdbId}
+              title={it.title}
+              onError={() => setToast({ message: t(typeof navigator !== 'undefined' && navigator.onLine === false ? 'hub.title.offline' : 'later.err'), variant: 'error' })}
+            />
+          ) : undefined
+        }
       />
     );
   };

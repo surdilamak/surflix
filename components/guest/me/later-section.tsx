@@ -58,12 +58,17 @@ export function LaterSection() {
     setBusy(key);
     setFailed(null);
     try {
-      const r = await fetch('/api/viewer/later', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mediaType: it.mediaType, tmdbId: it.tmdbId, save: false }),
-      });
-      if (!r.ok) throw new Error(String(r.status));
+      if (viewer.isSaved(it.mediaType, it.tmdbId)) {
+        // through the provider, so the Catalog toggle and the title page agree without a reload
+        if (!(await viewer.toggleLater(it.mediaType, it.tmdbId))) throw new Error('later');
+      } else {
+        const r = await fetch('/api/viewer/later', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mediaType: it.mediaType, tmdbId: it.tmdbId, save: false }),
+        });
+        if (!r.ok) throw new Error(String(r.status));
+      }
       setItems((prev) => prev.filter((p) => `${p.mediaType}:${p.tmdbId}` !== key));
     } catch {
       setFailed(key);
