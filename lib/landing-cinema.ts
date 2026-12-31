@@ -77,42 +77,56 @@ export interface CinemaData {
 export const SHELF_SIZE = 12;
 export const STRIP_SIZE = 8;
 
-// ── HERO_POOL ── PLACEHOLDERS from the spike (spike/app/spike/data.ts, measured at S0/S1 only); T2 overwrites ──
-// (scripts/measure-hero-pool.mjs). Order is the rotation order.
+// ── HERO_POOL ── measured by scripts/measure-hero-pool.mjs (overscan geometry, as rendered; Parasite = S2 at >=1280).
+// Order is the rotation order.
 export const HERO_POOL: HeroPoolEntry[] = [
-  { tmdbId: 70523, mediaType: 'tv', backdropPath: '/3jDXL4Xvj3AzDOF6UH1xeyHW8MH.jpg', color: '#181a19', steps: { d: 'S1', t: 'S0', p: 'S0' } }, // Dark
-  { tmdbId: 1368337, mediaType: 'movie', backdropPath: '/iDiTY1wA35YWzTmXLTtqaxtN6tc.jpg', color: '#4e2d1f', steps: { d: 'S0', t: 'S0', p: 'S0' } }, // The Odyssey
-  { tmdbId: 872585, mediaType: 'movie', backdropPath: '/neeNHeXjMF5fXoCJRsOmkNGC7q.jpg', color: '#7c4f28', steps: { d: 'S1', t: 'S1', p: 'S1' } }, // Oppenheimer
-  { tmdbId: 670, mediaType: 'movie', backdropPath: '/rwf5SUTiEsmfkXAgy15R0UtJUtv.jpg', color: '#1f172a', steps: { d: 'S0', t: 'S0', p: 'S0' } }, // Oldboy
-  { tmdbId: 550, mediaType: 'movie', backdropPath: '/c6OLXfKAk5BKeR6broC8pYiCquX.jpg', color: '#0a1a20', steps: { d: 'S0', t: 'S0', p: 'S0' } }, // Fight Club
-  { tmdbId: 694, mediaType: 'movie', backdropPath: '/AdKA2F1SzYPhSZdEbjH1Zh75UVQ.jpg', color: '#38160b', steps: { d: 'S0', t: 'S0', p: 'S0' } }, // The Shining
-  { tmdbId: 693134, mediaType: 'movie', backdropPath: '/24Ov8wnusgnzXwjV1eDm0Lzo5da.jpg', color: '#6e664d', steps: { d: 'S1', t: 'S1', p: 'S1' } }, // Dune: Part Two
-  { tmdbId: 496243, mediaType: 'movie', backdropPath: '/hiKmpZMGZsrkA3cdce8a7Dpos1j.jpg', color: '#233635', steps: { d: 'S1', t: 'S1', p: 'S1' } }, // Parasite
+  { tmdbId: 70523, mediaType: 'tv', backdropPath: '/3jDXL4Xvj3AzDOF6UH1xeyHW8MH.jpg', color: '#151716', steps: { d: 'S1', t: 'S0', p: 'S0' } }, // Dark
+  { tmdbId: 1368337, mediaType: 'movie', backdropPath: '/iDiTY1wA35YWzTmXLTtqaxtN6tc.jpg', color: '#462414', steps: { d: 'S0', t: 'S0', p: 'S0' } }, // The Odyssey
+  { tmdbId: 872585, mediaType: 'movie', backdropPath: '/neeNHeXjMF5fXoCJRsOmkNGC7q.jpg', color: '#784b25', steps: { d: 'S1', t: 'S1', p: 'S1' } }, // Oppenheimer
+  { tmdbId: 670, mediaType: 'movie', backdropPath: '/rwf5SUTiEsmfkXAgy15R0UtJUtv.jpg', color: '#161122', steps: { d: 'S0', t: 'S0', p: 'S0' } }, // Oldboy
+  { tmdbId: 550, mediaType: 'movie', backdropPath: '/c6OLXfKAk5BKeR6broC8pYiCquX.jpg', color: '#08191f', steps: { d: 'S0', t: 'S0', p: 'S0' } }, // Fight Club
+  { tmdbId: 694, mediaType: 'movie', backdropPath: '/AdKA2F1SzYPhSZdEbjH1Zh75UVQ.jpg', color: '#361409', steps: { d: 'S0', t: 'S0', p: 'S0' } }, // The Shining
+  { tmdbId: 693134, mediaType: 'movie', backdropPath: '/24Ov8wnusgnzXwjV1eDm0Lzo5da.jpg', color: '#6b634c', steps: { d: 'S1', t: 'S1', p: 'S1' } }, // Dune: Part Two
+  { tmdbId: 496243, mediaType: 'movie', backdropPath: '/hiKmpZMGZsrkA3cdce8a7Dpos1j.jpg', color: '#223333', steps: { d: 'S2', t: 'S1', p: 'S1' } }, // Parasite
 ];
 
 /** Neutral placeholder (rq-raised) for a poster T2 has not measured yet. */
 const PH = '#232327';
 
 /**
- * Supporting posters: ruling 7's 15 titles (the Explore pair's Akira is left out, the pair owns it) plus the
- * 8 pool titles (today's hero drops out through the used set). Colours: spike values where known, else PH until T2.
+ * Supporting posters, in shelf order: ruling 7's titles (the Explore pair's Akira is left out, the pair owns it), the
+ * 8 pool titles (today's hero drops out through the used set), then INDEX §4's 6 slack titles.
+ * Colours = mean of the Jellyfin Primary that is served (scripts/measure-hero-pool.mjs, T2).
  */
 export const LOVED: LovedEntry[] = [
-  { tmdbId: 238, mediaType: 'movie', color: '#1d1919' }, // The Godfather
-  { tmdbId: 278, mediaType: 'movie', color: '#0d0101' }, // The Shawshank Redemption
-  { tmdbId: 155, mediaType: 'movie', color: '#132130' }, // The Dark Knight
-  { tmdbId: 129, mediaType: 'movie', color: '#6f9a9b' }, // Spirited Away
-  { tmdbId: 680, mediaType: 'movie', color: '#51413b' }, // Pulp Fiction
-  { tmdbId: 157336, mediaType: 'movie', color: '#626364' }, // Interstellar
-  { tmdbId: 807, mediaType: 'movie', color: '#3d3328' }, // Se7en
-  { tmdbId: 244786, mediaType: 'movie', color: '#15181c' }, // Whiplash
-  { tmdbId: 372058, mediaType: 'movie', color: PH }, // Your Name.
-  { tmdbId: 1396, mediaType: 'tv', color: PH }, // Breaking Bad
-  { tmdbId: 95396, mediaType: 'tv', color: PH }, // Severance
-  { tmdbId: 769, mediaType: 'movie', color: PH }, // GoodFellas
-  { tmdbId: 335984, mediaType: 'movie', color: PH }, // Blade Runner 2049
-  { tmdbId: 27205, mediaType: 'movie', color: PH }, // Inception
-  ...HERO_POOL.map((h) => ({ tmdbId: h.tmdbId, mediaType: h.mediaType, color: PH })), // pool titles (T2 sets colours)
+  { tmdbId: 238, mediaType: 'movie', color: '#3b2e23' }, // The Godfather
+  { tmdbId: 278, mediaType: 'movie', color: '#4e311e' }, // The Shawshank Redemption
+  { tmdbId: 155, mediaType: 'movie', color: '#2a3d4d' }, // The Dark Knight
+  { tmdbId: 129, mediaType: 'movie', color: '#3a2721' }, // Spirited Away
+  { tmdbId: 680, mediaType: 'movie', color: '#78513b' }, // Pulp Fiction
+  { tmdbId: 157336, mediaType: 'movie', color: '#54404b' }, // Interstellar
+  { tmdbId: 807, mediaType: 'movie', color: '#1a1515' }, // Se7en
+  { tmdbId: 244786, mediaType: 'movie', color: '#373837' }, // Whiplash
+  { tmdbId: 372058, mediaType: 'movie', color: '#4890b5' }, // Your Name.
+  { tmdbId: 1396, mediaType: 'tv', color: '#767152' }, // Breaking Bad
+  { tmdbId: 95396, mediaType: 'tv', color: '#8c9484' }, // Severance
+  { tmdbId: 769, mediaType: 'movie', color: '#262323' }, // GoodFellas
+  { tmdbId: 335984, mediaType: 'movie', color: '#413534' }, // Blade Runner 2049
+  { tmdbId: 27205, mediaType: 'movie', color: '#3e535b' }, // Inception
+  { tmdbId: 70523, mediaType: 'tv', color: '#78664d' }, // Dark
+  { tmdbId: 1368337, mediaType: 'movie', color: '#594b44' }, // The Odyssey
+  { tmdbId: 872585, mediaType: 'movie', color: '#60250e' }, // Oppenheimer
+  { tmdbId: 670, mediaType: 'movie', color: '#301f16' }, // Oldboy
+  { tmdbId: 550, mediaType: 'movie', color: '#9a848b' }, // Fight Club
+  { tmdbId: 694, mediaType: 'movie', color: '#b1a3a4' }, // The Shining
+  { tmdbId: 693134, mediaType: 'movie', color: '#9d3b0b' }, // Dune: Part Two
+  { tmdbId: 496243, mediaType: 'movie', color: '#373d37' }, // Parasite
+  { tmdbId: 424, mediaType: 'movie', color: '#221f1e' }, // Schindler's List
+  { tmdbId: 122, mediaType: 'movie', color: '#665a47' }, // The Lord of the Rings: The Return of the King
+  { tmdbId: 31911, mediaType: 'tv', color: '#796d61' }, // Fullmetal Alchemist: Brotherhood
+  { tmdbId: 13, mediaType: 'movie', color: '#dbd7d7' }, // Forrest Gump
+  { tmdbId: 324857, mediaType: 'movie', color: '#657d99' }, // Spider-Man: Into the Spider-Verse
+  { tmdbId: 1399, mediaType: 'tv', color: '#48575e' }, // Game of Thrones
 ];
 
 const key = (mt: string, id: number) => `${mt}:${id}`;
@@ -238,5 +252,8 @@ export async function getLandingCinemaData(opts: CinemaOptions = {}): Promise<Ci
   return { hero, shelf, pair, strip };
 }
 
-/** Placeholder colours of the default Explore pair (spike values); T2 measures the rest. */
-const PAIR_COLORS: Record<number, string> = { 149: '#d7cac7', 78: '#3b2826' };
+/** Placeholder colours of the default Explore pair (Jellyfin Primary mean, scripts/measure-hero-pool.mjs). */
+const PAIR_COLORS: Record<number, string> = {
+  149: '#c9bdbe', // Akira
+  78: '#55453c', // Blade Runner
+};

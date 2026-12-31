@@ -17,6 +17,9 @@ import { ViewerProvider, useViewer } from '@/components/connections/viewer-provi
 import { AccountMenu } from '@/components/connections/account-menu';
 import { PortalBar } from '@/components/portal-bar';
 import { SiteBar, SiteTabs, type SiteArea } from '@/components/site-bar';
+import { SiteBarV3 } from '@/components/site-bar-v3';
+import { useOneDomain } from '@/components/one-domain-context';
+import { useLandingCinema } from '@/components/landing-flag-context';
 import { REQUESTED_EVENT } from '@/lib/hooks/use-requested';
 
 /** request statuses that are still on their way (everything except the end states) */
@@ -103,9 +106,22 @@ function signInKindOf(pathname: string): 'primary' | 'secondary' {
   return pathname.startsWith('/title/') ? 'secondary' : 'primary';
 }
 
+/**
+ * ONE_DOMAIN renders SiteBarV3 directly (what SiteBar does there anyway), so the bar is one mounted component
+ * whichever look it has: the nav pill can slide, and signing in on `/` swaps float -> default without a reload.
+ * The float look (cinematic landing, PLAN M2): `/`, the cinematic flag on, and not signed in. While the viewer is
+ * still loading the client cannot read the (httpOnly) session cookie, so `/` assumes signed out: the middleware
+ * sends cookie-less visitors to the landing, and a signed-in visitor sees the float bar only until /api/viewer
+ * answers (PLAN §4, accepted).
+ */
 function HubBarV2() {
   const pathname = usePathname();
-  return <SiteBar host="hub" area={areaOf(pathname)} signIn={signInKindOf(pathname)} />;
+  const one = useOneDomain();
+  const cine = useLandingCinema();
+  const viewer = useViewer();
+  if (!one) return <SiteBar host="hub" area={areaOf(pathname)} signIn={signInKindOf(pathname)} />;
+  const float = cine && pathname === '/' && viewer.status !== 'in';
+  return <SiteBarV3 area={areaOf(pathname)} signIn={signInKindOf(pathname)} look={float ? 'float' : 'default'} />;
 }
 
 /** the bottom tabs, mounted after the content and footer so they come last in tab order (QA m10) */

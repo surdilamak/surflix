@@ -1,0 +1,262 @@
+/*
+ * SiteBar v3, look="float": the cinematic landing's glass capsules (landing-cinematic PLAN §3 M2; numbers from
+ * .planning/design/landing-cinematic/INDEX.md v1.3 build spec §3). Only on `/`, signed out, with the flag on;
+ * every other page keeps the 56/72px sticky bar in site-bar.css. Everything here is scoped to `.sb3f`.
+ *
+ * Glass = room 40% + white 10%, blur(20px) saturate(150%), 1px inside edge white 18%, shadow 0 8 24 black 20%.
+ * (Figma's Bar v4 rest fill reads room 100% by mistake; built from the INDEX numbers, per the brief.)
+ * Scrolled: tint 40% -> 55% (an extra 25% room layer fades in, opacity only) + the progressive top blur.
+ * Reduced transparency, or no backdrop-filter: solid capsules (raised), the active pill turns room, and a room
+ * gradient replaces the blur once scrolled.
+ * Focus: never orange. Keyboard = 2px white ring at 2px offset with a 2px room gap (a spread shadow). Pointer
+ * focus on search = the subtle glass change only (tint 58%, edge 28%, white icon, placeholder #d4d4d8 at 85%).
+ */
+.sb-bar.sb3f {
+  --sb3f-h: 56px;
+  --sb3f-m: 16px;
+  --sb3f-room: rgb(13 13 15 / 0.4);
+  --sb3f-wash: rgb(255 255 255 / 0.1);
+  --sb3f-edge: rgb(255 255 255 / 0.18);
+  --sb3f-edge-focus: rgb(255 255 255 / 0.28);
+  --sb3f-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  --sb3f-shadow-scrolled: 0 8px 24px rgb(0 0 0 / 0.32);
+  --sb3f-on-image: #d4d4d8;
+  --sb3f-pill: rgb(35 35 39 / 0.95); /* raised at 95%: the orange label stays >= 4.70:1 over every pool hero */
+  --sb3f-ring: 0 0 0 2px #0d0d0f; /* the room gap between a control and its white ring */
+}
+@media (min-width: 768px) {
+  .sb-bar.sb3f { --sb3f-h: 72px; --sb3f-m: max(var(--sb-margin), 24px); }
+}
+
+/* the bar floats over the hero: fixed, transparent, no band; its own transition name so it crossfades with the
+   56px sticky bar of other pages instead of morphing (PLAN §4) */
+.sb-bar.sb3f {
+  position: fixed; inset: 0 0 auto; background: transparent; transition: none;
+  view-transition-name: pb-bar-float;
+}
+.sb-bar.sb3f[data-scrolled] { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.sb-bar.sb3f .sb-in {
+  min-height: 0; height: calc(var(--sb3f-h) + env(safe-area-inset-top, 0px)); gap: 8px;
+  padding: env(safe-area-inset-top, 0px) var(--sb3f-m) 0;
+}
+:root:has(.sb3f) { scroll-padding-top: calc(56px + env(safe-area-inset-top, 0px) + 16px); }
+@media (min-width: 768px) { :root:has(.sb3f) { scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px) + 16px); } }
+
+/* scroll sentinels (site-bar-v3.tsx FloatBar): 1px, in the page flow's coordinate space, never seen */
+.sb3f-sentinel { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; visibility: hidden; }
+
+/* the centre group: nav capsule + search, centred on the viewport. Centred with auto margins, not a transform, so
+   the small-screen search field (position: fixed) still measures against the viewport. */
+.sb3f-group {
+  position: absolute; left: 0; right: 0; margin-inline: auto; width: max-content;
+  top: calc(env(safe-area-inset-top, 0px) + (var(--sb3f-h) - 52px) / 2);
+  display: flex; align-items: center; gap: 12px;
+}
+
+/* ── capsules: the shared glass ── */
+.sb-bar.sb3f .sb3-nav,
+.sb-bar.sb3f .sb-search,
+.sb-bar.sb3f .sb-search-icon,
+.sb-bar.sb3f .sb3f-signin {
+  position: relative; isolation: isolate; border-radius: 999px; color: var(--sb-ink);
+  background-color: var(--sb3f-room);
+  background-image: linear-gradient(var(--sb3f-wash), var(--sb3f-wash));
+  box-shadow: inset 0 0 0 1px var(--sb3f-edge), var(--sb3f-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  transition: box-shadow var(--dur-quick) var(--ease-out);
+}
+/* the scrolled tint: an extra room layer under the content (40% -> 55%); only its opacity animates */
+.sb-bar.sb3f .sb3-nav::before,
+.sb-bar.sb3f .sb-search::before,
+.sb-bar.sb3f .sb-search-icon::before,
+.sb-bar.sb3f .sb3f-signin::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background-color: rgb(13 13 15 / 0.25); opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-standard), background-color var(--dur-quick) var(--ease-out);
+}
+.sb-bar.sb3f[data-scrolled] :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin)::before { opacity: 1; }
+.sb-bar.sb3f[data-scrolled] :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin) { box-shadow: inset 0 0 0 1px var(--sb3f-edge), var(--sb3f-shadow-scrolled); }
+
+/* ── nav capsule (>=768): 52 high, 4px padding, 44px items ── */
+.sb-bar.sb3f .sb3-nav { display: none; margin-left: 0; padding: 4px; gap: 2px; }
+.sb-bar.sb3f .sb3-nav .sb3-seg {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 44px; min-height: 44px; padding: 0 12px; color: var(--sb3f-on-image); font-weight: 500;
+  transition: color var(--dur-slide) var(--ease-out), background-color var(--dur-quick) var(--ease-standard);
+}
+/* reserve the bold width: an invisible 600-weight copy of the label sets the item width, so the capsule never
+   wobbles when the active weight moves between items (INDEX §3) */
+.sb-bar.sb3f .sb3-nav .sb3-seg::after {
+  content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; pointer-events: none; user-select: none;
+}
+@media speech { .sb-bar.sb3f .sb3-nav .sb3-seg::after { display: none; } }
+.sb-bar.sb3f .sb3-nav .sb3-seg[aria-current='page'],
+.sb-bar.sb3f .sb3-nav .sb3-seg[aria-current='page']:hover {
+  color: var(--sb-accent); font-weight: 600; background: var(--sb3f-pill); box-shadow: none;
+}
+.sb-bar.sb3f .sb3-nav[data-ind] .sb3-seg[aria-current='page'],
+.sb-bar.sb3f .sb3-nav[data-ind] .sb3-seg[aria-current='page']:hover { background: transparent; }
+.sb-bar.sb3f .sb3-ind { background: var(--sb3f-pill); box-shadow: none; }
+/* hover never moves the pill: a faint white 6% fill */
+@media (hover: hover) {
+  .sb-bar.sb3f .sb3-nav .sb3-seg:not([aria-current]):hover { color: var(--sb-ink); background: rgb(255 255 255 / 0.06); }
+}
+
+/* ── search ── */
+/* the round button (<1280): 44 on phones, 52 from 768; opens SiteSearch's field over the bar */
+.sb-bar.sb3f .sb-search-icon { width: 44px; height: 44px; background-color: var(--sb3f-room); }
+.sb-bar.sb3f .sb-search-icon:hover { background-color: var(--sb3f-room); }
+.sb-bar.sb3f .sb-search-icon svg { color: var(--sb3f-on-image); transition: color var(--dur-quick) var(--ease-out); }
+.sb-bar.sb3f .sb-search-icon:focus-visible::before { opacity: 1; background-color: rgb(13 13 15 / 0.3); }
+.sb-bar.sb3f .sb-search-icon:focus-visible { box-shadow: inset 0 0 0 1px var(--sb3f-edge-focus), var(--sb3f-ring), var(--sb3f-shadow); }
+.sb-bar.sb3f .sb-search-icon:focus-visible svg { color: var(--sb-ink); }
+
+/* the open small-screen field: a room band over the bar (as on every other page), its field a focused capsule */
+.sb-bar.sb3f .sb-search { display: none; }
+.sb-bar.sb3f .sb-search[data-open] {
+  position: fixed; inset: 0 0 auto; z-index: 3; display: flex; align-items: center; gap: 8px;
+  height: calc(var(--sb3f-h) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) var(--sb3f-m) 0;
+  border-radius: 0; background: var(--sb-bg); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.sb-bar.sb3f .sb-search[data-open]::before { display: none; }
+.sb-bar.sb3f .sb-search[data-open] .sb-search-glyph { left: calc(var(--sb3f-m) + 14px); }
+.sb-bar.sb3f .sb-search[data-open] input {
+  height: 44px; border-radius: 999px; background: var(--sb-raised);
+  box-shadow: inset 0 0 0 1px var(--sb3f-edge-focus);
+}
+.sb-bar.sb3f .sb-search[data-open] input:focus-visible { outline: none; }
+.sb-bar.sb3f .sb-search[data-open] .sb-search-close { display: inline-grid; background: var(--sb-raised); }
+
+/* the pill (>=1280): 280 x 52; on focus it grows 16px to the right only, so the nav capsule never moves */
+.sb-bar.sb3f .sb-search input::placeholder { color: var(--sb3f-on-image); }
+.sb-bar.sb3f .sb-search .sb-search-glyph { color: var(--sb3f-on-image); transition: color var(--dur-quick) var(--ease-out); }
+
+@media (min-width: 768px) {
+  .sb-bar.sb3f .sb3-nav { display: inline-flex; }
+  .sb-bar.sb3f .sb-search-icon { width: 52px; height: 52px; }
+}
+@media (min-width: 1280px) {
+  .sb-bar.sb3f .sb3-nav .sb3-seg { padding: 0 16px; }
+  .sb-bar.sb3f .sb-search-icon { display: none; }
+  .sb-bar.sb3f .sb-search,
+  .sb-bar.sb3f .sb-search[data-open] {
+    position: relative; inset: auto; z-index: auto; display: flex; align-items: center;
+    width: 280px; height: 52px; padding: 0; margin-right: 0; flex: none;
+    border-radius: 999px;
+    background-color: var(--sb3f-room);
+    background-image: linear-gradient(var(--sb3f-wash), var(--sb3f-wash));
+    box-shadow: inset 0 0 0 1px var(--sb3f-edge), var(--sb3f-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
+    transition: width var(--dur-quick) var(--ease-out), margin var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+  }
+  .sb-bar.sb3f .sb-search .sb-search-glyph { left: 16px; }
+  .sb-bar.sb3f .sb-search .sb-search-close { display: none; }
+  .sb-bar.sb3f .sb-search input {
+    height: 100%; padding: 0 20px 0 46px; border-radius: 999px; background: transparent;
+    font-size: 15px; font-weight: 400; box-shadow: none;
+  }
+  .sb-bar.sb3f .sb-search input:hover { background: transparent; }
+  .sb-bar.sb3f .sb-search input:focus-visible { outline: none; }
+  .sb-bar.sb3f .sb-search input::placeholder { transition: color var(--dur-quick) var(--ease-out); }
+  .sb-bar.sb3f .sb-search:focus-within { width: 296px; margin-right: -16px; box-shadow: inset 0 0 0 1px var(--sb3f-edge-focus), var(--sb3f-shadow); }
+  .sb-bar.sb3f .sb-search:focus-within::before { opacity: 1; background-color: rgb(13 13 15 / 0.3); } /* 40% -> 58% */
+  .sb-bar.sb3f .sb-search:focus-within .sb-search-glyph { color: var(--sb-ink); }
+  .sb-bar.sb3f .sb-search:focus-within input::placeholder { color: rgb(212 212 216 / 0.85); }
+  .sb-bar.sb3f .sb-results { top: calc(100% + 8px); }
+}
+
+/* ── right side ── */
+.sb-bar.sb3f .sb3f-gap { display: block; }
+.sb-bar.sb3f .sb3f-signin {
+  min-height: 44px; height: 44px; padding: 0 16px; font-weight: 500;
+  transition: box-shadow var(--dur-quick) var(--ease-out), background-color var(--dur-quick) var(--ease-standard);
+}
+@media (hover: hover) {
+  .sb-bar.sb3f .sb3f-signin:hover { background-color: rgb(13 13 15 / 0.4); background-image: linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.16)); }
+}
+.sb-bar.sb3f .sb3f-signin:active { transform: none; }
+
+/* Get access (>=768): the width is always reserved; in = opacity + 8px slide on --dur-base ease-out, out on
+   --dur-exit ease-in. Hidden = visibility hidden, so it is never a Tab stop while invisible. */
+.sb3f-cta { display: none; }
+@media (min-width: 768px) {
+  .sb3f-cta {
+    display: inline-flex; flex: none; opacity: 0; visibility: hidden; transform: translateX(8px);
+    transition: opacity var(--dur-exit) var(--ease-in), transform var(--dur-exit) var(--ease-in), visibility 0s linear var(--dur-exit);
+  }
+  .sb3f-cta[data-show] {
+    opacity: 1; visibility: visible; transform: none;
+    transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), visibility 0s;
+  }
+  .sb-bar.sb3f .sb3f-cta + .sb-wait, .sb-bar.sb3f .sb3f-cta + .sb3f-signin { margin-left: 4px; } /* 12px between CTA and Sign in */
+}
+.sb-bar.sb3f .sb3f-access { min-height: 44px; padding: 0 16px; }
+.sb-bar.sb3f .sb3f-access:active { transform: none; }
+
+/* phones: logo · spacer · round search · Sign in; the nav stays in the bottom tabs */
+@media (max-width: 767px) {
+  .sb3f-group { position: static; width: auto; margin: 0 0 0 auto; gap: 8px; }
+  .sb-bar.sb3f .sb3f-gap { display: none; }
+}
+/* 768-1023: the nav is in the bar, so the bottom tabs go (the Account sheet is the bar's Sign in / Get access) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root:has(.sb3f) { --tabs-h: 0px; }
+  :root:has(.sb3f) .sb-tabs { display: none; }
+}
+
+/* ── focus: never orange in this bar ── */
+.sb-bar.sb3f :focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; box-shadow: var(--sb3f-ring); }
+.sb-bar.sb3f .sb3f-signin:focus-visible { box-shadow: inset 0 0 0 1px var(--sb3f-edge), var(--sb3f-ring), var(--sb3f-shadow); }
+.sb-bar.sb3f .sb3-nav .sb3-seg:focus-visible { outline-offset: 0; box-shadow: inset 0 0 0 2px #0d0d0f; }
+.sb-bar.sb3f .sb-search input:focus-visible { outline: none; box-shadow: none; }
+.sb-bar.sb3f[data-modality='keyboard'] .sb-search:focus-within:not([data-open]) {
+  outline: 2px solid #ffffff; outline-offset: 2px;
+  box-shadow: inset 0 0 0 1px var(--sb3f-edge-focus), var(--sb3f-ring), var(--sb3f-shadow);
+}
+.sb-bar.sb3f .sb3f-access:focus-visible { box-shadow: var(--sb3f-ring); }
+
+/* ── the progressive top blur (scrolled): edgeless, behind the logo and Sign in. Each layer fades its own opacity
+   (an ancestor with opacity < 1 would become the backdrop root and blank the blur mid-fade). ── */
+.sb3f-topfade {
+  position: fixed; inset: 0 0 auto; z-index: 59; height: calc(96px + env(safe-area-inset-top, 0px)); pointer-events: none;
+}
+.sb3f-topfade > i, .sb3f-topfade::after {
+  position: absolute; inset: 0; opacity: 0; transition: opacity var(--dur-base) var(--ease-standard);
+}
+.sb3f-topfade::after { content: ''; background: linear-gradient(rgb(13 13 15 / 0.6), rgb(13 13 15 / 0)); }
+.sb3f-topfade > i:nth-child(1) { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); -webkit-mask-image: linear-gradient(#000 0%, #000 40%, transparent 100%); mask-image: linear-gradient(#000 0%, #000 40%, transparent 100%); }
+.sb3f-topfade > i:nth-child(2) { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); -webkit-mask-image: linear-gradient(#000 0%, #000 25%, transparent 75%); mask-image: linear-gradient(#000 0%, #000 25%, transparent 75%); }
+.sb3f-topfade > i:nth-child(3) { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(#000 0%, #000 10%, transparent 50%); mask-image: linear-gradient(#000 0%, #000 10%, transparent 50%); }
+.sb3f-topfade > i:nth-child(4) { -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); -webkit-mask-image: linear-gradient(#000 0%, transparent 30%); mask-image: linear-gradient(#000 0%, transparent 30%); }
+/* the two-layer profile for weak Android (A1): 8px and 24px only */
+.sb3f-topfade--2 > i:nth-child(1), .sb3f-topfade--2 > i:nth-child(3) { display: none; }
+.sb3f-topfade[data-on] > i, .sb3f-topfade[data-on]::after { opacity: 1; }
+
+/* ── reduced transparency, or no backdrop-filter: solid capsules; once scrolled a room gradient, no blur ── */
+@media (prefers-reduced-transparency: reduce) {
+  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin),
+  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin):hover {
+    background: var(--sb-raised); -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: inset 0 0 0 1px var(--sb3f-edge);
+  }
+  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin)::before { display: none; }
+  .sb-bar.sb3f .sb3-ind, .sb-bar.sb3f .sb3-nav .sb3-seg[aria-current='page'] { --sb3f-pill: #0d0d0f; }
+  .sb3f-topfade > i { display: none; }
+  .sb3f-topfade::after { background: linear-gradient(#0d0d0f 0, #0d0d0f calc(100% - 24px), rgb(13 13 15 / 0)); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin) { background: var(--sb-raised); box-shadow: inset 0 0 0 1px var(--sb3f-edge); }
+  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin)::before { display: none; }
+  .sb-bar.sb3f .sb3-ind, .sb-bar.sb3f .sb3-nav .sb3-seg[aria-current='page'] { --sb3f-pill: #0d0d0f; }
+  .sb3f-topfade > i { display: none; }
+  .sb3f-topfade::after { background: linear-gradient(#0d0d0f 0, #0d0d0f calc(100% - 24px), rgb(13 13 15 / 0)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin, .sb3f-cta),
+  .sb-bar.sb3f :is(.sb3-nav, .sb-search, .sb-search-icon, .sb3f-signin)::before,
+  .sb-bar.sb3f .sb3-nav .sb3-seg, .sb3f-topfade > i, .sb3f-topfade::after { transition: none; }
+}

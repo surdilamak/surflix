@@ -28,7 +28,7 @@
 'use client';
 
 import { clearLocalGuestData } from '@/lib/guest-local';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -59,6 +59,7 @@ import { SkipLink } from '@/components/skip-link';
 import { AREAS_V3, type SiteArea } from '@/components/site-links';
 import './portal-bar.css';
 import './site-bar.css';
+import './site-bar-float.css';
 
 type T = (key: string, vars?: Record<string, string | number>) => string;
 
@@ -257,12 +258,30 @@ export function SiteBarV3({
   onLangChange,
   skipTo = 'content',
   signIn = 'primary',
+  look = 'default',
 }: {
   area?: SiteArea;
   onLangChange?: (l: 'en' | 'id') => void;
   skipTo?: string;
   /** signed out: the bar's Sign in kind; 'secondary' where the page holds its own Primary Sign in */
   signIn?: 'primary' | 'secondary';
+  /** 'float': the cinematic landing's glass capsules (site-bar-float.css); only `/`, signed out, flag on */
+  look?: 'default' | 'float';
+}) {
+  if (look === 'float') return <FloatBar area={area} skipTo={skipTo} />;
+  return <DefaultBar area={area} onLangChange={onLangChange} skipTo={skipTo} signIn={signIn} />;
+}
+
+function DefaultBar({
+  area,
+  onLangChange,
+  skipTo,
+  signIn,
+}: {
+  area?: SiteArea;
+  onLangChange?: (l: 'en' | 'id') => void;
+  skipTo: string;
+  signIn: 'primary' | 'secondary';
 }) {
   const { t } = useLang();
   const viewer = useViewerOptional();
@@ -297,13 +316,7 @@ export function SiteBarV3({
             <img src="/logo-mark.png" alt="Surflix" width={24} height={24} className="sb-mark" />
           </Link>
 
-          <nav className="sb3-nav" aria-label={t('pb.tabs')}>
-            {AREAS_V3.map((a) => (
-              <Link key={a.area} href={a.path} className="sb3-seg" aria-current={area === a.area ? 'page' : undefined}>
-                {t(a.key)}
-              </Link>
-            ))}
-          </nav>
+          <NavPill area={area} />
 
           {/* phones and tablets: the spacer sits before search; desktop: after it (search keeps one place) */}
           <span className="sb-gap sb3-gap-small" />
@@ -321,6 +334,208 @@ export function SiteBarV3({
           {status === 'in' && <AvatarMenu summary={summary} onLangChange={onLangChange} />}
           {status === 'out' && (
             <button type="button" className={`sb-btn sb-btn--${signIn} sb3-signin`} data-kind={signIn} onClick={() => viewer?.openLogin()}>
+              {t('hub.nav.signIn')}
+            </button>
+          )}
+        </div>
+      </header>
+    </>
+  );
+}
+
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+/**
+ * The segmented nav with ONE shared active pill (landing-cinematic PLAN §2.1, INDEX v1.3 §3 "Sliding pill"), on
+ * every look. The pill is a single element under the items, moved by translateX + width on --dur-slide
+ * --ease-spring (0ms under reduced motion, so it jumps); the labels crossfade at the same time.
+ *  - Before it is measured (SSR, JS off, a hidden nav) the active item draws its own pill (site-bar.css), so the
+ *    bar never renders without an active state. Once measured, `data-ind` hands the pill to the indicator.
+ *  - Measured with getBoundingClientRect (fractional) and held with `left` at rest, so it paints exactly the item's
+ *    own pill (a fractional translateX anti-aliases differently). A slide is FLIP: `left` stays, transform moves.
+ *  - A click moves it at once (optimistic), then the route's `area` confirms it. Resizes, font loads and a
+ *    language change re-measure without animating; so does a move from "no active item" (/title/...).
+ * Float look: the items carry `data-label` for a hidden 600-weight copy that reserves the bold width.
+ */
+function NavPill({ area, float = false }: { area?: SiteArea; float?: boolean }) {
+  const { t, lang } = useLang();
+  const [cur, setCur] = useState<SiteArea | undefined>(area);
+  useEffect(() => setCur(area), [area]);
+  const navRef = useRef<HTMLElement>(null);
+  // x/w = target box; base = where `left` holds it. At rest base === x (no transform: it paints exactly like the
+  // segment's own pill). Sliding = FLIP: left stays at the old spot and transform carries the difference.
+  const [ind, setInd] = useState<{ x: number; w: number; base: number; anim: boolean } | null>(null);
+
+  const measure = useCallback(
+    (anim: boolean) => {
+      const nav = navRef.current;
+      const el = cur ? nav?.querySelector<HTMLElement>(`[data-area="${cur}"]`) : null;
+      if (!nav || !el) return setInd(null);
+      const nr = nav.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      if (!r.width) return setInd(null);
+      const x = r.left - nr.left - nav.clientLeft;
+      setInd((prev) => {
+        if (prev && Math.abs(prev.x - x) < 0.01 && Math.abs(prev.w - r.width) < 0.01) return prev;
+        // reduced motion: jump (no transform left behind, since a 0ms transition fires no transitionend)
+        const slide = anim && !!prev && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        return { x, w: r.width, base: slide ? prev.base : x, anim: slide };
+      });
+    },
+    [cur]
+  );
+
+  // the active item changed: slide (when there was a pill to slide from)
+  useIsoLayoutEffect(() => measure(true), [measure]);
+  // size changes (breakpoint, font load, EN/ID): move without animating
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const ro = new ResizeObserver(() => measure(false));
+    ro.observe(nav);
+    document.fonts?.ready.then(() => measure(false));
+    return () => ro.disconnect();
+  }, [measure, lang]);
+
+  return (
+    <nav ref={navRef} className="sb3-nav" aria-label={t('pb.tabs')} data-ind={ind ? (ind.anim ? 'anim' : 'still') : undefined}>
+      <span
+        className="sb3-ind"
+        aria-hidden="true"
+        style={ind ? { left: ind.base, transform: ind.x === ind.base ? undefined : `translateX(${ind.x - ind.base}px)`, width: ind.w } : undefined}
+        onTransitionEnd={(e) => {
+          if (e.propertyName !== 'transform') return;
+          setInd((s) => (s && s.anim ? { ...s, base: s.x, anim: false } : s));
+        }}
+      />
+      {AREAS_V3.map((a) => (
+        <Link
+          key={a.area}
+          href={a.path}
+          className="sb3-seg"
+          data-area={a.area}
+          data-label={float ? t(a.key) : undefined}
+          aria-current={cur === a.area ? 'page' : undefined}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            setCur(a.area);
+          }}
+        >
+          {t(a.key)}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Progressive top blur layers behind the logo and Sign in when scrolled (4 = 3/8/14/24px; 2 = 8/24px for weak Android, A1). */
+const BLUR_LAYERS: 2 | 4 = 4;
+
+/**
+ * The float look (cinematic landing, INDEX v1.3 §3; signed-out `/` with the flag on, chosen by GuestShell).
+ * Fixed over the hero, 72px (56px on phones), no band: logo · [nav capsule + search] centred on the viewport ·
+ * Get access (>=768, after the hero) · Sign in (secondary capsule). Phones keep the bottom tabs; 768-1023 has
+ * the nav in the bar instead (site-bar-float.css hides the tabs there).
+ *  - Scrolled (glass tint 40% -> 55% + the progressive top blur): two IntersectionObserver sentinels, on at
+ *    scrollY >= 24 and off below 8 (§2.4 item 2). No scroll listener.
+ *  - Get access: in once `[data-lp-hero]` has left the view (behind the bar counts as left), out again when the
+ *    hero comes back or `[data-lp-final]` is in view (one accent per view). Its width is always reserved.
+ *  - Input modality on the header (`data-modality`): the search field matches :focus-visible even on a click,
+ *    so its light ring shows only after keyboard use; pointer focus is the subtle glass change only.
+ */
+function FloatBar({ area, skipTo }: { area?: SiteArea; skipTo: string }) {
+  const { t } = useLang();
+  const viewer = useViewerOptional();
+  const pathname = usePathname();
+  const status = viewer?.status ?? 'out';
+  const [scrolled, setScrolled] = useState(false);
+  const [cta, setCta] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const s8 = useRef<HTMLDivElement>(null);
+  const s24 = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const a = s24.current;
+    const b = s8.current;
+    if (!a || !b) return;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.target === a && !e.isIntersecting && e.boundingClientRect.top < 0) setScrolled(true);
+        if (e.target === b && e.isIntersecting) setScrolled(false);
+      }
+    });
+    io.observe(a);
+    io.observe(b);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const hero = document.querySelector('[data-lp-hero]');
+    const final = document.querySelector('[data-lp-final]');
+    if (!hero) return setCta(false);
+    const barH = headerRef.current?.offsetHeight ?? 72;
+    let heroOut = false;
+    let finalIn = false;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.target === hero) heroOut = !e.isIntersecting && e.boundingClientRect.top < 0;
+          if (e.target === final) finalIn = e.isIntersecting;
+        }
+        setCta(heroOut && !finalIn);
+      },
+      { rootMargin: `-${barH}px 0px 0px 0px` }
+    );
+    io.observe(hero);
+    if (final) io.observe(final);
+    return () => io.disconnect();
+  }, [pathname]);
+
+  useEffect(() => {
+    const h = headerRef.current;
+    if (!h) return;
+    const kb = (e: KeyboardEvent) => {
+      if (e.key === 'Tab' || e.key.startsWith('Arrow') || e.key === 'Enter' || e.key === ' ') h.dataset.modality = 'keyboard';
+    };
+    const pt = () => (h.dataset.modality = 'pointer');
+    window.addEventListener('keydown', kb, true);
+    window.addEventListener('pointerdown', pt, true);
+    return () => {
+      window.removeEventListener('keydown', kb, true);
+      window.removeEventListener('pointerdown', pt, true);
+    };
+  }, []);
+
+  return (
+    <>
+      <SkipLink to={skipTo} />
+      <div ref={s8} className="sb3f-sentinel" style={{ top: 6 }} aria-hidden="true" />
+      <div ref={s24} className="sb3f-sentinel" style={{ top: 22 }} aria-hidden="true" />
+      <div className={`sb3f-topfade sb3f-topfade--${BLUR_LAYERS}`} data-on={scrolled ? '' : undefined} aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+      <header ref={headerRef} className="sb-bar sb3 sb3f" data-look="float" data-scrolled={scrolled ? '' : undefined} data-viewer={status}>
+        <div className="sb-in">
+          <Link href="/" className="sb-logo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-wordmark.png" alt="Surflix" width={87} height={24} className="sb-wordmark" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-mark.png" alt="Surflix" width={24} height={24} className="sb-mark" />
+          </Link>
+          <div className="sb3f-group">
+            <NavPill area={area} float />
+            <SiteSearch host="hub" />
+          </div>
+          <span className="sb-gap sb3f-gap" />
+          <span className="sb3f-cta" data-show={cta ? '' : undefined}>
+            <GetAccessButton className="sb-btn sb-btn--primary sb3f-access" />
+          </span>
+          {status === 'loading' && <span className="sb-wait" aria-hidden="true" />}
+          {status === 'out' && (
+            <button type="button" className="sb-btn sb-btn--secondary sb3-signin sb3f-signin" data-kind="secondary" onClick={() => viewer?.openLogin()}>
               {t('hub.nav.signIn')}
             </button>
           )}

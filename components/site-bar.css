@@ -321,6 +321,21 @@ body:has(.sb-tabs) { padding-bottom: var(--tabs-h, 0px); }
 .sb3-nav .sb3-seg[aria-current='page']:hover {
   background: var(--sb-raised-hover); color: var(--sb-accent-hover); box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.4);
 }
+/* the sliding active pill (landing-cinematic PLAN §2.1, every page): ONE indicator under the items, placed by
+   site-bar-v3.tsx (NavPill) on the active item's box. At rest it paints exactly the active segment's own pill above;
+   only the movement between items is new. Until measured (SSR, JS off) the segment keeps drawing its own pill. */
+.sb3-nav { position: relative; }
+.sb3-nav .sb3-seg { position: relative; z-index: 1; transition: color var(--dur-slide, 0.32s) var(--ease-out, ease-out), background-color 0.15s; }
+.sb3-ind {
+  position: absolute; left: 0; top: 4px; z-index: 0; width: 0; height: 44px; border-radius: 999px; pointer-events: none;
+  background: var(--sb-raised-hover); box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.4); opacity: 0;
+}
+.sb3-nav[data-ind] .sb3-ind { opacity: 1; }
+.sb3-nav[data-ind='anim'] .sb3-ind {
+  transition: transform var(--dur-slide, 0.32s) var(--ease-spring, ease-out), width var(--dur-slide, 0.32s) var(--ease-spring, ease-out);
+}
+.sb3-nav[data-ind] .sb3-seg[aria-current='page'],
+.sb3-nav[data-ind] .sb3-seg[aria-current='page']:hover { background: transparent; box-shadow: none; }
 
 /* avatar: 44px circle + 16px chevron; the unseen-Ready dot sits on the top edge (134:3600) */
 .sb3-avatar-btn {
@@ -430,5 +445,5 @@ a.sb3-item:hover, button.sb3-item:hover, .sb3-item:focus-visible { background: v
 }
 @media (prefers-reduced-motion: reduce) {
   .sb3-menu, .sb3-sheet { animation: none; }
-  .sb3-nav .sb3-seg, .sb3-avatar, .sb3-lang button { transition: none; }
+  .sb3-nav .sb3-seg, .sb3-avatar, .sb3-lang button, .sb3-ind { transition: none !important; }
 }
