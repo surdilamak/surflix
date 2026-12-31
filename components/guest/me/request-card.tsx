@@ -18,6 +18,7 @@ import { StatusChip, type GuestStatus } from '@/components/ui/status-chip';
 import { StatusTrack } from '@/components/ui/status-track';
 import { getYear, tmdbImage } from '@/lib/utils';
 import type { MyRequest } from '@/lib/hooks/use-my-requests';
+import { isSameTabPlay } from '@/lib/play-link';
 
 const KNOWN: GuestStatus[] = ['PENDING_ADMIN', 'APPROVED', 'ON_SCHEDULE', 'PROCESSING', 'PARTIALLY_AVAILABLE', 'AVAILABLE', 'REJECTED', 'FAILED'];
 const IN_FLIGHT = new Set(['PENDING_ADMIN', 'APPROVED', 'ON_SCHEDULE', 'PROCESSING', 'PARTIALLY_AVAILABLE']);
@@ -74,7 +75,12 @@ export function RequestCard({
 
         {(ready || (onTurnOnPings && IN_FLIGHT.has(status))) && (
           <div className="rq2-rcard-action">
-            {ready ? (
+            {ready && isSameTabPlay(watchHref) ? (
+              // handoff Play (lib/play-link.ts): same tab, named "Play {title}", no ↗
+              <a href={watchHref} className="rq-btn rq-btn-primary" aria-label={t('hub.title.play.aria', { title: request.title })}>
+                {t('hub.home3.play')}
+              </a>
+            ) : ready ? (
               <a href={watchHref} target="_blank" rel="noopener" className="rq-btn rq-btn-primary" aria-label={`${t('nav.watch')}: ${request.title} ${t('pb.newTab')}`}>
                 {t('nav.watch')}
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

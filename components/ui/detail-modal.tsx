@@ -122,7 +122,7 @@ function ModalContent({
   loadingDetail,
 }: any) {
   const { t } = useLang();
-  const { state, base, watchHref, following, setFollowing, recheck } = useTitleState(item, open);
+  const { state, base, watchHref, playHref, handoff, following, setFollowing, recheck } = useTitleState(item, open);
   const isAvailable = state === 'available';
   const isProcessing = state === 'processing';
   // downloading in Jellyseerr, whichever button is shown (Request improvement stays offered)
@@ -249,7 +249,12 @@ function ModalContent({
         </div>
         {v3Block ?? (
         <div className="flex flex-col gap-2">
-          {isAvailable && one && viewer?.status === 'in' ? (
+          {isAvailable && viewer?.status === 'in' && handoff ? (
+            // handoff Play (lib/play-link.ts): same tab, back to the page under this quick look
+            <a href={playHref} className="rq-btn rq-btn-primary w-full" aria-label={t('hub.title.play.aria', { title })}>
+              {t('hub.home3.play')}
+            </a>
+          ) : isAvailable && one && viewer?.status === 'in' ? (
             <a href={watchHref} target="_blank" rel="noopener" className="rq-btn rq-btn-primary w-full" aria-label={t('hub.home3.play.aria', { title })}>
               <span className="inline-flex items-center justify-center gap-1.5">
                 {t('hub.home3.play')}

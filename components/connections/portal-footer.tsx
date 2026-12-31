@@ -5,6 +5,7 @@
 
 import { usePortal } from '@/lib/hooks/use-portal';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
+import { homeWatchHref } from '@/lib/play-link';
 import { useLang } from './lang-provider';
 import { useViewerOptional } from './viewer-provider';
 import { useOneDomain } from '@/components/one-domain-context';
@@ -27,7 +28,7 @@ export function PortalFooter({ v2 = false }: { v2?: boolean } = {}) {
       <nav>
         {one ? <a href="/catalog">{t('pb.nav.catalog')}</a> : <a href={hubHref('/')}>{t('nav.hub')}</a>}
         {showWatch && (
-          <a href={config?.jellyfinUrl} target="_blank" rel="noopener">
+          <a href={homeWatchHref(config, config?.jellyfinUrl ?? '')} target="_blank" rel="noopener">
             {t('detail.watch')}
           </a>
         )}

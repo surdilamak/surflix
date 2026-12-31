@@ -14,6 +14,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { watchUrl } from '@/lib/jellyfin';
+import { useAppConfig } from '@/lib/hooks/use-app-config';
+import { isSameTabPlay, titlePlayHref } from '@/lib/play-link';
 import { filmKey, posterOf, REL_VAR, type PortalFilm, type PortalRef } from '@/lib/portal-data';
 import { useLang } from './lang-provider';
 import { useViewer } from './viewer-provider';
@@ -41,6 +43,7 @@ export function ContactSheet({
   const { portalPath } = usePortal();
   const { t, rel, reason } = useLang();
   const viewer = useViewer();
+  const config = useAppConfig();
   const [active, setActive] = useState<Active | null>(null);
   // touch only: the frame tapped once ("run|ref"); a second tap on it follows the link
   const [tapped, setTapped] = useState<string | null>(null);
@@ -170,15 +173,17 @@ export function ContactSheet({
                 const link = toMap
                   ? portalPath(`/${r.mediaType}/${r.tmdbId}`) || '/'
                   : r.jellyfinId && jellyfinUrl && !gated
-                    ? watchUrl(r.jellyfinId, jellyfinUrl, serverId)
+                    ? titlePlayHref(viewer.status === 'in' ? r.jellyfinId : null, config, watchUrl(r.jellyfinId, jellyfinUrl, serverId))
                     : '#';
+                // handoff Play (lib/play-link.ts): same tab, named "Play {title}" (the relation stays after it)
+                const play = isSameTabPlay(link);
                 return (
                   <a
                     key={rk}
                     className="ref-frame"
                     href={link}
-                    target={toMap || gated ? undefined : '_blank'}
-                    rel={toMap || gated ? undefined : 'noopener'}
+                    target={toMap || gated || play ? undefined : '_blank'}
+                    rel={toMap || gated || play ? undefined : 'noopener'}
                     onClick={(e) => {
                       if (tapSelect(e, key, rk)) return;
                       if (gated) {
@@ -191,7 +196,7 @@ export function ContactSheet({
                     onMouseLeave={() => hover(null)}
                     onFocus={() => focusOn({ run: key, ref: rk })}
                     onBlur={() => focusOn(null)}
-                    aria-label={`${r.title}: ${rel(r.relationship, r.direction, r.kind)}`}
+                    aria-label={`${play ? t('hub.title.play.aria', { title: r.title }) : r.title}: ${rel(r.relationship, r.direction, r.kind)}`}
                   >
                     {src && (
                       // eslint-disable-next-line @next/next/no-img-element

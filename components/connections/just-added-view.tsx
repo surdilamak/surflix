@@ -24,13 +24,13 @@ export interface Row {
 const WEEK = 7 * 24 * 3600 * 1000;
 
 /** Poster: opens the film's map when it has one, otherwise Jellyfin (signed-in viewers only). */
-function PosterLink({ mapped, map, watch, children }: { mapped: boolean; map: string; watch: string; children: React.ReactNode }) {
+function PosterLink({ mapped, map, watch, row, children }: { mapped: boolean; map: string; watch: string; row: Row; children: React.ReactNode }) {
   return mapped ? (
     <a className="ref-new-poster" href={map}>
       {children}
     </a>
   ) : (
-    <WatchLink className="ref-new-poster" href={watch}>
+    <WatchLink className="ref-new-poster" href={watch} item={row.jellyfinId} playTitle={row.title}>
       {children}
     </WatchLink>
   );
@@ -64,7 +64,7 @@ export function JustAddedView({ rows, jellyfinUrl, serverId, now }: { rows: Row[
 
         {lead && (
           <article className="ref-new-lead">
-            <PosterLink mapped={lead.count > 0} map={links(lead).map} watch={links(lead).watch}>
+            <PosterLink mapped={lead.count > 0} map={links(lead).map} watch={links(lead).watch} row={lead}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={posterUrl(lead.jellyfinId, jellyfinUrl, 480)} alt={lead.title} width={320} height={480} />
             </PosterLink>
@@ -80,7 +80,7 @@ export function JustAddedView({ rows, jellyfinUrl, serverId, now }: { rows: Row[
               </p>
               <p className="ref-new-links">
                 {lead.count > 0 && <a href={links(lead).map}>{t('new.openMap')}</a>}
-                <WatchLink href={links(lead).watch} signInText={t('viewer.watchSignin')}>{t('new.watch')}</WatchLink>
+                <WatchLink href={links(lead).watch} signInText={t('viewer.watchSignin')} item={lead.jellyfinId} playTitle={lead.title} playChildren={t('hub.home3.play')}>{t('new.watch')}</WatchLink>
               </p>
             </div>
           </article>
@@ -97,7 +97,7 @@ export function JustAddedView({ rows, jellyfinUrl, serverId, now }: { rows: Row[
               const fresh = now - +new Date(r.addedAt) < WEEK;
               return (
                 <li key={`${r.mediaType}-${r.tmdbId}`} className="ref-reveal" style={{ '--d': `${(i % 6) * 50}ms` } as React.CSSProperties}>
-                  <PosterLink mapped={r.count > 0} map={map} watch={watch}>
+                  <PosterLink mapped={r.count > 0} map={map} watch={watch} row={r}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={posterUrl(r.jellyfinId, jellyfinUrl, 360)} alt={r.title} loading="lazy" width={240} height={360} />
                     {/* The badge sits on the poster, not in the title paragraph: inside the title it
@@ -117,7 +117,7 @@ export function JustAddedView({ rows, jellyfinUrl, serverId, now }: { rows: Row[
                   </p>
                   <p className="ref-new-links">
                     {r.count > 0 && <a href={map}>{t('new.openMap')}</a>}
-                    <WatchLink href={watch} signInText={t('viewer.watchSignin')}>{t('new.watch')}</WatchLink>
+                    <WatchLink href={watch} signInText={t('viewer.watchSignin')} item={r.jellyfinId} playTitle={r.title} playChildren={t('hub.home3.play')}>{t('new.watch')}</WatchLink>
                   </p>
                 </li>
               );

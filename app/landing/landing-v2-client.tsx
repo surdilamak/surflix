@@ -17,6 +17,8 @@ import { useViewer } from '@/components/connections/viewer-provider';
 import { WatchLink } from '@/components/connections/watch-link';
 import { GetAccessButton } from '@/components/get-access-dialog';
 import { ADMIN_EMAIL } from '@/components/connections/get-access';
+import { useAppConfig } from '@/lib/hooks/use-app-config';
+import { homeWatchHref } from '@/lib/play-link';
 
 export const LP2_DOOR_ID = 'lp2-door';
 export const LP2_BAND_ID = 'lp2-band';
@@ -24,11 +26,13 @@ export const LP2_BAND_ID = 'lp2-band';
 export function LpHeroDoor({ watchHref, browseHref }: { watchHref: string; browseHref: string }) {
   const { t } = useLang();
   const viewer = useViewer();
+  const config = useAppConfig();
 
   if (viewer.status === 'in') {
     return (
       <div id={LP2_DOOR_ID} className="lp2-actions">
-        <a className="lp2-btn lp2-btn--primary" href={watchHref} target="_blank" rel="noopener" aria-label={t('pb.watch.aria')}>
+        {/* the Jellyfin home: /api/watch?to=home with the handoff on, like the bar (lib/play-link.ts) */}
+        <a className="lp2-btn lp2-btn--primary" href={homeWatchHref(config, watchHref)} target="_blank" rel="noopener" aria-label={t('pb.watch.aria')}>
           {t('nav.watch')}
           <ArrowUpRight aria-hidden="true" />
         </a>
@@ -76,8 +80,9 @@ export function LpBand() {
 
 /** The Watch door's title link (stretched over the card by CSS). */
 export function LpWatchLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const config = useAppConfig();
   return (
-    <WatchLink href={href} className="lp2-stretch">
+    <WatchLink href={homeWatchHref(config, href)} className="lp2-stretch">
       {children}
     </WatchLink>
   );

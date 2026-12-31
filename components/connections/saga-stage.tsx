@@ -16,7 +16,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Minus, Plus } from 'lucide-react';
+import { ArrowRight, Minus, Plus } from 'lucide-react';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { posterUrl, watchUrl } from '@/lib/jellyfin';
 import { useLang } from './lang-provider';
@@ -575,9 +575,8 @@ export function SagaStage({
               {selected.note && <p className="rx-spanel-note">{selected.note[loc]}</p>}
               <div className="rx-spanel-actions">
                 {selected.jellyfinId ? (
-                  <WatchButton href={watchUrl(selected.jellyfinId, jellyfinUrl, serverId)} className={mainBtn}>
+                  <WatchButton href={watchUrl(selected.jellyfinId, jellyfinUrl, serverId)} className={mainBtn} item={selected.jellyfinId} title={selected.title} arrow>
                     {t('tl.watch')}
-                    <ArrowUpRight aria-hidden="true" />
                   </WatchButton>
                 ) : (
                   // not on Surflix: Request it is the panel's one accent (review Q3); signed out the bar's Get access is
@@ -757,7 +756,7 @@ export function SagaStage({
               <div className="ref-panel-actions">
                 {selected.jellyfinId ? (
                   <>
-                    <WatchButton href={watchUrl(selected.jellyfinId, jellyfinUrl, serverId)}>
+                    <WatchButton href={watchUrl(selected.jellyfinId, jellyfinUrl, serverId)} item={selected.jellyfinId} title={selected.title}>
                       {t('tl.watch')}
                     </WatchButton>
                     <WatchLaterButton mediaType={selected.mediaType} tmdbId={selected.tmdbId} />

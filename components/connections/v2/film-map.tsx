@@ -10,7 +10,7 @@
 
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { watchUrl } from '@/lib/jellyfin';
 import { posterOf, REL_VAR } from '@/lib/portal-data';
@@ -126,9 +126,8 @@ export function FilmMapV2({
           <div className="rx-fm-actions">
             {/* signed out the bar's Get access is the one accent, so Watch only appears once signed in */}
             {lib?.jellyfinId && jellyfinUrl && viewer.status === 'in' && (
-              <WatchButton href={watchUrl(lib.jellyfinId, jellyfinUrl, serverId)} className="rx-btn rx-btn--main rx-btn--primary">
+              <WatchButton href={watchUrl(lib.jellyfinId, jellyfinUrl, serverId)} className="rx-btn rx-btn--main rx-btn--primary" item={lib.jellyfinId} title={lib.title} arrow>
                 {t('detail.watch')}
-                <ArrowUpRight aria-hidden="true" />
               </WatchButton>
             )}
             <a className="rx-btn rx-btn--text" href={home}>

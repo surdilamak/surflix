@@ -12,6 +12,7 @@ import { useLang } from '@/components/connections/lang-provider';
 import { useViewer } from '@/components/connections/viewer-provider';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { posterUrl, watchUrl } from '@/lib/jellyfin';
+import { isSameTabPlay, titlePlayHref } from '@/lib/play-link';
 import { MeSection } from './me-section';
 import { SignInLine } from './following-section';
 
@@ -97,6 +98,8 @@ export function LaterSection() {
           <ul className="rq-posters">
             {shown.map((it) => {
               const key = `${it.mediaType}:${it.tmdbId}`;
+              // one rule for every Play link (lib/play-link.ts): handoff on -> same tab, "Play {title}", no ↗
+              const play = titlePlayHref(it.jellyfinId, config, '');
               return (
                 <li key={key} className="rq2-later">
                   <span className="rq2-poster-art">
@@ -112,16 +115,22 @@ export function LaterSection() {
                     {[it.year, it.mediaType === 'tv' ? t('hub.poster.series') : t('hub.poster.movie')].filter(Boolean).join(' · ')}
                   </span>
                   <span className="rq2-later-actions">
-                    <a
-                      className="rq2-textbtn rq2-textbtn--edge"
-                      href={base ? watchUrl(it.jellyfinId, base) : '#'}
-                      target="_blank"
-                      rel="noopener"
-                      aria-label={`${t('nav.watch')}: ${it.title} ${t('pb.newTab')}`}
-                    >
-                      {t('nav.watch')}
-                      <ArrowUpRight aria-hidden="true" />
-                    </a>
+                    {isSameTabPlay(play) ? (
+                      <a className="rq2-textbtn rq2-textbtn--edge" href={play} aria-label={t('hub.title.play.aria', { title: it.title })}>
+                        {t('hub.home3.play')}
+                      </a>
+                    ) : (
+                      <a
+                        className="rq2-textbtn rq2-textbtn--edge"
+                        href={base ? watchUrl(it.jellyfinId, base) : '#'}
+                        target="_blank"
+                        rel="noopener"
+                        aria-label={`${t('nav.watch')}: ${it.title} ${t('pb.newTab')}`}
+                      >
+                        {t('nav.watch')}
+                        <ArrowUpRight aria-hidden="true" />
+                      </a>
+                    )}
                     <button
                       type="button"
                       className="rq2-textbtn"

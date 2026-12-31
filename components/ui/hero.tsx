@@ -32,7 +32,7 @@ export function Hero({ item, rank = 1, onRequest, onDetail }: HeroProps) {
   const backdrop = tmdbImage(item.backdropPath, 'original');
   const rating = item.voteAverage ? item.voteAverage.toFixed(1) : null;
   const mediaTypeLabel = item.mediaType === 'movie' ? t('hub.type.movie') : t('hub.poster.series');
-  const { state, watchHref, following, setFollowing, recheck } = useTitleState(item);
+  const { state, watchHref, playHref, handoff, following, setFollowing, recheck } = useTitleState(item);
 
   return (
     <div className="relative h-[264px] w-full overflow-hidden rounded-rq md:h-[280px]">
@@ -76,7 +76,18 @@ export function Hero({ item, rank = 1, onRequest, onDetail }: HeroProps) {
           </p>
           <div className="flex flex-wrap gap-2">
             {state === 'available' ? (
-              <WatchLink href={watchHref} className="rq-btn rq-btn-primary" signInText={t('viewer.watchSignin')}>
+              <WatchLink
+                href={handoff ? playHref : watchHref}
+                className="rq-btn rq-btn-primary"
+                signInText={t('viewer.watchSignin')}
+                playTitle={title}
+                playChildren={
+                  <span className="flex items-center gap-1.5">
+                    <Icons.Play className="h-4 w-4" aria-hidden="true" />
+                    {t('hub.home3.play')}
+                  </span>
+                }
+              >
                 <span className="flex items-center gap-1.5">
                   <Icons.Play className="h-4 w-4" aria-hidden="true" />
                   {t('hub.detail.watch')}

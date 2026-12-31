@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
+import { homeWatchHref } from '@/lib/play-link';
 import { useLang } from '@/components/connections/lang-provider';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { useViewerOptional } from '@/components/connections/viewer-provider';
@@ -63,7 +64,7 @@ export function Footer({ v2 = false }: { v2?: boolean } = {}) {
               </span>
             </p>
             {showWatch && (
-              <a href={jellyfinUrl} target="_blank" rel="noopener" className="rq-small inline-flex min-h-11 items-center gap-1.5 text-white hover:text-white">
+              <a href={homeWatchHref(config, jellyfinUrl)} target="_blank" rel="noopener" className="rq-small inline-flex min-h-11 items-center gap-1.5 text-white hover:text-white">
                 {t('hub.footer.open')}
                 <Icons.ArrowUpRight className="h-4 w-4" />
               </a>

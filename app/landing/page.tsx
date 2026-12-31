@@ -180,6 +180,8 @@ export default async function LandingPage({ searchParams }: { searchParams?: Pro
       key={`${f.mediaType}${f.tmdbId}`}
       className="lp-frame"
       href={watchFilm(f)}
+      item={base ? f.jellyfinId : null}
+      playTitle={f.title}
       data-c={(c + row) % 4}
       style={{ '--i': idx } as CssVars}
       aria-label={t('lp.watch', { title: f.title })}

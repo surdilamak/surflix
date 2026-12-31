@@ -18,7 +18,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { posterUrl, watchUrl } from '@/lib/jellyfin';
 import { REL_COLOR, REL_VAR } from '@/lib/portal-data';
 import { REL_ORDER } from '@/lib/i18n';
-import { ArrowRight, ArrowUpRight, Minus, Plus } from 'lucide-react';
+import { ArrowRight, Minus, Plus } from 'lucide-react';
 import { useLang } from './lang-provider';
 import { WatchLaterButton } from './watch-later-button';
 import { WatchButton } from './watch-link';
@@ -841,9 +841,8 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
               )}
               {/* signed out the bar carries access; signed in a quiet Watch (the stage has no accent button) */}
               {node.jellyfinId && jellyfinUrl && viewer.status === 'in' && (
-                <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)} className="rx-btn">
+                <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)} className="rx-btn" item={node.jellyfinId} title={node.title} arrow>
                   {t('detail.watch')}
-                  <ArrowUpRight aria-hidden="true" />
                 </WatchButton>
               )}
             </div>
@@ -936,7 +935,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
         <div className="ref-panel-actions">
           {/* signed out: no repeat of "Sign in to watch" here, the hero above the stage carries it */}
           {node.jellyfinId && jellyfinUrl && viewer.status === 'in' && (
-            <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)}>
+            <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)} item={node.jellyfinId} title={node.title}>
               {t('detail.watch')}
             </WatchButton>
           )}
