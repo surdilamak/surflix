@@ -28,11 +28,15 @@
   .sb-bar.sb3f { --sb3f-h: 72px; --sb3f-m: max(var(--sb-margin), 24px); }
 }
 
-/* the bar floats over the hero: fixed, transparent, no band; its own transition name so it crossfades with the
-   56px sticky bar of other pages instead of morphing (PLAN §4) */
+/* the bar floats over the hero: fixed, transparent, no band. No view-transition-name (review S2): a named element
+   is a backdrop root, so the capsules' backdrop-filter sampled only the header's own transparent layer and the
+   glass rendered flat (measured in headless Chrome at 1440: identical pixels with and without the blur). Unnamed,
+   it travels with the root snapshot, so it still crossfades with the 56px sticky bar of other pages (that bar's
+   pb-bar group has no old element here and fades in) instead of morphing (PLAN §4). `none` also overrides the
+   pb-bar name .sb-bar carries in site-bar.css. */
 .sb-bar.sb3f {
   position: fixed; inset: 0 0 auto; background: transparent; transition: none;
-  view-transition-name: pb-bar-float;
+  view-transition-name: none;
 }
 .sb-bar.sb3f[data-scrolled] { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .sb-bar.sb3f .sb-in {

@@ -71,6 +71,14 @@ export const viewport: Viewport = {
   colorScheme: 'dark',
 };
 
+/** Reveal flag on <html>, plus its safety net: removed after 3.5s unless components/reveal.tsx marked itself mounted. */
+const REVEAL_FALLBACK_MS = 3500;
+const REVEAL_FLAG_SCRIPT =
+  "(function(d){d.setAttribute('data-js-reveal','');setTimeout(function(){" +
+  "if(!d.hasAttribute('data-rv-ready'))d.removeAttribute('data-js-reveal')}," +
+  REVEAL_FALLBACK_MS +
+  ')})(document.documentElement)';
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // ONE_DOMAIN (T9): passed to client components through context, so SSR and hydration build the same links.
   // data-default-lang: the first-visit language (Accept-Language, flag on only) until the person picks one.
@@ -87,9 +95,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     // suppressHydrationWarning covers the <html> element only: the inline script below sets data-js-reveal on it
     // before React hydrates (the shared reveal utility gates on that attribute; without JS content stays visible).
+    // The same script drops the flag after REVEAL_FALLBACK_MS unless <Reveal /> has mounted (data-rv-ready), so
+    // a blocked chunk or a hydration crash cannot keep content hidden (MOTION §7, review S4).
     <html lang={lang} className="dark" data-one-domain={one ? '' : undefined} data-default-lang={firstLang} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.setAttribute('data-js-reveal','')" }} />
+        <script dangerouslySetInnerHTML={{ __html: REVEAL_FLAG_SCRIPT }} />
       </head>
       <body className="min-h-screen bg-rq-bg text-white antialiased">
         <OneDomainProvider value={one}>

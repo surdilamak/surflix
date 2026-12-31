@@ -33,12 +33,12 @@ export function ValueBand() {
   const { t } = useLang();
   return (
     <section className="lc-sec lc-values" aria-labelledby="lc-why">
-      <h2 id="lc-why" className="lc-h2" data-reveal>
+      <h2 id="lc-why" className="lc-h2" data-rv>
         {t('hub.landing.why.h')}
       </h2>
-      <ul className="lc-value-grid" role="list" data-reveal>
+      <ul className="lc-value-grid" role="list" data-rv>
         {VALUES.map(([title, line], i) => (
-          <li key={title} data-reveal-item style={{ '--i': Math.min(i, 5) } as Style}>
+          <li key={title} data-rv-item style={{ '--i': Math.min(i, 5) } as Style}>
             <h3 className="lc-value-t">{t(title)}</h3>
             <p className="lc-body">{t(line)}</p>
           </li>
@@ -59,7 +59,7 @@ export function Devices() {
   const { t } = useLang();
   return (
     <section className="lc-sec lc-devices" aria-labelledby="lc-dev">
-      <div className="lc-dev-text" data-reveal>
+      <div className="lc-dev-text" data-rv>
         <h2 id="lc-dev" className="lc-h2">
           {t('hub.landing.dev.h')}
         </h2>
@@ -68,7 +68,7 @@ export function Devices() {
         <p className="lc-small lc-dev-note">{t('hub.landing.dev.after')}</p>
       </div>
       {/* flat tiles, not links: the grid reveals as one unit */}
-      <ul className="lc-dev-grid" role="list" data-reveal>
+      <ul className="lc-dev-grid" role="list" data-rv>
         {DEVICES.map(({ key, Icon }) => (
           <li key={key} className="lc-dev-tile">
             <Icon aria-hidden="true" />
@@ -93,7 +93,7 @@ export function Faq() {
   const { t } = useLang();
   return (
     <section className="lc-sec lc-faq" aria-labelledby="lc-faq-h">
-      <h2 id="lc-faq-h" className="lc-h2" data-reveal>
+      <h2 id="lc-faq-h" className="lc-h2" data-rv>
         {t('hub.landing.faq.h')}
       </h2>
       <div className="lc-faq-list">
@@ -123,7 +123,7 @@ export function FooterLine() {
       <div className="lc-foot-links">
         <a href={homeHref('/terms')}>{t('hub.footer.terms')}</a>
         <a href={homeHref('/privacy')}>{t('hub.footer.privacy')}</a>
-        <a href="/help">{t('hub.me.help.title')}</a>
+        <a href={homeHref('/help')}>{t('hub.me.help.title')}</a>
         <LangToggle className="lc-foot-lang" />
       </div>
     </footer>

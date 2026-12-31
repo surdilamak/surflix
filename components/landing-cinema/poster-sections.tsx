@@ -60,31 +60,49 @@ function PosterImg({ p, posterBase, width, eager }: { p: CinemaPoster; posterBas
   );
 }
 
-/** A poster link; on wide screens it flies into the title page's poster (same-document view transition). */
+/** How long the frozen landing may wait for the title page's poster before the transition is dropped (review S3). */
+const VT_WAIT_MS = 500;
+
+type ViewTransitionLike = { finished: Promise<void>; updateCallbackDone: Promise<void>; skipTransition: () => void };
+
+/**
+ * A poster link; on wide screens it flies into the title page's poster (same-document view transition).
+ * Rendering is paused while the update callback runs, so the wait is capped at VT_WAIT_MS. When the title page
+ * shows up without a `[data-tp-poster]` (its no-image branch), or the cap is hit, the transition is skipped: the
+ * new page simply appears, with no morph and no further freeze.
+ */
 function PosterLink({ p, className, children }: { p: CinemaPoster; className: string; children: React.ReactNode }) {
   const router = useRouter();
   const ref = useRef<HTMLAnchorElement>(null);
   const onClick = (e: React.MouseEvent) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    const doc = document as Document & { startViewTransition?: (cb: () => Promise<void>) => { finished: Promise<void> } };
+    const doc = document as Document & { startViewTransition?: (cb: () => Promise<void>) => ViewTransitionLike };
     const wide = window.matchMedia('(min-width: 1024px)').matches;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const frame = ref.current?.querySelector<HTMLElement>('.lc-frame');
     if (!doc.startViewTransition || !wide || reduce || !frame) return; // next/link navigates as usual
     e.preventDefault();
     frame.style.viewTransitionName = 'tp-poster';
+    const target = new URL(p.href, location.href).pathname;
+    let skip = false;
     const vt = doc.startViewTransition(
       () =>
         new Promise<void>((resolve) => {
           router.push(p.href);
           const t0 = performance.now();
           const tick = () => {
-            if (document.querySelector('[data-tp-poster]') || performance.now() - t0 > 1500) resolve();
-            else setTimeout(tick, 16);
+            if (document.querySelector('[data-tp-poster]')) return resolve();
+            const arrived = location.pathname === target && document.querySelector('.tp-hero');
+            if (arrived || performance.now() - t0 > VT_WAIT_MS) {
+              skip = true; // no poster to morph into (or still loading): show the new state with no animation
+              return resolve();
+            }
+            setTimeout(tick, 16);
           };
           tick();
         })
     );
+    vt.updateCallbackDone.then(() => { if (skip) vt.skipTransition(); }, () => {});
     vt.finished.finally(() => frame.style.removeProperty('view-transition-name'));
   };
   return (
@@ -138,7 +156,7 @@ export function RequestShelf({ shelf, posterBase }: { shelf: CinemaPoster[]; pos
 
   return (
     <section className="lc-sec lc-request" aria-labelledby="lc-req">
-      <div className="lc-req-text" data-reveal>
+      <div className="lc-req-text" data-rv>
         <h2 id="lc-req" className="lc-h2">
           {t('hub.landing.req.h')}
         </h2>
@@ -149,7 +167,7 @@ export function RequestShelf({ shelf, posterBase }: { shelf: CinemaPoster[]; pos
         </button>
       </div>
       {shelf.length > 0 && (
-        <div className="lc-shelf-wrap" data-reveal>
+        <div className="lc-shelf-wrap" data-rv>
           <h3 className="lc-shelf-label" id="lc-shelf-h">
             {t('hub.landing.shelf.label')}
           </h3>
@@ -192,7 +210,7 @@ export function ExploreBand({ pair, posterBase }: { pair: CinemaPair | null; pos
     <section className="lc-sec lc-explore" aria-labelledby="lc-exp" data-pair={pair ? '' : undefined}>
       <div className="lc-explore-in">
         {pair && (
-          <div className="lc-pair" data-rel={pair.relationship} data-reveal>
+          <div className="lc-pair" data-rel={pair.relationship} data-rv>
             <span className="lc-pair-label">
               <span className="lc-pair-dot" aria-hidden="true" />
               {rel}
@@ -208,7 +226,7 @@ export function ExploreBand({ pair, posterBase }: { pair: CinemaPair | null; pos
             </svg>
           </div>
         )}
-        <div className="lc-explore-text" data-reveal>
+        <div className="lc-explore-text" data-rv>
           <h2 id="lc-exp" className="lc-h2">
             {t('hub.landing.exp.h')}
           </h2>
@@ -246,7 +264,7 @@ export function FinalCta({ strip, posterBase }: { strip: CinemaPoster[]; posterB
           ))}
         </ul>
       )}
-      <div className="lc-final-in" data-reveal>
+      <div className="lc-final-in" data-rv>
         <h2 id="lc-cta" className="lc-h2">
           {t('hub.landing.cta.h')}
         </h2>

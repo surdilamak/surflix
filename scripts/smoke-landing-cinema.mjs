@@ -130,5 +130,45 @@ if (LP === 'cine') {
   });
 }
 
+// Review B1: the cinematic reveal (data-rv under .lc-root) must never match the legacy landing's own
+// [data-reveal] blocks (app/landing, revealed by landing-fx.tsx with .is-in). Fetch the split-host landing (no
+// surflix_host cookie, so ONE_DOMAIN off unless the server env forces it) and every stylesheet it links, then
+// assert no rule gates [data-reveal] on html[data-js-reveal], and every [data-rv] rule is scoped to .lc-root.
+// The computed-opacity proof needs a browser; this is the part that can be read from HTML + CSS.
+function getRaw(path, cookie) {
+  return new Promise((resolve, reject) => {
+    const r = http.request(
+      { host: BASE.hostname, port: BASE.port, path, method: 'GET', headers: { host: APEX, 'x-forwarded-proto': 'https', ...(cookie ? { cookie } : {}) } },
+      (res) => {
+        let data = '';
+        res.on('data', (c) => (data += c));
+        res.on('end', () => resolve({ status: res.statusCode, body: data }));
+      }
+    );
+    r.on('error', reject);
+    r.end();
+  });
+}
+const legacy = await getRaw('/', `surflix_lp=${LP}`);
+if (legacy.status === 200 && /\sdata-reveal[\s=>]/.test(legacy.body)) {
+  await check('legacy landing: no CSS rule hides [data-reveal] behind data-js-reveal; [data-rv] scoped to .lc-root', async () => {
+    const hrefs = tags(legacy.body, 'link').filter((t) => /stylesheet/.test(attr(t, 'rel') || '')).map((t) => attr(t, 'href'));
+    yes(hrefs.length > 0, 'no stylesheet links');
+    const bad = [];
+    for (const h of hrefs) {
+      const css = (await getRaw(h)).body.replace(/\/\*[\s\S]*?\*\//g, '');
+      for (const m of css.matchAll(/([^{}]+)\{/g)) {
+        for (const sel of m[1].split(',')) {
+          if (/data-js-reveal/.test(sel) && /\[data-reveal[\]=-]/.test(sel)) bad.push(sel.trim());
+          if (/\[data-rv[\]=-]/.test(sel) && !/\.lc-root/.test(sel)) bad.push(sel.trim());
+        }
+      }
+    }
+    eq(bad.length, 0, `unscoped reveal selectors: ${bad.slice(0, 4).join(' | ')}`);
+  });
+} else {
+  console.log('SKIP  legacy landing CSS check (the split-host landing is not served here: ONE_DOMAIN forced on?)');
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

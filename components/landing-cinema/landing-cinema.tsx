@@ -4,7 +4,7 @@
  * shelf, Explore, FAQ, final CTA, footer line (the shell drops its own Footer on this page, guest-shell.tsx).
  *
  * The root keeps `lp-root` (scripts/smoke-one-domain.mjs asserts lp- markup on `/`) next to `lc-root`.
- * `<Reveal />` is mounted once here: every `[data-reveal]` block below needs it (M1 report, open point 2).
+ * `<Reveal />` is mounted once here: every `[data-rv]` block below needs it (M1 report, open point 2).
  * `afterHero`: the "Menus moved" note while it is still in its window (PLAN §5 gap 1); it sits under the hero
  * so the hero keeps the full first screen.
  * `data` null (DB down): the plain-room hero and the text sections, no posters (PLAN §5).

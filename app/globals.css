@@ -94,23 +94,28 @@
 /*
  * Reveal on scroll (MOTION.md §7), driven by components/reveal.tsx. The hidden start state applies only
  * once the inline script in app/layout.tsx has set data-js-reveal on <html>: with JS off, or before that
- * flag exists, everything is visible. [data-instant] = already in view at start, shown with no animation.
- * Items inside a block rise with a 60ms stagger, capped at index 5 (the 6th item on waits 300ms).
+ * flag exists, everything is visible. That script also drops the flag after ~3.5s unless Reveal has marked
+ * itself mounted (data-rv-ready), so a failed bundle never leaves content hidden. [data-instant] = already
+ * in view at start, shown with no animation. Items inside a block rise with a 60ms stagger, capped at index 5
+ * (the 6th item on waits 300ms).
+ *
+ * Own attribute names (data-rv / data-rv-item) and scoped to .lc-root: the legacy landing (app/landing) has
+ * its own [data-reveal] blocks driven by landing-fx.tsx, and these rules must never match them.
  */
-html[data-js-reveal] [data-reveal]:not([data-in]),
-html[data-js-reveal] [data-reveal]:not([data-in]) [data-reveal-item] {
+html[data-js-reveal] .lc-root [data-rv]:not([data-in]),
+html[data-js-reveal] .lc-root [data-rv]:not([data-in]) [data-rv-item] {
   opacity: 0;
   transform: translateY(var(--rise));
 }
-html[data-js-reveal] [data-reveal],
-html[data-js-reveal] [data-reveal] [data-reveal-item] {
+html[data-js-reveal] .lc-root [data-rv],
+html[data-js-reveal] .lc-root [data-rv] [data-rv-item] {
   transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out);
 }
-html[data-js-reveal] [data-reveal] [data-reveal-item] {
+html[data-js-reveal] .lc-root [data-rv] [data-rv-item] {
   transition-delay: calc(min(var(--i, 0), 5) * var(--stagger));
 }
-html[data-js-reveal] [data-reveal][data-instant],
-html[data-js-reveal] [data-reveal][data-instant] [data-reveal-item] {
+html[data-js-reveal] .lc-root [data-rv][data-instant],
+html[data-js-reveal] .lc-root [data-rv][data-instant] [data-rv-item] {
   transition: none;
 }
 

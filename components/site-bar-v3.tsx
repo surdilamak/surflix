@@ -360,7 +360,17 @@ const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayout
 function NavPill({ area, float = false }: { area?: SiteArea; float?: boolean }) {
   const { t, lang } = useLang();
   const [cur, setCur] = useState<SiteArea | undefined>(area);
-  useEffect(() => setCur(area), [area]);
+  // The click is optimistic; the route confirms it. Re-sync on every pathname too, and on Back/Forward, so an
+  // aborted or cancelled navigation does not leave the pill on the clicked item (review N1).
+  const pathname = usePathname();
+  const areaRef = useRef(area);
+  areaRef.current = area;
+  useEffect(() => setCur(area), [area, pathname]);
+  useEffect(() => {
+    const resync = () => setCur(areaRef.current);
+    window.addEventListener('popstate', resync);
+    return () => window.removeEventListener('popstate', resync);
+  }, []);
   const navRef = useRef<HTMLElement>(null);
   // x/w = target box; base = where `left` holds it. At rest base === x (no transform: it paints exactly like the
   // segment's own pill). Sliding = FLIP: left stays at the old spot and transform carries the difference.
@@ -404,8 +414,13 @@ function NavPill({ area, float = false }: { area?: SiteArea; float?: boolean }) 
         aria-hidden="true"
         style={ind ? { left: ind.base, transform: ind.x === ind.base ? undefined : `translateX(${ind.x - ind.base}px)`, width: ind.w } : undefined}
         onTransitionEnd={(e) => {
-          if (e.propertyName !== 'transform') return;
-          setInd((s) => (s && s.anim ? { ...s, base: s.x, anim: false } : s));
+          // transform ends a slide; width alone ends a width-only change (same x, no transform), review N2
+          if (e.propertyName !== 'transform' && e.propertyName !== 'width') return;
+          setInd((s) => {
+            if (!s || !s.anim) return s;
+            if (e.propertyName === 'width' && s.x !== s.base) return s; // the transform's own end clears it
+            return { ...s, base: s.x, anim: false };
+          });
         }}
       />
       {AREAS_V3.map((a) => (
