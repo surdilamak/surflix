@@ -10,6 +10,7 @@
  * gradient replaces the blur once scrolled.
  * Focus: never orange. Keyboard = 2px white ring at 2px offset with a 2px room gap (a spread shadow). Pointer
  * focus on search = the subtle glass change only (tint 58%, edge 28%, white icon, placeholder #d4d4d8 at 90%, Kirana: headroom over the measured 4.60 at 85%).
+ * Unfocused placeholder = #e4e4e7 (A1 F3), the rest of the on-image ink stays #d4d4d8.
  */
 .sb-bar.sb3f {
   --sb3f-h: 56px;
@@ -21,6 +22,9 @@
   --sb3f-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
   --sb3f-shadow-scrolled: 0 8px 24px rgb(0 0 0 / 0.32);
   --sb3f-on-image: #d4d4d8;
+  /* the unfocused search placeholder, one step lighter than on-image: #d4d4d8 read 4.19-4.35:1 over the brightest
+     heroes at 1440 (prod QA A1 F3); the focused state keeps #d4d4d8 at 90% over its darker 58% tint */
+  --sb3f-placeholder: #e4e4e7;
   --sb3f-pill: rgb(35 35 39 / 0.95); /* raised at 95%: the orange label stays >= 4.70:1 over every pool hero */
   --sb3f-ring: 0 0 0 2px #0d0d0f; /* the room gap between a control and its white ring */
 }
@@ -134,7 +138,7 @@
 .sb-bar.sb3f .sb-search[data-open] .sb-search-close { display: inline-grid; background: var(--sb-raised); }
 
 /* the pill (>=1280): 280 x 52; on focus it grows 16px to the right only, so the nav capsule never moves */
-.sb-bar.sb3f .sb-search input::placeholder { color: var(--sb3f-on-image); }
+.sb-bar.sb3f .sb-search input::placeholder { color: var(--sb3f-placeholder); }
 .sb-bar.sb3f .sb-search .sb-search-glyph { color: var(--sb3f-on-image); transition: color var(--dur-quick) var(--ease-out); }
 
 @media (min-width: 768px) {

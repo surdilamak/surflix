@@ -67,7 +67,8 @@
 .lc-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; transition: opacity var(--dur-image) var(--ease-out); }
 html[data-js-reveal] .lc-hero-img[data-img='wait'] { opacity: 0; }
 .lc-hero-img[data-img='error'] { opacity: 0; }
-.lc-hero-img[data-img='cached'] { transition: none; }
+/* only 'in' animates: going ssr -> wait hides at once (no fade-out), cached never fades */
+.lc-hero-img:is([data-img='ssr'], [data-img='wait'], [data-img='cached']) { transition: none; }
 
 /* the adaptive scrim (INDEX §1): left (>= 768), bottom, veil, and the bar's top gradient (64% -> 0) */
 .lc-scrim {
@@ -117,7 +118,8 @@ html[data-js-reveal] .lc-hero-img[data-img='wait'] { opacity: 0; }
 @media (max-width: 767px) {
   .lc-hero-copy { padding-bottom: 24px; }
   .lc-credit--wide { display: none; }
-  .lc-credit--phone { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 0; }
+  /* own line under the invite, in the near-solid bottom of the scrim (A1 F1); same small muted style */
+  .lc-credit--phone { display: flex; align-items: center; width: fit-content; min-height: 44px; }
   .lc-ctas .lc-btn { flex: 1; }
   .lc-hero-sub { margin-top: 12px; }
 }

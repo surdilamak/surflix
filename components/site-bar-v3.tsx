@@ -548,8 +548,9 @@ function FloatBar({ area, skipTo }: { area?: SiteArea; skipTo: string }) {
           <span className="sb3f-cta" data-show={cta ? '' : undefined}>
             <GetAccessButton className="sb-btn sb-btn--primary sb3f-access" />
           </span>
-          {status === 'loading' && <span className="sb-wait" aria-hidden="true" />}
-          {status === 'out' && (
+          {/* Sign in while loading too: this bar only renders when the server hint already says signed out, and a
+              44px placeholder swapped for the wider button shifted the phone search icon at hydration (A1 F5) */}
+          {status !== 'in' && (
             <button type="button" className="sb-btn sb-btn--secondary sb3-signin sb3f-signin" data-kind="secondary" onClick={() => viewer?.openLogin()}>
               {t('hub.nav.signIn')}
             </button>

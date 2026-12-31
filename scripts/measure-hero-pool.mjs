@@ -14,6 +14,7 @@
  *   3. First step where the brightest region (99th percentile of luminance) behind H1 (#fff), sub (#d4d4d8) and the
  *      invite link (#fff) gives >= 4.5:1. The credit (#a3a3ab) is measured and printed, not a gate (INDEX §2).
  *   4. Fails at S2 -> the title is dropped (exit 1, reason printed).
+ *   5. The chosen step is raised to BROWSER_FLOOR where the real render disagreed (see that list).
  * Hero colour = mean colour of the full w1280 backdrop x 0.64. Poster colour = mean colour of the Jellyfin Primary
  * (maxWidth 342, the image that is served).
  *
@@ -52,7 +53,28 @@ const STEPS = {
 };
 const NAMES = ['S0', 'S1', 'S2'];
 
+// ── browser-calibrated floors (prod QA A1 F2, Kirana: "trust the browser") ──
+// This script cover-crops the TMDB image into the Figma frame; the browser's real render (object-position 45%, the
+// actual line boxes of the balanced H1, the shorter hero of a 1280x800 laptop, and on phones the credit line under
+// the invite that lifts the H1 44px, A1 F1) puts bright pixels behind H1/sub lines that the model misses.
+// Measured in headless Chrome over all 8 titles at 1440x900, 1280x800, 768x1024, 390x844 and 375x812 (worst pixel
+// behind each text line, text hidden). Each floor is the lowest step where every width in its range reads >= 4.5:1
+// (Dark at 1280x800 is 4.44 even at S2: the best step, reported). The final step is max(modelled, floor), so --verify
+// keeps matching lib/landing-cinema.ts. Re-measure in the browser before lowering one. Keys: 'd' >=1280,
+// 't' 768-1279, 'p' <768. Worst pixel at the step below in brackets.
+const BROWSER_FLOOR = {
+  70523: { d: 'S2', t: 'S1', p: 'S1' }, // Dark (1280 S1 2.48, 768 S0 4.17 in Arka's run, 390 S0 3.42)
+  1368337: { d: 'S2', p: 'S1' }, // The Odyssey (1440 S0 3.31, 1280 S1 4.37, 390 S0 3.72)
+  872585: { d: 'S2', p: 'S2' }, // Oppenheimer (1440 S1 3.69, 375 S1 3.90)
+  550: { d: 'S2', p: 'S1' }, // Fight Club (1280 S1 2.46, 390 S0 3.77)
+  694: { d: 'S1', p: 'S1' }, // The Shining (1440 S0 3.76, 390 S0 3.66)
+  693134: { d: 'S2', p: 'S2' }, // Dune: Part Two (1440 S1 4.35, 375 S1 4.35)
+  496243: { p: 'S2' }, // Parasite (390 S1 4.44)
+};
+
 // ── INDEX §2: hero frame size, backdrop overscan above the hero, text boxes {x, y, w, h} in hero px ──
+// (the 'p' boxes are INDEX §2's phone layout with the credit above the H1; since A1 F1 the credit sits under the
+// invite and the H1 is 44px higher. BROWSER_FLOOR carries that difference; the browser numbers are the gate.)
 const VIEW = {
   d: { w: 1440, h: 836, over: 96, src: 'w1280', boxes: {
     credit: [1191, 734, 217, 20], h1: [32, 420, 640, 128], sub: [32, 564, 520, 84], invite: [32, 736, 199, 20] } },
@@ -172,7 +194,8 @@ async function measureTitle(entry, log) {
       log(`  DROP ${name} (${tmdbId}): fails at S2 at ${v.w}: ${JSON.stringify(Object.fromEntries(Object.entries(detail[k][2]).map(([a, b]) => [a, +b.toFixed(2)])))}`);
       return { name, tmdbId, dropped: true, detail };
     }
-    steps[k] = NAMES[chosen];
+    const floor = BROWSER_FLOOR[tmdbId]?.[k];
+    steps[k] = NAMES[Math.max(chosen, floor ? NAMES.indexOf(floor) : 0)];
   }
   return { name, tmdbId, color, steps, detail };
 }

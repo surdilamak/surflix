@@ -3,12 +3,15 @@
  *
  *  - Height: `--hero-h` (hero.css), also the parallax scroll range.
  *  - Backdrop: TMDB w1280 through next/image (`priority` = preload + fetchpriority high; the optimizer serves
- *    WebP/AVIF, sizes 100vw), over the title's dominant-colour field. It fades in once decoded, with no fade when
- *    it was already cached at hydration. A failed image leaves the colour field (the LC-04 look).
+ *    WebP/AVIF, sizes 100vw), over the title's dominant-colour field. It is never hidden before hydration (A1 F4:
+ *    hiding it tied the LCP to the JS, 4.1s cold on a 4x CPU): an image that decodes first simply appears; one still
+ *    loading when the page hydrates fades in once decoded; a cached one shows at once. A failed image leaves the
+ *    colour field (the LC-04 look).
  *  - Scrim: the measured step per width from `data-step-d` (>=1280), `data-step-t` (768-1279), `data-step-p` (<768).
  *  - Text: H1, sub, Open catalog (accent), Sign in (secondary), and "Have an invitation? Get access" (opens the
  *    Get access dialog). Load sequence (MOTION §6) in CSS, so it never waits for hydration or the image.
- *  - Credit "On Surflix · Title (year)" -> /title/{type}/{id}: bottom-right from 768, above the H1 on phones.
+ *  - Credit "On Surflix · Title (year)" -> /title/{type}/{id}: bottom-right from 768; on phones under the invite
+ *    line, in the darkest part of the bottom scrim (A1 F1: above the H1 it sat on the bright image, 1.6-3.1:1).
  *  - `hero === null` (no pool title in the library, or the DB is down): the plain room (LC-03), text only.
  * The root carries `data-lp-hero`: the float bar's Get access CTA appears once it has left the view.
  */
@@ -26,13 +29,18 @@ import './hero.css';
 
 type Style = React.CSSProperties & Record<`--${string}`, string | number>;
 
-/** next/image that fades in over its parent's colour field once decoded; no fade when already cached. */
+/**
+ * next/image over its parent's colour field. Server render = 'ssr' (visible: paints as soon as it decodes, before
+ * any JS). At hydration: already decoded -> 'cached' (no fade); still loading -> 'wait' (hidden), then 'in' fades it.
+ */
 function Backdrop({ src }: { src: string }) {
   const ref = useRef<HTMLImageElement>(null);
-  const [state, setState] = useState<'wait' | 'in' | 'cached' | 'error'>('wait');
+  const [state, setState] = useState<'ssr' | 'wait' | 'in' | 'cached' | 'error'>('ssr');
   useEffect(() => {
     const img = ref.current;
-    if (img?.complete && img.naturalWidth > 0) setState('cached');
+    if (!img) return;
+    if (img.complete && img.naturalWidth > 0) setState('cached');
+    else setState((s) => (s === 'ssr' ? 'wait' : s));
   }, []);
   return (
     <Image
@@ -83,11 +91,6 @@ export function CinemaHeroSection({ hero }: { hero: CinemaHero | null }) {
       <div className="lc-scrim" aria-hidden="true" />
       <div className="lc-hero-copy">
         <div className="lc-hero-inner">
-          {hero && credit && (
-            <Link href={hero.href} className="lc-credit lc-credit--phone lc-load" style={{ '--i': 0 } as Style}>
-              {credit}
-            </Link>
-          )}
           <h1 id="lc-h1" className="lc-display lc-load" style={{ '--i': 0 } as Style}>
             {t('hub.home3.h1')}
           </h1>
@@ -107,6 +110,11 @@ export function CinemaHeroSection({ hero }: { hero: CinemaHero | null }) {
             <GetAccessButton className="lc-invite">
               {t('hub.landing.hero.invite')} {t('access.link')}
             </GetAccessButton>
+            {hero && credit && (
+              <Link href={hero.href} className="lc-credit lc-credit--phone">
+                {credit}
+              </Link>
+            )}
           </div>
         </div>
       </div>

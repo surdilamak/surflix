@@ -164,8 +164,9 @@ export function HomeV3({
         {show === 'in' ? (
           <SignedIn data={data} posterBase={posterBase} />
         ) : cinematic ? (
-          // the hero keeps the first screen; the "Menus moved" note sits under it
-          <LandingCinema data={cine ?? null} posterBase={posterBase} afterHero={<MovedNote signedIn={false} />} />
+          // no "Menus moved" note here (Kirana, A1 F6): the cinematic landing is for new visitors and the flip lands
+          // inside the note's window; it also shifted the value band once it mounted (CLS, A1 F5)
+          <LandingCinema data={cine ?? null} posterBase={posterBase} />
         ) : (
           <SignedOut data={data} posterBase={posterBase} />
         )}
