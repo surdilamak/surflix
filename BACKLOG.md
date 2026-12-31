@@ -335,3 +335,6 @@ then send that file, put it in `scripts/`, run `node scripts/build-sagas.js`, co
 - [ ] Indonesian log strings in `lib/jellyfin.ts:39` and `lib/library-sync.ts:40`.
 - [ ] `lint.mjs` / `inspect.mjs --app` gate tools referenced in CLAUDE.md are not in the repo.
 - [ ] npm audit: 4 high in the `domutils` chain via `@react-email/render` (Resend email path, not enabled). Overriding made it worse; waiting on upstream.
+
+## Play goes straight to the Jellyfin player (parked 2027-01-01)
+Wanted: Play on Surflix starts playback in Jellyfin web right away, and closing the player returns to the Surflix page. Built behind `PLAY_HANDOFF` + plugin 1.1 (`.geeky/slices/sso-direct-play/`), but on prod (Jellyfin 12.2) the sign-in handoff worked and autoplay never started: the viewer stayed on the details page. Code for it is kept (`web.js`, `handoff.html` behind `#autoplay=1`). Next step: read the Jellyfin log and the browser console during one handoff to see whether `PlayNow` on the viewer's own session is sent and refused, or never sent; needs a local Jellyfin 12.x container to iterate.
