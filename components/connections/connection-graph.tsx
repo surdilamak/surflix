@@ -22,6 +22,7 @@ import { ArrowRight, Minus, Plus } from 'lucide-react';
 import { useLang } from './lang-provider';
 import { WatchLaterButton } from './watch-later-button';
 import { WatchButton } from './watch-link';
+import { useOneDomain } from '@/components/one-domain-context';
 import { useViewer } from './viewer-provider';
 
 export interface GraphNode {
@@ -225,6 +226,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
   const [ringRel, setRingRel] = useState<string | null>(null);
   const [legendRel, setLegendRel] = useState<string | null>(null);
   const [pinRel, setPinRel] = useState<string | null>(null);
+  const one = useOneDomain();
   const [fullStory, setFullStory] = useState(false);
 
   const { t, rel, reason, story } = useLang();
@@ -755,13 +757,13 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
           )}
           {!noGl && (
             <div className="rx-fm-zoom">
-              <button type="button" className="rx-btn" onClick={() => zoomApi.current.by(1 / 1.35)} aria-label={t('tl.zoomOut')}>
+              <button type="button" className={one ? 'btn btn--icon' : 'rx-btn'} onClick={() => zoomApi.current.by(1 / 1.35)} aria-label={t('tl.zoomOut')}>
                 <Minus aria-hidden="true" />
               </button>
-              <button type="button" className="rx-btn" onClick={() => zoomApi.current.by(1.35)} aria-label={t('tl.zoomIn')}>
+              <button type="button" className={one ? 'btn btn--icon' : 'rx-btn'} onClick={() => zoomApi.current.by(1.35)} aria-label={t('tl.zoomIn')}>
                 <Plus aria-hidden="true" />
               </button>
-              <button type="button" className="rx-btn" onClick={() => zoomApi.current.reset()} aria-label={t('stage.fit')}>
+              <button type="button" className={one ? 'btn btn--secondary' : 'rx-btn'} onClick={() => zoomApi.current.reset()} aria-label={t('stage.fit')}>
                 {t('rx.tl.fit')}
               </button>
             </div>
@@ -770,6 +772,34 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
 
         {/* Legend: hover or focus a type to dim every other cord; click pins it (touch). The type a case
             on the ring belongs to lights up here too, which tells the two grey types apart. */}
+        {one ? (
+          // ONE_DOMAIN (round 2, C2.3 + Uli M4): the legend is a chip row with Catalog's behaviour: All, or show
+          // only one type (the pin). Hover and focus still light a type up on the ring.
+          <div className="rx-fm-legend rx-fm-chips">
+            <div className="chips" role="group" aria-label={t('stage.legend')}>
+              <button type="button" className="chip" aria-pressed={!pinRel} onClick={() => setPinRel(null)}>
+                {t('rx.gx.all')}
+              </button>
+              {typesPresent.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  className="chip"
+                  aria-pressed={pinRel === k}
+                  data-off={pinRel && pinRel !== k ? '' : undefined}
+                  onMouseEnter={() => setLegendRel(k)}
+                  onMouseLeave={() => setLegendRel(null)}
+                  onFocus={() => setLegendRel(k)}
+                  onBlur={() => setLegendRel(null)}
+                  onClick={() => setPinRel((c) => (c === k ? null : k))}
+                >
+                  <span className="chip-dot" style={{ '--c': REL_COLOR[k] } as React.CSSProperties} aria-hidden="true" />
+                  {rel(k)}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
         <ul className="rx-fm-legend" aria-label={t('stage.legend')}>
           {typesPresent.map((k) => (
             <li key={k}>
@@ -790,6 +820,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
             </li>
           ))}
         </ul>
+        )}
 
         <aside className="rx-fm-panel" ref={panelRef} aria-live="polite" aria-label={t('detail.why')}>
           <p className="rx-fm-panel-label">{t('detail.why')}</p>
@@ -829,19 +860,19 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
           {(hasOwnMap || long || (node.jellyfinId && jellyfinUrl && viewer.status === 'in')) && (
             <div className="rx-fm-actions">
               {hasOwnMap && portalPath && (
-                <a className="rx-btn rx-btn--text" href={portalPath(`/${node.mediaType}/${node.tmdbId}`) || '/'}>
+                <a className={one ? 'btn btn--quiet' : 'rx-btn rx-btn--text'} href={portalPath(`/${node.mediaType}/${node.tmdbId}`) || '/'}>
                   {t('rx.fm.open', { title: node.title })}
                   <ArrowRight aria-hidden="true" />
                 </a>
               )}
               {long && (
-                <button type="button" className="rx-btn rx-btn--text" aria-expanded={fullStory} aria-controls="rx-fm-story" onClick={() => setFullStory((v) => !v)}>
+                <button type="button" className={one ? 'btn btn--quiet' : 'rx-btn rx-btn--text'} aria-expanded={fullStory} aria-controls="rx-fm-story" onClick={() => setFullStory((v) => !v)}>
                   {fullStory ? t('rx.fm.less') : t('rx.fm.full')}
                 </button>
               )}
               {/* signed out the bar carries access; signed in a quiet Watch (the stage has no accent button) */}
               {node.jellyfinId && jellyfinUrl && viewer.status === 'in' && (
-                <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)} className="rx-btn" item={node.jellyfinId} arrow>
+                <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)} className={one ? 'btn btn--secondary' : 'rx-btn'} item={node.jellyfinId} arrow>
                   {t('detail.watch')}
                 </WatchButton>
               )}

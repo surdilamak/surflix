@@ -15,6 +15,7 @@ export function PageHeader({
   aside,
   before,
   id,
+  lens = false,
   className = '',
 }: {
   title: React.ReactNode;
@@ -24,13 +25,16 @@ export function PageHeader({
   before?: React.ReactNode;
   /** id of the h1, for an aria-labelledby */
   id?: string;
+  /** the aside is the Explore lens (round 2, C4): from 1024 it sits on the header's first line, so it keeps one
+   *  position on every Explore page whether or not there is a back link or a two-line lead */
+  lens?: boolean;
   className?: string;
 }) {
   return (
-    <header className={`ph ${className}`}>
-      {before && <div className="ph-before">{before}</div>}
+    <header className={`ph${lens ? ' ph--lens' : ''} ${className}`}>
       <div className="ph-row">
         <div className="ph-text">
+          {before && <div className="ph-before">{before}</div>}
           <h1 id={id} className="t-title ph-title">
             {title}
           </h1>

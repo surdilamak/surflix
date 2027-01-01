@@ -10,3 +10,5 @@
 .ph .ph-lead { margin-top: 12px; max-width: 48ch; color: var(--c-muted); }
 .ph .ph-meta { margin-top: 8px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
 .ph-aside { flex: none; min-width: 0; }
+/* the Explore lens (round 2, C4): first line of the header from 1024, full width under the text below it */
+@media (min-width: 1024px) { .ph--lens .ph-aside { align-self: flex-start; } }

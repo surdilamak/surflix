@@ -10,6 +10,7 @@
 
 import { usePortal } from '@/lib/hooks/use-portal';
 import { useLang } from '../lang-provider';
+import { useOneDomain } from '@/components/one-domain-context';
 
 export type ExploreLensKey = 'map' | 'order' | 'galaxy';
 
@@ -29,6 +30,7 @@ export function ExploreLens({
 }) {
   const { portalPath } = usePortal();
   const { t } = useLang();
+  const one = useOneDomain();
   const p = (path: string) => portalPath(path) || path;
 
   let items: Array<{ k: ExploreLensKey; href: string; label: string }>;
@@ -47,6 +49,22 @@ export function ExploreLens({
     ];
   }
   if (items.length < 2) return null;
+
+  // ONE_DOMAIN (round 2, C4): Catalog's segmented control, full width under the header below 1024 and in the
+  // PageHeader aside from 1024. Still a <nav> of links with aria-current, not a radiogroup.
+  if (one) {
+    return (
+      <nav className={`seg seg--full rx-lens1${className ? ` ${className}` : ''}`} aria-label={t(film ? 'lens.label' : 'lens.labelIndex')}>
+        {items.map((it) =>
+          it.k === current ? (
+            <span key={it.k} className="seg-item" aria-current="page">{it.label}</span>
+          ) : (
+            <a key={it.k} className="seg-item" href={it.href}>{it.label}</a>
+          )
+        )}
+      </nav>
+    );
+  }
 
   return (
     <nav className={`rx-lens${className ? ` ${className}` : ''}`} aria-label={t(film ? 'lens.label' : 'lens.labelIndex')}>

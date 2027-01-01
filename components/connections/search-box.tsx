@@ -10,6 +10,8 @@ import { usePortal } from '@/lib/hooks/use-portal';
 import { posterUrl } from '@/lib/jellyfin';
 import { useLang } from './lang-provider';
 import { usePageAccent } from './v2/accent';
+import { useOneDomain } from '@/components/one-domain-context';
+import { Search, X } from 'lucide-react';
 
 interface Result {
   tmdbId: number;
@@ -40,6 +42,8 @@ export function SearchBox({
 }) {
   const { t } = useLang();
   const accent = usePageAccent();
+  const one = useOneDomain() && variant === 'v2';
+  const inputRef = useRef<HTMLInputElement>(null);
   const config = useAppConfig();
   const { portalPath, hubHref } = usePortal();
   const [q, setQ] = useState('');
@@ -114,13 +118,16 @@ export function SearchBox({
   const showPanel = open && q.trim().length >= 2;
 
   return (
-    <div ref={boxRef} className={`ref-search ref-search--${variant}`} data-quiet={variant === 'v2' && !accent ? '' : undefined}>
-      <div className="ref-search-row">
+    <div ref={boxRef} className={`ref-search ref-search--${variant}${one ? ' ref-search--one' : ''}`} data-quiet={variant === 'v2' && !accent ? '' : undefined}>
+      {/* ONE_DOMAIN (round 2, C2.6): the pill field alone; Enter opens the first result, so no Find a title button */}
+      <div className={one ? 'field-search' : 'ref-search-row'}>
         {/* a real (visually hidden) label: the placeholder is only an example and disappears on typing */}
         <label htmlFor={inputId} className="ref-sr">
           {t('search.label')}
         </label>
+        {one && <Search aria-hidden="true" />}
         <input
+          ref={inputRef}
           id={inputId}
           type="search"
           value={q}
@@ -138,16 +145,32 @@ export function SearchBox({
           autoComplete="off"
           spellCheck={false}
         />
+        {one ? (
+          q && (
+            <button
+              type="button"
+              className="field-search-clear"
+              aria-label={t('hub.search.clear')}
+              onClick={() => {
+                setQ('');
+                inputRef.current?.focus();
+              }}
+            >
+              <X aria-hidden="true" />
+            </button>
+          )
+        ) : (
         <button type="button" className="ref-btn" onClick={() => (results[0] ? go(results[active] ?? results[0]) : setOpen(true))}>
           {t('hero.cta')}
         </button>
+        )}
       </div>
 
       {/* No match in the library: not a dead end. Offer the Request Hub search with the same words. */}
       {showPanel && results.length === 0 && !loading && (
         <div id="ref-search-list" className="ref-search-panel ref-search-empty" role="status">
           <p>{t('search.none', { q: q.trim() })}</p>
-          <a className="ref-btn" href={hubHref(`/browse?q=${encodeURIComponent(q.trim())}`)}>
+          <a className={one ? 'btn btn--secondary' : 'ref-btn'} href={hubHref(`/browse?q=${encodeURIComponent(q.trim())}`)}>
             {t('search.noneAction')}
           </a>
           <small>{t('search.noneHint')}</small>

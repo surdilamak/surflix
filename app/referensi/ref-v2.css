@@ -576,3 +576,79 @@
 .ref-v2 .rx-page--one .rx-saga-card { min-width: 0; }
 /* every section head at the heading step (24 / 22 / 20) */
 .ref-v2 .rx-page--one .rx-h2 { font-size: var(--type-heading); line-height: 1.2; letter-spacing: -0.01em; }
+
+/* ── Round 2 controls (SITEWIDE-DIRECTION C2–C5), ONE_DOMAIN only: the shared .seg / .chip / .btn family lives in
+   globals.css; these rules only place it on the Explore pages ── */
+.ref-v2 .rx-page--one .rx-fm-stage, .ref-v2 .rx-page--one .rx-sstage { margin-top: 0; }
+
+/* saga stage toolbar: [Order: Story | Release] then − + Fit 100% */
+.ref-v2 .rx-szoom1 { flex-wrap: wrap; gap: 12px 16px; }
+.ref-v2 .rx-sorder { display: flex; align-items: center; gap: 8px; }
+.ref-v2 .rx-sorder-label { font-size: var(--rx-small); color: var(--muted); }
+.ref-v2 .rx-stools { display: flex; align-items: center; gap: 8px; }
+.ref-v2 .rx-page--one .rx-spanel-actions .btn--quiet { align-self: flex-start; }
+
+/* film map: the legend is a chip row in the stage tile; chips on this surface tile use the raised step */
+.ref-v2 .rx-fm-legend.rx-fm-chips { display: block; padding: 8px 0 16px; }
+.ref-v2 .rx-fm-chips .chips { margin: 0; padding: 2px 16px; }
+.ref-v2 .rx-fm-chips .chip { background: var(--raised); }
+.ref-v2 .rx-fm-chips .chip:hover, .ref-v2 .rx-fm-chips .chip[aria-pressed='true'] { background: var(--raised-hover); }
+.ref-v2 .rx-fm-chips .chip[data-off] { background: transparent; border-color: var(--raised-hover); }
+@media (max-width: 1023px) {
+  .ref-v2 .rx-fm-chips .chips { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+}
+@media (min-width: 1024px) { .ref-v2 .rx-fm-chips .chips { padding: 2px 24px; } .ref-v2 .rx-fm-legend.rx-fm-chips { padding: 8px 0 20px; } }
+.ref-v2 .rx-page--one .rx-fm-panel .rx-fm-actions { margin-left: 0; }
+
+/* Galaxy: slim header (title at the heading step + the lens), one 44px row from 1024 */
+.ref-v2 .rx-gxh { display: flex; flex-direction: column; gap: 12px; padding: 24px var(--margin) 16px; }
+.ref-v2 .rx-gxh-title { color: var(--ink); }
+@media (min-width: 1024px) {
+  .ref-v2 .rx-gxh { flex-direction: row; align-items: center; justify-content: space-between; gap: 32px; min-height: 44px; padding-bottom: 16px; }
+}
+/* Galaxy chips: one scrolling row with edge bleed and an edge fade on phones and tablets, wrapped beside the sky from 1024 */
+.ref-v2 .rx-gx-top > .rx-gx-chips1 {
+  --chips-bleed: var(--margin); max-width: none; width: calc(100% + var(--margin) * 2);
+}
+@media (max-width: 1023px) {
+  .ref-v2 .rx-gx-chips1 { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+}
+@media (min-width: 1024px) { .ref-v2 .rx-gx-top > .rx-gx-chips1 { width: auto; } }
+
+/* Connections A–Z: 44px circles; the active letter is the segmented active (raised + ink) */
+.ref-root.ref-v2 .rx-az1 button { border-radius: 999px; }
+.ref-root.ref-v2 .rx-az1 button:hover:not(:disabled) { background: none; color: var(--ink); }
+.ref-root.ref-v2 .rx-az1 button[aria-pressed='true'] { background: var(--raised); color: var(--ink); font-weight: 500; }
+
+/* Watch in order: the in-place filter, matches and the no-order state */
+.ref-v2 .rx-sfilter { margin-top: 24px; }
+.ref-v2 .rx-sfilter-n { margin: 8px 0 0; min-height: 1.45em; font-size: var(--rx-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+.ref-v2 .rx-saga-via { color: var(--muted); }
+
+.ref-v2 .rx-page--one .rx-pairs a { flex-direction: column; align-items: flex-start; justify-content: center; }
+.ref-v2 .rx-page--one .rx-pairs a small { font-size: var(--rx-micro); color: var(--muted); }
+.ref-v2 .rx-nofilter { margin-top: 16px; padding: 24px; }
+.ref-v2 .rx-nofilter .t-heading { color: var(--ink); overflow-wrap: anywhere; }
+.ref-v2 .rx-nofilter-rule { margin: 8px 0 0; max-width: 60ch; color: var(--muted); line-height: 1.5; }
+.ref-v2 .rx-nofilter-sub { margin: 20px 0 0; font-size: var(--rx-small); color: var(--muted); }
+.ref-v2 .rx-nofilter-list { display: grid; gap: 0 24px; margin: 4px 0 0; padding: 0; list-style: none; }
+@media (min-width: 768px) { .ref-v2 .rx-nofilter-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ref-v2 .rx-nofilter-list a { display: flex; align-items: baseline; gap: 8px; min-height: 44px; padding: 10px 0; color: var(--ink); }
+.ref-v2 .rx-nofilter-list a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ref-v2 .rx-nofilter-list small { font-size: var(--rx-micro); color: var(--muted); }
+.ref-v2 .rx-nofilter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin-top: 20px; }
+/* panels are on the raised step: a secondary button inside them is one step lighter, or it disappears */
+.ref-v2 .rx-page--one .rx-spanel .btn.btn--secondary,
+.ref-v2 .rx-galaxy .rx-gx-panel .btn.btn--secondary,
+.ref-v2 .rx-page--one .rx-fm-panel .btn.btn--secondary { background: var(--raised-hover); }
+@media (hover: hover) {
+  .ref-v2 .rx-page--one .rx-spanel .btn.btn--secondary:not([aria-disabled='true']):hover,
+  .ref-v2 .rx-galaxy .rx-gx-panel .btn.btn--secondary:hover,
+  .ref-v2 .rx-page--one .rx-fm-panel .btn.btn--secondary:hover { background: color-mix(in srgb, var(--raised-hover) 70%, #fff 8%); }
+}
+/* saga toolbar from 1024: top-left above the lanes (C4), so Story / Release is in the first screen */
+@media (min-width: 1024px) {
+  .ref-v2 .rx-szoom.rx-szoom1 { position: static; padding: 16px 16px 0; }
+  .ref-v2 .rx-page--one .rx-sstage .rx-shint { top: 12px; }
+}
+.ref-v2 .rx-page--one .rx-sfilter { margin: 0 0 32px; }

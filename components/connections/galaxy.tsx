@@ -27,6 +27,7 @@ import { useViewer } from './viewer-provider';
 import { WatchButton } from './watch-link';
 import { ExploreLens } from './v2/explore-lens';
 import { useMainBtn } from './v2/accent';
+import { useOneDomain } from '@/components/one-domain-context';
 
 // [tmdbId, mediaType, title, year, jellyfinId, degree, cluster, x, y]
 type N = [number, string, string, number | null, string | null, number, number, number, number];
@@ -64,7 +65,11 @@ export function Galaxy({
 }) {
   const data = input ?? EMPTY;
   const { t, rel } = useLang();
-  const mainBtn = useMainBtn();
+  const one = useOneDomain();
+  // ONE_DOMAIN (round 2, C2.7): opening a map is navigation, never orange
+  const mainBtn = useMainBtn(); // flag off only
+  const goBtn = one ? 'btn btn--secondary' : mainBtn;
+  const quiet = one ? 'btn btn--quiet' : 'rx-btn rx-btn--text';
   const viewer = useViewer();
   const config = useAppConfig();
   const { portalPath } = usePortal();
@@ -192,6 +197,20 @@ export function Galaxy({
       if (next.has(name)) next.delete(name);
       else next.add(name);
       return next;
+    });
+
+  /**
+   * ONE_DOMAIN (Uli M4 + Dimas C2.3): Catalog chip behaviour. "All" first; tapping a type from All shows only that
+   * type, further taps add or remove types, and the last one removed (or every type picked) goes back to All.
+   * The drawing still reads `off` (the types not shown).
+   */
+  const showOnly = (name: string) =>
+    setOff((prev) => {
+      if (prev.size === 0) return new Set(rels.filter((r) => r !== name));
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next.size >= rels.length ? new Set() : next;
     });
 
   const requestDraw = () => {
@@ -769,7 +788,8 @@ export function Galaxy({
     const mapLink = node ? portalPath(`/${node[1]}/${node[0]}`) || '/' : '/';
     const orderLink = sagaId ? `${portalPath(`/timeline/${sagaId}`) || `/timeline/${sagaId}`}?film=${film}` : null;
 
-    return (
+    const filtered = off.size > 0;
+    const sky = (
       <div
         ref={wrapRef}
         className="ref-galaxy rx-galaxy"
@@ -781,8 +801,8 @@ export function Galaxy({
         {!input && <p className="rx-gx-loading" role="status">{t('galaxy.loading')}</p>}
 
         <div className="rx-gx-top" ref={introRef}>
-          <h1 className="rx-sr">{t('hub.explore.galaxy.name')}</h1>
-          <ExploreLens current="galaxy" />
+          {!one && <h1 className="rx-sr">{t('hub.explore.galaxy.name')}</h1>}
+          {!one && <ExploreLens current="galaxy" />}
           <div className="rx-gx-fly">
             <SearchBox
               variant="v2"
@@ -795,7 +815,27 @@ export function Galaxy({
               }}
             />
           </div>
-          {input && rels.length > 0 && (
+          {input && rels.length > 0 && one && (
+            <div className="chips rx-gx-chips1" role="group" aria-label={t('galaxy.filter')}>
+              <button type="button" className="chip" aria-pressed={!filtered} onClick={() => setOff(new Set())}>
+                {t('rx.gx.all')}
+              </button>
+              {rels.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  className="chip"
+                  aria-pressed={filtered && !off.has(r)}
+                  data-off={filtered && off.has(r) ? '' : undefined}
+                  onClick={() => showOnly(r)}
+                >
+                  <span className="chip-dot" style={{ '--c': REL_VAR[r] } as React.CSSProperties} aria-hidden="true" />
+                  {t(`how.${r}.name`)}
+                </button>
+              ))}
+            </div>
+          )}
+          {input && rels.length > 0 && !one && (
             <div className="rx-gx-chips" role="group" aria-label={t('galaxy.filter')}>
               {rels.map((r) => (
                 <button key={r} type="button" aria-pressed={!off.has(r)} onClick={() => toggleRel(r)}>
@@ -811,7 +851,7 @@ export function Galaxy({
           <div className="rx-gx-empty" role="status">
             <h2 className="rx-gx-empty-h">{t('rx.gx.allOff')}</h2>
             <p>{node ? t('rx.gx.allOffSel', { title: node[2] }) : t('rx.gx.allOffNone')}</p>
-            <button type="button" className="rx-btn rx-btn--text" onClick={() => setOff(new Set())}>
+            <button type="button" className={quiet} onClick={() => setOff(new Set())}>
               {t('rx.gx.allOn')}
             </button>
           </div>
@@ -820,13 +860,13 @@ export function Galaxy({
         <div className="rx-gx-foot" ref={footRef}>
           <p className="rx-gx-hint">{touch ? t('rx.gx.hintTouch') : t('rx.gx.hint')}</p>
           <div className="rx-gx-zoom">
-            <button type="button" className="rx-btn" onClick={() => zoomBy(1 / 1.4)} aria-label={t('tl.zoomOut')}>
+            <button type="button" className={one ? 'btn btn--icon' : 'rx-btn'} onClick={() => zoomBy(1 / 1.4)} aria-label={t('tl.zoomOut')}>
               <Minus aria-hidden="true" />
             </button>
-            <button type="button" className="rx-btn" onClick={() => zoomBy(1.4)} aria-label={t('tl.zoomIn')}>
+            <button type="button" className={one ? 'btn btn--icon' : 'rx-btn'} onClick={() => zoomBy(1.4)} aria-label={t('tl.zoomIn')}>
               <Plus aria-hidden="true" />
             </button>
-            <button type="button" className="rx-btn" onClick={reset} aria-label={t('galaxy.reset')}>
+            <button type="button" className={one ? 'btn btn--secondary' : 'rx-btn'} onClick={reset} aria-label={t('galaxy.reset')}>
               {t('rx.tl.fit')}
             </button>
             {input && <span className="rx-gx-count">{t('rx.gx.count', { n: nodes.length.toLocaleString(), m: edges.length.toLocaleString() })}</span>}
@@ -847,7 +887,7 @@ export function Galaxy({
               </label>
             )}
             {/* the text alternative to the canvas stays reachable */}
-            <button type="button" className="rx-gx-link" onClick={() => setListView((v) => !v)}>
+            <button type="button" className={one ? 'btn btn--quiet rx-gx-link1' : 'rx-gx-link'} onClick={() => setListView((v) => !v)}>
               {t(listView ? 'galaxy.viewSky' : 'galaxy.viewList')}
             </button>
           </div>
@@ -910,7 +950,7 @@ export function Galaxy({
                   </p>
                 )}
               </div>
-              <a className={`${mainBtn} rx-gx-peekgo`} href={mapLink}>
+              <a className={`${goBtn} rx-gx-peekgo`} href={mapLink}>
                 {t('rx.gx.openMap')}
                 <ArrowRight aria-hidden="true" />
               </a>
@@ -925,19 +965,33 @@ export function Galaxy({
               ))}
             </ul>
             <div className="rx-spanel-actions rx-gx-actions">
-              <a className={mainBtn} href={mapLink}>
+              <a className={goBtn} href={mapLink}>
                 {t('rx.gx.openMap')}
                 <ArrowRight aria-hidden="true" />
               </a>
               {orderLink && (
-                <a className="rx-btn rx-btn--text" href={orderLink}>
+                <a className={quiet} href={orderLink}>
                   {t('hub.explore.order.name')}
+                  {one && <ArrowRight aria-hidden="true" />}
                 </a>
               )}
             </div>
           </aside>
         )}
       </div>
+    );
+    if (!one) return sky;
+    // ONE_DOMAIN (round 2, C4 + owner decision 2): a slim header, the title at the heading step and the lens in the
+    // same spot as on the other Explore pages; the sky keeps the rest of the screen (--bar-h is measured from the
+    // sky's own top, so it includes this row)
+    return (
+      <>
+        <header className="rx-gxh">
+          <h1 className="t-heading rx-gxh-title">{t('hub.explore.galaxy.name')}</h1>
+          <ExploreLens current="galaxy" />
+        </header>
+        {sky}
+      </>
     );
   }
 

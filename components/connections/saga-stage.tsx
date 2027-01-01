@@ -16,7 +16,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Minus, Plus } from 'lucide-react';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { posterUrl, watchUrl } from '@/lib/jellyfin';
 import { useLang } from './lang-provider';
@@ -26,7 +26,9 @@ import { WatchLaterButton } from './watch-later-button';
 import { WatchButton } from './watch-link';
 import type { SagaFull, SagaEntry } from '@/lib/connections';
 import { ExploreLens } from './v2/explore-lens';
-import { useMainBtn } from './v2/accent';
+import { useMainBtn, usePageAccent } from './v2/accent';
+import { PageHeader } from '@/components/guest/page-header';
+import { useOneDomain } from '@/components/one-domain-context';
 
 type Mode = 'story' | 'release';
 
@@ -69,7 +71,12 @@ export function SagaStage({
   serverId?: string;
 }) {
   const { t, lang } = useLang();
+  const one = useOneDomain();
+  const accent = usePageAccent();
+  // ONE_DOMAIN (round 2, C2.4/C2.7): the panel's main action is the shared .btn; orange only signed in (Watch /
+  // Request commit), a secondary status signed out
   const mainBtn = useMainBtn();
+  const mainCls = one ? `btn btn--lg ${accent ? 'btn--primary' : 'btn--secondary'}` : mainBtn;
   const { portalPath, hubHref } = usePortal();
   const viewer = useViewer();
 
@@ -445,7 +452,24 @@ export function SagaStage({
     const selFilm = selected?.tmdbId && selected.mediaType ? `${selected.mediaType}:${selected.tmdbId}` : undefined;
     const selMap = selected ? mapHref(selected) : null;
     return (
-      <div className="rx-page rx-saga-page">
+      <div className={one ? 'rx-page rx-page--one rx-saga-page' : 'rx-page rx-saga-page'}>
+        {one ? (
+          // ONE_DOMAIN (round 2, C4): the shared page head; one segmented control in it (the lens). Story /
+          // Release re-sorts the stage, so it lives in the stage toolbar below.
+          <PageHeader
+            lens
+            before={
+              <a className="link-back" href={portalPath('/timeline') || '/timeline'}>
+                <ArrowLeft aria-hidden="true" />
+                {t('tl.index.back')}
+              </a>
+            }
+            title={saga.name}
+            lead={<span className="rx-saga-tip1">{saga.tip[loc]}</span>}
+            meta={`${t('tl.count', { n: saga.total })}${saga.twoOrders ? ` · ${t('tl.index.two')}` : ''}`}
+            aside={<ExploreLens current="order" film={selFilm} sagaId={saga.id} hasMap={!!selected && selected.count > 0} />}
+          />
+        ) : (
         <header className="rx-head rx-saga-headv2">
           <div className="rx-head-copy">
             <a className="rx-kicker" href={portalPath('/timeline') || '/timeline'}>{t('tl.index.back')}</a>
@@ -470,8 +494,38 @@ export function SagaStage({
             )}
           </div>
         </header>
+        )}
 
         <div className="rx-sstage" style={{ ['--saga-h' as string]: `${world.h + 96}px` }}>
+          {one ? (
+            // the stage toolbar: [Order: Story | Release] then − + Fit 100% (round 2, C4; Uli M7's visible label)
+            <div className="rx-szoom rx-szoom1">
+              {saga.twoOrders && (
+                <div className="rx-sorder">
+                  <span className="rx-sorder-label" id="rx-sorder-l">{t('tl.mode')}</span>
+                  <div className="seg" role="group" aria-labelledby="rx-sorder-l">
+                    {(['story', 'release'] as const).map((m) => (
+                      <button key={m} type="button" className="seg-item" aria-pressed={mode === m} onClick={() => swap(m)}>
+                        {t(m === 'story' ? 'rx.tl.story' : 'rx.tl.release')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className="rx-stools">
+                <button type="button" className="btn btn--icon" onClick={() => zoomBy(1 / 1.35)} aria-label={t('tl.zoomOut')}>
+                  <Minus aria-hidden="true" />
+                </button>
+                <button type="button" className="btn btn--icon" onClick={() => zoomBy(1.35)} aria-label={t('tl.zoomIn')}>
+                  <Plus aria-hidden="true" />
+                </button>
+                <button type="button" className="btn btn--secondary" onClick={reset} aria-label={t('tl.fit')}>
+                  {t('rx.tl.fit')}
+                </button>
+                <span className="rx-szoom-pct" aria-hidden="true">{zoomPct}%</span>
+              </div>
+            </div>
+          ) : (
           <div className="rx-szoom">
             <button type="button" className="rx-btn" onClick={() => zoomBy(1 / 1.35)} aria-label={t('tl.zoomOut')}>
               <Minus aria-hidden="true" />
@@ -484,6 +538,7 @@ export function SagaStage({
             </button>
             <span className="rx-szoom-pct" aria-hidden="true">{zoomPct}%</span>
           </div>
+          )}
 
           <div className="rx-sview" ref={viewRef}>
             <div className="rx-strack" ref={trackRef} style={{ width: world.w, height: world.h }}>
@@ -575,18 +630,18 @@ export function SagaStage({
               {selected.note && <p className="rx-spanel-note">{selected.note[loc]}</p>}
               <div className="rx-spanel-actions">
                 {selected.jellyfinId ? (
-                  <WatchButton href={watchUrl(selected.jellyfinId, jellyfinUrl, serverId)} className={mainBtn} item={selected.jellyfinId} arrow>
+                  <WatchButton href={watchUrl(selected.jellyfinId, jellyfinUrl, serverId)} className={mainCls} item={selected.jellyfinId} arrow>
                     {t('tl.watch')}
                   </WatchButton>
                 ) : (
                   // not on Surflix: Request it is the panel's one accent (review Q3); signed out the bar's Get access is
-                  <a className={mainBtn} href={hubHref(`/browse?q=${encodeURIComponent(selected.title)}`)}>
+                  <a className={mainCls} href={one ? `/catalog?q=${encodeURIComponent(selected.title)}` : hubHref(`/browse?q=${encodeURIComponent(selected.title)}`)}>
                     {t('tl.request')}
                   </a>
                 )}
                 {selMap && (
                   // README: the title page (stage 3) does not exist yet, so this opens the film map
-                  <a className="rx-btn rx-btn--text" href={selMap}>
+                  <a className={one ? 'btn btn--quiet' : 'rx-btn rx-btn--text'} href={selMap}>
                     {t('tl.map')}
                     <ArrowRight aria-hidden="true" />
                   </a>

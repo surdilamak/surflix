@@ -43,10 +43,11 @@ function useJson<T>(url: string, pick: (d: unknown) => T) {
 
 function ErrorState({ onRetry }: { onRetry: () => void }) {
   const { t } = useLang();
+  const one = useOneDomain();
   return (
     <div className="rx-state" role="alert">
       <p style={{ margin: 0 }}>{t('rx.error')}</p>
-      <button type="button" className="rx-btn" style={{ marginTop: 12 }} onClick={onRetry}>
+      <button type="button" className={one ? 'btn btn--secondary' : 'rx-btn'} style={{ marginTop: 12 }} onClick={onRetry}>
         {t('rx.retry')}
       </button>
     </div>
@@ -105,7 +106,7 @@ export function ConnectionsIndexV2() {
     <div className={one ? 'rx-page rx-page--one' : 'rx-page'}>
       {/* ONE_DOMAIN: the shared page head (SITEWIDE-DIRECTION §6.4), lens switch in the aside; flag off as before */}
       {one ? (
-        <PageHeader title={t('hub.explore.connections.name')} lead={t('hub.explore.connections.desc')} aside={<ExploreLens current="map" />} />
+        <PageHeader title={t('hub.explore.connections.name')} lead={t('hub.explore.connections.desc')} aside={<ExploreLens current="map" />} lens />
       ) : (
       <header className="rx-head">
         <div className="rx-head-copy">
@@ -189,13 +190,17 @@ export function ConnectionsIndexV2() {
         ) : (
           <>
             <p className="rx-h2-sub">{rows.state === 'ok' ? t('index.sub', { n: fmt(rows.data.length) }) : '\u00a0'}</p>
-            <div className="rx-az" role="group" aria-label={t('rx.az')}>
+            <div className={one ? 'rx-az rx-az1' : 'rx-az'} role="group" aria-label={t('rx.az')}>
               {LETTERS.map((l) => (
                 <button
                   key={l}
                   type="button"
                   aria-pressed={l === current}
-                  aria-label={t('rx.az.letter', { l })}
+                  aria-label={
+                    // ONE_DOMAIN (Uli M12): the count per letter in the name and on hover
+                    one && byLetter.has(l) ? t('rx.az.letterCount', { l, n: fmt(byLetter.get(l)!.length) }) : t('rx.az.letter', { l })
+                  }
+                  title={one && byLetter.has(l) ? t('rx.az.letterCount', { l, n: fmt(byLetter.get(l)!.length) }) : undefined}
                   disabled={rows.state !== 'ok' || !byLetter.has(l)}
                   onClick={() => setLetter(l)}
                 >

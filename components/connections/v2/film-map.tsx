@@ -10,7 +10,7 @@
 
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import { ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { watchUrl } from '@/lib/jellyfin';
 import { posterOf, REL_VAR } from '@/lib/portal-data';
@@ -20,6 +20,8 @@ import { useLang } from '../lang-provider';
 import { useViewer } from '../viewer-provider';
 import { WatchButton } from '../watch-link';
 import { ExploreLens } from './explore-lens';
+import { PageHeader } from '@/components/guest/page-header';
+import { useOneDomain } from '@/components/one-domain-context';
 
 const ConnectionGraph = dynamic(() => import('../connection-graph').then((m) => m.ConnectionGraph), {
   ssr: false,
@@ -56,9 +58,18 @@ export function FilmMapV2({
   const { portalPath } = usePortal();
   const viewer = useViewer();
   const [all, setAll] = useState(false);
+  const one = useOneDomain();
   const home = portalPath('') || '/';
+  // ONE_DOMAIN (round 2, C2.4/C2.5): the shared control family; flag off keeps the rx-* classes
+  const btn2 = one ? 'btn btn--secondary' : 'rx-btn';
+  const quiet = one ? 'btn btn--quiet' : 'rx-btn rx-btn--text';
 
-  const kicker = (
+  const kicker = one ? (
+    <a className="link-back" href={home}>
+      <ArrowLeft aria-hidden="true" />
+      {t('rx.fm.kicker')}
+    </a>
+  ) : (
     <a className="rx-kicker" href={home}>
       {t('rx.fm.kicker')}
     </a>
@@ -69,7 +80,7 @@ export function FilmMapV2({
       <div className="rx-page">
         <div className="rx-state" role="alert">
           <p style={{ margin: 0 }}>{t('rx.error')}</p>
-          <button type="button" className="rx-btn" style={{ marginTop: 12 }} onClick={() => window.location.reload()}>
+          <button type="button" className={btn2} style={{ marginTop: 12 }} onClick={() => window.location.reload()}>
             {t('rx.retry')}
           </button>
         </div>
@@ -112,7 +123,10 @@ export function FilmMapV2({
   // ── in the library, no map yet
   if (data.nodes.length === 0) {
     return (
-      <div className="rx-page">
+      <div className={one ? 'rx-page rx-page--one' : 'rx-page'}>
+        {one ? (
+          <PageHeader before={kicker} title={lib ? lib.title : t('detail.nomapTitle')} meta={lib ? meta(lib.year, lib.mediaType, null) : undefined} />
+        ) : (
         <header className="rx-head">
           <div className="rx-head-copy">
             {kicker}
@@ -120,17 +134,18 @@ export function FilmMapV2({
             {lib && <p className="rx-meta">{meta(lib.year, lib.mediaType, null)}</p>}
           </div>
         </header>
+        )}
         <div className="rx-tile rx-fm-nomap">
           {lib && <h2 className="rx-h2">{t('detail.nomapTitle')}</h2>}
           <p className="rx-fm-nomap-body">{t('detail.nomapBody')}</p>
           <div className="rx-fm-actions">
             {/* signed out the bar's Get access is the one accent, so Watch only appears once signed in */}
             {lib?.jellyfinId && jellyfinUrl && viewer.status === 'in' && (
-              <WatchButton href={watchUrl(lib.jellyfinId, jellyfinUrl, serverId)} className="rx-btn rx-btn--main rx-btn--primary" item={lib.jellyfinId} arrow>
+              <WatchButton href={watchUrl(lib.jellyfinId, jellyfinUrl, serverId)} className={one ? 'btn btn--primary btn--lg' : 'rx-btn rx-btn--main rx-btn--primary'} item={lib.jellyfinId} arrow>
                 {t('detail.watch')}
               </WatchButton>
             )}
-            <a className="rx-btn rx-btn--text" href={home}>
+            <a className={quiet} href={home}>
               {t('rx.tl.browse')}
               <ArrowRight aria-hidden="true" />
             </a>
@@ -147,7 +162,16 @@ export function FilmMapV2({
   const film = `${source.mediaType}:${source.tmdbId}`;
 
   return (
-    <div className="rx-page">
+    <div className={one ? 'rx-page rx-page--one' : 'rx-page'}>
+      {one ? (
+        <PageHeader
+          lens
+          before={kicker}
+          title={source.title}
+          meta={meta(source.year, source.mediaType, data.edges.length)}
+          aside={<ExploreLens current="map" film={film} sagaId={data.saga?.id} />}
+        />
+      ) : (
       <header className="rx-head">
         <div className="rx-head-copy">
           {kicker}
@@ -156,6 +180,7 @@ export function FilmMapV2({
         </div>
         <ExploreLens current="map" film={film} sagaId={data.saga?.id} />
       </header>
+      )}
 
       <ConnectionGraph data={data} jellyfinUrl={jellyfinUrl} serverId={serverId} portalPath={portalPath} v2 />
 
@@ -204,7 +229,7 @@ export function FilmMapV2({
           })}
         </ul>
         {rows.length > FIRST && !all && (
-          <button type="button" className="rx-btn rx-fm-more" aria-controls="rx-fm-cards" onClick={() => setAll(true)}>
+          <button type="button" className={`${btn2} rx-fm-more`} aria-controls="rx-fm-cards" onClick={() => setAll(true)}>
             {t('rx.fm.more', { n: rows.length - FIRST })}
           </button>
         )}
