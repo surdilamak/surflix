@@ -853,3 +853,9 @@ button.rq2-feature-title { min-height: 44px; padding-block: 8px; margin-block: -
   .rq3c .rq2-scope-seg, .rq3c .rq3-dd, .rq3c .rq3-seg-btn { min-height: 44px; } /* touch keeps 44px targets */
   .rq3c .rq2-scope { padding: 0 1px; }
 }
+/* Round 2 controls, C6 (Catalog is the reference; only these three move): the scope keeps weight 500 when active
+   (as the type segmented does), the phone Filters button and the Sort hover fill become pills (the .dd skin) */
+.rq3c .rq2-scope-seg--on, .rq3c .rq2-scope-seg--on:hover { font-weight: 500; }
+.rq3c .rq3-filters { border-radius: 999px; background: var(--rq-surface); }
+.rq3c .rq3-filters:hover, .rq3c .rq3-filters--set { background: var(--rq-raised); }
+.rq3c .rq3-sortbtn { border-radius: 999px; }
