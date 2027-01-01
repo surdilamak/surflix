@@ -20,6 +20,8 @@ import { useLang } from '../lang-provider';
 import { SearchBox } from '../search-box';
 import { letterOf } from '../title-index';
 import { ExploreLens } from './explore-lens';
+import { PageHeader } from '@/components/guest/page-header';
+import { useOneDomain } from '@/components/one-domain-context';
 
 const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '#'];
 
@@ -53,6 +55,7 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
 
 export function ConnectionsIndexV2() {
   const { t, lang } = useLang();
+  const one = useOneDomain();
   const config = useAppConfig();
   const { portalPath } = usePortal();
   const [films, retryFilms] = useJson<PortalFilm[]>('/api/connections/films', (d) => (d as { films: PortalFilm[] }).films);
@@ -99,7 +102,11 @@ export function ConnectionsIndexV2() {
   const list = byLetter.get(current) ?? [];
 
   return (
-    <div className="rx-page">
+    <div className={one ? 'rx-page rx-page--one' : 'rx-page'}>
+      {/* ONE_DOMAIN: the shared page head (SITEWIDE-DIRECTION §6.4), lens switch in the aside; flag off as before */}
+      {one ? (
+        <PageHeader title={t('hub.explore.connections.name')} lead={t('hub.explore.connections.desc')} aside={<ExploreLens current="map" />} />
+      ) : (
       <header className="rx-head">
         <div className="rx-head-copy">
           <h1 className="rx-title">{t('hub.explore.connections.name')}</h1>
@@ -107,6 +114,7 @@ export function ConnectionsIndexV2() {
         </div>
         <ExploreLens current="map" />
       </header>
+      )}
 
       <div className="rx-idx-search">
         <SearchBox variant="v2" />

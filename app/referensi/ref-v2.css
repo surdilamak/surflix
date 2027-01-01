@@ -563,3 +563,18 @@
 .ref-root.ref-v2 .ref-footer nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 8px; }
 /* the sheet handle on the Galaxy (phone and tablet): the bar stays thin, the button is 44px tall */
 .ref-root.ref-v2 .rx-gx-handle { height: 44px; margin: -20px 0 -8px; }
+
+/* ── ONE_DOMAIN (SITEWIDE-DIRECTION §6.4): PageHeader owns the top spacing; saga cards carry the lane ── */
+.ref-v2 .rx-page--one { padding-top: 0; }
+.ref-v2 .rx-saga-lane {
+  display: flex; gap: var(--rx-gap); margin-top: 16px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent);
+}
+.ref-v2 .rx-saga-poster--lane { width: 64px; height: 96px; }
+/* the lane is wider than a phone card: keep the grid track from growing to its min-content width */
+.ref-v2 .rx-page--one .rx-saga-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) { .ref-v2 .rx-page--one .rx-saga-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ref-v2 .rx-page--one .rx-saga-card { min-width: 0; }
+/* every section head at the heading step (24 / 22 / 20) */
+.ref-v2 .rx-page--one .rx-h2 { font-size: var(--type-heading); line-height: 1.2; letter-spacing: -0.01em; }
