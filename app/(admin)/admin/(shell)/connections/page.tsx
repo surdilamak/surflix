@@ -17,7 +17,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Icons } from '@/components/ui/icons';
 import { useAdmin } from '@/components/admin/context';
-import { Badge, Empty, Field, LoadError, PageHead, Poster, ShortcutsDialog, Skeletons, TableSkeleton, Tag, useListKeys, type LoadFail } from '@/components/admin/ui';
+import { ArmHint, Badge, Empty, Field, LoadError, PageHead, Poster, ShortcutsDialog, Skeletons, TableSkeleton, Tag, focusCard, useArm, useKeepPlace, useListKeys, type Armed, type LoadFail } from '@/components/admin/ui';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { posterUrl } from '@/lib/jellyfin';
@@ -193,19 +193,35 @@ function ConnectionsInner() {
 
   const queueShown = useMemo(() => (queue ?? []).filter((c) => relFilter === 'all' || c.relationship === relFilter), [queue, relFilter]);
   // keyboard for the review queue (§3.5): j / k move, a approve, r reject, e edit (opens the title in Coverage), ?
+  // a and r arm first; the same key again or Enter confirms, Esc or 3 s cancels (Raka M1)
+  const [armed, setArmed] = useArm();
+  const queueIds = useMemo(() => queueShown.map((c) => c.id), [queueShown]);
+  useKeepPlace(queueIds, current, setCurrent, (id) => `conn-${id}`);
+  useEffect(() => {
+    if (armed && (armed.id !== current || !queueIds.includes(armed.id) || tab !== 'queue')) setArmed(null);
+  }, [armed, current, queueIds, tab, setArmed]);
   useListKeys(tab === 'queue' && queueShown.length > 0, (key, e) => {
     const i = current ? queueShown.findIndex((c) => c.id === current) : -1;
     const go = (n: number) => {
       const c = queueShown[Math.min(queueShown.length - 1, Math.max(0, n))];
       if (!c) return;
+      setArmed(null);
       setCurrent(c.id);
-      document.getElementById(`conn-${c.id}`)?.scrollIntoView({ block: 'nearest' });
+      focusCard(`conn-${c.id}`);
     };
     const cur = queueShown[i];
     if (key === 'j') go(i + 1);
     else if (key === 'k') go(i - 1);
-    else if (key === 'a' && cur) void act(cur.id, 'approve');
-    else if (key === 'r' && cur) void act(cur.id, 'reject');
+    else if ((key === 'a' || key === 'r') && cur) {
+      const kind = key === 'a' ? 'approve' : 'reject';
+      if (armed && armed.id === cur.id && armed.kind === kind) {
+        setArmed(null);
+        if (actioningId !== cur.id) void act(cur.id, kind);
+      } else setArmed({ id: cur.id, kind });
+    } else if (key === 'Enter' && armed && cur && armed.id === cur.id) {
+      setArmed(null);
+      if (actioningId !== cur.id) void act(cur.id, armed.kind);
+    } else if (key === 'Escape' && armed) setArmed(null);
     else if (key === 'e' && cur) {
       setTab('coverage');
       setQ(cur.sourceTitle);
@@ -441,6 +457,7 @@ function ConnectionsInner() {
                   jf={jf}
                   busy={actioningId === c.id}
                   current={current === c.id}
+                  armed={armed?.id === c.id ? armed : null}
                   onFocusCard={() => setCurrent(c.id)}
                   actions={
                     <>
@@ -455,7 +472,7 @@ function ConnectionsInner() {
                 />
               ))}
             </div>
-            <p className="ad-kbd-hint">Shortcuts: j k move · a approve · r reject · e edit · ?</p>
+            <p className="ad-kbd-hint">Shortcuts: j k move · a a approve · r r reject · e edit · ?</p>
             <div className="ad-bulk">
               <span className="ad-small ad-muted">
                 {relFilter === 'all' ? `${queue.length} waiting` : `${queueShown.length} ${relLabel('en', relFilter).toLowerCase()} waiting`}
@@ -509,17 +526,18 @@ function FragmentRows({ children }: { children: React.ReactNode }) {
 }
 
 function ConnCard({
-  c, jf, busy, actions, current, onFocusCard,
+  c, jf, busy, actions, current, armed, onFocusCard,
 }: {
   c: Conn;
   jf: (id?: string | null, w?: number) => string | null;
   busy: boolean;
   actions: React.ReactNode;
   current?: boolean;
+  armed?: Armed;
   onFocusCard?: () => void;
 }) {
   return (
-    <article id={`conn-${c.id}`} className="ad-tile ad-card" aria-busy={busy} data-current={current ? '' : undefined} onFocusCapture={onFocusCard}>
+    <article id={`conn-${c.id}`} tabIndex={onFocusCard ? -1 : undefined} className="ad-tile ad-card" aria-busy={busy} data-current={current ? '' : undefined} onFocusCapture={onFocusCard}>
       <div className="ad-row">
         <div className="flex shrink-0 gap-1.5">
           <Poster src={jf(c.sourceJellyfinId)} />
@@ -540,6 +558,7 @@ function ConnCard({
           </p>
           <p className="ad-small" style={{ color: 'rgba(255,255,255,0.82)' }}>{c.reasonEn || c.reason}</p>
           <div className="flex flex-wrap gap-2" style={{ marginTop: 12 }}>{actions}</div>
+          {onFocusCard && <ArmHint armed={armed ?? null} />}
         </div>
       </div>
     </article>

@@ -5,6 +5,8 @@
  * and History (filter by status, search by title or guest). Replaces the separate Pending and History pages.
  * ADMIN-DIRECTION ranks 1, 3, 4, 6, 7: pending stays cards (a decision needs the poster, the note, the seasons) with a
  * grey Approve per card and the orange one in the bulk bar or on the keyboard-focused card; j / k / x / a / r / ?;
+ * `a` arms first and approves on a second `a` or Enter (Esc cancels, 3 s timeout); `r` opens the reject form;
+ * after a decision the card now at the same place takes focus (never the first);
  * History is an .ad-table (two-line rows on phones) with one scrolling chip row; a failed load shows Try again.
  */
 'use client';
@@ -13,7 +15,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Icons } from '@/components/ui/icons';
 import { useAdmin } from '@/components/admin/context';
-import { Badge, Empty, LoadError, PageHead, Poster, ShortcutsDialog, Skeletons, TableSkeleton, useListKeys, type LoadFail } from '@/components/admin/ui';
+import { ArmHint, Badge, Empty, LoadError, PageHead, Poster, ShortcutsDialog, Skeletons, TableSkeleton, focusCard, useArm, useKeepPlace, useListKeys, type Armed, type LoadFail } from '@/components/admin/ui';
 import { ago, REJECT_REASONS, REQUEST_STATUS, wibShort, wibTitle } from '@/lib/admin-format';
 
 interface Req {
@@ -230,18 +232,25 @@ function PendingView({
   const [current, setCurrent] = useState<string | null>(null);
   const [rejectFor, setRejectFor] = useState<{ id: string; n: number } | null>(null);
   const [approveFor, setApproveFor] = useState<{ id: string; n: number } | null>(null);
+  const [armed, setArmed] = useArm();
   const [help, setHelp] = useState(false);
+  const ids = useMemo(() => list.map((r) => r.id), [list]);
 
+  // a decision removes the card: the one now at the same index takes over, with focus (never a jump to the first)
+  useKeepPlace(ids, current, setCurrent, (id) => `req-${id}`);
+  // focusing another card, or the armed card leaving, cancels the arming
   useEffect(() => {
-    if (current && !list.some((r) => r.id === current)) setCurrent(list[0]?.id ?? null);
-  }, [list, current]);
+    if (armed && armed.id !== 'bulk' && (armed.id !== current || !ids.includes(armed.id))) setArmed(null);
+    if (armed?.id === 'bulk' && selected.size === 0) setArmed(null);
+  }, [armed, current, ids, selected.size, setArmed]);
 
   function move(step: number) {
     if (list.length === 0) return;
     const i = current ? list.findIndex((r) => r.id === current) : -1;
     const next = list[Math.min(list.length - 1, Math.max(0, i + step))] ?? list[0];
+    setArmed(null);
     setCurrent(next.id);
-    document.getElementById(`req-${next.id}`)?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    focusCard(`req-${next.id}`);
   }
 
   useListKeys(list.length > 0, (key, e) => {
@@ -254,12 +263,22 @@ function PendingView({
         else n.add(current);
         return n;
       });
-    } else if (key === 'a') {
-      if (selected.size > 0) onBulk('approve');
-      else if (current) setApproveFor({ id: current, n: Date.now() });
+    } else if (key === 'a' || (key === 'Enter' && armed)) {
+      // two steps, never one (Raka M1): the first `a` arms, `a` again or Enter approves
+      const target = selected.size > 0 ? 'bulk' : current;
+      if (!target) return;
+      if (armed && armed.kind === 'approve' && armed.id === target) {
+        setArmed(null);
+        if (target === 'bulk') onBulk('approve');
+        else setApproveFor({ id: target, n: Date.now() });
+      } else if (key === 'a') setArmed({ id: target, kind: 'approve' });
       else return;
-    } else if (key === 'r' && current) setRejectFor({ id: current, n: Date.now() });
-    else if (key === '?') setHelp(true);
+    } else if (key === 'Escape' && armed) setArmed(null);
+    else if (key === 'r' && current) {
+      // `r` only opens the reject form (reason, then Reject request): it is already two steps
+      setArmed(null);
+      setRejectFor({ id: current, n: Date.now() });
+    } else if (key === '?') setHelp(true);
     else return;
     e.preventDefault();
   });
@@ -296,6 +315,7 @@ function PendingView({
             current={current === r.id}
             rejectSignal={rejectFor?.id === r.id ? rejectFor.n : 0}
             approveSignal={approveFor?.id === r.id ? approveFor.n : 0}
+            armed={armed?.id === r.id ? armed : null}
             onFocusCard={() => setCurrent(r.id)}
             checked={selected.has(r.id)}
             onCheck={(on) =>
@@ -312,11 +332,12 @@ function PendingView({
           />
         ))}
       </div>
-      <p className="ad-kbd-hint">Shortcuts: j k move · a approve · r reject · ?</p>
+      <p className="ad-kbd-hint">Shortcuts: j k move · a a approve · r reject · ?</p>
 
       {selected.size > 0 && (
         <div className="ad-bulk" role="region" aria-label="Bulk actions">
           <span className="ad-text" style={{ fontWeight: 600 }}>{selected.size} selected</span>
+          <ArmHint armed={armed?.id === 'bulk' ? armed : null} what={`${selected.size} request${selected.size === 1 ? '' : 's'}`} />
           <span style={{ flex: 1 }} />
           <button type="button" className="btn btn--quiet ad-tool btn--sm" onClick={() => setSelected(new Set())} disabled={bulkBusy}>
             Clear
@@ -335,13 +356,14 @@ function PendingView({
 }
 
 function PendingCard({
-  r, busy, current, rejectSignal, approveSignal, onFocusCard, checked, onCheck, onApprove, onReject, onToast,
+  r, busy, current, rejectSignal, approveSignal, armed, onFocusCard, checked, onCheck, onApprove, onReject, onToast,
 }: {
   r: Req;
   busy: boolean;
   current: boolean;
   rejectSignal: number;
   approveSignal: number;
+  armed: Armed;
   onFocusCard: () => void;
   checked: boolean;
   onCheck: (on: boolean) => void;
@@ -389,7 +411,7 @@ function PendingCard({
   }
 
   return (
-    <article id={`req-${r.id}`} className="ad-tile ad-card" data-current={current ? '' : undefined} onFocusCapture={onFocusCard} aria-label={r.title}>
+    <article id={`req-${r.id}`} tabIndex={-1} className="ad-tile ad-card" data-current={current ? '' : undefined} onFocusCapture={onFocusCard} aria-label={r.title}>
       <div className="ad-row">
         <input
           type="checkbox"
@@ -528,6 +550,7 @@ function PendingCard({
               </button>
             </div>
           )}
+          <ArmHint armed={armed} />
         </div>
       </div>
     </article>

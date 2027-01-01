@@ -244,8 +244,9 @@ const SHORTCUTS: Array<[string[], string]> = [
   [['/'], 'Search'],
   [['j', 'k'], 'Next, previous'],
   [['x'], 'Select'],
-  [['a'], 'Approve'],
+  [['a'], 'Approve: press a again, or Enter, to confirm'],
   [['r'], 'Reject'],
+  [['Esc'], 'Cancel an approve or reject you started'],
   [['e'], 'Edit'],
   [['?'], 'Show this list'],
 ];
@@ -297,7 +298,8 @@ export function useListKeys(on: boolean, handler: (key: string, e: KeyboardEvent
   useEffect(() => {
     if (!on) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // a held key never acts twice (Raka M1): auto-repeat is ignored for every shortcut
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       if (document.querySelector('.ad-modal, .ad-sheet, .ad-menu')) return;
@@ -306,4 +308,65 @@ export function useListKeys(on: boolean, handler: (key: string, e: KeyboardEvent
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [on]);
+}
+
+/**
+ * Two-step decisions from the keyboard (Kirana, after Raka M1): the first `a` / `r` only arms the focused card, the
+ * same key again or Enter confirms, Esc or 3 s without an answer cancels. Moving (j / k) or focusing another card
+ * cancels too, in the pages.
+ */
+export type Armed = { id: string; kind: 'approve' | 'reject' } | null;
+export function useArm(ms = 3000): [Armed, (a: Armed) => void] {
+  const [armed, setArmed] = useState<Armed>(null);
+  useEffect(() => {
+    if (!armed) return;
+    const t = window.setTimeout(() => setArmed(null), ms);
+    return () => window.clearTimeout(t);
+  }, [armed, ms]);
+  return [armed, setArmed];
+}
+
+/** The inline line under an armed card: "Press a again or Enter to approve · Esc cancels". */
+export function ArmHint({ armed, what }: { armed: Armed; what?: string }) {
+  return (
+    <p className="ad-arm" role="status" aria-live="assertive">
+      {armed ? (
+        <>
+          Press <kbd className="ad-kbd">{armed.kind === 'approve' ? 'a' : 'r'}</kbd> again or <kbd className="ad-kbd">Enter</kbd> to {armed.kind}
+          {what ? ` ${what}` : ''} · <kbd className="ad-kbd">Esc</kbd> cancels
+        </>
+      ) : null}
+    </p>
+  );
+}
+
+/** Focus a list card (tabIndex -1) and bring it into view, respecting reduced motion. */
+export function focusCard(domId: string) {
+  const el = document.getElementById(domId);
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
+/**
+ * When the current card leaves the list (approved, rejected, or gone on a refresh), the card that now sits at the
+ * same place becomes current, never the first one. Focus follows it when focus was on the card that left (it fell
+ * back to <body>), so the keyboard path carries on where it was.
+ */
+export function useKeepPlace(ids: string[], current: string | null, setCurrent: (id: string | null) => void, domId: (id: string) => string) {
+  const lastIndex = useRef(-1);
+  const key = ids.join(' ');
+  useEffect(() => {
+    if (!current) return;
+    const i = ids.indexOf(current);
+    if (i >= 0) {
+      lastIndex.current = i;
+      return;
+    }
+    const next = ids.length ? ids[Math.min(Math.max(lastIndex.current, 0), ids.length - 1)] : null;
+    setCurrent(next);
+    const a = document.activeElement;
+    if (next && (!a || a === document.body || !a.isConnected)) focusCard(domId(next));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, current]);
 }
