@@ -13,10 +13,9 @@
  *    7 s per slide from the end of the previous crossfade, a 1200 ms crossfade with a one-shot settle. Slides 2-3 are
  *    mounted after window `load`, in idle time, at fetchpriority low; a slide only becomes current once decoded.
  *    Save-Data or 2g: no preload, no rotation (slide 1 as a still, no controls). It loops while in view and pauses on
- *    mouse hover, keyboard focus inside the hero, < 50% in view, a hidden tab, or the pause button (the only thing
- *    that stops it). Bars, prev/next (hover devices), ArrowLeft/ArrowRight in the controls and a horizontal swipe
- *    change the slide and restart the 7 s; clicking the backdrop does nothing. Reduced motion: no auto-advance, no
- *    pause button, manual changes swap instantly.
+ *    mouse hover, keyboard focus inside the hero, < 50% in view or a hidden tab. A click on the backdrop, the dots,
+ *    ArrowLeft/ArrowRight on the dots and a horizontal swipe change the slide and restart the timer. No pause
+ *    button, arrows or progress fill (owner, 2027-01-01). Reduced motion: no auto-advance, manual changes swap instantly.
  *  - Scrim: the heaviest measured step of the slides per width (`data-step-d` >=1280, `-t` 768-1279, `-p` <768),
  *    fixed for all slides so contrast holds mid-crossfade.
  *  - Text: H1 + sub (hub.landing.hero.h1 / .sub; hub.home3.h1 stays for the other pages), Open catalog (accent),
@@ -31,7 +30,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useLang } from '@/components/connections/lang-provider';
 import { useViewerOptional } from '@/components/connections/viewer-provider';
 import { GetAccessButton } from '@/components/get-access-dialog';
@@ -140,7 +138,6 @@ export function CinemaHeroSection({ slides }: { slides: CinemaHero[] }) {
   const [under, setUnder] = useState<number | null>(null);
   const [fading, setFading] = useState(false);
   const [started, setStarted] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
   const [auto, setAuto] = useState({ hover: false, focus: false, off: false, hidden: false });
   const [run, setRun] = useState(0); // progress-fill generation
   const [live, setLive] = useState('');
@@ -150,7 +147,7 @@ export function CinemaHeroSection({ slides }: { slides: CinemaHero[] }) {
   const broken = useRef(new Set<number>());
   const remaining = useRef(DWELL);
   const busy = useRef(false);
-  const paused = userPaused || auto.hover || auto.focus || auto.off || auto.hidden;
+  const paused = auto.hover || auto.focus || auto.off || auto.hidden;
   const live$ = useRef({ cur, paused, reduced, armed });
   useEffect(() => {
     live$.current = { cur, paused, reduced, armed };
@@ -357,8 +354,6 @@ export function CinemaHeroSection({ slides }: { slides: CinemaHero[] }) {
   const signIn = () => viewer?.openLogin();
 
   const slideOf = (i: number): SlideState | undefined => (!rotate ? undefined : i === cur ? 'on' : i === under ? 'under' : 'off');
-  const fillState = (i: number) =>
-    i !== cur ? undefined : reduced ? 'full' : fading || !started ? 'wait' : paused ? 'paused' : 'go';
 
   const credits = (where: 'wide' | 'phone') => (
     <div className="lc-credits">
@@ -380,33 +375,9 @@ export function CinemaHeroSection({ slides }: { slides: CinemaHero[] }) {
     </div>
   );
 
-  // prev/next: hover devices only, faded in on hero hover/focus; at the rail's left end so their reserved space
-  // never opens a hole between the credit, pause and the bars
-  const arrows = rotate && (
-    <div className="lc-car-ctl lc-car-arrows" onKeyDown={onKey}>
-      <button type="button" className="lc-car-btn lc-car-arrow" aria-label={t('hub.landing.hero.prev')} onClick={() => void step(-1, true)}>
-        <ChevronLeft size={18} aria-hidden="true" />
-      </button>
-      <button type="button" className="lc-car-btn lc-car-arrow" aria-label={t('hub.landing.hero.next')} onClick={() => void step(1, true)}>
-        <ChevronRight size={18} aria-hidden="true" />
-      </button>
-    </div>
-  );
-
   const controls = (where: 'wide' | 'phone') =>
     rotate && (
       <div className={`lc-car-ctl lc-car-ctl--${where}`} onKeyDown={onKey}>
-        {!reduced && (
-          <button
-            type="button"
-            className="lc-car-btn"
-            aria-label={userPaused ? t('hub.landing.hero.play') : t('hub.landing.hero.pause')}
-            title={userPaused ? t('hub.landing.hero.play') : t('hub.landing.hero.pause')}
-            onClick={() => setUserPaused((p) => !p)}
-          >
-            {userPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-          </button>
-        )}
         {slides.map((h, i) => (
           <button
             key={h.tmdbId}
@@ -416,13 +387,20 @@ export function CinemaHeroSection({ slides }: { slides: CinemaHero[] }) {
             aria-current={i === cur ? 'true' : undefined}
             onClick={() => void goTo(i, true)}
           >
-            <span className="lc-bar-track">
-              <span key={`${i}-${run}`} className="lc-bar-fill" data-run={fillState(i)} />
-            </span>
+            <span className="lc-dot" />
           </button>
         ))}
       </div>
     );
+
+  // a click on the backdrop (anywhere in the hero that is not a link, button or the text block) shows the next slide
+  const onStageClick = (e: React.MouseEvent<HTMLElement>) => {
+    if (!rotate) return;
+    const el = e.target as Element;
+    if (el.closest('a, button, .lc-hero-inner')) return;
+    if (window.getSelection()?.toString()) return;
+    void step(1, true);
+  };
 
   const region = rotate
     ? { role: 'region', 'aria-roledescription': t('hub.landing.hero.carouselRole'), 'aria-label': t('hub.landing.hero.carousel') }
@@ -440,6 +418,7 @@ export function CinemaHeroSection({ slides }: { slides: CinemaHero[] }) {
       data-rotate={rotate ? '' : undefined}
       style={style}
       aria-labelledby="lc-h1"
+      onClick={onStageClick}
       onPointerEnter={(e) => e.pointerType !== 'touch' && setFlag('hover', true)}
       onPointerLeave={(e) => e.pointerType !== 'touch' && setFlag('hover', false)}
       onFocus={(e) => setFlag('focus', (e.target as Element).matches(':focus-visible'))}
@@ -498,7 +477,6 @@ export function CinemaHeroSection({ slides }: { slides: CinemaHero[] }) {
       </div>
       {hero && (
         <div className="lc-rail lc-rail--wide" {...region}>
-          {arrows}
           {credits('wide')}
           {controls('wide')}
         </div>

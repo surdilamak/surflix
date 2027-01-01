@@ -141,34 +141,23 @@ html[data-js-reveal] .lc-hero-img[data-img='wait'] { opacity: 0; }
 .lc-credits > .lc-credit:not([data-on]) { opacity: 0; visibility: hidden; }
 .lc-credits > .lc-credit[data-on] { transition: opacity var(--dur-hero-swap) var(--ease-standard); }
 
-/* carousel controls: pause, prev/next (hover devices, shown on hero hover/focus), three bars with a progress fill */
+/* carousel indicator: one dot per slide (buttons, 44px hit area); the current one is a short ink pill.
+   No pause button, no arrows, no progress fill (owner, 2027-01-01): a click on the backdrop shows the next slide. */
 .lc-car-ctl { display: flex; align-items: center; }
-.lc-car-btn, .lc-car-bar {
-  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
-  border: 0; background: none; color: var(--rq-ink); cursor: pointer;
+.lc-car-bar {
+  display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 44px; padding: 0;
+  border: 0; background: none; cursor: pointer;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-.lc-car-btn::before {
-  content: ''; position: absolute; width: 32px; height: 32px; border-radius: 50%; background: var(--rq-raised);
-  transition: background-color var(--dur-quick) var(--ease-standard);
+.lc-dot {
+  display: block; width: 6px; height: 6px; border-radius: 3px;
+  background: color-mix(in srgb, var(--rq-muted) 60%, transparent);
+  transition: width var(--dur-quick) var(--ease-standard), background-color var(--dur-quick) var(--ease-standard);
 }
-.lc-car-btn { position: relative; }
-.lc-car-btn > svg { position: relative; }
-.lc-car-btn:active::before { transform: scale(0.94); }
-@media (hover: hover) { .lc-car-btn:hover::before { background: var(--rq-raised-hover); } }
-.lc-car-arrow { opacity: 0; visibility: hidden; transition: opacity var(--dur-quick) var(--ease-standard), visibility 0s linear var(--dur-quick); }
-.lc-hero:is(:hover, :focus-within) .lc-car-arrow { opacity: 1; visibility: visible; transition: opacity var(--dur-quick) var(--ease-standard); }
-@media (hover: none) { .lc-car-arrows { display: none; } }
-.lc-car-arrows { margin-right: 8px; }
-.lc-bar-track {
-  position: relative; display: block; width: 24px; height: 3px; overflow: hidden; border-radius: 2px;
-  background: color-mix(in srgb, var(--rq-muted) 55%, transparent);
-}
-.lc-bar-fill { position: absolute; inset: 0; background: var(--rq-ink); transform: scaleX(0); transform-origin: left center; }
-.lc-bar-fill[data-run='full'] { transform: none; }
-.lc-bar-fill:is([data-run='go'], [data-run='paused']) { animation: lc-prog var(--hero-dwell) linear forwards; }
-.lc-bar-fill[data-run='paused'] { animation-play-state: paused; }
-@keyframes lc-prog { to { transform: scaleX(1); } }
+.lc-car-bar[aria-current] .lc-dot { width: 18px; background: var(--rq-ink); }
+@media (hover: hover) { .lc-car-bar:not([aria-current]):hover .lc-dot { background: var(--rq-ink); } }
+.lc-hero[data-rotate] { cursor: pointer; }
+.lc-hero[data-rotate] .lc-hero-inner { cursor: auto; }
 
 @media (max-width: 1279px) { .lc-hero-inner { max-width: 560px; } }
 @media (max-width: 767px) {
@@ -179,8 +168,6 @@ html[data-js-reveal] .lc-hero-img[data-img='wait'] { opacity: 0; }
   .lc-rail--phone { display: block; position: relative; }
   .lc-credits > .lc-credit--phone { justify-self: start; }
   .lc-car-ctl--phone { position: absolute; right: 0; bottom: 100%; }
-  .lc-car-ctl--phone .lc-car-bar { width: 28px; }
-  .lc-car-ctl--phone .lc-bar-track { width: 20px; }
   .lc-ctas .lc-btn { flex: 1; }
   .lc-hero-sub { margin-top: 12px; }
 }
@@ -205,8 +192,7 @@ html[data-js-reveal] .lc-hero-img[data-img='wait'] { opacity: 0; }
   .lc-load { animation: none; }
   .lc-hero-img { transition: none; }
   .lc-hero-img[data-fade] { animation: none; }
-  .lc-credits > .lc-credit, .lc-credits > .lc-credit[data-on], .lc-car-arrow, .lc-car-btn::before { transition: none; }
-  .lc-bar-fill:is([data-run='go'], [data-run='paused']) { animation: none; }
+  .lc-credits > .lc-credit, .lc-credits > .lc-credit[data-on], .lc-dot { transition: none; }
   .lc-btn { transition: background-color var(--dur-quick) var(--ease-standard); }
 }
 
