@@ -99,6 +99,11 @@ export function ConnectionsIndexV2() {
     for (const list of m.values()) list.sort((x, y) => key(x[2]).localeCompare(key(y[2]), undefined, { sensitivity: 'base' }));
     return m;
   }, [rows]);
+  // "Q: 1 title" / "C: 84 titles" (copy review: the plural key alone read "1 titles")
+  const letterCount = (l: string) => {
+    const n = byLetter.get(l)?.length ?? 0;
+    return n === 1 ? t('rx.az.letterCount1', { l }) : t('rx.az.letterCount', { l, n: fmt(n) });
+  };
   const current = letter ?? LETTERS.find((l) => byLetter.has(l)) ?? 'A';
   const list = byLetter.get(current) ?? [];
 
@@ -198,9 +203,9 @@ export function ConnectionsIndexV2() {
                   aria-pressed={l === current}
                   aria-label={
                     // ONE_DOMAIN (Uli M12): the count per letter in the name and on hover
-                    one && byLetter.has(l) ? t('rx.az.letterCount', { l, n: fmt(byLetter.get(l)!.length) }) : t('rx.az.letter', { l })
+                    one && byLetter.has(l) ? letterCount(l) : t('rx.az.letter', { l })
                   }
-                  title={one && byLetter.has(l) ? t('rx.az.letterCount', { l, n: fmt(byLetter.get(l)!.length) }) : undefined}
+                  title={one && byLetter.has(l) ? letterCount(l) : undefined}
                   disabled={rows.state !== 'ok' || !byLetter.has(l)}
                   onClick={() => setLetter(l)}
                 >

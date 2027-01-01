@@ -817,7 +817,7 @@ export function Galaxy({
           </div>
           {input && rels.length > 0 && one && (
             <div className="chips rx-gx-chips1" role="group" aria-label={t('galaxy.filter')}>
-              <button type="button" className="chip" aria-pressed={!filtered} onClick={() => setOff(new Set())}>
+              <button type="button" className="chip" aria-pressed={!filtered} aria-label={t('rx.gx.allLabel')} onClick={() => setOff(new Set())}>
                 {t('rx.gx.all')}
               </button>
               {rels.map((r) => (

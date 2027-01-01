@@ -60,6 +60,8 @@ function NoOrder({ q, onClear }: { q: string; onClear: () => void }) {
     <div className="rx-tile rx-nofilter" aria-labelledby="rx-nofilter-h">
       <h3 id="rx-nofilter-h" className="t-heading">{t('hub.order.empty.h', { q: q.trim() })}</h3>
       <p className="rx-nofilter-rule">{t('hub.order.empty.rule')}</p>
+      {/* its own line (copy review): the rule is 4 lines at 390 as one paragraph, the hand-curation note reads as an aside */}
+      <p className="rx-nofilter-hand">{t('hub.order.empty.hand')}</p>
       {hits && hits.length > 0 && (
         <>
           <p className="rx-nofilter-sub">{t('hub.order.empty.titles')}</p>

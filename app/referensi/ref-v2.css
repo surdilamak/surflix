@@ -644,6 +644,7 @@
 .ref-v2 .rx-nofilter { margin-top: 16px; padding: 24px; }
 .ref-v2 .rx-nofilter .t-heading { color: var(--ink); overflow-wrap: anywhere; }
 .ref-v2 .rx-nofilter-rule { margin: 8px 0 0; max-width: 60ch; color: var(--muted); line-height: 1.5; }
+.ref-v2 .rx-nofilter-hand { margin: 4px 0 0; max-width: 60ch; font-size: var(--rx-small); color: var(--muted); line-height: 1.5; }
 .ref-v2 .rx-nofilter-sub { margin: 20px 0 0; font-size: var(--rx-small); color: var(--muted); }
 .ref-v2 .rx-nofilter-list { display: grid; gap: 0 24px; margin: 4px 0 0; padding: 0; list-style: none; }
 @media (min-width: 768px) { .ref-v2 .rx-nofilter-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

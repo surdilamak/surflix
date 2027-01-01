@@ -777,7 +777,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
           // only one type (the pin). Hover and focus still light a type up on the ring.
           <div className="rx-fm-legend rx-fm-chips">
             <div className="chips" role="group" aria-label={t('stage.legend')}>
-              <button type="button" className="chip" aria-pressed={!pinRel} onClick={() => setPinRel(null)}>
+              <button type="button" className="chip" aria-pressed={!pinRel} aria-label={t('rx.gx.allLabel')} onClick={() => setPinRel(null)}>
                 {t('rx.gx.all')}
               </button>
               {typesPresent.map((k) => (
