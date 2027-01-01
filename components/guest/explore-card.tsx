@@ -157,7 +157,8 @@ export function ExploreView() {
               <span className="rq2-ex-lane">
                 <span className="rq2-ex-lane-name" aria-hidden="true">{saga.name}</span>
                 <span className="rq2-ex-lane-row" aria-hidden="true">
-                  {saga.items.map((p, i) => (
+                  {/* the API now sends up to 10 (Explore doors); this card keeps its 6 */}
+                  {saga.items.slice(0, 6).map((p, i) => (
                     <span key={`${p.mediaType}:${p.tmdbId}`} className="rq2-ex-lane-step">
                       <Poster p={p} base={base} h={112} fluid />
                       <span className="rq2-ex-lane-n">{i + 1}</span>

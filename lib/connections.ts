@@ -796,6 +796,17 @@ export interface ExplorePoster {
   mediaType: string;
   title: string;
   jellyfinId: string;
+  /** release year; sent on the door pair and the newest shelf (SITEWIDE-DIRECTION §5.4), absent elsewhere */
+  year?: number | null;
+}
+
+/** Explore door 1: one approved story-free connection with both titles in the library (lib/landing-data.ts). */
+export interface ExplorePair {
+  from: ExplorePoster;
+  to: ExplorePoster;
+  relationship: string;
+  reasonEn: string;
+  reason: string | null;
 }
 
 export interface ExploreStats {
@@ -803,12 +814,20 @@ export interface ExploreStats {
   counts: { connections: number; titlesWithConnections: number; sagas: number } | null;
   previews: {
     connections: ExplorePoster[];
+    /** `items`: up to 10 in story order (the flag-off card shows the first 6) */
     saga: { id: string; name: string; items: ExplorePoster[] } | null;
+    /** door 1's pair; null when none qualifies or the lookup failed (added by the route) */
+    pair?: ExplorePair | null;
+    /** the 6 newest titles by LibraryTitle.addedAt */
+    newest?: ExplorePoster[];
   };
 }
 
 const EXPLORE_PREVIEW_SAGA = 'alien';
 const EXPLORE_POSTERS = 6;
+/** the saga lane of Explore door 2 (SITEWIDE-DIRECTION §5.1) */
+const EXPLORE_LANE = 10;
+const EXPLORE_NEWEST = 6;
 
 /**
  * Counts (unique connected pairs, titles with at least one connection, sagas) and the preview posters:
@@ -857,7 +876,7 @@ export async function exploreStats(): Promise<ExploreStats> {
       previews.saga = {
         id: chosen.id,
         name: chosen.name,
-        items: [...members].sort((a, b) => a.story - b.story).slice(0, EXPLORE_POSTERS).map(poster),
+        items: [...members].sort((a, b) => a.story - b.story).slice(0, EXPLORE_LANE).map(poster),
       };
       const adj = buildAdjacency(rows);
       const keys = new Set(members.map((e) => fk(e.mediaType!, e.tmdbId!)));
@@ -874,6 +893,18 @@ export async function exploreStats(): Promise<ExploreStats> {
     }
   } catch (err) {
     console.error('[explore] previews failed:', (err as Error).message);
+  }
+  try {
+    const rows = await prisma.libraryTitle.findMany({
+      where: { addedAt: { not: null } },
+      orderBy: [{ addedAt: 'desc' }, { title: 'asc' }],
+      take: EXPLORE_NEWEST,
+      select: { tmdbId: true, mediaType: true, title: true, year: true, jellyfinId: true },
+    });
+    previews.newest = rows.map((r) => ({ tmdbId: r.tmdbId, mediaType: r.mediaType, title: r.title, year: r.year, jellyfinId: r.jellyfinId }));
+  } catch (err) {
+    console.error('[explore] newest failed:', (err as Error).message);
+    previews.newest = [];
   }
 
   return { counts, previews };

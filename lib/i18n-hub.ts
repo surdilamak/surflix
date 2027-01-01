@@ -738,6 +738,19 @@ export const hubEn: Dict = {
   'hub.footer.copy': "© {y} Surflix",
   'hub.footer.lang.en': "Use English",
   'hub.footer.lang.id': "Use Bahasa Indonesia",
+  // ── Explore doors (SITEWIDE-COPY, Nadia 2027-01-01) ──
+  'hub.explore.meta': "{c} connections · {s} sagas · {t} titles",
+  'hub.explore.pair.fact': "{from} ({fromYear}) · {rel} · {to} ({toYear})",
+  'hub.explore.pair.cta': "Open the map",
+  'hub.explore.all.connections': "Browse all connections",
+  'hub.explore.order.fact': "{name} · {n} titles in story order",
+  'hub.explore.order.cta': "See the order",
+  'hub.explore.all.sagas': "All {n} sagas",
+  'hub.explore.galaxy.desc3': "The connected titles on one map. Drag, zoom, follow a thread.",
+  'hub.explore.galaxy.fact': "{t} titles, {c} connections, one map.",
+  'hub.explore.galaxy.cta': "Open the Galaxy",
+  'hub.explore.galaxy.alt': "A map of titles joined by thin lines",
+  'hub.explore.newStrip3': "New on Surflix",
 };
 
 export const hubId: Dict = {
@@ -1452,6 +1465,19 @@ export const hubId: Dict = {
   'hub.footer.copy': "© {y} Surflix",
   'hub.footer.lang.en': "Pakai bahasa Inggris",
   'hub.footer.lang.id': "Pakai bahasa Indonesia",
+  // ── Explore doors (SITEWIDE-COPY, Nadia 2027-01-01) ──
+  'hub.explore.meta': "{c} koneksi · {s} saga · {t} judul",
+  'hub.explore.pair.fact': "{from} ({fromYear}) · {rel} · {to} ({toYear})",
+  'hub.explore.pair.cta': "Buka petanya",
+  'hub.explore.all.connections': "Lihat semua koneksi",
+  'hub.explore.order.fact': "{name} · {n} judul, berurutan sesuai cerita",
+  'hub.explore.order.cta': "Lihat urutannya",
+  'hub.explore.all.sagas': "Semua {n} saga",
+  'hub.explore.galaxy.desc3': "Judul-judul yang saling terhubung di satu peta. Geser, zoom, ikuti benang merahnya.",
+  'hub.explore.galaxy.fact': "{t} judul, {c} koneksi, satu peta.",
+  'hub.explore.galaxy.cta': "Buka Galaksi",
+  'hub.explore.galaxy.alt': "Peta judul yang dihubungkan garis tipis",
+  'hub.explore.newStrip3': "Baru di Surflix",
 };
 
 export const GENRES_EN: Record<string, string> = {

@@ -4,7 +4,7 @@
  * Pure DB read (no LLM). The film list is cached for 10 minutes; the connection pick is randomized per request.
  */
 import { prisma } from '@/lib/db';
-import { exploreStats, libraryIndex, listConnectedFilms, listSagas } from '@/lib/connections';
+import { exploreStats, libraryIndex, listConnectedFilms, listSagas, type ExplorePair } from '@/lib/connections';
 
 export interface LandingFilm {
   tmdbId: number;
@@ -212,4 +212,24 @@ export async function getLandingPair(exclude: ReadonlySet<string> = new Set()): 
   const exact = pairs.find((p) => p.from.tmdbId === V2_PAIR.from && p.to.tmdbId === V2_PAIR.to && p.from.mediaType === 'movie' && p.to.mediaType === 'movie');
   if (exact && free(exact)) return exact;
   return pairs.find((p) => p.relationship === 'visual' && free(p)) ?? pairs.find(free) ?? null;
+}
+
+/** The longest short reason the Explore door shows under its fact (SITEWIDE-DIRECTION §5.4). */
+const EXPLORE_REASON_MAX = 160;
+
+/**
+ * Explore door 1's pair (SITEWIDE-DIRECTION §5.4): an approved homage / inspired / visual / remake row with both titles
+ * in the library, an English reason of at most 160 characters, and not the landing's pair (V2_PAIR). Picked per day
+ * (day index mod the candidates, UTC), so it rotates without a cookie. Null when nothing qualifies.
+ */
+export async function getExplorePair(now = Date.now()): Promise<ExplorePair | null> {
+  const { pairs } = await connected();
+  const isLanding = (p: LandingPair) => p.from.tmdbId === V2_PAIR.from && p.to.tmdbId === V2_PAIR.to && p.from.mediaType === 'movie' && p.to.mediaType === 'movie';
+  const list = pairs
+    .filter((p) => !isLanding(p) && p.reason && p.reason.length <= EXPLORE_REASON_MAX)
+    .sort((a, b) => `${a.from.mediaType}:${a.from.tmdbId}>${a.to.mediaType}:${a.to.tmdbId}`.localeCompare(`${b.from.mediaType}:${b.from.tmdbId}>${b.to.mediaType}:${b.to.tmdbId}`));
+  if (!list.length) return null;
+  const p = list[Math.floor(now / 86_400_000) % list.length];
+  const poster = (f: LandingFilm) => ({ tmdbId: f.tmdbId, mediaType: f.mediaType, title: f.title, jellyfinId: f.jellyfinId, year: f.year });
+  return { from: poster(p.from), to: poster(p.to), relationship: p.relationship, reasonEn: p.reason, reason: p.reasonId ?? null };
 }

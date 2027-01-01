@@ -1,9 +1,11 @@
 /**
- * /explore (IA stage 2): the Explore index on the Hub host, dark like the rest of the app. The cards
- * link into today's Reference pages. New path, so no flag: it ships dark until the bar links to it.
+ * /explore (IA stage 2): the Explore index on the Hub host, dark like the rest of the app.
+ * ONE_DOMAIN: the "three doors" page (SITEWIDE-DIRECTION §5, explore-doors.tsx). Flag off: the card grid as before.
  */
 import { ExploreView } from '@/components/guest/explore-card';
+import { ExploreDoors } from '@/components/guest/explore-doors';
+import { oneDomain } from '@/lib/nav-flag';
 
-export default function ExplorePage() {
-  return <ExploreView />;
+export default async function ExplorePage() {
+  return (await oneDomain()) ? <ExploreDoors /> : <ExploreView />;
 }
