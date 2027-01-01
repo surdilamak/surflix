@@ -71,8 +71,9 @@ function apexOf(hostname: string): string | undefined {
 
 /**
  * One-domain branch (plan ONE-DOMAIN-PLAN T6, IA-V3 §1/§5/§10). Only runs when the flag is on.
- *  - old hosts (request.*, reference.*, surdilamak, request.surdilamak): lib/site-paths toApex(), 307 + no-store
- *    (soak phase: a rollback is a flag flip; becomes 308 + max-age in wave 4). /api/* is never redirected.
+ *  - old hosts (request.*, reference.*, surdilamak, request.surdilamak): lib/site-paths toApex(), 308 with a
+ *    one-day max-age (permanent since 2027-01-02; the 307 soak ended early by owner decision; the day cap keeps a
+ *    browser from holding a redirect forever if a path mapping changes). /api/* is never redirected.
  *  - apex: /referensi/*, /landing/*, /login, /browse, /requests, /trending, /library redirect to their public URL;
  *    /explore/{connections,order,galaxy} and /catalog are rewritten to the internal routes;
  *    `/` is the landing without a viewer/sso cookie, otherwise Home (app/(guest)/page.tsx).
@@ -88,8 +89,8 @@ function oneDomainResponse(request: NextRequest, hostname: string, proto: string
     const old = kind === 'request' || kind === 'reference' || kind === 'legacy';
     if (old || target !== current) {
       const base = kind === 'other' ? request.nextUrl.origin : `${proto}://${APEX}`;
-      const res = NextResponse.redirect(`${base}${target}`, 307);
-      res.headers.set('Cache-Control', 'no-store');
+      const res = NextResponse.redirect(`${base}${target}`, 308);
+      res.headers.set('Cache-Control', 'public, max-age=86400');
       return res;
     }
   }

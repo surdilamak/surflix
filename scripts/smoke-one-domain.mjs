@@ -116,9 +116,9 @@ if (ONE) {
   const NOT_FOUND = new Set(['/weird', '/explore/order/x']);
   const TITLE_PAGE = (p) => p.startsWith('/title/'); // the page route is built in parallel: 200 or 404 both mean 'no redirect'
   for (const [h, p, to] of rows) {
-    await check(`ONE ${h}${p} -> 307 ${to} (one hop)`, async () => {
-      const r = await redirectsTo(h, p, A + to, 307);
-      eq(r.headers['cache-control'], 'no-store', 'cache-control');
+    await check(`ONE ${h}${p} -> 308 ${to} (one hop)`, async () => {
+      const r = await redirectsTo(h, p, A + to, 308);
+      eq(r.headers['cache-control'], 'public, max-age=86400', 'cache-control');
       const next = new URL(r.headers.location);
       eq(next.host, APEX, 'location host');
       const hop = await req(APEX, `${next.pathname}${next.search}`); // the fragment never reaches the server
@@ -163,7 +163,7 @@ if (ONE) {
   });
   await check('ONE apex /explore/order?saga=star-wars -> /explore/order/star-wars', async () => {
     const r = await req(APEX, '/explore/order?saga=star-wars');
-    eq(r.status, 307, 'status');
+    eq(r.status, 307, 'status'); // page-level redirect, not the middleware
     eq(new URL(r.headers.location, A).pathname, '/explore/order/star-wars', 'location');
   });
   await check('ONE apex film map og:image is on the apex', async () => {

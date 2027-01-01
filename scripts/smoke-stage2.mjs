@@ -152,17 +152,18 @@ const redirects = ONE
       ['/requests?x=1', '/me/requests?x=1'],
       ['/referensi/new', '/browse?scope=on&sort=new'],
     ];
+const REDIRECT = ONE ? 308 : 307; // middleware redirects are permanent under ONE_DOMAIN; page redirects stay 307
 const expectAt = (r, to) => {
-  eq(r.status, 307, 'status');
+  eq(r.status, REDIRECT, 'status');
   const u = new URL(r.headers.get('location') || '', BASE);
   if (REMOTE) eq(u.host, new URL(BASE).host, 'host'); // stays on the site under test
   eq(u.pathname + u.search, to, 'location');
 };
 for (const [from, to] of redirects) {
-  await check(`cookie v2: ${from} -> 307 ${to}`, async () => expectAt(await get(from, { cookie: 'surflix_nav=v2' }), to));
+  await check(`cookie v2: ${from} -> ${REDIRECT} ${to}`, async () => expectAt(await get(from, { cookie: 'surflix_nav=v2' }), to));
   if (ONE) {
     // ONE_DOMAIN forces nav v2: the v1 cookie must not bring the old page back
-    await check(`cookie v1 (ignored under ONE_DOMAIN): ${from} -> 307 ${to}`, async () => expectAt(await get(from, { cookie: 'surflix_nav=v1' }), to));
+    await check(`cookie v1 (ignored under ONE_DOMAIN): ${from} -> ${REDIRECT} ${to}`, async () => expectAt(await get(from, { cookie: 'surflix_nav=v1' }), to));
   } else {
     await check(`cookie v1: ${from} -> 200`, async () => eq((await get(from, { cookie: 'surflix_nav=v1' })).status, 200, 'status'));
   }

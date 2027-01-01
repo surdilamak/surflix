@@ -59,7 +59,7 @@ await check('404 page is noindex', async () => {
 await check('old hosts redirect to the apex in one hop', async () => {
   for (const h of ['request.surflix.my.id', 'reference.surflix.my.id']) {
     const r = await req(BASE, `/title/movie/${MOVIE}`, h);
-    eq(r.status, 307, `${h} status`);
+    eq(r.status, 308, `${h} status`);
     eq(r.headers.location, `https://${APEX}/title/movie/${MOVIE}`, `${h} location`);
   }
 });
