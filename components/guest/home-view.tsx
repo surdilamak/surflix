@@ -7,7 +7,7 @@
  *     your own AVAILABLE requests or (signed in) a follow that pinged you (`notifiedAt`, state ready).
  *  2. Your requests: a strip of your open requests, each with its status track (no notify toggle,
  *     review H1). It leads when nothing is ready.
- *  3. New on Surflix: one poster rail (GET /api/browse?scope=on&sort=new&limit=14).
+ *  3. New on Surflix: one poster rail (GET /api/browse?scope=on&sort=added&limit=14).
  *  4. Trending, not on Surflix yet (scope=missing&sort=trending): signed out, or with no requests yet
  *     (the brand-new member), so the page always offers something to request.
  * The greeting ("Evening, Rina") sits 8px above the first heading, only when a name is known (H2).
@@ -238,7 +238,7 @@ export function HomeView() {
   const topLate = useLate(topLoading);
 
   // ---- rails -------------------------------------------------------------------------------------
-  const fresh = useRail('/api/browse?scope=on&sort=new&limit=14');
+  const fresh = useRail('/api/browse?scope=on&sort=added&limit=14');
   const brandNew = mine.state === 'ready' && mine.requests.length === 0;
   const showTrending = viewerKnown && (!signedIn || brandNew);
   const trending = useRail(showTrending ? '/api/browse?scope=missing&sort=trending&limit=14' : null);
@@ -395,7 +395,7 @@ export function HomeView() {
           id="rq2-h-new"
           title={t('hub.home2.new')}
           greeting={greet}
-          seeAll={{ href: '/browse?scope=on&sort=new', label: t('hub.sec.seeAll') }}
+          seeAll={{ href: '/browse?scope=on&sort=added', label: t('hub.sec.seeAll') }}
         />
         {railBody(fresh, freshLate, t('hub.home2.newEmpty'))}
       </section>

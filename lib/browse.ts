@@ -7,21 +7,30 @@
  *
  * Server only. Throws `BrowseError` with a contract error code.
  */
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { jellyseerr, JellyseerrMediaItem } from '@/lib/jellyseerr';
 import { smartSearch, getItemYear } from '@/lib/search';
 import { genreIdFor, genreNames, genreNameWhere } from '@/lib/genre-map';
+import { scheduleLibrarySync } from '@/lib/library-sync';
 
 export type Scope = 'on' | 'missing' | 'all';
 export type BrowseType = 'movie' | 'tv';
-export type BrowseSort = 'new' | 'trending' | 'soon';
+/**
+ * `released` = newest release first (all scopes). `added` = newest addition to the library (`on` only).
+ * `trending`, `soon` (`soon` not in `on`). The old `new` is resolved by the route: `on` -> `added`
+ * (what it always meant there), `missing`/`all` -> `released`.
+ */
+export type BrowseSort = 'released' | 'added' | 'trending' | 'soon';
 
 export interface BrowseParams {
   scope: Scope;
   q?: string;
   type?: BrowseType;
   genre?: number;
-  year?: number;
+  /** Inclusive release-year range; either end may be open. A single year is from == to. */
+  yearFrom?: number;
+  yearTo?: number;
   sort: BrowseSort;
   page: number;
   /** Set only when the caller sent `limit`. */
@@ -120,6 +129,41 @@ function mediaToItem(m: JellyseerrMediaItem, lib: Map<string, LibRow>): BrowseIt
 
 // ---- scope = on -----------------------------------------------------------------------------------
 
+/**
+ * Newest release first: release year desc, then the Jellyfin premiere date desc (orders titles inside a
+ * year), then title A-Z. A title with no year sorts after every dated one; inside a year, one with no
+ * premiere date sorts after the dated ones. `releasedAt` is null until the library is synced once after
+ * the column was added, so until then this is simply year desc, title A-Z.
+ */
+const RELEASED_ORDER: Prisma.LibraryTitleOrderByWithRelationInput[] = [
+  { year: { sort: 'desc', nulls: 'last' } },
+  { releasedAt: { sort: 'desc', nulls: 'last' } },
+  { title: 'asc' },
+];
+
+type Dated = { year: number | null; releasedAt: Date | null; title: string };
+function releasedDesc(a: Dated, b: Dated) {
+  if (a.year !== b.year) return a.year == null ? 1 : b.year == null ? -1 : b.year - a.year;
+  const ra = a.releasedAt?.getTime() ?? null;
+  const rb = b.releasedAt?.getTime() ?? null;
+  if (ra !== rb) return ra == null ? 1 : rb == null ? -1 : rb - ra;
+  return 0;
+}
+
+// New releasedAt column: if no row has it yet, fill it with one background sync (once per process),
+// the same way Just added backfilled addedAt.
+let releasedBackfill = false;
+async function backfillReleased() {
+  if (releasedBackfill) return;
+  releasedBackfill = true;
+  try {
+    const dated = await prisma.libraryTitle.count({ where: { releasedAt: { not: null } } });
+    if (dated === 0) scheduleLibrarySync();
+  } catch {
+    /* the list itself still works */
+  }
+}
+
 function genreWhere(genre: number, type?: BrowseType) {
   const types: BrowseType[] = type ? [type] : ['movie', 'tv'];
   const branches = types
@@ -133,10 +177,25 @@ function genreWhere(genre: number, type?: BrowseType) {
   return branches.length ? { OR: branches } : { id: '__none__' };
 }
 
+function hasYears(p: BrowseParams) {
+  return p.yearFrom != null || p.yearTo != null;
+}
+
+function inYears(p: BrowseParams, y: number | null) {
+  if (!hasYears(p)) return true;
+  if (y == null) return false;
+  return (p.yearFrom == null || y >= p.yearFrom) && (p.yearTo == null || y <= p.yearTo);
+}
+
 function libraryWhere(p: BrowseParams) {
   const and: object[] = [];
   if (p.type) and.push({ mediaType: p.type });
-  if (p.year) and.push({ year: p.year });
+  if (hasYears(p)) {
+    const year: { gte?: number; lte?: number } = {};
+    if (p.yearFrom != null) year.gte = p.yearFrom;
+    if (p.yearTo != null) year.lte = p.yearTo;
+    and.push({ year });
+  }
   if (p.genre) and.push(genreWhere(p.genre, p.type));
   if (p.q) {
     and.push({
@@ -150,7 +209,7 @@ async function browseOn(p: BrowseParams): Promise<BrowseResult> {
   const size = Math.min(p.limit ?? ON_PAGE, ON_PAGE);
   const skip = (p.page - 1) * size;
   const where = libraryWhere(p);
-  const select = { tmdbId: true, mediaType: true, title: true, year: true, jellyfinId: true, genres: true, addedAt: true } as const;
+  const select = { tmdbId: true, mediaType: true, title: true, year: true, jellyfinId: true, genres: true, addedAt: true, releasedAt: true } as const;
 
   try {
     if (p.sort === 'trending') {
@@ -181,19 +240,18 @@ async function browseOn(p: BrowseParams): Promise<BrowseResult> {
     }
 
     if (p.q) {
-      // Relevance first (exact, prefix, contains, other), newest additions as the tie-break.
+      // Relevance first (exact, prefix, contains, other), then the chosen sort as the tie-break.
       const rows = await prisma.libraryTitle.findMany({ where, select, take: 500 });
       const lc = p.q.toLowerCase();
       const score = (t: string) => {
         const x = t.toLowerCase();
         return x === lc ? 0 : x.startsWith(lc) ? 1 : x.includes(lc) ? 2 : 3;
       };
-      rows.sort(
-        (a, b) =>
-          score(a.title) - score(b.title) ||
-          (b.addedAt?.getTime() ?? 0) - (a.addedAt?.getTime() ?? 0) ||
-          a.title.localeCompare(b.title),
-      );
+      const tie =
+        p.sort === 'added'
+          ? (a: (typeof rows)[number], b: (typeof rows)[number]) => (b.addedAt?.getTime() ?? 0) - (a.addedAt?.getTime() ?? 0)
+          : releasedDesc;
+      rows.sort((a, b) => score(a.title) - score(b.title) || tie(a, b) || a.title.localeCompare(b.title));
       return {
         scope: 'on',
         items: rows.slice(skip, skip + size).map((r) => rowToItem(r)),
@@ -204,11 +262,15 @@ async function browseOn(p: BrowseParams): Promise<BrowseResult> {
       };
     }
 
+    if (p.sort === 'released') void backfillReleased();
     const [rows, total] = await Promise.all([
       prisma.libraryTitle.findMany({
         where,
         select,
-        orderBy: [{ addedAt: 'desc' }, { year: 'desc' }, { title: 'asc' }],
+        orderBy:
+          p.sort === 'added'
+            ? [{ addedAt: { sort: 'desc', nulls: 'last' } }, { year: { sort: 'desc', nulls: 'last' } }, { title: 'asc' }]
+            : RELEASED_ORDER,
         skip,
         take: size,
       }),
@@ -260,15 +322,13 @@ async function discoverPage(p: BrowseParams, page: number): Promise<UpstreamPage
 
     let gte: string | undefined;
     let lte: string | undefined;
-    if (p.year) {
-      gte = `${p.year}-01-01`;
-      lte = `${p.year}-12-31`;
-    }
+    if (p.yearFrom != null) gte = `${p.yearFrom}-01-01`;
+    if (p.yearTo != null) lte = `${p.yearTo}-12-31`;
     if (p.sort === 'soon') {
       gte = gte && gte > tomorrow ? gte : tomorrow;
-      if (lte && lte < gte) return { items: [], totalPages: 1 }; // the year is already over
+      if (lte && lte < gte) return { items: [], totalPages: 1 }; // the range is already over
       params.sortBy = `${dateSort}.asc`;
-    } else if (p.sort === 'new') {
+    } else if (p.sort === 'released') {
       if (!lte || lte > today) lte = today;
       params.sortBy = `${dateSort}.desc`;
     } else {
@@ -294,7 +354,7 @@ async function upstreamPage(p: BrowseParams, page: number): Promise<UpstreamPage
     const r = await smartSearch(p.q, page);
     let items = r.results.filter((i) => i.mediaType === 'movie' || i.mediaType === 'tv');
     if (p.type) items = items.filter((i) => i.mediaType === p.type);
-    if (p.year) items = items.filter((i) => getItemYear(i) === p.year);
+    if (hasYears(p)) items = items.filter((i) => inYears(p, getItemYear(i)));
     if (p.genre) {
       items = items.filter((i) => {
         const g = genreIdFor(p.genre!, i.mediaType as BrowseType);
@@ -302,14 +362,15 @@ async function upstreamPage(p: BrowseParams, page: number): Promise<UpstreamPage
       });
     }
     const dateOf = (i: JellyseerrMediaItem) => i.releaseDate || i.firstAirDate || '';
-    if (p.sort === 'new') items = [...items].sort((a, b) => dateOf(b).localeCompare(dateOf(a)));
+    // release date desc; no date last (an empty string would sort last anyway, this says so)
+    if (p.sort === 'released') items = [...items].sort((a, b) => dateOf(b).localeCompare(dateOf(a)));
     if (p.sort === 'soon') {
       const t = isoDay();
       items = items.filter((i) => dateOf(i) > t).sort((a, b) => dateOf(a).localeCompare(dateOf(b)));
     }
     return { items, totalPages: r.totalPages || 1 };
   }
-  if (p.sort === 'trending' && !p.genre && !p.year) {
+  if (p.sort === 'trending' && !p.genre && !hasYears(p)) {
     const r = await trendingPage(page);
     return { items: p.type ? r.items.filter((i) => i.mediaType === p.type) : r.items, totalPages: r.totalPages };
   }
@@ -355,7 +416,7 @@ async function browseUpstream(p: BrowseParams): Promise<BrowseResult> {
 // ---- entry point ----------------------------------------------------------------------------------
 
 async function outsideSearch(p: BrowseParams): Promise<{ items: BrowseItem[]; error?: true }> {
-  const work = browseUpstream({ ...p, scope: 'missing', page: 1, limit: OUTSIDE_LIMIT, sort: 'trending', type: undefined, genre: undefined, year: undefined })
+  const work = browseUpstream({ ...p, scope: 'missing', page: 1, limit: OUTSIDE_LIMIT, sort: 'trending', type: undefined, genre: undefined, yearFrom: undefined, yearTo: undefined })
     .then((r) => ({ items: r.items }) as { items: BrowseItem[]; error?: true });
   const timeout = new Promise<{ items: BrowseItem[]; error: true }>((resolve) =>
     setTimeout(() => resolve({ items: [], error: true }), OUTSIDE_TIMEOUT_MS),

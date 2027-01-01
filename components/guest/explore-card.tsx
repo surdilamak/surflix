@@ -187,7 +187,7 @@ export function ExploreView() {
           <h2 className="rq2-heading">{t('hub.explore.newStrip')}</h2>
           <p className="rq2-ex-strip-desc">{t('hub.explore.newStrip.desc')}</p>
         </div>
-        <Link href={one ? '/catalog?scope=on&sort=new' : '/browse?scope=on&sort=new'} className="rq-btn rq-btn-secondary">
+        <Link href={one ? '/catalog?scope=on&sort=added' : '/browse?scope=on&sort=added'} className="rq-btn rq-btn-secondary">
           {t('hub.explore.newStrip.cta')}
         </Link>
       </div>

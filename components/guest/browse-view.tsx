@@ -3,8 +3,10 @@
  *
  * Title + count line, a search field, the scope switch (sticky under the bar on phones), the Catalog
  * toolbar (catalog-toolbar.tsx: Type · Genre · Year · Sort, active chips, the phone Filters sheet), the poster grid with at most one marker per
- * poster, and load more. The URL is the state: `scope`, `q`, `type`, `genre`, `year`, `sort`;
- * changing scope keeps the query and filters.
+ * poster, and load more. The URL is the state: `scope`, `q`, `type`, `genre`, `yearFrom`, `yearTo`, `sort`;
+ * changing scope keeps the query and filters. Old links: `year=YYYY` reads as from = to = YYYY, and
+ * `sort=new` reads as `added` in On Surflix (what it meant there) and `released` elsewhere.
+ * Default order: On Surflix = newest release first (`released`), the other scopes = trending.
  *
  * Markers (CREATIVE-DIRECTION §3, review Q3): your own request in flight = the accent bar, in every scope
  * (a partly ready series you asked for included); Ready = the green disc, in Everything only.
@@ -33,7 +35,7 @@ import { useLang } from '@/components/connections/lang-provider';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { useMyRequests, progressOf } from '@/lib/hooks/use-my-requests';
 import { ScopeSwitch, type BrowseScope } from '@/components/ui/scope-switch';
-import { CatalogToolbar } from './catalog-toolbar';
+import { CatalogToolbar, orderedYears } from './catalog-toolbar';
 import { PosterCard } from '@/components/ui/poster-card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { DetailModal } from '@/components/ui/detail-modal';
@@ -45,7 +47,7 @@ import { RequestFormModal } from '@/components/ui/request-form-modal';
 import { RemarkFormModal } from '@/components/ui/remark-form-modal';
 import { Toast } from '@/components/ui/toast';
 
-type Sort = 'new' | 'trending' | 'soon';
+type Sort = 'released' | 'added' | 'trending' | 'soon';
 type MediaType = 'movie' | 'tv';
 
 export interface BrowseItem {
@@ -69,7 +71,17 @@ interface BrowseResponse {
 }
 
 const SCOPES: BrowseScope[] = ['on', 'missing', 'all'];
-const defaultSort = (scope: BrowseScope): Sort => (scope === 'on' ? 'new' : 'trending');
+const defaultSort = (scope: BrowseScope): Sort => (scope === 'on' ? 'released' : 'trending');
+const SORTS_BY_SCOPE: Record<BrowseScope, Sort[]> = {
+  on: ['released', 'added', 'trending'],
+  missing: ['trending', 'released', 'soon'],
+  all: ['trending', 'released', 'soon'],
+};
+/** A sort the scope does not offer becomes the nearest one it does (soon in On Surflix, added elsewhere). */
+function fitSort(scope: BrowseScope, sort: Sort): Sort {
+  return SORTS_BY_SCOPE[scope].includes(sort) ? sort : 'released';
+}
+const YEAR = /^\d{4}$/;
 
 /** DetailModal still takes a Jellyseerr item (plan §2.5): build one from a Browse item. */
 export function toMediaItem(it: BrowseItem): JellyseerrMediaItem {
@@ -93,12 +105,22 @@ function readState(sp: URLSearchParams) {
   const typeRaw = sp.get('type');
   const type: MediaType | '' = typeRaw === 'movie' || typeRaw === 'tv' ? typeRaw : '';
   const genre = /^\d{1,6}$/.test(sp.get('genre') ?? '') ? (sp.get('genre') as string) : '';
-  const year = /^\d{4}$/.test(sp.get('year') ?? '') ? (sp.get('year') as string) : '';
+  const y = (k: string) => (YEAR.test(sp.get(k) ?? '') ? (sp.get(k) as string) : '');
+  const old = y('year'); // old single-year links
+  let yearFrom = y('yearFrom');
+  let yearTo = y('yearTo');
+  if (!yearFrom && !yearTo && old) yearFrom = yearTo = old;
+  ({ yearFrom, yearTo } = orderedYears(yearFrom, yearTo));
   const sortRaw = sp.get('sort');
-  let sort: Sort = sortRaw === 'new' || sortRaw === 'trending' || sortRaw === 'soon' ? sortRaw : defaultSort(scope);
-  if (scope === 'on' && sort === 'soon') sort = 'new'; // not offered in On Surflix (API 400 badSort)
+  const sortIn: Sort | null =
+    sortRaw === 'new'
+      ? scope === 'on' ? 'added' : 'released'
+      : sortRaw === 'released' || sortRaw === 'added' || sortRaw === 'trending' || sortRaw === 'soon'
+        ? sortRaw
+        : null;
+  const sort = fitSort(scope, sortIn ?? defaultSort(scope)); // API 400 badSort otherwise
   const q = (sp.get('q') ?? '').trim().slice(0, 100);
-  return { scope, type, genre, year, sort, q };
+  return { scope, type, genre, yearFrom, yearTo, sort, q };
 }
 type BrowseState = ReturnType<typeof readState>;
 
@@ -107,7 +129,8 @@ function apiQuery(s: BrowseState, page: number, limit?: number) {
   if (s.q.length >= 2) p.set('q', s.q);
   if (s.type) p.set('type', s.type);
   if (s.genre) p.set('genre', s.genre);
-  if (s.year) p.set('year', s.year);
+  if (s.yearFrom) p.set('yearFrom', s.yearFrom);
+  if (s.yearTo) p.set('yearTo', s.yearTo);
   if (limit) p.set('limit', String(limit));
   return `/api/browse?${p.toString()}`;
 }
@@ -179,13 +202,15 @@ function BrowseInner() {
   const go = useCallback(
     (patch: Partial<BrowseState>) => {
       const next = { ...state, ...patch };
-      if (next.scope === 'on' && next.sort === 'soon') next.sort = 'new';
+      next.sort = fitSort(next.scope, next.sort);
+      Object.assign(next, orderedYears(next.yearFrom, next.yearTo));
       const p = new URLSearchParams();
       if (next.scope !== 'on') p.set('scope', next.scope);
       if (next.q) p.set('q', next.q);
       if (next.type) p.set('type', next.type);
       if (next.genre) p.set('genre', next.genre);
-      if (next.year) p.set('year', next.year);
+      if (next.yearFrom) p.set('yearFrom', next.yearFrom);
+      if (next.yearTo) p.set('yearTo', next.yearTo);
       if (next.sort !== defaultSort(next.scope)) p.set('sort', next.sort);
       const qs = p.toString();
       router.replace(`${here}${qs ? `?${qs}` : ''}`, { scroll: false });
@@ -313,15 +338,11 @@ function BrowseInner() {
       .map(([value, label]) => ({ value, label }))
       .sort((a, b) => a.label.localeCompare(b.label, lang)),
   ];
+  // From / To offer next year back to 1900, newest first (the old single-year list stopped at 1950)
   const thisYear = new Date().getFullYear();
-  const yearOptions = [
-    { value: '', label: t('hub.browse2.filter.anyYear') },
-    ...Array.from({ length: thisYear + 2 - 1950 }, (_, i) => String(thisYear + 1 - i)).map((y) => ({ value: y, label: y })),
-  ];
-  const sortOptions = (['new', 'trending', 'soon'] as Sort[])
-    .filter((s) => !(state.scope === 'on' && s === 'soon'))
-    .map((s) => ({ value: s, label: t(`hub.browse2.sort.${s}`) }));
-  const filtered = !!(state.type || state.genre || state.year);
+  const years = Array.from({ length: thisYear + 2 - 1900 }, (_, i) => String(thisYear + 1 - i));
+  const sortOptions = SORTS_BY_SCOPE[state.scope].map((s) => ({ value: s, label: t(`hub.browse2.sort.${s}`) }));
+  const filtered = !!(state.type || state.genre || state.yearFrom || state.yearTo);
 
   const scopeName = (s: BrowseScope) => t(`hub.browse2.scope.${s}`);
   const nextScope: BrowseScope | null = state.scope === 'all' ? null : 'all';
@@ -381,10 +402,10 @@ function BrowseInner() {
 
       <div className="rq3-toolbar-wrap">
         <CatalogToolbar
-          filters={{ type: state.type, genre: state.genre, year: state.year }}
+          filters={{ type: state.type, genre: state.genre, yearFrom: state.yearFrom, yearTo: state.yearTo }}
           onFilters={(patch) => go(patch)}
           genreOptions={genreOptions}
-          yearOptions={yearOptions}
+          years={years}
           genreName={(id) => genres[id] ?? t('hub.browse2.filter.genre')}
           sort={state.sort}
           sortOptions={sortOptions}
@@ -478,7 +499,7 @@ function BrowseInner() {
               nextScope
                 ? { label: t('hub.browse2.tryScope', { scope: scopeName(nextScope) }), onClick: () => go({ scope: nextScope }) }
                 : filtered
-                  ? { label: t('hub.browse2.filter.clear'), onClick: () => go({ type: '', genre: '', year: '' }) }
+                  ? { label: t('hub.browse2.filter.clear'), onClick: () => go({ type: '', genre: '', yearFrom: '', yearTo: '' }) }
                   : undefined
             }
           />

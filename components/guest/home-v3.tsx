@@ -298,10 +298,10 @@ function RailBody({ rail, empty, posterBase }: { rail: Rail & { retry: () => voi
 
 function NewRail({ posterBase, greet }: { posterBase: string; greet?: string | null }) {
   const { t } = useLang();
-  const rail = useRail('/api/browse?scope=on&sort=new&limit=14');
+  const rail = useRail('/api/browse?scope=on&sort=added&limit=14');
   return (
     <section aria-labelledby="rq3-h-new">
-      <SectionHeader id="rq3-h-new" title={t('hub.home2.new')} greeting={greet} seeAll={{ href: '/catalog?sort=new', label: t('hub.sec.seeAll') }} />
+      <SectionHeader id="rq3-h-new" title={t('hub.home2.new')} greeting={greet} seeAll={{ href: '/catalog?sort=added', label: t('hub.sec.seeAll') }} />
       <RailBody rail={rail} empty={t('hub.home2.newEmpty')} posterBase={posterBase} />
     </section>
   );

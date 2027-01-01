@@ -271,11 +271,13 @@ model LibraryTitle {
   genres        String?  // comma-separated
   directors     String?  // comma-separated
   addedAt       DateTime? // when the title entered Jellyfin (DateCreated); null until the next sync
+  releasedAt    DateTime? // release / first air date (Jellyfin PremiereDate); orders the Catalog inside a year; null until the next sync
   updatedAt     DateTime @updatedAt
 
   @@unique([tmdbId, mediaType])
   @@index([title])
   @@index([addedAt])
+  @@index([year, releasedAt])
 }
 
 // =====================================================

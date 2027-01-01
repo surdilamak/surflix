@@ -19,6 +19,7 @@ interface JfItem {
   Path?: string;
   ProductionYear?: number;
   DateCreated?: string;
+  PremiereDate?: string;
   Genres?: string[];
   ProviderIds?: Record<string, string>;
   People?: Array<{ Name: string; Type: string }>;
@@ -41,7 +42,7 @@ export async function syncLibraryFromJellyfin() {
 
   const url =
     `${base}/Items?Recursive=true&IncludeItemTypes=Movie,Series&HasTmdbId=true` +
-    `&Fields=ProviderIds,ProductionYear,Genres,OriginalTitle,Path,People,DateCreated`;
+    `&Fields=ProviderIds,ProductionYear,Genres,OriginalTitle,Path,People,DateCreated,PremiereDate`;
   const res = await fetch(url, {
     headers: { Authorization: `MediaBrowser Token="${key}"` },
     signal: AbortSignal.timeout(60000),
@@ -67,6 +68,7 @@ export async function syncLibraryFromJellyfin() {
       year: i.ProductionYear ?? null,
       jellyfinId: i.Id,
       addedAt: i.DateCreated ? new Date(i.DateCreated) : null,
+      releasedAt: i.PremiereDate && !Number.isNaN(Date.parse(i.PremiereDate)) ? new Date(i.PremiereDate) : null,
       genres: (i.Genres ?? []).join(', ') || null,
       directors: (i.People ?? []).filter((p) => p.Type === 'Director').map((p) => p.Name).slice(0, 3).join(', ') || null,
     };

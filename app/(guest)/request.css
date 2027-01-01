@@ -412,8 +412,30 @@ textarea.rq-input { padding-block: 12px; }
 .rq3-fsheet-show { width: 100%; min-height: 48px; }
 .rq3-fsheet .rq2-textbtn { font-size: 15px; }
 
+/* Year range: decade picks (3 x 2) + From / To. In the >=768 popover and in the phone sheet. */
+.rq3-yr-pop { display: flex; flex-direction: column; gap: 16px; width: 320px; padding: 16px 12px 4px; max-height: none; overflow: visible; }
+.rq3-yr-decs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rq3-yr-dec {
+  min-height: 44px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--rq-r);
+  background: var(--rq-surface); color: var(--rq-ink);
+  font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1.2; white-space: nowrap; cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.rq3-fsheet .rq3-yr-dec { background: var(--rq-bg); } /* the room colour on the lifted sheet, like the Type track */
+.rq3-yr-dec:hover { background: var(--rq-raised-hover); }
+.rq3-yr-dec--on, .rq3-yr-dec--on:hover { background: var(--rq-raised-hover); border-color: var(--rq-ink); }
+.rq3-yr-dec:focus-visible { outline-offset: 2px; }
+.rq3-yr-ends { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rq3-yr-pop .rq3-select select { background: var(--rq-surface); }
+.rq3-yr-any { margin: 0 -8px; width: calc(100% + 16px); }
+.rq3-yr-set { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.rq3-yr-set > legend { float: left; width: 100%; margin-bottom: 8px; padding: 0; } /* float: the legend joins the flex gap */
+.rq3-yr-set .rq3-yr-ends { margin-top: 8px; }
+/* in the sheet the legend "Year" names the group; the "Decade" caption is for screen readers only there */
+.rq3-fsheet .rq3-yr-dec-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 @media (prefers-reduced-motion: reduce) {
-  .rq2-scope-seg, .rq3-seg-btn, .rq3-seg-btn::before, .rq3-dd, .rq3-sortbtn, .rq3-chip { transition: none; }
+  .rq2-scope-seg, .rq3-seg-btn, .rq3-seg-btn::before, .rq3-dd, .rq3-sortbtn, .rq3-chip, .rq3-yr-dec { transition: none; }
   .rq2-sort-pop { animation: none; }
 }
 
