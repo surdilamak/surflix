@@ -94,7 +94,7 @@
 .ad-brand small { display: block; font-size: 13px; font-weight: 500; color: var(--c-muted); letter-spacing: 0; }
 .ad-nav { display: flex; flex-direction: column; gap: 2px; }
 .ad-nav-group { margin: 16px 12px 6px; font-size: 13px; font-weight: 500; color: var(--c-muted); }
-.ad-nav-group:first-child { margin-top: 0; }
+.ad-nav > div:first-child > .ad-nav-group { margin-top: 0; }
 .ad-nav a, .ad-sidelink {
   display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px;
   border-radius: var(--ad-r); color: var(--c-muted); font-size: 15px; font-weight: 500;
@@ -195,7 +195,6 @@ select.ad-field { appearance: none; background-image: url("data:image/svg+xml,%3
 .ad-fieldset > legend { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; margin: 0 0 16px; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
 .ad-fieldset-help { margin: -8px 0 16px; font-size: 13px; color: var(--c-muted); }
 .ad-fld { display: grid; gap: 8px; margin-bottom: 16px; min-width: 0; }
-.ad-fld:last-child { margin-bottom: 0; }
 .ad-fld-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .ad-fld-head label, .ad-fld-label { font-size: 14px; font-weight: 500; color: var(--c-ink); }
 .ad-fld-opt { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--c-muted); }
@@ -252,8 +251,9 @@ select.ad-field { appearance: none; background-image: url("data:image/svg+xml,%3
 .ad-table-state { padding: 24px 16px; border-top: 1px solid var(--ad-line); }
 .ad-skel-row { height: 52px; border-top: 1px solid var(--ad-line); padding: 14px 16px; }
 .ad-skel-row > i { display: block; height: 24px; border-radius: 4px; background: var(--c-raised); animation: ad-pulse 1.4s ease-in-out infinite; }
-/* phones: a list of two-line rows, no surface per row, same dividers (§3.2) */
-@media (max-width: 767px) {
+/* below 1024 (phones and the 768 tablet, where six columns do not fit): a list of two-line rows, no surface per
+   row, same dividers (§3.2) */
+@media (max-width: 1023px) {
   .ad-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .ad-table, .ad-table tbody { display: block; }
   .ad-table tbody tr { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--ad-line); min-height: 60px; }
@@ -261,6 +261,8 @@ select.ad-field { appearance: none; background-image: url("data:image/svg+xml,%3
   .ad-table td { display: block; height: auto; padding: 0; border: 0; }
   .ad-table td.ad-d { display: none; }
   .ad-table td.ad-main-cell { flex: 1 1 auto; min-width: 0; }
+  .ad-table td.ad-act { width: auto; flex: none; }
+  .ad-table .ad-cell-title > div { flex: 1 1 auto; min-width: 0; }
   .ad-table .ad-m { display: inline; }
   .ad-table .ad-m-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .ad-table .ad-m-line > strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -269,7 +271,9 @@ select.ad-field { appearance: none; background-image: url("data:image/svg+xml,%3
   .ad-table .ad-expand > td { display: block; }
   .ad-table-wrap { background: transparent; margin-inline: -16px; }
 }
-@media (min-width: 768px) { .ad-table .ad-m-only { display: none; } }
+@media (min-width: 1024px) { .ad-table .ad-m-only { display: none; } }
+/* the page's orange action moves into the phone top bar below 1024 (PhoneAction): one orange per view */
+@media (max-width: 1023px) { .ad-wide-only { display: none !important; } }
 
 /* ── Posters and rows (cards that stay cards: pending requests, the review queue) ── */
 .ad-poster { width: 56px; aspect-ratio: 2 / 3; border-radius: var(--ad-r); background: var(--c-raised); overflow: hidden; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; color: var(--c-muted); }
@@ -353,4 +357,4 @@ select.ad-field { appearance: none; background-image: url("data:image/svg+xml,%3
   .ad-root *, .ad-root *::before, .ad-root *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
   .ad-skel, .ad-skel-row > i { animation: none; }
 }
-@media (max-width: 767px) { .ad-table .ad-d-only { display: none; } }
+@media (max-width: 1023px) { .ad-table .ad-d-only { display: none; } }

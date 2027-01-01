@@ -72,6 +72,18 @@ function describe(e: Stats['recentEvents'][number]): { text: string; icon: keyof
       return { text: `${what} failed in Jellyseerr`, icon: 'XCircle', tone: 'red' };
     case 'library.reconcile':
       return { text: 'Library check updated some requests', icon: 'RefreshCw', tone: 'muted' };
+    case 'announcement.created':
+      return { text: 'An announcement was drafted', icon: 'Info', tone: 'muted' };
+    case 'announcement.published':
+      return { text: 'An announcement was published', icon: 'Check', tone: 'green' };
+    case 'announcement.unpublished':
+      return { text: 'An announcement was unpublished', icon: 'X', tone: 'muted' };
+    case 'announcement.updated':
+      return { text: 'An announcement was edited', icon: 'Info', tone: 'muted' };
+    case 'announcement.deleted':
+      return { text: 'An announcement was deleted', icon: 'X', tone: 'muted' };
+    case 'announcement.image':
+      return { text: "An announcement's picture changed", icon: 'Info', tone: 'muted' };
     case 'connections.generated':
       return { text: 'New Reference connections were drafted', icon: 'Network', tone: 'muted' };
     default:

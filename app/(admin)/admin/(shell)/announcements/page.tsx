@@ -149,7 +149,7 @@ function ListInner() {
   return (
     <>
       <PageHead title="Announcements" sub={meta ?? undefined}>
-        <Link href="/admin/announcements/new" className="btn btn--primary">
+        <Link href="/admin/announcements/new" className="btn btn--primary ad-wide-only">
           <Icons.Plus aria-hidden="true" /> New announcement
         </Link>
       </PageHead>

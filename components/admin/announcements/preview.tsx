@@ -135,14 +135,15 @@ export function AnnouncementPreview({ form, imageUrl, onProblem }: { form: Form;
               ) : null
             }
           />
-          {!item ? (
-            <div className="ap-empty">
-              <p>Add a title to see the preview.</p>
-            </div>
-          ) : !hidden && item.format === 'modal' ? (
+          {item && !hidden && item.format === 'modal' ? (
             <AnnouncementModalInline key={`${item.key}-${lang}-${device}-${replay}`} item={item} lang={lang} onClose={() => setHidden(true)} />
           ) : null}
         </div>
+        {!item && (
+          <div className="ap-empty">
+            <p>Add a title to see the preview.</p>
+          </div>
+        )}
       </div>
       <p className="ad-micro ad-muted" style={{ marginTop: 8 }}>
         This is how visitors see it. Banners show on every page except sign-in; pop-ups show once per visitor, a moment after the page loads.

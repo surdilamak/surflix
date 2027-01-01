@@ -17,7 +17,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ImagePlus, Lightbulb } from 'lucide-react';
 import { Icons } from '@/components/ui/icons';
 import { useAdmin } from '@/components/admin/context';
-import { PhoneAction } from '@/components/admin/shell';
 import { Badge, Field, LoadError, RowMenu, Skeletons, type LoadFail } from '@/components/admin/ui';
 import { toWibInput, wibLong, wibParts } from '@/lib/admin-format';
 import {
@@ -52,6 +51,16 @@ function plus(base: string, days: number): string {
   return toWibInput(new Date(ms + days * 86400_000));
 }
 
+const TIPS = (
+  <>
+    <p>
+      <b>Lead with what it is, then what to do.</b> Title: &ldquo;Maintenance tonight&rdquo;. Message: &ldquo;Short break at 22:00 WIB. Back in about 20 minutes.&rdquo;
+    </p>
+    <p>Plain words, one idea, no exclamation marks and no capitals for emphasis. Write the Indonesian yourself; don&rsquo;t paste the English.</p>
+    <p>A banner fits about 110 characters with the title. Use a pop-up only for something worth a moment, because visitors see it once.</p>
+  </>
+);
+
 export function AnnouncementEditor({ id }: { id: string | null }) {
   const router = useRouter();
   const sp = useSearchParams();
@@ -69,7 +78,6 @@ export function AnnouncementEditor({ id }: { id: string | null }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [view, setView] = useState<'edit' | 'preview'>(sp.get('view') === 'preview' ? 'preview' : 'edit');
   const [upload, setUpload] = useState<{ progress: number; error: string | null } | null>(null);
-  const [tipsOpen, setTipsOpen] = useState(false);
   const leaving = useRef(false);
   const autoPublish = useRef(sp.get('publish') === '1');
 
@@ -98,10 +106,6 @@ export function AnnouncementEditor({ id }: { id: string | null }) {
   useEffect(() => {
     load();
   }, [load]);
-
-  useEffect(() => {
-    if (!id && window.matchMedia('(min-width: 1024px)').matches) setTipsOpen(true);
-  }, [id]);
 
   // ── unsaved changes guard ──
   useEffect(() => {
@@ -459,13 +463,7 @@ export function AnnouncementEditor({ id }: { id: string | null }) {
           {menu}
         </div>
       </div>
-      {state !== 'ended' && (
-        <PhoneAction>
-          <button type="button" className="btn btn--primary btn--sm" onClick={isLive ? saveChanges : publish} disabled={!!busy}>
-            {isLive ? 'Save' : pubLabel}
-          </button>
-        </PhoneAction>
-      )}
+      {/* below 1024 the actions live in the sticky bottom bar (thumb reach), so the top bar carries no second orange */}
 
       <div className="seg ae-switch" role="group" aria-label="Edit or preview">
         {(['edit', 'preview'] as const).map((v) => (
@@ -477,13 +475,17 @@ export function AnnouncementEditor({ id }: { id: string | null }) {
 
       <div className="ae-grid" data-view={view}>
         <form className="ae-form" noValidate onSubmit={(e) => e.preventDefault()}>
-          <details className="ae-tips" open={tipsOpen} onToggle={(e) => setTipsOpen((e.target as HTMLDetailsElement).open)}>
+          {/* A new announcement shows the tips open at >= 1024 (room beside the preview); phones and existing
+              announcements get them folded. CSS picks one of the two, so nothing opens after load (no layout shift). */}
+          {!id && (
+            <aside className="ae-tips ae-tips--open" aria-label="Tips for writing">
+              <p className="ae-tips-head"><Lightbulb aria-hidden="true" width={16} height={16} /> Tips for writing</p>
+              {TIPS}
+            </aside>
+          )}
+          <details className={id ? 'ae-tips' : 'ae-tips ae-tips--fold'}>
             <summary><Lightbulb aria-hidden="true" width={16} height={16} /> Tips for writing</summary>
-            <p>
-              <b>Lead with what it is, then what to do.</b> Title: &ldquo;Maintenance tonight&rdquo;. Message: &ldquo;Short break at 22:00 WIB. Back in about 20 minutes.&rdquo;
-            </p>
-            <p>Plain words, one idea, no exclamation marks and no capitals for emphasis. Write the Indonesian yourself; don&rsquo;t paste the English.</p>
-            <p>A banner fits about 110 characters with the title. Use a pop-up only for something worth a moment, because visitors see it once.</p>
+            {TIPS}
           </details>
 
           <fieldset className="ad-fieldset">

@@ -2,7 +2,7 @@
    below, an Edit / Preview switch and a sticky action bar at the bottom (thumb reach). */
 .ae { max-width: 1400px; }
 .ae-head { margin-top: 4px; }
-.ae-switch { display: flex; width: 100%; margin-bottom: 16px; }
+.ad-root .seg.ae-switch { display: flex; width: 100%; margin-bottom: 16px; }
 .ae-switch > .seg-item { flex: 1 1 0; }
 .ae-grid { display: grid; gap: 32px; }
 .ae-grid[data-view='edit'] .ae-preview { display: none; }
@@ -17,7 +17,7 @@
 }
 .ae-bar .btn { flex: 1 1 0; }
 @media (min-width: 1024px) {
-  .ae-switch, .ae-bar { display: none; }
+  .ad-root .seg.ae-switch, .ae-bar { display: none; }
   .ae-only-wide { display: contents; }
   .ae-grid, .ae-grid[data-view] { grid-template-columns: minmax(0, 640px) minmax(0, 1fr); }
   .ae-grid[data-view] .ae-form, .ae-grid[data-view] .ae-preview { display: block; }
@@ -34,6 +34,13 @@
 .ae-tips[open] { padding-bottom: 12px; }
 .ae-tips p { margin: 0 0 8px; }
 .ae-tips b { color: var(--c-ink); font-weight: 500; }
+.ae-tips--open { padding-block: 0 12px; }
+.ae-tips-head { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 !important; color: var(--c-ink); font-weight: 500; }
+.ae-tips--open { display: none; }
+@media (min-width: 1024px) {
+  .ae-tips--open { display: block; }
+  .ae-tips--fold { display: none; }
+}
 /* the one dashed line in the admin: a drop-zone convention */
 .ae-drop {
   position: relative; display: grid; place-items: center; align-content: center; gap: 6px; aspect-ratio: 16 / 9; padding: 16px;
