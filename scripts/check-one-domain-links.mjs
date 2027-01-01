@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * One-domain wave 1 check: no server, no DB. Transpiles lib/site-paths.ts, lib/one-domain.ts,
- * lib/server-links.ts on the fly and proves (a) the flag precedence, (b) the server-built links with
- * the flag off (today's values) and on, (c) the §2.2 path map rows.
+ * One-domain path map check: no server, no DB. Transpiles lib/site-paths.ts and lib/safe-next.ts on the fly and
+ * proves the §2.2 path map rows and the safe `next` rule. (The ONE_DOMAIN flag precedence and the flag-dependent
+ * server links it used to check were removed with the flag, 2027-01-02.)
  *
  *   node scripts/check-one-domain-links.mjs
  */
@@ -14,15 +14,13 @@ import ts from 'typescript';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'one-domain-'));
-for (const f of ['site-paths', 'one-domain', 'server-links', 'safe-next']) {
+for (const f of ['site-paths', 'safe-next']) {
   const src = fs.readFileSync(path.join(root, 'lib', `${f}.ts`), 'utf8');
   const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
     .replace(/from '\.\/([\w-]+)'/g, "from './$1.mjs'");
   fs.writeFileSync(path.join(out, `${f}.mjs`), js);
 }
 const sp = await import(pathToFileURL(path.join(out, 'site-paths.mjs')));
-const od = await import(pathToFileURL(path.join(out, 'one-domain.mjs')));
-const sl = await import(pathToFileURL(path.join(out, 'server-links.mjs')));
 const sn = await import(pathToFileURL(path.join(out, 'safe-next.mjs')));
 
 let fail = 0;
@@ -31,22 +29,6 @@ const eq = (name, got, want) => {
   if (!ok) fail++;
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `: expected ${want}, got ${got}`}`);
 };
-
-// flag precedence
-delete process.env.ONE_DOMAIN;
-eq('flag: default off', od.oneDomainFrom(undefined), false);
-eq('flag: cookie one', od.oneDomainFrom('one'), true);
-process.env.ONE_DOMAIN = '1';
-eq('flag: env on', od.oneDomainFrom(undefined), true);
-eq('flag: cookie split beats env', od.oneDomainFrom('split'), false);
-
-// server-built links, flag off then on
-delete process.env.ONE_DOMAIN;
-eq('off: requests link', sl.myRequestsLink(), '/requests');
-eq('off: telegram open link', sl.adminRequestsPath(), '/admin/pending');
-process.env.ONE_DOMAIN = '1';
-eq('on: requests link', sl.myRequestsLink(), '/me/requests');
-eq('on: telegram open link', sl.adminRequestsPath(), '/admin/requests');
 
 // §2.2 old URL -> apex
 const rows = [

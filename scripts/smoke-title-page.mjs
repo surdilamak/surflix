@@ -2,11 +2,11 @@
 /**
  * Title page smoke test (wave 3, T6). node:http so Host can be set.
  *
- *   BASE=http://localhost:3000 ONE=1 MOVIE=603 TV=1399 node scripts/smoke-title-page.mjs
+ *   BASE=http://localhost:3000 MOVIE=603 TV=1399 node scripts/smoke-title-page.mjs
  *   DOWN_BASE=http://localhost:3412 ...   (optional) a second server whose JELLYSEERR_URL is unreachable:
  *                                         MOVIE_LIB must be a library id, it must give the partial page, not a 500/404.
  *
- * Needs a server with the one-domain flag (ONE=1 sends surflix_host=one), a library snapshot, and a Jellyseerr
+ * Needs a server with a library snapshot, and a Jellyseerr
  * (the mock) that knows MOVIE / TV and answers 404 for 99999999. Exit code 1 when any check fails.
  */
 import http from 'node:http';
@@ -21,7 +21,7 @@ const eq = (a, b, w) => { if (a !== b) throw new Error(`${w}: expected ${b}, got
 const truthy = (v, w) => { if (!v) throw new Error(w); };
 
 const req = (base, path, host = APEX, cookie = '', extra = {}) => new Promise((resolve, reject) => {
-  const c = ['surflix_host=one', cookie].filter(Boolean).join('; ');
+  const c = cookie || '';
   const r = http.request({ host: base.hostname, port: base.port, path, headers: { host, 'x-forwarded-proto': 'https', cookie: c, ...extra } }, (res) => {
     let d = ''; res.on('data', (x) => (d += x)); res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: d }));
   });
