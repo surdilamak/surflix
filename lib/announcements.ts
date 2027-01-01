@@ -19,7 +19,8 @@ export const LIMITS = { title: 80, body: 400, cta: 30, url: 500, alt: 120, image
 
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g;
-const HTMLISH = /<\s*\/?\s*[a-z!?]/i;
+// a tag starts right after "<" ("<b", "</p", "<!--"); "< 5 min" and "a < b" are plain text (Raka m3)
+const HTMLISH = /<\/?[a-z!?]/i;
 
 /** Plain text: control and bidi-override characters removed, CRLF -> LF, trimmed; HTML-looking input is refused. */
 function text(max: number, multiline = false) {
@@ -202,7 +203,7 @@ export function imageDir(): string {
 }
 
 export class ImageError extends Error {
-  constructor(public code: 'tooBig' | 'badImage', message: string) {
+  constructor(public code: 'tooBig' | 'badImage' | 'storage', message: string) {
     super(message);
   }
 }
@@ -226,9 +227,17 @@ export async function saveImage(input: Buffer): Promise<string> {
     throw new ImageError('badImage', 'Use a JPEG, PNG or WebP image, at least 200x100');
   }
   const dir = imageDir();
-  await fs.mkdir(dir, { recursive: true });
   const name = `${randomBytes(16).toString('hex')}.webp`;
-  await fs.writeFile(path.join(dir, name), out, { mode: 0o644 });
+  try {
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, name), out, { mode: 0o644 });
+  } catch (e) {
+    // e.g. /data mapped root-owned on the host: say so in the log, give the admin a plain message (Raka m2)
+    const code = (e as NodeJS.ErrnoException)?.code ?? 'unknown';
+    console.error(`[announcements] could not write image to ${dir} (${code}). Check that the folder is writable by the app user.`);
+    await fs.rm(path.join(dir, name), { force: true }).catch(() => {});
+    throw new ImageError('storage', "Couldn't save the picture on the server");
+  }
   return name;
 }
 

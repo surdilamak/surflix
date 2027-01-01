@@ -45,6 +45,14 @@ const bad = async (body, what) => { const x = await call('POST', '/api/admin/ann
 await bad({}, 'title is required');
 await bad({ titleEn: 'Hi <script>alert(1)</script>' }, 'HTML in title refused');
 await bad({ titleEn: 'Hi', bodyEn: '<b>bold</b>' }, 'HTML in body refused');
+await bad({ titleEn: 'Hi', bodyEn: 'Back soon <!-- note -->' }, 'HTML comment refused');
+await bad({ titleEn: 'Hi', bodyEn: 'Done.</p>' }, 'closing tag refused');
+await bad({ titleEn: 'Hi', bodyEn: 'a <b' }, 'a bare "<b" still reads as a tag');
+for (const plain of ['Downtime < 5 min', 'a < b', 'Love it <3', '5 > 3 and 2 < 4', 'Arrow <- back']) {
+  const x = await call('POST', '/api/admin/announcements', { titleEn: 'Plain', bodyEn: plain });
+  ok(x.status === 201 && x.json.bodyEn === plain, `plain text with "<" accepted: ${plain} (${x.status})`);
+  if (x.json?.id) await call('DELETE', `/api/admin/announcements/${x.json.id}`);
+}
 await bad({ titleEn: 'x'.repeat(81) }, 'title too long');
 await bad({ titleEn: 'Hi', ctaUrl: 'javascript:alert(1)', ctaLabelEn: 'Go' }, 'javascript: link refused');
 await bad({ titleEn: 'Hi', ctaUrl: 'http://example.com', ctaLabelEn: 'Go' }, 'http: link refused');
@@ -142,13 +150,61 @@ r = await call('POST', `/api/admin/announcements/${modal}/image`, form(Buffer.fr
 ok(r.status === 400 && r.json.code === 'badImage', 'non-image with an image mime refused');
 r = await call('POST', `/api/admin/announcements/${modal}/image`, form(Buffer.alloc(2 * 1024 * 1024 + 10, 1)), { raw: true });
 ok(r.status === 413, `over 2 MB refused (${r.status})`);
-ok((await fetch(BASE + img2)).status === 200, 'failed uploads leave the current image alone');
+// chunked (no Content-Length): the server has to count while reading (Raka m1)
+const chunked = async (buf) => {
+  const fd = form(buf);
+  const req = new Request('http://x/', { method: 'POST', body: fd });
+  const type = req.headers.get('content-type');
+  const bytes = new Uint8Array(await req.arrayBuffer());
+  const stream = new ReadableStream({ start(c) { for (let i = 0; i < bytes.length; i += 64 * 1024) c.enqueue(bytes.subarray(i, i + 64 * 1024)); c.close(); } });
+  const send = (body) => fetch(`${BASE}/api/admin/announcements/${modal}/image`, { method: 'POST', headers: { cookie, 'content-type': type }, body, duplex: 'half' });
+  // after an early 413 the server closes that socket; the pool may hand it out once more, so one retry on a reset
+  const res = await send(stream).catch(() => send(new Blob([bytes])));
+  let json = null; try { json = await res.json(); } catch {}
+  return { status: res.status, json };
+};
+r = await chunked(Buffer.alloc(5 * 1024 * 1024, 1));
+ok(r.status === 413 && r.json?.code === 'tooBig', `chunked upload over 2 MB refused while streaming (${r.status})`);
+r = await chunked(await png(640, 320));
+ok(r.status === 200 && r.json.imageUrl && r.json.imageUrl !== img2, `chunked upload under 2 MB works (${r.status})`);
+const img2b = r.json?.imageUrl;
+ok((await fetch(BASE + img2)).status === 404 && (await fetch(BASE + img2b)).status === 200, 'chunked replace swapped the file');
+r = await call('POST', `/api/admin/announcements/${modal}/image`, form(await png(3000, 1500)), { raw: true });
+const img2c = r.json.imageUrl;
+ok(r.status === 200 && (await fetch(BASE + img2b)).status === 404, 'back to a normal upload');
+// the folder is not writable: a friendly 500 with a code, no stray file, the current image kept (Raka m2)
+if (DIR && process.getuid?.() !== 0) {
+  const before = fs.readdirSync(DIR).sort().join();
+  fs.chmodSync(DIR, 0o555);
+  try {
+    r = await call('POST', `/api/admin/announcements/${modal}/image`, form(await png()), { raw: true });
+  } finally {
+    fs.chmodSync(DIR, 0o755);
+  }
+  ok(r.status === 500 && r.json?.code === 'storage' && !/ENOENT|EACCES|\//.test(r.json?.error || ''), `unwritable folder -> 500 storage, no path in the message (${r.status} ${r.json?.code})`);
+  ok(fs.readdirSync(DIR).sort().join() === before, 'no orphan file after a failed write');
+  ok((await call('GET', `/api/admin/announcements/${modal}`)).json.imageUrl === img2c, 'current image kept after a failed write');
+}
+// two uploads at once: one file ends up on the row, the other is removed, nothing orphaned (Raka m2)
+if (DIR) {
+  const [u1, u2] = await Promise.all([
+    call('POST', `/api/admin/announcements/${modal}/image`, form(await png(700, 350)), { raw: true }),
+    call('POST', `/api/admin/announcements/${modal}/image`, form(await png(710, 355)), { raw: true }),
+  ]);
+  const now = (await call('GET', `/api/admin/announcements/${modal}`)).json.imageUrl;
+  const onDisk = fs.readdirSync(DIR).filter((f) => f.endsWith('.webp'));
+  ok(u1.status === 200 && u2.status === 200 && onDisk.includes(path.basename(now)) && !onDisk.includes(path.basename(img2c)), 'concurrent uploads: the row points at a file on disk, the old one is gone');
+  const rows = (await call('GET', '/api/admin/announcements?limit=50')).json.items.map((x) => x.imageUrl && path.basename(x.imageUrl)).filter(Boolean);
+  ok(onDisk.every((f) => rows.includes(f)), `concurrent uploads: no orphan files (${onDisk.length} on disk)`);
+}
+const img2final = (await call('GET', `/api/admin/announcements/${modal}`)).json.imageUrl;
+ok((await fetch(BASE + img2final)).status === 200, 'failed uploads leave the current image alone');
 ok((await fetch(`${BASE}/api/announcements/image/..%2F..%2Fetc%2Fpasswd`)).status === 404, 'path traversal -> 404');
 ok((await fetch(`${BASE}/api/announcements/image/abc.webp`)).status === 404, 'unknown name -> 404');
 r = await call('POST', `/api/admin/announcements/${modal}/publish`);
 ok(r.status === 200, 'modal publishes');
 const m = (await active('?lang=en')).items.find((i) => i.id === modal);
-ok(m?.format === 'modal' && m.image?.url === img2 && m.image.alt === 'Orange' && m.cta?.external === true, 'modal in /active with image, alt and external CTA');
+ok(m?.format === 'modal' && m.image?.url === img2final && m.image.alt === 'Orange' && m.cta?.external === true, 'modal in /active with image, alt and external CTA');
 
 console.log('order');
 const ordered = (await active()).items.map((i) => i.id);

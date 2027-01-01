@@ -121,7 +121,8 @@ export const AUDIENCE_PHRASE: Record<Audience, string> = {
 export const STATE_WORD: Record<State, string> = { draft: 'Draft', scheduled: 'Scheduled', live: 'Live', ended: 'Ended' };
 export const STATE_TONE = { draft: 'neutral', scheduled: 'blue', live: 'green', ended: 'done' } as const;
 
-const HTMLISH = /<\s*\/?\s*[a-z!?]/i;
+// a tag starts right after "<" ("<b", "</p", "<!--"); "< 5 min" and "a < b" are plain text (Raka m3)
+const HTMLISH = /<\/?[a-z!?]/i;
 const startMs = (f: Form) => (f.startsAt ? Date.parse(fromWibInput(f.startsAt) ?? '') : NaN);
 const endMs = (f: Form) => (f.endsAt ? Date.parse(fromWibInput(f.endsAt) ?? '') : NaN);
 
@@ -231,6 +232,7 @@ function plain(text: string, key: keyof Form, f: Form): string {
 export function imageError(status: number, data: { code?: string; error?: string }, file?: File): string {
   if (status === 413 || data.code === 'tooBig') return 'That file is over 2 MB. Choose a smaller one.';
   if (status === 429) return 'Too many uploads this hour. Try again in a while.';
+  if (data.code === 'storage') return "The server couldn't store the picture. Try again; if it keeps failing, the data folder may not be writable.";
   if (data.code === 'badImage') {
     if (file && /svg|gif/i.test(file.type)) return "SVG and GIF aren't supported. Use a JPG, PNG or WebP.";
     if (/200/.test(data.error ?? '') && file && /jpe?g|png|webp/i.test(file.type)) return 'That picture is too small. Use one at least 200 × 100.';
