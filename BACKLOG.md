@@ -1,7 +1,7 @@
 # BACKLOG.md — Surflix
 
 > Things deliberately deferred. Ordered from most impactful. Update this file whenever something gets done or added.
-> Last updated: 2026-12-30 (one-domain switch, Search Console note).
+> Last updated: 2027-01-02 (rollout flags removed, STAGE2 T22).
 
 ## 🔴 Quick follow-ups (after the last deploy)
 
@@ -23,6 +23,15 @@
 - [x] **One canonical host: apex without `www`** (commit `83cc57b`). The old apex→www redirect turned out to come from **NPM**, not Cloudflare — the `server: cloudflare` header is misleading because Cloudflare overwrites that header for all proxied traffic. The apex tunnel route now points directly at `192.168.68.8:3737`, and `www`→apex is handled by `middleware.ts`. The tunnel route pitfall is recorded in `~/Developer/Unraid/README.md`.
 - [x] **Complete sitemap** (commit `c1d5297`): 65 saga pages and 2 Hub pages that were previously orphaned are now included. Prod: apex 1 · Hub 4 · Reference 911 URLs.
 - [x] **Google Search Console**: Domain property `surflix.my.id` (TXT verification) covering all subdomains; all three sitemaps submitted; all three hosts passed *Test live URL*. The old `www` property was a URL-prefix type, so it **never covered `reference.*`** at all.
+
+## ✅ Done 2027-01-02 (rollout flags removed: STAGE2 T22 and the one-domain cleanup)
+
+- [x] **One code path.** `ONE_DOMAIN`, `NAV_V2` and `LANDING_CINEMA` are gone (code behaves as if they were on, which is what prod ran), with their cookies (`surflix_host`, `surflix_nav`, `surflix_lp`) and `/api/nav` (now a 404). `PLAY_HANDOFF` stays an env switch (it needs the Jellyfin plugin); only its `surflix_play` cookie override went. Old cookies in browsers are ignored.
+- [x] **Split-host code deleted**: the middleware keeps www -> apex, the old-host 308s and the apex rewrites; the v1/v2 landing, the stage 1 and stage 2 pages (`/trending`, `/library`, `/requests`, `/login`, `/referensi/new` routes, legacy pages, Home v2, the v1 Reference home and saga index, PortalBar, the v1 footer, the solid default bar) are removed. Every old URL still lands through the middleware redirects.
+- [x] **Server links** (Telegram, push, email) are always `/me/requests` and `/admin/requests`.
+- [x] Sitemap and robots output unchanged (the old hosts' `*.xml` answers keep their stage 2 lists; see "Search Console follow-ups" for the planned switch to `Disallow: /`).
+- Inventory and proof (before/after DOM diff against 37d57d4 with every flag on): `.planning/slices/flag-cleanup/INVENTORY.md` and the Marfy report of 2027-01-02.
+- Env vars that can be deleted from the Dockge stack: `ONE_DOMAIN`, `NAV_V2`, `LANDING_CINEMA` (leaving them set does nothing).
 
 ## 🟡 One-domain leftovers (2026-12-30)
 

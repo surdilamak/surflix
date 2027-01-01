@@ -42,12 +42,6 @@ services:
 
       SESSION_SECRET: ${SESSION_SECRET}
       VIEWER_COOKIE_DOMAIN: ${VIEWER_COOKIE_DOMAIN:-}
-      # IA stage 2 navigation flag: 1 = new navigation for everyone, unset = old navigation (cookie surflix_nav overrides)
-      NAV_V2: ${NAV_V2:-}
-      # One-domain mode (apex serves everything, old hosts redirect): 1 = on for everyone, unset = off (cookie surflix_host overrides per browser)
-      ONE_DOMAIN: ${ONE_DOMAIN:-}
-      # Cinematic landing + float glass bar site-wide: 1 = on for everyone, unset = off (cookie surflix_lp overrides per browser)
-      LANDING_CINEMA: ${LANDING_CINEMA:-}
       SSO_SHARED_SECRET: ${SSO_SHARED_SECRET:-}
       # Sign in to Jellyfin through Surflix when opening a title (Play / Watch links land on Jellyfin signed in, no autoplay; needs the Surflix SSO plugin 1.1.1.0): 1 = on, unset = off
       PLAY_HANDOFF: ${PLAY_HANDOFF:-}

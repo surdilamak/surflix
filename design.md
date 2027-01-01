@@ -410,10 +410,9 @@ The cinematic landing and the one-domain surfaces have their own motion tokens (
 
 ### Navigation and footer
 
-**`pb-bar`** — PortalBar, one sticky row
-- Logo + portal name + local links + three-site pill + language pill. Minimum height 56px. Below 767px the logo, name, and local links are hidden.
+**`pb-bar`** — PortalBar, one sticky row (**removed 2027-01-02** with the rollout flags; `components/portal-bar.tsx` is gone). `portal-bar.css` is still imported by `site-bar-v3.tsx` because the bell and its inbox (`.pb-inbox`) use its classes. Older mentions of PortalBar in this document describe the three-host era.
 
-**Float glass bar** (`components/site-bar-v3.tsx`, `site-bar-float.css`, 2026-12; on with `LANDING_CINEMA`) — the site-wide bar on the one-domain site. Three modes: *landing* (transparent over the cinematic hero), *hero* (`/title/*`, transparent over the backdrop, glass after scroll) and *flat* (glass from first paint plus a spacer). Centre capsule Home / Catalog / Explore + a search capsule; right side Sign in, or bell / Watch / avatar as glass capsules. One `--bar-h` variable (56px, 72px from 768). Tablet 768–1023 keeps the bottom tabs outside the landing; the nav capsule appears from 1024.
+**Float glass bar** (`components/site-bar-v3.tsx`, `site-bar-float.css`, 2026-12; the only bar since the flags were removed, 2027-01) — the site-wide bar on the one-domain site. Three modes: *landing* (transparent over the cinematic hero), *hero* (`/title/*`, transparent over the backdrop, glass after scroll) and *flat* (glass from first paint plus a spacer). Centre capsule Home / Catalog / Explore + a search capsule; right side Sign in, or bell / Watch / avatar as glass capsules. One `--bar-h` variable (56px, 72px from 768). Tablet 768–1023 keeps the bottom tabs outside the landing; the nav capsule appears from 1024.
 
 **`footer`** — Separate implementations: `.lp-footer` and `.ref-footer`. Not yet unified.
 

@@ -8,13 +8,9 @@
 **Surflix** is a custom request platform for a self-hosted Jellyfin media server. Idrus built it as an alternative to the default Jellyseerr UI, with a more premium design and a UX that is friendlier to guests (family, friends) who don't want to deal with accounts.
 
 ### Live Deployment
-**Since 2026-12 (ONE_DOMAIN=1 on prod) everything is one site on `surflix.my.id`**: `/` (landing when signed out, Home when signed in), `/catalog`, `/explore` (Reference lives at `/explore/connections`), `/title/{type}/{id}`, `/me`. `request.surflix.my.id/*` and `reference.surflix.my.id/*` answer **308** (permanent, `Cache-Control: public, max-age=86400`) to the matching apex path, since 2027-01-02 (owner ended the 307 soak early). The split-host map below is what the middleware still serves with ONE_DOMAIN off. Details: "One domain, flags and Jellyfin sign-in" at the end of this file.
+**Everything is one site on `surflix.my.id`** (since 2026-12): `/` (the cinematic landing when signed out, Home when signed in), `/catalog`, `/explore` (Reference lives at `/explore/connections`, `/explore/order`, `/explore/galaxy`; the middleware rewrites them to `app/referensi/*`), `/title/{type}/{id}`, `/me`. `www.surflix.my.id` answers 308 to the apex. `request.surflix.my.id/*`, `reference.surflix.my.id/*` and the legacy `surdilamak.my.id` hosts answer **308** (permanent, `Cache-Control: public, max-age=86400`) to the matching apex path (`lib/site-paths.ts` `toApex`), since 2027-01-02. `/api/*` is never redirected. **`streaming.surflix.my.id`** → **Jellyfin** (whitelabeled, separate `~/Developer/jellyfin-whitelabel/` project). Details: "One domain and Jellyfin sign-in" at the end of this file.
 
-Domain map (as of 2026-05-15, split hosts):
-- **`surflix.my.id`** & **`www.surflix.my.id`** → **Landing page** (this app, `/landing` via middleware): a tile board showing the three sites (Streaming, Request Hub, Surflix Reference). Server component, data from `lib/landing-data.ts`, its own CSS `app/landing/landing.css` (prefix `lp-`), Bricolage Grotesque font, taste-skill direction `dense-tiles`
-- **`request.surflix.my.id`** → **Request Hub** (this app, default routes)
-- **`reference.surflix.my.id`** → **Surflix Reference** (this app, `/referensi/*` via middleware): a map of how the films/series in the library connect to each other (homage, inspired, visual, remake, universe, director, talent). English default + ID toggle. Admin: `/admin/connections`. Data: `scripts/curated/*.txt` → `scripts/build-connections.js` → `scripts/import-*.js`
-- **`streaming.surflix.my.id`** → **Jellyfin** (whitelabeled, separate `~/Developer/jellyfin-whitelabel/` project)
+History: from 2026-05-15 to 2026-12 the app served three hosts (landing tile board on the apex, Request Hub on `request.*`, Reference on `reference.*`). The one-domain switch ran behind the `ONE_DOMAIN`, `NAV_V2` and `LANDING_CINEMA` flags; the flags and all split-host code were removed on 2027-01-02 (`.planning/slices/flag-cleanup/INVENTORY.md`).
 
 - **Repo**: `github.com/surdilamak/surflix`
 - **Docker Image**: `ghcr.io/surdilamak/surflix:latest` (public, amd64 only)
@@ -99,18 +95,17 @@ Bootstrap logic in `lib/admin-bootstrap.ts` — runs on first login attempt:
 ```
 app/
 ├── (admin)/                  # Route group for admin pages
-│   ├── login/                # /login
-│   ├── admin/                # /admin (dashboard)
-│   │   ├── pending/          # /admin/pending (approve/reject)
-│   │   ├── history/          # /admin/history (all requests timeline)
-│   │   └── settings/         # /admin/settings (Telegram setup)
-├── (guest)/                  # Route group for guest pages
-│   ├── page.tsx              # / (Home with search, categories, trending, upcoming)
-│   ├── trending/             # /trending (hero + load more)
-│   ├── browse/               # /browse (search + filters + network)
-│   ├── library/              # /library (personal + community)
-│   ├── requests/             # /requests (cookie-based my requests)
-│   └── layout.tsx            # TopNav + Footer + BottomTabBar
+│   ├── admin/login/          # /admin/login (the old /login redirects here)
+│   ├── admin/(shell)/        # /admin, /admin/requests, /admin/connections, /admin/announcements, /admin/settings
+├── (guest)/                  # Route group for guest pages (GuestShell: SiteBarV3 + SiteFooter + tabs)
+│   ├── page.tsx              # / signed in (Home v3); signed out, the middleware rewrites / to app/landing
+│   ├── browse/               # /catalog (middleware rewrite; /browse, /trending, /library redirect here)
+│   ├── explore/              # /explore (three doors)
+│   ├── me/                   # /me, /me/<section> (/requests redirects to /me/requests)
+│   ├── title/[type]/[id]/    # the title page
+│   └── layout.tsx            # fonts, request.css, announcements
+├── landing/                  # / without a session cookie: Home v3 with the cinematic landing
+├── referensi/                # /explore/connections, /explore/order, /explore/galaxy (rewritten)
 ├── api/
 │   ├── admin/
 │   │   ├── login/            # POST/DELETE
@@ -135,19 +130,19 @@ app/
 │   ├── most-requested/       # GET (aggregate request count)
 │   └── health/               # GET (db + jellyseerr health check)
 │
-components/ui/
-├── top-nav.tsx               # Desktop top nav (5 tabs)
-├── bottom-tab-bar.tsx        # Mobile bottom nav
-├── footer.tsx                # Footer with library stats + rules
-├── hero.tsx                  # Hero banner on /trending
-├── poster-card.tsx           # Reusable poster card with status badge
-├── detail-modal.tsx          # Responsive modal (mobile=bottom sheet, desktop=center)
-├── request-form-modal.tsx    # Request form (name + optional notes)
-├── quick-filter-chips.tsx    # Category chips on Home
-├── empty-state.tsx           # Empty state with action button
-├── skeleton.tsx              # Loading skeletons
-├── toast.tsx                 # Toast notifications (center top)
-└── icons.tsx                 # Lucide React icon exports
+components/
+├── site-bar-v3.tsx           # The bar (float glass look) + bottom tabs + Account sheet
+├── site-footer.tsx           # The one footer
+├── guest/                    # Home v3, Catalog, Explore doors, Your account
+├── landing-cinema/           # Cinematic landing (signed-out Home)
+├── connections/              # Reference: film map, Watch order, Galaxy
+└── ui/
+    ├── poster-card.tsx       # Reusable poster card with status badge
+    ├── detail-modal.tsx      # Quick-look (mobile=bottom sheet, desktop=center)
+    ├── request-form-modal.tsx
+    ├── empty-state.tsx
+    ├── toast.tsx
+    └── icons.tsx             # Lucide React icon exports
 
 lib/
 ├── jellyseerr.ts             # Jellyseerr API client
@@ -222,11 +217,11 @@ One visual language with the landing, scoped to the `.rq-root` wrapper so admin 
 - Bricolage Grotesque font (in `app/(guest)/layout.tsx`), five size steps: `rq-title` / `rq-h1` / `rq-h2` / `rq-text` / `rq-small`. Page titles max 32px (these are app screens).
 - Flat tiles (`rq-tile`), with no glass, gradients, shadows, hairlines, or emoji. A single content width (`rq-wrap`, 1280px) is used by the nav, pages, and footer.
 - Buttons: `btn-primary` (orange) and `btn-secondary` (gray); minimum touch target 44px.
-- Gate: `lint.mjs` 0 FAIL and `inspect.mjs --app` 0 FAIL at 1440/768/390 for `/`, `/browse`, `/trending`, `/library`, `/requests`.
+- Gate: `lint.mjs` 0 FAIL and `inspect.mjs --app` 0 FAIL at 1440/768/390 for `/`, `/catalog`, `/me/requests` (the old `/browse`, `/trending`, `/library`, `/requests` paths redirect to these).
 - Old tokens (`surflix-*`, `ios-*`, `bg-surface`, `rounded-ios-*`) stay alive because admin still uses them.
 
 ### Cross-site navigation and language (2026-10-21)
-- `components/portal-bar.tsx` (+ `portal-bar.css`, prefix `pb-`): a single one-row bar above the Request Hub (sticky) and Reference: logo + portal name, local links (`nav` slot), Streaming / Request Hub / Reference pills (active = orange #ff5200) and an EN/ID pill. On phones the logo, name, and local links are hidden. Colors via `--pb-*`. Streaming = Jellyfin (new tab, URL from `/api/config`); the landing now uses the same bar too (since 2026-11-09, no site pill active, language pick re-renders the server text via `onLangChange`).
+- `components/portal-bar.tsx` (the one-row bar of the three-host era) was removed on 2027-01-02; the one bar is now `components/site-bar-v3.tsx`. `portal-bar.css` (prefix `pb-`) stays because the bell and the inbox still use its classes.
 - Language: a single `LangProvider` (`components/connections/lang-provider.tsx`) for Reference and Request Hub, dictionaries in `lib/i18n.ts` + `lib/i18n-hub.ts` (keys `hub.*`, `pb.*`). The choice is stored in the cookie `surflix_lang` on the parent domain (`lib/lang-pref.ts`), so it carries across subdomains. English default.
 - Not yet translated: push notifications and server-side text (`lib/notif-messages.ts`, API error messages) are still Indonesian; the landing is still English only.
 - Reference 3D case: frame and spine stay blue, with no Blu-ray lettering/banner; front and back use the same poster; the spine carries the title upright and the year.
@@ -420,21 +415,14 @@ All four layouts use `next/font/local`, not `next/font/google`. Fetching fonts a
 
 ## One domain, flags and Jellyfin sign-in (2026-12 → 2027-01)
 
-### Flags (all live on prod since 2027-01-01)
-Every flag is an env var in the Dockge stack plus a per-browser cookie override set with `GET /api/nav?...` (cookie on the parent domain, 90 days; `clear` follows the env again). The cookie wins both ways.
+### Rollout flags (history)
+The one-domain switch ran behind four env flags with per-browser cookie overrides set through `GET /api/nav`: `ONE_DOMAIN`, `NAV_V2`, `LANDING_CINEMA` and `PLAY_HANDOFF`. All four went live on 2027-01-01. On 2027-01-02 `ONE_DOMAIN`, `NAV_V2` and `LANDING_CINEMA` were removed together with their cookies (`surflix_host`, `surflix_nav`, `surflix_lp`), the flag-off code and `/api/nav`, so the code now always behaves as those flags did when on. Inventory: `.planning/slices/flag-cleanup/INVENTORY.md`.
 
-| Env | Cookie (via `/api/nav`) | What it does | Code |
-|---|---|---|---|
-| `ONE_DOMAIN=1` | `surflix_host` (`?host=one\|split\|clear`) | one site on the apex; forces NAV_V2 | `lib/one-domain.ts` (edge-safe), `middleware.ts` |
-| `NAV_V2=1` | `surflix_nav` (`?v=v2\|v1\|clear`) | IA v3 navigation (Home / Catalog / Explore) | `lib/nav-flag.ts` |
-| `LANDING_CINEMA=1` | `surflix_lp` (`?lp=cine\|off\|clear`) | cinematic signed-out landing + float glass bar site-wide (needs ONE_DOMAIN) | `lib/nav-flag.ts`, `components/landing-cinema/`, `components/site-bar-v3.tsx` |
-| `PLAY_HANDOFF=1` | `surflix_play` (`?play=on\|off\|clear`) | Play / Watch links sign the viewer in to Jellyfin first | `lib/handoff-token.ts`, `app/api/watch/route.ts` |
-
-`/api/config` reports `playHandoff` (true only when the flag is on **and** `handoffTarget()` is usable). With any flag off the markup is the pre-flag markup; the smoke scripts check that.
+`PLAY_HANDOFF=1` is still an env switch (Dockge stack), with no cookie override any more (the `surflix_play` cookie is gone). `/api/config` reports `playHandoff`, which is true only when the env is on **and** `handoffTarget()` is usable (`lib/handoff-token.ts`, `app/api/watch/route.ts`).
 
 ### Cinematic landing hero (`components/landing-cinema/hero.tsx`, `hero.css`)
 - Pool: `HERO_POOL` in `lib/landing-cinema.ts`, **8 titles, do not grow it** (owner). Each entry pins a TMDB `backdropPath`, a colour field and measured scrim steps (S0–S2 for desktop / tablet / phone) from `scripts/measure-hero-pool.mjs` (`--verify` must pass after any change).
-- **Random per browser session**: the session cookie `surflix_hero` pins a pool index (`lib/hero-pin.ts`, set by `HeroPin`). Slides are pin, pin+3, pin+6, each walking forward to a title that is in the library. QA override: `/?lcday=N` with `surflix_lp=cine`.
+- **Random per browser session**: the session cookie `surflix_hero` pins a pool index (`lib/hero-pin.ts`, set by `HeroPin`). Slides are pin, pin+3, pin+6, each walking forward to a title that is in the library. QA override: `/?lcday=N` (no cookie needed since 2027-01-02).
 - **3-slide carousel**: 7 s per slide, 1200 ms crossfade, loops while the hero is in view; pauses on mouse hover, keyboard focus, <50% in view, hidden tab; reduced motion = no auto-advance. Change slide: click the backdrop, the dots, arrow keys on the dots, horizontal swipe. **No pause button, no arrows, no progress bar** (owner, 2027-01-01; this knowingly misses WCAG 2.2.2). Scrim = heaviest step of the 3 slides. Save-Data / 2g = still.
 - Backdrops come from TMDB `original` through next/image (q70) so retina laptops get sharp art.
 - At >=1280 the hero fills the first screen (`100svh`, cap 1200) and the text sits 56px above its bottom: nothing of the next section shows before scrolling (owner).
