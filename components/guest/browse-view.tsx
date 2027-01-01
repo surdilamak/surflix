@@ -36,6 +36,7 @@ import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { useMyRequests, progressOf } from '@/lib/hooks/use-my-requests';
 import { ScopeSwitch, type BrowseScope } from '@/components/ui/scope-switch';
 import { CatalogToolbar, orderedYears } from './catalog-toolbar';
+import { PageHeader } from './page-header';
 import { PosterCard } from '@/components/ui/poster-card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { DetailModal } from '@/components/ui/detail-modal';
@@ -77,6 +78,11 @@ const SORTS_BY_SCOPE: Record<BrowseScope, Sort[]> = {
   missing: ['trending', 'released', 'soon'],
   all: ['trending', 'released', 'soon'],
 };
+/** A wrapper element only when `on` (ONE_DOMAIN), so the flag-off markup has no extra node. Module level: stable. */
+function MaybeWrap({ on, className, children }: { on: boolean; className: string; children: React.ReactNode }) {
+  return on ? <div className={className}>{children}</div> : <>{children}</>;
+}
+
 /** A sort the scope does not offer becomes the nearest one it does (soon in On Surflix, added elsewhere). */
 function fitSort(scope: BrowseScope, sort: Sort): Sort {
   return SORTS_BY_SCOPE[scope].includes(sort) ? sort : 'released';
@@ -360,7 +366,14 @@ function BrowseInner() {
   const emptyResult = status === 'ready' && items.length === 0;
 
   return (
-    <div className="rq-wrap rq2-browse pb-16 pt-6 md:pt-10">
+    <div className={one ? 'rq-wrap rq2-browse rq3c' : 'rq-wrap rq2-browse pb-16 pt-6 md:pt-10'}>
+      {/* ONE_DOMAIN: the shared page head (SITEWIDE-DIRECTION §6.1); the count row is always kept, as below */}
+      {one ? (
+        <PageHeader
+          title={t('hub.browse3.title')}
+          meta={<span aria-hidden={!countLine || emptyResult ? true : undefined}>{!countLine || emptyResult ? '\u00a0' : countLine}</span>}
+        />
+      ) : (
       <header className="rq2-browse-head">
         <h1 className="rq2-title">{t(one ? 'hub.browse3.title' : 'hub.browse2.title')}</h1>
         {/* the library size, the same line in every scope and state (QA m8). Its row is always kept, so
@@ -374,6 +387,7 @@ function BrowseInner() {
           {countLine ?? '\u00a0'}
         </p>
       </header>
+      )}
 
       {/* IA v3: search lives in the bar (131:59); the page field only shows while a query is active, to clear it */}
       {(!one || state.q) && (
@@ -398,6 +412,8 @@ function BrowseInner() {
       </form>
       )}
 
+      {/* ONE_DOMAIN: scope + toolbar share one row from 1024 (SITEWIDE-DIRECTION §6.1); a plain wrapper below */}
+      <MaybeWrap on={one} className="rq3c-bar">
       <ScopeSwitch sticky value={state.scope} onChange={(scope) => go({ scope, sort: state.sort === defaultSort(state.scope) ? defaultSort(scope) : state.sort })} className="mt-2 md:mt-4" />
 
       <div className="rq3-toolbar-wrap">
@@ -413,6 +429,7 @@ function BrowseInner() {
           countUrl={(f) => (state.scope === 'on' ? apiQuery({ ...state, ...f }, 1, 1) : null)}
         />
       </div>
+      </MaybeWrap>
 
       {state.scope === 'on' && state.sort === 'trending' && (
         <p className="rq2-small mt-3 text-rq-muted">{t('hub.browse2.trendingNote')}</p>
@@ -506,8 +523,8 @@ function BrowseInner() {
         )}
 
         {showMore && (
-          <div className="mt-10">
-            <button type="button" className="rq-btn rq-btn-secondary" onClick={loadMore} disabled={moreState === 'loading'} aria-busy={moreState === 'loading'}>
+          <div className={one ? 'rq3c-more' : 'mt-10'}>
+            <button type="button" className={one ? 'btn btn--secondary btn--lg' : 'rq-btn rq-btn-secondary'} onClick={loadMore} disabled={moreState === 'loading'} aria-busy={moreState === 'loading'}>
               {remaining != null
                 ? t('hub.browse2.moreOf', { n: fmt.format(Math.min(60, remaining)), total: fmt.format(resp?.total ?? 0) })
                 : t('hub.browse2.more')}
