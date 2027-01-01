@@ -3,7 +3,7 @@
  *
  * Every link keeps the element it always had: new tab (`target=_blank` + `rel`), its ↗, its "(opens in a new
  * tab)" name and its own label. Only the href changes when the Play handoff is on (`/api/config` `playHandoff`,
- * env PLAY_HANDOFF or cookie surflix_play), so the viewer lands on Jellyfin already signed in:
+ * env PLAY_HANDOFF), so the viewer lands on Jellyfin already signed in:
  *  - a link that opens ONE title: `/api/watch?item=<id>&back=<the page the viewer is on>` (Jellyfin details page);
  *  - a link that opens the Jellyfin HOME: `/api/watch?to=home`.
  * With the handoff off both return the caller's `plain` href untouched.

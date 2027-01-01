@@ -103,24 +103,19 @@ export function verifyHandoff(
   return { ok: true, payload: p };
 }
 
-/** Per-browser test switch, set via /api/nav?play=on|off|clear (same pattern as surflix_lp). */
-export const PLAY_COOKIE = 'surflix_play';
-
 /**
- * Flag precedence, the same as the landing flag: cookie `surflix_play=on` -> on, `surflix_play=off` -> off,
- * otherwise env `PLAY_HANDOFF=1|true|on`. So the cookie wins both ways: a browser can opt in while the env is off
- * (test on prod alone) and can opt out while it is on. `playCookie` is the cookie value; callers read it.
+ * The handoff switch: env `PLAY_HANDOFF=1|true|on`. It stays an env switch (not always on) because it needs the
+ * Surflix SSO plugin installed on Jellyfin. The per-browser cookie override `surflix_play` was removed with the
+ * other rollout flags (2027-01); an old cookie in a browser is ignored.
  */
-export function handoffEnabled(playCookie?: string): boolean {
-  if (playCookie === 'on') return true;
-  if (playCookie === 'off') return false;
+export function handoffEnabled(): boolean {
   const v = (process.env.PLAY_HANDOFF || '').trim().toLowerCase();
   return v === '1' || v === 'true' || v === 'on';
 }
 
 /** Surflix can only hand off when SSO_SHARED_SECRET is valid and the Jellyfin URL is https under the cookie domain (or the nonce cookie would not reach the plugin). */
-export function handoffTarget(playCookie?: string): { base: string; cookieDomain: string } | null {
-  if (!handoffEnabled(playCookie)) return null;
+export function handoffTarget(): { base: string; cookieDomain: string } | null {
+  if (!handoffEnabled()) return null;
   if ((process.env.SSO_SHARED_SECRET || '').length < 16) return null;
   const raw = (process.env.NEXT_PUBLIC_JELLYFIN_URL || process.env.JELLYFIN_URL || '').replace(/\/+$/, '');
   const domain = (process.env.VIEWER_COOKIE_DOMAIN || '').trim().replace(/^\./, '').toLowerCase();

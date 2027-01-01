@@ -13,7 +13,7 @@ interface AppConfig {
   jellyfinServerId?: string;
   appName: string;
   appUrl: string;
-  /** Play and Watch go through /api/watch (sign in to Jellyfin web first). Env PLAY_HANDOFF or cookie surflix_play. */
+  /** Play and Watch go through /api/watch (sign in to Jellyfin web first). Env PLAY_HANDOFF. */
   playHandoff?: boolean;
 }
 

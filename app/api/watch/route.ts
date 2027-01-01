@@ -14,7 +14,7 @@ import { getServerId, watchUrl } from '@/lib/jellyfin';
 import { getViewer } from '@/lib/viewer-session';
 import { safeNext } from '@/lib/safe-next';
 import { hostKind } from '@/lib/site-paths';
-import { HANDOFF_COOKIE, HANDOFF_COOKIE_MAX_AGE_S, PLAY_COOKIE, handoffTarget, mintHandoff } from '@/lib/handoff-token';
+import { HANDOFF_COOKIE, HANDOFF_COOKIE_MAX_AGE_S, handoffTarget, mintHandoff } from '@/lib/handoff-token';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,8 +51,8 @@ export async function GET(req: NextRequest) {
 
   try {
     if (!home && !ITEM_RE.test(item)) return await fallback();
-    // flag (cookie surflix_play, then env PLAY_HANDOFF), secret and an https Jellyfin URL under the cookie domain
-    const target = handoffTarget(req.cookies.get(PLAY_COOKIE)?.value);
+    // flag (env PLAY_HANDOFF), secret and an https Jellyfin URL under the cookie domain
+    const target = handoffTarget();
     if (!target) return await fallback();
     const secret = process.env.SSO_SHARED_SECRET!;
     const viewer = await getViewer();
