@@ -9,10 +9,11 @@
 /* ── shared landing primitives (used by text-sections.css and poster-sections.css too) ── */
 .lc-hero, .lc-sec {
   --lc-on-image: #d4d4d8; /* ink on images: the sub line, inactive labels over art */
-  --lc-display: clamp(2.25rem, 1.5rem + 3.2vw, 4rem); /* 36 / 48 / 64 */
-  --lc-h2: clamp(1.75rem, 1.25rem + 1.9vw, 2.5rem);
-  --lc-heading: clamp(1.25rem, 1.1rem + 0.55vw, 1.5rem);
-  --lc-lead: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  /* aliases of the site-wide scale in app/globals.css (SITEWIDE-DIRECTION §4.1); same values as before */
+  --lc-display: var(--type-display); /* 36 / 48 / 64 */
+  --lc-h2: var(--type-title);
+  --lc-heading: var(--type-heading);
+  --lc-lead: var(--type-lead);
 }
 .lc-display { margin: 0; font-size: var(--lc-display); line-height: 1; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
 .lc-h2 { margin: 0; font-size: var(--lc-h2); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }

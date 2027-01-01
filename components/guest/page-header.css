@@ -1,0 +1,12 @@
+/* PageHeader (SITEWIDE-DIRECTION §4.2). Prefix ph-. Colours from globals.css :root (--c-*). */
+.ph { padding-top: 24px; margin-bottom: 24px; }
+@media (min-width: 768px) { .ph { padding-top: 40px; margin-bottom: 32px; } }
+@media (min-width: 1280px) { .ph { padding-top: 48px; margin-bottom: 40px; } }
+.ph-before { margin-bottom: 12px; }
+.ph-row { display: flex; flex-direction: column; gap: 16px; }
+@media (min-width: 1024px) { .ph-row { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 32px; } }
+.ph-text { min-width: 0; }
+.ph .ph-title { color: var(--c-ink); }
+.ph .ph-lead { margin-top: 12px; max-width: 48ch; color: var(--c-muted); }
+.ph .ph-meta { margin-top: 8px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
+.ph-aside { flex: none; min-width: 0; }
