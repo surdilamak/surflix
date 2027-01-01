@@ -12,7 +12,7 @@
  */
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import type { PublicAnnouncement, Lang } from '@/lib/announcements';
 import { useLang } from '@/components/connections/lang-provider';
@@ -36,23 +36,62 @@ const LANDING_WAIT_MS = 8200;
 const SETTLE_MS = 1500;
 const QUIET_SCROLL_MS = 600;
 
-/** Follow the visitor's language: the server picked one from the cookie / Accept-Language; a switch re-reads. */
+/** a resync after a client navigation or a return to the tab waits at least this long since the last one */
+const RESYNC_MS = 15_000;
+let lastFetch: { at: number; lang: Lang; p: Promise<PublicAnnouncement[] | null> } | null = null;
+
+/** GET /api/announcements/active (dismissals applied by the server), shared by the banner slot and the modal host. */
+function fetchActive(lang: Lang, force: boolean): Promise<PublicAnnouncement[] | null> {
+  const now = Date.now();
+  if (!force && lastFetch && lastFetch.lang === lang && now - lastFetch.at < RESYNC_MS) return lastFetch.p;
+  const p = fetch(`/api/announcements/active?lang=${lang}`, { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d: { items?: PublicAnnouncement[] } | null) => d?.items ?? null)
+    .catch(() => null);
+  lastFetch = { at: now, lang, p };
+  return p;
+}
+
+/**
+ * Follow the visitor's language, and stay in step with the server (Raka m5): the layout persists across client
+ * navigation, so on a route change or a return to the tab (at most every 15 s) the active list is read again. An
+ * unpublished or ended announcement disappears, an edited one shows its new text, a newly published one appears.
+ * A server re-render (router.refresh) that hands in new data wins too.
+ */
 function useLocalised(data: AnnouncementData) {
   const { lang } = useLang();
+  const pathname = usePathname();
   const [items, setItems] = useState({ lang: data.lang, banner: data.banner, modal: data.modal });
+  const [tick, setTick] = useState(0);
+  const first = useRef(true);
+
   useEffect(() => {
-    if (lang === items.lang) return;
-    const ctrl = new AbortController();
-    fetch(`/api/announcements/active?lang=${lang}&all=1`, { signal: ctrl.signal, cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { items?: PublicAnnouncement[] } | null) => {
-        if (!d?.items) return;
-        const pick = (cur: PublicAnnouncement | null) => (cur ? d.items!.find((i) => i.id === cur.id) ?? cur : null);
-        setItems((s) => ({ lang, banner: pick(s.banner), modal: pick(s.modal) }));
-      })
-      .catch(() => {});
-    return () => ctrl.abort();
-  }, [lang, items.lang]);
+    setItems({ lang: data.lang, banner: data.banner, modal: data.modal });
+  }, [data.lang, data.banner?.key, data.modal?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const onVis = () => document.visibilityState === 'visible' && setTick((t) => t + 1);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  useEffect(() => {
+    // the first render already has the server's answer for this page
+    if (first.current) {
+      first.current = false;
+      if (lang === items.lang) return;
+    }
+    let live = true;
+    fetchActive(lang, lang !== items.lang).then((list) => {
+      if (!live || !list) return;
+      const banner = list.find((i) => i.format === 'banner') ?? null;
+      const modal = list.find((i) => i.format === 'modal') ?? null;
+      setItems((s) => (s.lang === lang && s.banner?.key === banner?.key && s.modal?.key === modal?.key ? s : { lang, banner, modal }));
+    });
+    return () => {
+      live = false;
+    };
+  }, [lang, pathname, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   return items;
 }
 
