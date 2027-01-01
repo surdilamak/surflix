@@ -323,7 +323,7 @@ export const hubEn: Dict = {
   'pb.notif.b.follow_cancelled': 'The request was closed, so it will not be added for now. You can request it again.',
 
   // footer
-  'hub.footer.stats': '{m} movies · {s} series',
+  'hub.footer.stats': '{m} films · {s} series',
   'hub.footer.rule': 'House rule:',
   'hub.footer.ruleText': "we don't add Indonesian films or series.",
   'hub.footer.open': 'Watch',
@@ -727,6 +727,17 @@ export const hubEn: Dict = {
   'hub.landing.cta.body': 'Surdi makes each account by hand. Tell him who you are, and he sends your login.',
   'hub.landing.footer.line': 'Surflix is a private library for friends and family.',
   // ── end hub.landing ──
+  // ── site footer (SITEWIDE-COPY, Nadia 2027-01-01) ──
+  'hub.footer.group.watch': "Watch",
+  'hub.footer.group.explore': "Explore",
+  'hub.footer.group.account': "Account",
+  'hub.footer.group.surflix': "Surflix",
+  'hub.footer.directory': "Site directory",
+  'hub.footer.stream': "Open Surflix streaming",
+  'hub.footer.links': "Help and legal",
+  'hub.footer.copy': "© {y} Surflix",
+  'hub.footer.lang.en': "Use English",
+  'hub.footer.lang.id': "Use Bahasa Indonesia",
 };
 
 export const hubId: Dict = {
@@ -1430,6 +1441,17 @@ export const hubId: Dict = {
   'hub.landing.cta.body': 'Surdi membuat tiap akun sendiri. Kenalkan dirimu, lalu dia mengirimkan login untukmu.',
   'hub.landing.footer.line': 'Surflix adalah koleksi pribadi untuk teman dan keluarga.',
   // ── end hub.landing ──
+  // ── site footer (SITEWIDE-COPY, Nadia 2027-01-01) ──
+  'hub.footer.group.watch': "Tonton",
+  'hub.footer.group.explore': "Jelajahi",
+  'hub.footer.group.account': "Akun",
+  'hub.footer.group.surflix': "Surflix",
+  'hub.footer.directory': "Direktori situs",
+  'hub.footer.stream': "Buka streaming Surflix",
+  'hub.footer.links': "Bantuan dan ketentuan",
+  'hub.footer.copy': "© {y} Surflix",
+  'hub.footer.lang.en': "Pakai bahasa Inggris",
+  'hub.footer.lang.id': "Pakai bahasa Indonesia",
 };
 
 export const GENRES_EN: Record<string, string> = {

@@ -1,7 +1,7 @@
 /**
  * Cinematic landing · the page (landing-cinematic PLAN §3 M6). The signed-out Home at `/` when the flag is on
  * (HomeV3 renders this instead of SignedOut). Sections in order: hero, value band, devices, request + Loved
- * shelf, Explore, FAQ, final CTA, footer line (the shell drops its own Footer on this page, guest-shell.tsx).
+ * shelf, Explore, FAQ, final CTA. The footer is the shell's SiteFooter (guest-shell.tsx), the same as every other page.
  *
  * The root keeps `lp-root` (scripts/smoke-one-domain.mjs asserts lp- markup on `/`) next to `lc-root`.
  * `<Reveal />` is mounted once here: every `[data-rv]` block below needs it (M1 report, open point 2).
@@ -14,7 +14,7 @@
 import { Reveal } from '@/components/reveal';
 import type { CinemaData } from '@/lib/landing-cinema';
 import { CinemaHeroSection } from './hero';
-import { Devices, Faq, FooterLine, ValueBand } from './text-sections';
+import { Devices, Faq, ValueBand } from './text-sections';
 import { ExploreBand, FinalCta, RequestShelf } from './poster-sections';
 
 export function LandingCinema({
@@ -34,7 +34,6 @@ export function LandingCinema({
       <ExploreBand pair={data?.pair ?? null} posterBase={posterBase} />
       <Faq />
       <FinalCta strip={data?.strip ?? []} posterBase={posterBase} />
-      <FooterLine />
     </div>
   );
 }

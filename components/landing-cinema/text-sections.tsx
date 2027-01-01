@@ -7,15 +7,13 @@
  *    no cursor, no focus stop. The grid reveals as one unit.
  *  - Faq: native <details> on surface tiles, all closed, chevron turns 180°, the open/close animates through
  *    ::details-content where supported (text-sections.css). Answers never reveal on scroll (MOTION §7).
- *  - FooterLine: the line, the house rule, Terms · Privacy · Help & contact, and EN / ID.
+ *  The footer is the site's one SiteFooter (components/site-footer.tsx), rendered by the shell.
  * Copy: hub.landing.* (Nadia, lib/i18n-hub.ts) plus the existing footer keys.
  */
 'use client';
 
 import { ChevronDown, MonitorSmartphone, Smartphone, TabletSmartphone, Tv } from 'lucide-react';
 import { useLang } from '@/components/connections/lang-provider';
-import { LangToggle } from '@/components/site-bar-v3';
-import { usePortal } from '@/lib/hooks/use-portal';
 import './text-sections.css';
 
 type Style = React.CSSProperties & Record<`--${string}`, string | number>;
@@ -108,24 +106,5 @@ export function Faq() {
         ))}
       </div>
     </section>
-  );
-}
-
-export function FooterLine() {
-  const { t } = useLang();
-  const { homeHref } = usePortal();
-  return (
-    <footer className="lc-sec lc-foot">
-      <p className="lc-foot-line">{t('hub.landing.footer.line')}</p>
-      <p className="lc-small">
-        {t('hub.footer.rule')} {t('hub.footer.ruleText')}
-      </p>
-      <div className="lc-foot-links">
-        <a href={homeHref('/terms')}>{t('hub.footer.terms')}</a>
-        <a href={homeHref('/privacy')}>{t('hub.footer.privacy')}</a>
-        <a href={homeHref('/help')}>{t('hub.me.help.title')}</a>
-        <LangToggle className="lc-foot-lang" />
-      </div>
-    </footer>
   );
 }

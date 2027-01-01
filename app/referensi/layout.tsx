@@ -9,6 +9,7 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { PortalHeader } from '@/components/connections/portal-header';
 import { PortalFooter } from '@/components/connections/portal-footer';
+import { SiteFooter } from '@/components/site-footer';
 import { LangProvider } from '@/components/connections/lang-provider';
 import { AccountMenu } from '@/components/connections/account-menu';
 import { ViewerProvider } from '@/components/connections/viewer-provider';
@@ -61,6 +62,8 @@ const baseMetadata: Metadata = {
 export default async function ReferensiLayout({ children }: { children: React.ReactNode }) {
   // Reading the flag (a cookie) makes the Reference pages dynamic; most already were (plan §11).
   const v2 = await navV2();
+  // ONE_DOMAIN: the site's one footer (SITEWIDE-DIRECTION §3; none on Galaxy); flag off: PortalFooter as before
+  const one = await oneDomain();
   return (
     // v2: one dark theme and one family (CREATIVE-DIRECTION decisions 1-2); tokens remapped in ref-v2.css
     <div
@@ -86,7 +89,7 @@ export default async function ReferensiLayout({ children }: { children: React.Re
           ) : (
             children
           )}
-          <PortalFooter v2={v2} />
+          {one ? <SiteFooter /> : <PortalFooter v2={v2} />}
           {/* after the footer: the tabs come last in tab order on phones (QA m10) */}
           {v2 && <SiteTabs host="reference" area="explore" />}
         </ViewerProvider>

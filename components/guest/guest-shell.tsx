@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { TopNav, PhoneNav } from '@/components/ui/top-nav';
 import { Footer } from '@/components/ui/footer';
+import { SiteFooter } from '@/components/site-footer';
 import { LangProvider } from '@/components/connections/lang-provider';
 import { ViewerProvider, useViewer } from '@/components/connections/viewer-provider';
 import { AccountMenu } from '@/components/connections/account-menu';
@@ -134,10 +135,13 @@ function HubBarV2({ hint }: { hint?: 'out' }) {
   return <SiteBarV3 area={areaOf(pathname)} signIn={signInKindOf(pathname)} look={float ? 'float' : 'default'} />;
 }
 
-/** The Hub footer; the cinematic landing has its own footer line (FooterLine) instead (M6, Kirana decision 1). */
-function ShellFooter({ v2, hint }: { v2: boolean; hint?: 'out' }) {
-  const cinematic = useCinematicLanding(hint);
-  if (cinematic) return null;
+/**
+ * The footer. ONE_DOMAIN: the one SiteFooter on every page, the cinematic landing included (SITEWIDE-DIRECTION §3;
+ * it replaces the landing's FooterLine). Flag off: the Hub Footer as before.
+ */
+function ShellFooter({ v2 }: { v2: boolean }) {
+  const one = useOneDomain();
+  if (one) return <SiteFooter />;
   return <Footer v2={v2} />;
 }
 
@@ -158,7 +162,7 @@ export function GuestShell({ v2, hint, children }: { v2: boolean; hint?: 'out'; 
         {v2 ? <HubBarV2 hint={hint} /> : <HubBar />}
         {/* id: the skip link's target (v2) */}
         <main id={v2 ? 'content' : undefined} className="flex-1">{children}</main>
-        <ShellFooter v2={v2} hint={hint} />
+        <ShellFooter v2={v2} />
         {v2 && <HubTabsV2 />}
       </ViewerProvider>
     </LangProvider>

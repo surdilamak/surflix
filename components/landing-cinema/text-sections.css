@@ -73,15 +73,6 @@
 .lc-faq-q:focus-visible { outline-offset: 0; box-shadow: none; }
 @media (max-width: 767px) { .lc-faq { padding-top: 48px; padding-bottom: 48px; } .lc-faq-list { margin-top: 24px; } }
 
-/* ── footer line ── */
-.lc-foot { padding-top: 64px; padding-bottom: 32px; }
-.lc-foot-line { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 500; }
-.lc-foot .lc-small { margin-top: 8px; }
-.lc-foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 8px; font-size: 14px; color: var(--rq-muted); }
-.lc-foot-links a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; }
-@media (hover: hover) { .lc-foot-links a:hover { color: var(--rq-ink); } }
-.lc-foot-lang { margin-left: 0; }
-
 @media (prefers-reduced-motion: reduce) {
   .lc-faq-chev, .lc-faq-q { transition: none; }
 }
