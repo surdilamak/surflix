@@ -82,20 +82,21 @@ export interface CinemaData {
 export const SHELF_SIZE = 12;
 export const STRIP_SIZE = 8;
 
-// ── HERO_POOL ── measured by scripts/measure-hero-pool.mjs (overscan geometry, as rendered; Parasite = S2 at >=1280),
-// then raised where the real render in headless Chrome disagreed (prod QA A1 F2, "trust the browser"; worst pixel
-// behind every H1/sub line at 1440x900, 1280x800, 768x1024, 390x844, 375x812). The phone steps went up because the
-// phone credit moved under the invite (A1 F1), which lifts the H1 44px into the image. The script's BROWSER_FLOOR
-// list holds these floors so --verify still passes. Order is the rotation order.
+// ── HERO_POOL ── measured by scripts/measure-hero-pool.mjs (overscan geometry, as rendered), then checked in headless
+// Chrome (worst pixel behind every H1/sub/invite line, text hidden, at 1728x1000, 1440x900, 1280x800, 768x1024, 390x844,
+// 375x812). 2027-01-01: all backdrops but Oldboy were re-picked so the subject sits in the right two-thirds and the
+// left third is calm, which lets the lightest scrim step carry the text (the old picks needed S2 on desktop). The
+// script's BROWSER_FLOOR list holds the one floor still needed (Parasite on phones), so --verify keeps matching.
+// Order is the rotation order.
 export const HERO_POOL: HeroPoolEntry[] = [
-  { tmdbId: 70523, mediaType: 'tv', backdropPath: '/3jDXL4Xvj3AzDOF6UH1xeyHW8MH.jpg', color: '#151716', steps: { d: 'S2', t: 'S1', p: 'S1' } }, // Dark
-  { tmdbId: 1368337, mediaType: 'movie', backdropPath: '/iDiTY1wA35YWzTmXLTtqaxtN6tc.jpg', color: '#462414', steps: { d: 'S2', t: 'S0', p: 'S1' } }, // The Odyssey
-  { tmdbId: 872585, mediaType: 'movie', backdropPath: '/neeNHeXjMF5fXoCJRsOmkNGC7q.jpg', color: '#784b25', steps: { d: 'S2', t: 'S1', p: 'S2' } }, // Oppenheimer
+  { tmdbId: 70523, mediaType: 'tv', backdropPath: '/qDxuHO3gP0cvyxZUyLK78Hv1NMY.jpg', color: '#101110', steps: { d: 'S0', t: 'S0', p: 'S0' } }, // Dark
+  { tmdbId: 1368337, mediaType: 'movie', backdropPath: '/7Zwuam5U5QRy5Rk1OCsBg63XrpY.jpg', color: '#18222d', steps: { d: 'S0', t: 'S0', p: 'S0' } }, // The Odyssey
+  { tmdbId: 872585, mediaType: 'movie', backdropPath: '/tvg1l8w4NVUnLsewAnqOkamHyc.jpg', color: '#593014', steps: { d: 'S0', t: 'S0', p: 'S0' } }, // Oppenheimer
   { tmdbId: 670, mediaType: 'movie', backdropPath: '/rwf5SUTiEsmfkXAgy15R0UtJUtv.jpg', color: '#161122', steps: { d: 'S0', t: 'S0', p: 'S0' } }, // Oldboy
-  { tmdbId: 550, mediaType: 'movie', backdropPath: '/c6OLXfKAk5BKeR6broC8pYiCquX.jpg', color: '#08191f', steps: { d: 'S2', t: 'S0', p: 'S1' } }, // Fight Club
-  { tmdbId: 694, mediaType: 'movie', backdropPath: '/AdKA2F1SzYPhSZdEbjH1Zh75UVQ.jpg', color: '#361409', steps: { d: 'S1', t: 'S0', p: 'S1' } }, // The Shining
-  { tmdbId: 693134, mediaType: 'movie', backdropPath: '/24Ov8wnusgnzXwjV1eDm0Lzo5da.jpg', color: '#6b634c', steps: { d: 'S2', t: 'S1', p: 'S2' } }, // Dune: Part Two
-  { tmdbId: 496243, mediaType: 'movie', backdropPath: '/hiKmpZMGZsrkA3cdce8a7Dpos1j.jpg', color: '#223333', steps: { d: 'S2', t: 'S1', p: 'S2' } }, // Parasite
+  { tmdbId: 550, mediaType: 'movie', backdropPath: '/y9fcWOqEXYKlDl5k1taGFWrk4kI.jpg', color: '#15120d', steps: { d: 'S0', t: 'S0', p: 'S0' } }, // Fight Club
+  { tmdbId: 694, mediaType: 'movie', backdropPath: '/Qnq6aJ65PGKc3YJNjKg3UTlZKu.jpg', color: '#200f0d', steps: { d: 'S0', t: 'S0', p: 'S0' } }, // The Shining
+  { tmdbId: 693134, mediaType: 'movie', backdropPath: '/DZ5KkiZmBbnzHnCRouh2P0s9b3.jpg', color: '#583615', steps: { d: 'S0', t: 'S1', p: 'S1' } }, // Dune: Part Two
+  { tmdbId: 496243, mediaType: 'movie', backdropPath: '/xzYriUiuPOWHR5fskZzTlWGreUo.jpg', color: '#222e2e', steps: { d: 'S0', t: 'S0', p: 'S1' } }, // Parasite
 ];
 
 /** Neutral placeholder (rq-raised) for a poster T2 has not measured yet. */

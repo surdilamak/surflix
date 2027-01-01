@@ -55,21 +55,18 @@ const NAMES = ['S0', 'S1', 'S2'];
 
 // ── browser-calibrated floors (prod QA A1 F2, Kirana: "trust the browser") ──
 // This script cover-crops the TMDB image into the Figma frame; the browser's real render (object-position 45%, the
-// actual line boxes of the balanced H1, the shorter hero of a 1280x800 laptop, and on phones the credit line under
-// the invite that lifts the H1 44px, A1 F1) puts bright pixels behind H1/sub lines that the model misses.
-// Measured in headless Chrome over all 8 titles at 1440x900, 1280x800, 768x1024, 390x844 and 375x812 (worst pixel
-// behind each text line, text hidden). Each floor is the lowest step where every width in its range reads >= 4.5:1
-// (Dark at 1280x800 is 4.44 even at S2: the best step, reported). The final step is max(modelled, floor), so --verify
-// keeps matching lib/landing-cinema.ts. Re-measure in the browser before lowering one. Keys: 'd' >=1280,
-// 't' 768-1279, 'p' <768. Worst pixel at the step below in brackets.
+// actual line boxes of the balanced H1, and on phones the credit line under the invite) can put bright pixels behind
+// the text that the model misses. A floor raises the modelled step for one title and one width range. Keys: 'd'
+// >=1280, 't' 768-1279, 'p' <768.
+// 2027-01-01 (Gita, hero backdrops): all eight backdrops were re-picked (Oldboy kept) and re-measured in headless
+// Chrome at 1728x1000, 1440x900, 1280x800, 768x1024, 390x844 and 375x812 (worst pixel, max luminance, behind every
+// H1/sub/invite line with the text hidden, current hero CSS: 100svh hero at >= 1280, text 56px above the bottom).
+// The old floors were measured with the earlier, shorter hero and the old art; they do not apply to the new picks and
+// were dropped. Only one new disagreement remains. The model is otherwise equal or stricter than the browser
+// (Dune: Part Two at 768 models S1, the browser reads S0: the file keeps the stricter S1).
+// Re-measure in the browser before lowering or adding one. Worst pixel at the step below in brackets.
 const BROWSER_FLOOR = {
-  70523: { d: 'S2', t: 'S1', p: 'S1' }, // Dark (1280 S1 2.48, 768 S0 4.17 in Arka's run, 390 S0 3.42)
-  1368337: { d: 'S2', p: 'S1' }, // The Odyssey (1440 S0 3.31, 1280 S1 4.37, 390 S0 3.72)
-  872585: { d: 'S2', p: 'S2' }, // Oppenheimer (1440 S1 3.69, 375 S1 3.90)
-  550: { d: 'S2', p: 'S1' }, // Fight Club (1280 S1 2.46, 390 S0 3.77)
-  694: { d: 'S1', p: 'S1' }, // The Shining (1440 S0 3.76, 390 S0 3.66)
-  693134: { d: 'S2', p: 'S2' }, // Dune: Part Two (1440 S1 4.35, 375 S1 4.35)
-  496243: { p: 'S2' }, // Parasite (390 S1 4.44)
+  496243: { p: 'S1' }, // Parasite (390 S0 3.53, 375 S0 3.41)
 };
 
 // ── INDEX §2: hero frame size, backdrop overscan above the hero, text boxes {x, y, w, h} in hero px ──
@@ -91,14 +88,14 @@ const MIN = 4.5;
 
 // ── what to measure ──
 const POOL = [
-  [70523, 'tv', '/3jDXL4Xvj3AzDOF6UH1xeyHW8MH.jpg', 'Dark'],
-  [1368337, 'movie', '/iDiTY1wA35YWzTmXLTtqaxtN6tc.jpg', 'The Odyssey'],
-  [872585, 'movie', '/neeNHeXjMF5fXoCJRsOmkNGC7q.jpg', 'Oppenheimer'],
+  [70523, 'tv', '/qDxuHO3gP0cvyxZUyLK78Hv1NMY.jpg', 'Dark'],
+  [1368337, 'movie', '/7Zwuam5U5QRy5Rk1OCsBg63XrpY.jpg', 'The Odyssey'],
+  [872585, 'movie', '/tvg1l8w4NVUnLsewAnqOkamHyc.jpg', 'Oppenheimer'],
   [670, 'movie', '/rwf5SUTiEsmfkXAgy15R0UtJUtv.jpg', 'Oldboy'],
-  [550, 'movie', '/c6OLXfKAk5BKeR6broC8pYiCquX.jpg', 'Fight Club'],
-  [694, 'movie', '/AdKA2F1SzYPhSZdEbjH1Zh75UVQ.jpg', 'The Shining'],
-  [693134, 'movie', '/24Ov8wnusgnzXwjV1eDm0Lzo5da.jpg', 'Dune: Part Two'],
-  [496243, 'movie', '/hiKmpZMGZsrkA3cdce8a7Dpos1j.jpg', 'Parasite'],
+  [550, 'movie', '/y9fcWOqEXYKlDl5k1taGFWrk4kI.jpg', 'Fight Club'],
+  [694, 'movie', '/Qnq6aJ65PGKc3YJNjKg3UTlZKu.jpg', 'The Shining'],
+  [693134, 'movie', '/DZ5KkiZmBbnzHnCRouh2P0s9b3.jpg', 'Dune: Part Two'],
+  [496243, 'movie', '/xzYriUiuPOWHR5fskZzTlWGreUo.jpg', 'Parasite'],
 ];
 // Loved shelf/strip order: ruling 7's 14, then the 8 pool titles, then INDEX §4's six slack titles.
 const LOVED_FIRST = [
