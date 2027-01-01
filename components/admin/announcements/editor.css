@@ -1,0 +1,48 @@
+/* Announcement editor layout (ADMIN-DIRECTION §4.3), prefix ae-. Two columns from 1024 (form max 640, preview sticky);
+   below, an Edit / Preview switch and a sticky action bar at the bottom (thumb reach). */
+.ae { max-width: 1400px; }
+.ae-head { margin-top: 4px; }
+.ae-switch { display: flex; width: 100%; margin-bottom: 16px; }
+.ae-switch > .seg-item { flex: 1 1 0; }
+.ae-grid { display: grid; gap: 32px; }
+.ae-grid[data-view='edit'] .ae-preview { display: none; }
+.ae-grid[data-view='preview'] .ae-form { display: none; }
+.ae-form { max-width: 640px; min-width: 0; }
+.ae-preview { min-width: 0; }
+.ae-only-wide { display: none; }
+.ae-bar {
+  position: sticky; bottom: 0; z-index: 30; display: flex; gap: 8px; justify-content: flex-end;
+  margin: 16px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--c-bg);
+  box-shadow: 0 -1px 0 var(--ad-line);
+}
+.ae-bar .btn { flex: 1 1 0; }
+@media (min-width: 1024px) {
+  .ae-switch, .ae-bar { display: none; }
+  .ae-only-wide { display: contents; }
+  .ae-grid, .ae-grid[data-view] { grid-template-columns: minmax(0, 640px) minmax(0, 1fr); }
+  .ae-grid[data-view] .ae-form, .ae-grid[data-view] .ae-preview { display: block; }
+  .ae-preview { position: sticky; top: 32px; align-self: start; max-height: calc(100svh - 48px); overflow-y: auto; }
+}
+.ae-two { display: grid; gap: 0 16px; }
+@media (min-width: 640px) { .ae-two { grid-template-columns: 1fr 1fr; } }
+.ae-two .ad-picks { margin: -8px 0 16px; }
+.ae-summary { display: grid; gap: 4px; margin: 8px 0 0; font-size: 14px; color: var(--c-ink); }
+.ae-end { display: grid; gap: 8px; }
+.ae-tips { margin: 0 0 24px; padding: 0 16px; border-radius: 8px; background: var(--c-surface); font-size: 14px; color: var(--c-muted); }
+.ae-tips summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--c-ink); font-weight: 500; list-style: none; }
+.ae-tips summary::-webkit-details-marker { display: none; }
+.ae-tips[open] { padding-bottom: 12px; }
+.ae-tips p { margin: 0 0 8px; }
+.ae-tips b { color: var(--c-ink); font-weight: 500; }
+/* the one dashed line in the admin: a drop-zone convention */
+.ae-drop {
+  position: relative; display: grid; place-items: center; align-content: center; gap: 6px; aspect-ratio: 16 / 9; padding: 16px;
+  border: 1px dashed var(--c-raised-hover); border-radius: 8px; background: var(--c-surface); text-align: center; cursor: pointer; overflow: hidden;
+}
+.ae-drop svg { color: var(--c-muted); }
+.ae-drop[data-over] { background: var(--c-raised); }
+.ae-drop[aria-invalid] { border-color: var(--ad-red); }
+.ae-drop:focus-within { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.ae-progress { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--c-ink); transition: width var(--dur-quick) linear; }
+.ae-drop-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--c-raised); }
+.ae .ad-fieldset > legend .ad-status { font-size: 13px; }

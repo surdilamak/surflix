@@ -353,3 +353,4 @@ select.ad-field { appearance: none; background-image: url("data:image/svg+xml,%3
   .ad-root *, .ad-root *::before, .ad-root *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
   .ad-skel, .ad-skel-row > i { animation: none; }
 }
+@media (max-width: 767px) { .ad-table .ad-d-only { display: none; } }
