@@ -221,7 +221,7 @@ export function ExploreDoors() {
             <div className="xd-stage xd-stage--sky">
               {/* the still of the sky; in the first screen, so not lazy */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="xd-sky-img" src="/images/explore-galaxy.webp" alt={t('hub.explore.galaxy.alt')} width={1200} height={600} decoding="async" />
+              <img className="xd-sky-img" src="/images/explore-galaxy.webp" alt={t('hub.explore.galaxy.alt')} width={2400} height={1500} decoding="async" />
             </div>
             <div className="xd-body">
               <h2 className="t-heading xd-h">{t('hub.explore.galaxy.name')}</h2>
