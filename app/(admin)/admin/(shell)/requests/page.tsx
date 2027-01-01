@@ -3,6 +3,9 @@
  *
  * One place for all guest requests: the Pending tab (approve/reject, pick seasons, bulk actions)
  * and History (filter by status, search by title or guest). Replaces the separate Pending and History pages.
+ * ADMIN-DIRECTION ranks 1, 3, 4, 6, 7: pending stays cards (a decision needs the poster, the note, the seasons) with a
+ * grey Approve per card and the orange one in the bulk bar or on the keyboard-focused card; j / k / x / a / r / ?;
+ * History is an .ad-table (two-line rows on phones) with one scrolling chip row; a failed load shows Try again.
  */
 'use client';
 
@@ -10,8 +13,8 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Icons } from '@/components/ui/icons';
 import { useAdmin } from '@/components/admin/context';
-import { Badge, Empty, PageHead, Poster, Skeletons } from '@/components/admin/ui';
-import { ago, REJECT_REASONS, REQUEST_STATUS } from '@/lib/admin-format';
+import { Badge, Empty, LoadError, PageHead, Poster, ShortcutsDialog, Skeletons, TableSkeleton, useListKeys, type LoadFail } from '@/components/admin/ui';
+import { ago, REJECT_REASONS, REQUEST_STATUS, wibShort, wibTitle } from '@/lib/admin-format';
 
 interface Req {
   id: string;
@@ -45,6 +48,7 @@ function RequestsInner() {
 
   const view: 'pending' | 'history' = sp.get('view') === 'history' ? 'history' : 'pending';
   const [all, setAll] = useState<Req[] | null>(null);
+  const [fail, setFail] = useState<LoadFail | null>(null);
   const [totals, setTotals] = useState<{ pending: number; handled: number } | null>(null);
   const [busy, setBusy] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -54,7 +58,10 @@ function RequestsInner() {
     const { res, data } = await api('/api/admin/requests?status=ALL&limit=400');
     if (res.ok) {
       setAll(data.requests ?? []);
+      setFail(null);
       if (data.counts) setTotals(data.counts);
+    } else if (res.status !== 401) {
+      setFail({ status: res.status });
     }
   }, [api]);
 
@@ -92,7 +99,7 @@ function RequestsInner() {
     });
     markBusy(r.id, false);
     if (!res.ok) {
-      toast(data.error || `Could not approve ${r.title}`, 'error');
+      toast(`Couldn't approve ${r.title}${data.error ? `: ${data.error}` : ''}. Try again.`, 'error', { retry: () => void approve(r, seasons) });
       return false;
     }
     setAll((prev) => (prev ?? []).map((x) => (x.id === r.id ? { ...x, status: 'ON_SCHEDULE', approvedAt: new Date().toISOString() } : x)));
@@ -115,7 +122,7 @@ function RequestsInner() {
     });
     markBusy(r.id, false);
     if (!res.ok) {
-      toast(data.error || `Could not reject ${r.title}`, 'error');
+      toast(`Couldn't reject ${r.title}${data.error ? `: ${data.error}` : ''}. Try again.`, 'error', { retry: () => void reject(r, reason) });
       return false;
     }
     setAll((prev) => (prev ?? []).map((x) => (x.id === r.id ? { ...x, status: 'REJECTED', adminNote: reason ?? null, rejectedAt: new Date().toISOString() } : x)));
@@ -132,16 +139,19 @@ function RequestsInner() {
   async function bulk(kind: 'approve' | 'reject') {
     const list = pending.filter((r) => selected.has(r.id));
     if (list.length === 0) return;
-    const ok = await confirm({
-      title: `${kind === 'approve' ? 'Approve' : 'Reject'} ${list.length} request${list.length === 1 ? '' : 's'}?`,
-      body:
-        kind === 'approve'
-          ? 'Each one is sent to Jellyseerr and the guest is notified. TV series are requested with all seasons.'
-          : 'The guests are notified. You can leave a reason on single requests instead.',
-      confirmLabel: kind === 'approve' ? `Approve ${list.length}` : `Reject ${list.length}`,
-      danger: kind === 'reject',
-    });
-    if (!ok) return;
+    // approving a selection asks only above 5 (§3.5); rejecting always asks (it is destructive)
+    if (kind === 'reject' || list.length > 5) {
+      const ok = await confirm({
+        title: `${kind === 'approve' ? 'Approve' : 'Reject'} ${list.length} request${list.length === 1 ? '' : 's'}?`,
+        body:
+          kind === 'approve'
+            ? 'They go to Jellyseerr right away, and the guests are notified. TV series are requested with all seasons.'
+            : 'The guests are notified. You can leave a reason on single requests instead.',
+        confirmLabel: kind === 'approve' ? `Approve ${list.length}` : `Reject ${list.length}`,
+        danger: kind === 'reject',
+      });
+      if (!ok) return;
+    }
     setBulkBusy(true);
     let done = 0;
     for (const r of list) {
@@ -158,22 +168,28 @@ function RequestsInner() {
         title="Requests"
         sub={all ? `${totals?.pending ?? pending.length} waiting · ${totals?.handled ?? history.length} handled` : 'Loading…'}
       >
-        <button type="button" className="ad-btn ad-btn--ghost ad-btn--sm" onClick={load}>
-          <Icons.RefreshCw /> Refresh
+        <button type="button" className="btn btn--quiet ad-tool btn--sm" onClick={load}>
+          <Icons.RefreshCw aria-hidden="true" /> Refresh
         </button>
       </PageHead>
 
-      <div className="ad-seg" role="group" aria-label="View" style={{ marginBottom: 16 }}>
-        <button type="button" aria-pressed={view === 'pending'} onClick={() => setView('pending')}>
-          Pending{all ? ` (${totals?.pending ?? pending.length})` : ''}
+      <div className="seg" role="group" aria-label="View" style={{ marginBottom: 16 }}>
+        <button type="button" className="seg-item" aria-pressed={view === 'pending'} onClick={() => setView('pending')}>
+          Pending {all && <b>{totals?.pending ?? pending.length}</b>}
         </button>
-        <button type="button" aria-pressed={view === 'history'} onClick={() => setView('history')}>
-          History{all ? ` (${totals?.handled ?? history.length})` : ''}
+        <button type="button" className="seg-item" aria-pressed={view === 'history'} onClick={() => setView('history')}>
+          History {all && <b>{totals?.handled ?? history.length}</b>}
         </button>
       </div>
 
       {all === null ? (
-        <Skeletons n={3} h={140} />
+        fail ? (
+          <LoadError things="requests" fail={fail} onRetry={load} />
+        ) : view === 'pending' ? (
+          <Skeletons n={3} h={140} label="Loading requests" />
+        ) : (
+          <div className="ad-table-wrap"><TableSkeleton label="Loading requests" /></div>
+        )
       ) : view === 'pending' ? (
         <PendingView
           list={pending}
@@ -210,21 +226,59 @@ function PendingView({
   onToast: (m: string, t?: 'success' | 'error') => void;
   onSeeHistory: () => void;
 }) {
+  // keyboard (§3.5): the focused card gets the accent ring and the orange Approve
+  const [current, setCurrent] = useState<string | null>(null);
+  const [rejectFor, setRejectFor] = useState<{ id: string; n: number } | null>(null);
+  const [approveFor, setApproveFor] = useState<{ id: string; n: number } | null>(null);
+  const [help, setHelp] = useState(false);
+
+  useEffect(() => {
+    if (current && !list.some((r) => r.id === current)) setCurrent(list[0]?.id ?? null);
+  }, [list, current]);
+
+  function move(step: number) {
+    if (list.length === 0) return;
+    const i = current ? list.findIndex((r) => r.id === current) : -1;
+    const next = list[Math.min(list.length - 1, Math.max(0, i + step))] ?? list[0];
+    setCurrent(next.id);
+    document.getElementById(`req-${next.id}`)?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  useListKeys(list.length > 0, (key, e) => {
+    if (key === 'j') move(1);
+    else if (key === 'k') move(-1);
+    else if (key === 'x' && current) {
+      setSelected((prev) => {
+        const n = new Set(prev);
+        if (n.has(current)) n.delete(current);
+        else n.add(current);
+        return n;
+      });
+    } else if (key === 'a') {
+      if (selected.size > 0) onBulk('approve');
+      else if (current) setApproveFor({ id: current, n: Date.now() });
+      else return;
+    } else if (key === 'r' && current) setRejectFor({ id: current, n: Date.now() });
+    else if (key === '?') setHelp(true);
+    else return;
+    e.preventDefault();
+  });
+
   if (list.length === 0) {
     return (
       <Empty title="Nothing waiting" body="Every request has been handled. New ones show up here and in the Requests badge.">
-        <button type="button" className="ad-btn" onClick={onSeeHistory}>See history</button>
+        <button type="button" className="btn btn--secondary" onClick={onSeeHistory}>See history</button>
       </Empty>
     );
   }
   const allSelected = list.every((r) => selected.has(r.id));
   return (
-    <>
+    <div className={selected.size > 0 ? 'ad-has-bulk' : undefined}>
       {list.length > 1 && (
-        <div className="ad-chips" style={{ marginBottom: 12 }}>
+        <div className="chips" style={{ marginBottom: 12 }}>
           <button
             type="button"
-            className="ad-chip"
+            className="chip"
             aria-pressed={allSelected}
             onClick={() => setSelected(allSelected ? new Set() : new Set(list.map((r) => r.id)))}
           >
@@ -239,6 +293,10 @@ function PendingView({
             key={r.id}
             r={r}
             busy={busy.has(r.id)}
+            current={current === r.id}
+            rejectSignal={rejectFor?.id === r.id ? rejectFor.n : 0}
+            approveSignal={approveFor?.id === r.id ? approveFor.n : 0}
+            onFocusCard={() => setCurrent(r.id)}
             checked={selected.has(r.id)}
             onCheck={(on) =>
               setSelected((prev) => {
@@ -254,31 +312,37 @@ function PendingView({
           />
         ))}
       </div>
+      <p className="ad-kbd-hint">Shortcuts: j k move · a approve · r reject · ?</p>
 
       {selected.size > 0 && (
         <div className="ad-bulk" role="region" aria-label="Bulk actions">
           <span className="ad-text" style={{ fontWeight: 600 }}>{selected.size} selected</span>
           <span style={{ flex: 1 }} />
-          <button type="button" className="ad-btn ad-btn--ghost ad-btn--sm" onClick={() => setSelected(new Set())} disabled={bulkBusy}>
+          <button type="button" className="btn btn--quiet ad-tool btn--sm" onClick={() => setSelected(new Set())} disabled={bulkBusy}>
             Clear
           </button>
-          <button type="button" className="ad-btn ad-btn--danger ad-btn--sm" onClick={() => onBulk('reject')} disabled={bulkBusy}>
+          <button type="button" className="btn btn--danger btn--sm" onClick={() => onBulk('reject')} disabled={bulkBusy}>
             Reject
           </button>
-          <button type="button" className="ad-btn ad-btn--primary ad-btn--sm" onClick={() => onBulk('approve')} disabled={bulkBusy}>
-            {bulkBusy ? 'Working…' : 'Approve'}
+          <button type="button" className="btn btn--primary btn--sm" onClick={() => onBulk('approve')} disabled={bulkBusy}>
+            {bulkBusy ? 'Working…' : `Approve ${selected.size}`}
           </button>
         </div>
       )}
-    </>
+      {help && <ShortcutsDialog keys={['j', 'x', 'a', 'r', '?']} onClose={() => setHelp(false)} />}
+    </div>
   );
 }
 
 function PendingCard({
-  r, busy, checked, onCheck, onApprove, onReject, onToast,
+  r, busy, current, rejectSignal, approveSignal, onFocusCard, checked, onCheck, onApprove, onReject, onToast,
 }: {
   r: Req;
   busy: boolean;
+  current: boolean;
+  rejectSignal: number;
+  approveSignal: number;
+  onFocusCard: () => void;
   checked: boolean;
   onCheck: (on: boolean) => void;
   onApprove: (r: Req, seasons?: number[] | 'all') => Promise<boolean>;
@@ -291,6 +355,14 @@ function PendingCard({
   const [seasonCount, setSeasonCount] = useState<number | null>(null);
   const [pickSeasons, setPickSeasons] = useState(false);
   const [seasons, setSeasons] = useState<Set<number>>(new Set());
+
+  useEffect(() => {
+    if (rejectSignal) setRejecting(true);
+  }, [rejectSignal]);
+  useEffect(() => {
+    if (approveSignal && !busy) void doApprove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [approveSignal]);
 
   // Season counts are only fetched when the admin opens the season picker (saves Jellyseerr calls)
   async function openSeasons() {
@@ -308,16 +380,16 @@ function PendingCard({
   async function doApprove() {
     const chosen = pickSeasons && seasons.size > 0 ? [...seasons].sort((a, b) => a - b) : 'all';
     const ok = await onApprove(r, r.mediaType === 'tv' ? chosen : undefined);
-    if (ok) onToast(`${r.title} approved and sent to Jellyseerr`);
+    if (ok) onToast(`${r.title} approved and sent to Jellyseerr.`);
   }
 
   async function doReject() {
     const ok = await onReject(r, reason.trim() || undefined);
-    if (ok) onToast(`${r.title} rejected`);
+    if (ok) onToast(`${r.title} rejected.`);
   }
 
   return (
-    <article className="ad-tile">
+    <article id={`req-${r.id}`} className="ad-tile ad-card" data-current={current ? '' : undefined} onFocusCapture={onFocusCard} aria-label={r.title}>
       <div className="ad-row">
         <input
           type="checkbox"
@@ -336,7 +408,7 @@ function PendingCard({
                 <span>{year ? `${year} · ` : ''}{r.mediaType === 'movie' ? 'Movie' : 'TV series'}</span>
                 {r.rating ? (
                   <span className="inline-flex items-center gap-1">
-                    <Icons.Star className="fill-current" /> {r.rating.toFixed(1)}
+                    <Icons.Star className="fill-current" aria-hidden="true" /> {r.rating.toFixed(1)}
                   </span>
                 ) : null}
               </p>
@@ -345,8 +417,8 @@ function PendingCard({
           </div>
 
           <p className="ad-meta" style={{ margin: '8px 0' }}>
-            <span className="inline-flex items-center gap-1.5"><Icons.User /> {r.guest.name}</span>
-            <span className="inline-flex items-center gap-1.5"><Icons.Clock /> {ago(r.requestedAt)}</span>
+            <span className="inline-flex items-center gap-1.5"><Icons.User aria-hidden="true" /> {r.guest.name}</span>
+            <span className="inline-flex items-center gap-1.5"><Icons.Clock aria-hidden="true" /> <time dateTime={r.requestedAt} title={wibTitle(r.requestedAt)}>{ago(r.requestedAt)}</time></span>
           </p>
 
           {r.overview && <p className="ad-small ad-muted ad-clamp" style={{ marginBottom: 10 }}>{r.overview}</p>}
@@ -361,7 +433,7 @@ function PendingCard({
           {r.mediaType === 'tv' && !rejecting && (
             <div style={{ marginBottom: 12 }}>
               {!pickSeasons ? (
-                <button type="button" className="ad-btn ad-btn--ghost ad-btn--sm" onClick={openSeasons}>
+                <button type="button" className="btn btn--quiet ad-tool btn--sm" onClick={openSeasons}>
                   Seasons: all · change
                 </button>
               ) : seasonCount === null ? (
@@ -369,15 +441,15 @@ function PendingCard({
               ) : seasonCount === 0 ? (
                 <span className="ad-small ad-muted">Season list unavailable; all seasons will be requested.</span>
               ) : (
-                <div className="ad-chips" role="group" aria-label="Seasons to request">
-                  <button type="button" className="ad-chip" aria-pressed={seasons.size === 0} onClick={() => setSeasons(new Set())}>
+                <div className="chips" role="group" aria-label="Seasons to request">
+                  <button type="button" className="chip" aria-pressed={seasons.size === 0} onClick={() => setSeasons(new Set())}>
                     All seasons
                   </button>
                   {Array.from({ length: seasonCount }, (_, i) => i + 1).map((n) => (
                     <button
                       key={n}
                       type="button"
-                      className="ad-chip"
+                      className="chip"
                       aria-pressed={seasons.has(n)}
                       onClick={() =>
                         setSeasons((prev) => {
@@ -397,46 +469,62 @@ function PendingCard({
           )}
 
           {rejecting ? (
-            <div className="grid gap-2">
-              <div className="ad-chips" role="group" aria-label="Quick reasons">
+            <form
+              className="grid gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void doReject();
+              }}
+            >
+              <div className="chips" role="group" aria-label="Quick reasons">
                 {REJECT_REASONS.map((q) => (
-                  <button key={q} type="button" className="ad-chip" aria-pressed={reason === q} onClick={() => setReason(reason === q ? '' : q)}>
+                  <button key={q} type="button" className="chip" aria-pressed={reason === q} onClick={() => setReason(reason === q ? '' : q)}>
                     {q}
                   </button>
                 ))}
               </div>
+              <label className="ad-fld-label" htmlFor={`reason-${r.id}`} style={{ marginTop: 4 }}>
+                Reason for the guest <span className="ad-fld-opt">Optional</span>
+              </label>
               <input
+                id={`reason-${r.id}`}
                 className="ad-field"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Reason for the guest (optional)"
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setRejecting(false);
+                    setReason('');
+                  }
+                }}
                 maxLength={500}
                 autoFocus
               />
               <div className="flex flex-wrap gap-2">
-                <button type="button" className="ad-btn ad-btn--danger" onClick={doReject} disabled={busy}>
-                  {busy ? 'Rejecting…' : 'Confirm reject'}
+                <button type="submit" className="btn btn--danger" disabled={busy}>
+                  {busy ? 'Rejecting…' : 'Reject request'}
                 </button>
-                <button type="button" className="ad-btn ad-btn--ghost" onClick={() => { setRejecting(false); setReason(''); }} disabled={busy}>
+                <button type="button" className="btn btn--quiet ad-tool" onClick={() => { setRejecting(false); setReason(''); }} disabled={busy}>
                   Cancel
                 </button>
               </div>
-            </div>
+            </form>
           ) : (
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-              <button type="button" className="ad-btn ad-btn--primary" onClick={doApprove} disabled={busy}>
+              {/* grey in the list; orange on the keyboard-focused card (the open item) */}
+              <button type="button" className={`btn ${current ? 'btn--primary' : 'btn--secondary'}`} onClick={doApprove} disabled={busy}>
                 {busy ? (
                   <>
-                    <Icons.Loader2 className="animate-spin" /> Approving…
+                    <Icons.Loader2 className="animate-spin" aria-hidden="true" /> Approving…
                   </>
                 ) : (
                   <>
-                    <Icons.Check /> Approve
+                    <Icons.Check aria-hidden="true" /> Approve
                   </>
                 )}
               </button>
-              <button type="button" className="ad-btn" onClick={() => setRejecting(true)} disabled={busy}>
-                <Icons.X /> Reject
+              <button type="button" className="btn btn--danger" onClick={() => setRejecting(true)} disabled={busy}>
+                <Icons.X aria-hidden="true" /> Reject
               </button>
             </div>
           )}
@@ -453,6 +541,12 @@ function HistoryView({ list }: { list: Req[] }) {
   const [q, setQ] = useState('');
   const [visible, setVisible] = useState(40);
 
+  useListKeys(true, (key, e) => {
+    if (key !== '/') return;
+    e.preventDefault();
+    document.getElementById('history-search')?.focus();
+  });
+
   const counts = useMemo(() => {
     const c: Record<string, number> = {};
     list.forEach((r) => (c[r.status] = (c[r.status] ?? 0) + 1));
@@ -468,58 +562,103 @@ function HistoryView({ list }: { list: Req[] }) {
     });
   }, [list, filter, q]);
 
+  const shown = filtered.slice(0, visible);
+
   return (
     <>
-      <div className="ad-search" style={{ marginBottom: 12 }}>
-        <Icons.Search />
-        <input
-          className="ad-field"
-          value={q}
-          onChange={(e) => { setQ(e.target.value); setVisible(40); }}
-          placeholder="Search by title or guest"
-          aria-label="Search history"
-        />
+      <div className="ad-toolbar">
+        <div className="field-search">
+          <Icons.Search aria-hidden="true" />
+          <input
+            id="history-search"
+            type="search"
+            value={q}
+            onChange={(e) => { setQ(e.target.value); setVisible(40); }}
+            placeholder="Search by title or guest"
+            aria-label="Search history"
+          />
+          {q && (
+            <button type="button" className="field-search-clear" aria-label="Clear search" onClick={() => setQ('')}>
+              <Icons.X aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
-      <div className="ad-chips" style={{ marginBottom: 16 }}>
+      <div className="chips" role="group" aria-label="Status" style={{ marginBottom: 16, ['--chips-bleed' as string]: '16px' }}>
         {HISTORY_FILTERS.map((f) => (
-          <button key={f} type="button" className="ad-chip" aria-pressed={filter === f} onClick={() => { setFilter(f); setVisible(40); }}>
+          <button key={f} type="button" className="chip" aria-pressed={filter === f} onClick={() => { setFilter(f); setVisible(40); }}>
             {f === 'all' ? 'All' : REQUEST_STATUS[f].label} <b>{f === 'all' ? list.length : counts[f] ?? 0}</b>
           </button>
         ))}
       </div>
 
       {filtered.length === 0 ? (
-        <Empty icon="Library" title="No requests found" body={q ? `Nothing matches "${q}".` : 'Try a different filter.'} />
+        <div className="ad-tile ad-state">
+          <p className="ad-state-line">{q ? `No requests match "${q}".` : 'No requests match these filters.'}</p>
+          <button type="button" className="btn btn--secondary btn--sm" onClick={() => { setQ(''); setFilter('all'); }}>
+            Clear filters
+          </button>
+        </div>
       ) : (
-        <div className="grid gap-2">
-          {filtered.slice(0, visible).map((r) => {
-            const s = REQUEST_STATUS[r.status] ?? { label: r.status, tone: 'neutral' as const };
-            const year = r.releaseDate?.split('-')[0];
-            return (
-              <article key={r.id} className="ad-tile">
-                <div className="ad-row">
-                  <Poster src={poster(r.posterPath, 92)} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="ad-text truncate" style={{ fontWeight: 600 }}>{r.title}</h2>
-                      <Badge tone={s.tone}>{s.label}</Badge>
-                    </div>
-                    <p className="ad-meta" style={{ marginTop: 4 }}>
-                      <span>{year ? `${year} · ` : ''}{r.mediaType === 'movie' ? 'Movie' : 'TV series'}</span>
-                      <span>by {r.guest.name}</span>
-                      <span>{ago(r.availableAt || r.rejectedAt || r.approvedAt || r.requestedAt)}</span>
-                    </p>
-                    {r.adminNote && <p className="ad-note" style={{ marginTop: 8 }}>{r.adminNote}</p>}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-          {filtered.length > visible && (
-            <button type="button" className="ad-btn ad-btn--block" onClick={() => setVisible((v) => v + 40)}>
-              Show more ({filtered.length - visible} left)
-            </button>
-          )}
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr>
+                <th scope="col">Title</th>
+                <th scope="col">Type</th>
+                <th scope="col">Guest</th>
+                <th scope="col">Requested (WIB)</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((r) => {
+                const s = REQUEST_STATUS[r.status] ?? { label: r.status, tone: 'neutral' as const };
+                const year = r.releaseDate?.split('-')[0];
+                const type = r.mediaType === 'movie' ? 'Movie' : 'TV series';
+                const src = poster(r.posterPath, 92);
+                return (
+                  <tr key={r.id}>
+                    <td className="ad-main-cell">
+                      <div className="ad-cell-title">
+                        {src && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img className="ad-thumb" src={src} alt="" loading="lazy" width={32} height={48} />
+                        )}
+                        <div>
+                          <div className="ad-m-line">
+                            <strong>
+                              {r.title}
+                              {year && <span className="ad-muted" style={{ fontWeight: 400 }}> {year}</span>}
+                            </strong>
+                            <span className="ad-m-only"><Badge tone={s.tone}>{s.label}</Badge></span>
+                          </div>
+                          <span className="ad-sub ad-m-only">
+                            {type} · {r.guest.name} · {wibShort(r.requestedAt, false)}
+                          </span>
+                          {r.adminNote && <span className="ad-sub" title={r.adminNote}>Note: {r.adminNote}</span>}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="ad-d">{type}</td>
+                    <td className="ad-d">{r.guest.name}</td>
+                    <td className="ad-d" style={{ whiteSpace: 'nowrap' }}>
+                      <time dateTime={r.requestedAt} title={wibTitle(r.requestedAt)}>{wibShort(r.requestedAt)}</time>
+                    </td>
+                    <td className="ad-d"><Badge tone={s.tone}>{s.label}</Badge></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <div className="ad-table-foot">
+            <span className="ad-micro">Showing {shown.length.toLocaleString('en-US')} of {filtered.length.toLocaleString('en-US')}</span>
+            {filtered.length > visible && (
+              <button type="button" className="btn btn--secondary btn--block" onClick={() => setVisible((v) => v + 40)}>
+                Show 40 more
+              </button>
+            )}
+          </div>
         </div>
       )}
     </>
@@ -528,7 +667,7 @@ function HistoryView({ list }: { list: Req[] }) {
 
 export default function AdminRequestsPage() {
   return (
-    <Suspense fallback={<Skeletons n={3} h={140} />}>
+    <Suspense fallback={<Skeletons n={3} h={140} label="Loading requests" />}>
       <RequestsInner />
     </Suspense>
   );

@@ -3,6 +3,8 @@
  *
  * What needs attention first (pending requests, connections awaiting review, downloads in progress), then
  * compact numbers, Reference map coverage, recent human-readable activity, and the most active guests.
+ * ADMIN-DIRECTION §3.2 / rank 9: "needs you" tiles carry an orange dot and an ink action line, never an orange fill;
+ * every number says what it counts; a failed /api/admin/stats shows an error with Try again, not an endless skeleton.
  */
 'use client';
 
@@ -10,7 +12,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Icons } from '@/components/ui/icons';
 import { useAdmin } from '@/components/admin/context';
-import { PageHead, Skeletons } from '@/components/admin/ui';
+import { LoadError, PageHead, Skeletons, type LoadFail } from '@/components/admin/ui';
 import { ago } from '@/lib/admin-format';
 
 interface Stats {
@@ -50,13 +52,13 @@ function describe(e: Stats['recentEvents'][number]): { text: string; icon: keyof
   const what = e.title ?? 'a title';
   switch (e.type) {
     case 'request.created':
-      return { text: `${who} requested ${what}`, icon: 'Plus', tone: 'accent' };
+      return { text: `${who} requested ${what}`, icon: 'Plus', tone: 'ink' };
     case 'request.approved':
       return { text: `${what} approved`, icon: 'Check', tone: 'green' };
     case 'request.rejected':
       return { text: `${what} rejected`, icon: 'X', tone: 'red' };
     case 'remark.created':
-      return { text: `${who} left a note on ${what}`, icon: 'MessageSquare', tone: 'accent' };
+      return { text: `${who} left a note on ${what}`, icon: 'MessageSquare', tone: 'ink' };
     case 'admin.login':
       return { text: `${e.guestName ?? 'Admin'} signed in`, icon: 'User', tone: 'muted' };
     case 'jellyseerr.MEDIA_AVAILABLE':
@@ -81,6 +83,7 @@ function describe(e: Stats['recentEvents'][number]): { text: string; icon: keyof
 export default function AdminOverviewPage() {
   const { api, counts } = useAdmin();
   const [stats, setStats] = useState<Stats | null>(null);
+  const [fail, setFail] = useState<LoadFail | null>(null);
   const [lib, setLib] = useState<LibStats | null>(null);
 
   const load = useCallback(async () => {
@@ -88,7 +91,12 @@ export default function AdminOverviewPage() {
       api('/api/admin/stats'),
       fetch('/api/library-stats').then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
-    if (res.ok) setStats(data);
+    if (res.ok) {
+      setStats(data);
+      setFail(null);
+    } else if (res.status !== 401) {
+      setFail({ status: res.status });
+    }
     if (libRes) setLib(libRes);
   }, [api]);
 
@@ -98,141 +106,171 @@ export default function AdminOverviewPage() {
     return () => clearInterval(id);
   }, [load]);
 
-  if (!stats) {
-    return (
-      <>
-        <PageHead title="Overview" />
-        <Skeletons n={4} h={120} />
-      </>
-    );
-  }
+  const head = (
+    <PageHead title="Overview" sub="What needs you, and how the library is doing.">
+      <Link href="/admin/settings#library" className="btn btn--secondary btn--sm">
+        <Icons.RefreshCw aria-hidden="true" /> Library sync
+      </Link>
+    </PageHead>
+  );
 
-  const { summary, topRequesters, recentEvents } = stats;
-  const mappedPct = lib && lib.moviesCount + lib.seriesCount > 0 ? Math.round((100 * lib.mappedCount) / (lib.moviesCount + lib.seriesCount)) : 0;
+  const needs: Array<{ href: string; icon: keyof typeof Icons; label: string; n: number; waiting: string; clear: string }> = [
+    { href: '/admin/requests', icon: 'Inbox', label: 'Requests waiting', n: counts.pendingRequests, waiting: 'Review', clear: 'All clear' },
+    { href: '/admin/connections?tab=queue', icon: 'Network', label: 'Connections to review', n: counts.reviewQueue, waiting: 'Review', clear: 'Nothing in the queue' },
+  ];
 
   return (
     <>
-      <PageHead title="Overview" sub="What needs you, and how the library is doing.">
-        <Link href="/admin/settings#library" className="ad-btn ad-btn--sm" title="Library sync lives in Settings">
-          <Icons.RefreshCw /> Library sync
-        </Link>
-      </PageHead>
+      {head}
 
-      {/* Needs attention */}
+      {/* Needs you: the counts come from the shell's 30 s poll, so they show even when the stats call fails */}
+      <h2 className="ad-sr">Needs you</h2>
       <div className="ad-grid md:grid-cols-3">
-        <Link href="/admin/requests" className={`ad-tile ad-tile--link ${counts.pendingRequests > 0 ? 'ad-tile--accent' : ''}`}>
-          <p className="ad-label"><Icons.Inbox /> Requests waiting</p>
-          <p className="ad-num">{counts.pendingRequests}</p>
-          <p className="ad-small ad-muted" style={{ marginTop: 8 }}>
-            {counts.pendingRequests > 0 ? 'Approve or reject' : 'All clear'}
-          </p>
-        </Link>
-        <Link href="/admin/connections?tab=queue" className="ad-tile ad-tile--link">
-          <p className="ad-label"><Icons.Network /> Connections to review</p>
-          <p className="ad-num">{counts.reviewQueue}</p>
-          <p className="ad-small ad-muted" style={{ marginTop: 8 }}>
-            {counts.reviewQueue > 0 ? 'Read the reason, then approve' : 'Nothing in the queue'}
-          </p>
-        </Link>
-        <Link href="/admin/requests?view=history" className="ad-tile ad-tile--link">
-          <p className="ad-label"><Icons.Download /> In the download pipeline</p>
-          <p className="ad-num">{counts.downloading}</p>
-          <p className="ad-small ad-muted" style={{ marginTop: 8 }}>Approved, queued or downloading</p>
+        {needs.map((t) => {
+          const Icon = Icons[t.icon];
+          return (
+            <Link key={t.href} href={t.href} className="ad-stat" data-needs={t.n > 0 ? '' : undefined}>
+              <p className="ad-stat-label">
+                {t.n > 0 && <span className="ad-needs-dot" aria-hidden="true" />}
+                <Icon aria-hidden="true" /> {t.label}
+              </p>
+              <Icons.ArrowRight className="ad-stat-go" aria-hidden="true" />
+              <p className="ad-num">{fmt(t.n)}</p>
+              <p className="ad-stat-ctx">{t.n > 0 ? `${fmt(t.n)} waiting · ${t.waiting} →` : t.clear}</p>
+            </Link>
+          );
+        })}
+        <Link href="/admin/requests?view=history" className="ad-stat">
+          <p className="ad-stat-label"><Icons.Download aria-hidden="true" /> In the download pipeline</p>
+          <Icons.ArrowRight className="ad-stat-go" aria-hidden="true" />
+          <p className="ad-num">{fmt(counts.downloading)}</p>
+          <p className="ad-stat-ctx">Approved, queued or downloading now</p>
         </Link>
       </div>
 
-      {/* Numbers */}
-      <h2 className="ad-h2 ad-section-title">Requests</h2>
+      {fail && !stats ? (
+        <div className="ad-section">
+          <LoadError things="the overview" fail={fail} onRetry={load} />
+        </div>
+      ) : !stats ? (
+        <div className="ad-section">
+          <Skeletons n={2} h={112} label="Loading the overview" />
+        </div>
+      ) : (
+        <OverviewBody stats={stats} lib={lib} />
+      )}
+    </>
+  );
+}
+
+function OverviewBody({ stats, lib }: { stats: Stats; lib: LibStats | null }) {
+  const { summary, topRequesters, recentEvents } = stats;
+  const titles = lib ? lib.moviesCount + lib.seriesCount : 0;
+  const mappedPct = lib && titles > 0 ? Math.round((100 * lib.mappedCount) / titles) : 0;
+
+  return (
+    <>
+      {/* Numbers: all-time totals (the API counts no weeks yet), so each one says so */}
+      <h2 className="ad-h2 ad-section-title">Requests, all time</h2>
       <div className="ad-grid grid-cols-2 md:grid-cols-4">
-        {[
-          ['Total', summary.totalRequests],
-          ['Available', summary.availableCount],
-          ['Rejected', summary.rejectedCount],
-          ['Guests', summary.totalGuests],
-        ].map(([label, n]) => (
-          <div key={label as string} className="ad-tile">
-            <p className="ad-label">{label}</p>
-            <p className="ad-num">{fmt(n as number)}</p>
+        {(
+          [
+            ['Requests', summary.totalRequests, 'since the start'],
+            ['Available', summary.availableCount, `of ${fmt(summary.totalRequests)} requests`],
+            ['Rejected', summary.rejectedCount, `of ${fmt(summary.totalRequests)} requests`],
+            ['Guests', summary.totalGuests, 'who ever requested'],
+          ] as const
+        ).map(([label, n, ctx]) => (
+          <div key={label} className="ad-stat">
+            <p className="ad-stat-label">{label}</p>
+            <p className="ad-num">{fmt(n)}</p>
+            <p className="ad-stat-ctx">{ctx}</p>
           </div>
         ))}
       </div>
 
-      {/* Library */}
       {lib && (
         <>
           <h2 className="ad-h2 ad-section-title">Library</h2>
           <div className="ad-grid md:grid-cols-3">
-            <div className="ad-tile">
-              <p className="ad-label"><Icons.Film /> Films</p>
+            <div className="ad-stat">
+              <p className="ad-stat-label"><Icons.Film aria-hidden="true" /> Films</p>
               <p className="ad-num">{fmt(lib.moviesCount)}</p>
+              <p className="ad-stat-ctx">in Jellyfin now</p>
             </div>
-            <div className="ad-tile">
-              <p className="ad-label"><Icons.Tv /> Series</p>
+            <div className="ad-stat">
+              <p className="ad-stat-label"><Icons.Tv aria-hidden="true" /> Series</p>
               <p className="ad-num">{fmt(lib.seriesCount)}</p>
+              <p className="ad-stat-ctx">in Jellyfin now</p>
             </div>
-            <Link href="/admin/connections" className="ad-tile ad-tile--link">
-              <p className="ad-label"><Icons.Network /> Reference coverage</p>
-              <p className="ad-num">
-                {fmt(lib.mappedCount)} <span className="ad-h2 ad-muted" style={{ fontWeight: 500 }}>of {fmt(lib.moviesCount + lib.seriesCount)}</span>
-              </p>
+            <Link href="/admin/connections" className="ad-stat">
+              <p className="ad-stat-label"><Icons.Network aria-hidden="true" /> Reference coverage</p>
+              <Icons.ArrowRight className="ad-stat-go" aria-hidden="true" />
+              <p className="ad-num">{fmt(lib.mappedCount)}</p>
               <div className="ad-bar" style={{ marginTop: 12 }} role="img" aria-label={`${mappedPct}% of titles have a map`}>
                 <i style={{ width: `${mappedPct}%` }} />
               </div>
+              <p className="ad-stat-ctx">of {fmt(titles)} titles have a map ({mappedPct}%)</p>
             </Link>
           </div>
         </>
       )}
 
-      {/* Activity + guests */}
-      <div className="ad-grid lg:grid-cols-5" style={{ marginTop: 28, gap: 16 }}>
+      <div className="ad-grid lg:grid-cols-5" style={{ marginTop: 32, gap: 16 }}>
         <section className="lg:col-span-3">
-          <h2 className="ad-h2" style={{ marginBottom: 10 }}>Recent activity</h2>
+          <h2 className="ad-h2" style={{ marginBottom: 12 }}>Recent activity</h2>
           {recentEvents.length === 0 ? (
-            <p className="ad-tile ad-small ad-muted">Nothing yet.</p>
+            <p className="ad-tile ad-small ad-muted">Nothing yet. New requests and decisions show up here.</p>
           ) : (
-            <div className="ad-tile ad-tile--flush">
+            <ul className="ad-tile ad-tile--flush" style={{ listStyle: 'none', margin: 0 }}>
               {recentEvents.map((e, i) => {
                 const d = describe(e);
                 const Icon = Icons[d.icon];
                 return (
-                  <div key={i} className="flex items-center gap-3" style={{ padding: '12px 16px' }}>
+                  <li key={i} className="flex items-center gap-3" style={{ minHeight: 52, padding: '8px 16px', borderTop: i ? '1px solid var(--ad-line)' : 0 }}>
                     <span
                       className="flex items-center justify-center"
+                      aria-hidden="true"
                       style={{
                         width: 28, height: 28, borderRadius: 8, background: 'var(--ad-raised)', flex: '0 0 auto',
-                        color: d.tone === 'green' ? 'var(--ad-green)' : d.tone === 'red' ? 'var(--ad-red)' : d.tone === 'accent' ? 'var(--ad-accent)' : 'var(--ad-muted)',
+                        color: d.tone === 'green' ? 'var(--ad-green)' : d.tone === 'red' ? 'var(--ad-red)' : d.tone === 'ink' ? 'var(--ad-ink)' : 'var(--ad-muted)',
                       }}
                     >
                       <Icon width={15} height={15} />
                     </span>
                     <span className="ad-small min-w-0 flex-1 truncate">{d.text}</span>
-                    <span className="ad-small ad-muted shrink-0">{ago(e.createdAt)}</span>
-                  </div>
+                    <time className="ad-micro ad-muted shrink-0" dateTime={e.createdAt} title={new Date(e.createdAt).toLocaleString('en-GB', { timeZone: 'Asia/Jakarta' }) + ' WIB'}>
+                      {ago(e.createdAt)}
+                    </time>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </section>
 
         <section className="lg:col-span-2">
-          <h2 className="ad-h2" style={{ marginBottom: 10 }}>Top requesters</h2>
+          <h2 className="ad-h2" style={{ marginBottom: 12 }}>Top requesters</h2>
           {topRequesters.length === 0 ? (
             <p className="ad-tile ad-small ad-muted">Nothing yet.</p>
           ) : (
-            <div className="ad-tile ad-tile--flush">
+            <ol className="ad-tile ad-tile--flush" style={{ listStyle: 'none', margin: 0 }}>
               {topRequesters.map((r, i) => (
-                <div key={r.email} className="flex items-center gap-3" style={{ padding: '12px 16px' }}>
+                <li key={r.email} className="flex items-center gap-3" style={{ minHeight: 52, padding: '8px 16px', borderTop: i ? '1px solid var(--ad-line)' : 0 }}>
                   <span
                     className="flex items-center justify-center ad-small"
-                    style={{ width: 28, height: 28, borderRadius: 8, background: i === 0 ? 'var(--ad-accent)' : 'var(--ad-raised)', color: i === 0 ? '#0d0d0f' : 'var(--ad-ink)', fontWeight: 700, flex: '0 0 auto' }}
+                    aria-hidden="true"
+                    style={{ width: 28, height: 28, borderRadius: 8, background: 'var(--ad-raised)', color: 'var(--ad-ink)', fontWeight: 600, flex: '0 0 auto' }}
                   >
                     {r.name.charAt(0).toUpperCase()}
                   </span>
                   <span className="ad-text min-w-0 flex-1 truncate">{r.name}</span>
-                  <span className="ad-small ad-muted shrink-0">{r.requestCount} request{r.requestCount === 1 ? '' : 's'}</span>
-                </div>
+                  <span className="ad-small ad-muted shrink-0" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                    {r.requestCount} request{r.requestCount === 1 ? '' : 's'}
+                  </span>
+                </li>
               ))}
-            </div>
+            </ol>
           )}
         </section>
       </div>

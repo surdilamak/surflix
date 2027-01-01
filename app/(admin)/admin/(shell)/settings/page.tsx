@@ -3,13 +3,15 @@
  *
  * Status of all integrations on one screen (database, Jellyfin, Jellyseerr and its key type, Telegram,
  * Web Push, webhook secret, email), the library snapshot and its sync, plus Telegram webhook controls.
+ * ADMIN-DIRECTION rank 12: every status is a word plus a dot (Working / Not set / Needs attention / Down), with a
+ * legend; a disabled Sync says why next to it; a failed health call shows an error with Try again.
  */
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Icons } from '@/components/ui/icons';
 import { useAdmin } from '@/components/admin/context';
-import { PageHead, Skeletons } from '@/components/admin/ui';
+import { Badge, LoadError, PageHead, Skeletons, type LoadFail } from '@/components/admin/ui';
 import { ago } from '@/lib/admin-format';
 
 interface Health {
@@ -30,14 +32,16 @@ interface TelegramStatus {
 
 type Tone = 'green' | 'yellow' | 'red' | 'muted';
 
-function Row({ tone, title, detail, children }: { tone: Tone; title: string; detail: React.ReactNode; children?: React.ReactNode }) {
+const WORD: Record<Tone, string> = { green: 'Working', muted: 'Not set', yellow: 'Needs attention', red: 'Down' };
+
+function Row({ tone, title, detail, children, first }: { tone: Tone; title: string; detail: React.ReactNode; children?: React.ReactNode; first?: boolean }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2" style={{ padding: '14px 16px' }}>
-      <span className="ad-dot" data-tone={tone === 'muted' ? undefined : tone} aria-hidden="true" />
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2" style={{ padding: '14px 16px', borderTop: first ? 0 : '1px solid var(--ad-line)' }}>
       <div className="min-w-0 flex-1" style={{ minWidth: '12rem' }}>
         <p className="ad-text" style={{ fontWeight: 600 }}>{title}</p>
         <p className="ad-small ad-muted">{detail}</p>
       </div>
+      <Badge tone={tone === 'muted' ? 'neutral' : tone}>{WORD[tone]}</Badge>
       {children}
     </div>
   );
@@ -46,6 +50,7 @@ function Row({ tone, title, detail, children }: { tone: Tone; title: string; det
 export default function AdminSettingsPage() {
   const { api, toast, refreshCounts } = useAdmin();
   const [health, setHealth] = useState<Health | null>(null);
+  const [fail, setFail] = useState<LoadFail | null>(null);
   const [tg, setTg] = useState<TelegramStatus | null>(null);
   const [checking, setChecking] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -54,7 +59,10 @@ export default function AdminSettingsPage() {
   const load = useCallback(async () => {
     setChecking(true);
     const [h, t] = await Promise.all([api('/api/admin/health'), api('/api/telegram/setup')]);
-    if (h.res.ok) setHealth(h.data);
+    if (h.res.ok) {
+      setHealth(h.data);
+      setFail(null);
+    } else if (h.res.status !== 401) setFail({ status: h.res.status });
     if (t.res.ok) setTg(t.data);
     setChecking(false);
   }, [api]);
@@ -67,7 +75,7 @@ export default function AdminSettingsPage() {
     setSyncing(true);
     const { res, data } = await api('/api/admin/library/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
     setSyncing(false);
-    if (!res.ok) return toast(data.error || 'Sync failed', 'error');
+    if (!res.ok) return toast(data.error ? `Couldn't sync the library: ${data.error}` : "Couldn't sync the library. Try again.", 'error', { retry: sync });
     toast(`Library synced: ${data.created} new, ${data.updated} updated`);
     load();
     refreshCounts();
@@ -81,15 +89,15 @@ export default function AdminSettingsPage() {
       toast('Telegram webhook registered');
       load();
     } else {
-      toast(data.error || 'Could not register the webhook', 'error');
+      toast(data.error ? `Couldn't register the webhook: ${data.error}` : "Couldn't register the webhook. Try again.", 'error', { retry: registerWebhook });
     }
   }
 
   if (!health) {
     return (
       <>
-        <PageHead title="Settings" />
-        <Skeletons n={3} h={120} />
+        <PageHead title="Settings" sub="Integration status and library tools." />
+        {fail ? <LoadError things="the integration status" fail={fail} onRetry={load} /> : <Skeletons n={3} h={120} label="Loading settings" />}
       </>
     );
   }
@@ -100,14 +108,22 @@ export default function AdminSettingsPage() {
   return (
     <>
       <PageHead title="Settings" sub="Integration status and library tools.">
-        <button type="button" className="ad-btn ad-btn--sm" onClick={load} disabled={checking}>
-          <Icons.RefreshCw className={checking ? 'animate-spin' : ''} /> {checking ? 'Checking…' : 'Check again'}
+        <button type="button" className="btn btn--secondary btn--sm" onClick={load} disabled={checking}>
+          <Icons.RefreshCw className={checking ? 'animate-spin' : ''} aria-hidden="true" /> {checking ? 'Checking…' : 'Check again'}
         </button>
       </PageHead>
 
-      <h2 className="ad-h2" style={{ marginBottom: 10 }}>Integrations</h2>
+      <h2 className="ad-h2" style={{ marginBottom: 8 }}>Integrations</h2>
+      <p className="ad-micro ad-muted" style={{ marginBottom: 12, display: 'flex', flexWrap: 'wrap', gap: '4px 16px' }}>
+        {(['green', 'muted', 'yellow', 'red'] as const).map((t) => (
+          <span key={t} className="inline-flex items-center gap-2">
+            <span className="ad-dot" data-tone={t === 'muted' ? undefined : t} aria-hidden="true" /> {WORD[t]}
+          </span>
+        ))}
+      </p>
       <div className="ad-tile ad-tile--flush">
         <Row
+          first
           tone={health.database.ok ? 'green' : 'red'}
           title="Database"
           detail={health.database.ok ? `Responding in ${health.database.ms} ms` : 'Not responding'}
@@ -162,9 +178,16 @@ export default function AdminSettingsPage() {
               {health.library.lastSync ? `Last updated ${ago(health.library.lastSync)}` : 'Never synced'}. New Jellyfin titles show up on Reference and in search after a sync; it also runs by itself when Jellyseerr reports a title as available.
             </p>
           </div>
-          <button type="button" className="ad-btn" onClick={sync} disabled={syncing || !jf.configured || !jf.hasKey}>
-            <Icons.RefreshCw className={syncing ? 'animate-spin' : ''} /> {syncing ? 'Syncing…' : 'Sync library'}
-          </button>
+          <div style={{ display: 'grid', justifyItems: 'end', gap: 6 }}>
+            <button type="button" className="btn btn--secondary" onClick={sync} disabled={syncing || !jf.configured || !jf.hasKey} aria-describedby={!jf.configured || !jf.hasKey ? 'sync-why' : undefined}>
+              <Icons.RefreshCw className={syncing ? 'animate-spin' : ''} aria-hidden="true" /> {syncing ? 'Syncing…' : 'Sync library'}
+            </button>
+            {(!jf.configured || !jf.hasKey) && (
+              <p id="sync-why" className="ad-micro ad-muted" style={{ margin: 0 }}>
+                {!jf.configured ? 'Set JELLYFIN_URL to sync the library.' : 'Set JELLYFIN_API_KEY to sync the library.'}
+              </p>
+            )}
+          </div>
         </div>
       </div>
 
@@ -175,8 +198,8 @@ export default function AdminSettingsPage() {
             <p className="ad-text" style={{ fontWeight: 600 }}>Not configured</p>
             <p className="ad-small ad-muted" style={{ marginTop: 4 }}>
               Set TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT_ID in the server environment to get new requests in Telegram and approve them from there.{' '}
-              <a href="https://core.telegram.org/bots/tutorial" target="_blank" rel="noopener" style={{ color: 'var(--ad-accent)' }}>
-                How to create a bot
+              <a href="https://core.telegram.org/bots/tutorial" target="_blank" rel="noopener" style={{ color: 'var(--ad-ink)', textDecoration: 'underline', textUnderlineOffset: 3 }}>
+                How to create a bot ↗
               </a>
             </p>
           </>
@@ -191,7 +214,7 @@ export default function AdminSettingsPage() {
             {tg.webhookInfo?.last_error_message && (
               <div className="ad-kv"><span>Last error</span><span style={{ color: 'var(--ad-red)' }}>{tg.webhookInfo.last_error_message}</span></div>
             )}
-            <button type="button" className="ad-btn" style={{ marginTop: 8 }} onClick={registerWebhook} disabled={webhookBusy}>
+            <button type="button" className="btn btn--secondary" style={{ marginTop: 8 }} onClick={registerWebhook} disabled={webhookBusy}>
               {webhookBusy ? 'Working…' : tg.webhookInfo?.url ? 'Re-register webhook' : 'Register webhook'}
             </button>
           </>

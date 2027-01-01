@@ -6,6 +6,9 @@
  *    delete, or add connections.
  *  - Review queue: connections not yet approved (approve one by one or in bulk, filterable by type).
  *  - Rejected: connections that were rejected, which can be restored.
+ * ADMIN-DIRECTION ranks 1-4, 7, 10: Coverage is an .ad-table (one grey Manage per row, the row expands the
+ * editor); the queue keeps cards with a grey Approve, the orange one in the bulk bar or on the keyboard-focused
+ * card, and j / k / a / r / e / ?; every fetch has an error state; the add form has visible labels.
  */
 'use client';
 
@@ -14,7 +17,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Icons } from '@/components/ui/icons';
 import { useAdmin } from '@/components/admin/context';
-import { Badge, Empty, PageHead, Poster, Skeletons } from '@/components/admin/ui';
+import { Badge, Empty, Field, LoadError, PageHead, Poster, ShortcutsDialog, Skeletons, TableSkeleton, Tag, useListKeys, type LoadFail } from '@/components/admin/ui';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { posterUrl } from '@/lib/jellyfin';
@@ -101,6 +104,9 @@ function ConnectionsInner() {
   const [relFilter, setRelFilter] = useState<string>('all');
   const [bulkBusy, setBulkBusy] = useState(false);
   const [actioningId, setActioningId] = useState<string | null>(null);
+  const [fails, setFails] = useState<{ coverage?: LoadFail; queue?: LoadFail; rejected?: LoadFail }>({});
+  const [current, setCurrent] = useState<string | null>(null);
+  const [help, setHelp] = useState(false);
 
   const jf = (id?: string | null, w = 120) => (id && config?.jellyfinUrl ? posterUrl(id, config.jellyfinUrl, w) : null);
 
@@ -109,18 +115,25 @@ function ConnectionsInner() {
     if (res.ok) {
       setTitles(data.titles);
       setSummary(data.summary);
-    }
+      setFails((f) => ({ ...f, coverage: undefined }));
+    } else if (res.status !== 401) setFails((f) => ({ ...f, coverage: { status: res.status } }));
     setLoading(false);
   }, [api]);
 
   const loadQueue = useCallback(async () => {
     const { res, data } = await api('/api/admin/connections?status=PENDING_REVIEW&limit=1000');
-    if (res.ok) setQueue(data.connections);
+    if (res.ok) {
+      setQueue(data.connections);
+      setFails((f) => ({ ...f, queue: undefined }));
+    } else if (res.status !== 401) setFails((f) => ({ ...f, queue: { status: res.status } }));
   }, [api]);
 
   const loadRejected = useCallback(async () => {
     const { res, data } = await api('/api/admin/connections?status=REJECTED&limit=1000');
-    if (res.ok) setRejected(data.connections);
+    if (res.ok) {
+      setRejected(data.connections);
+      setFails((f) => ({ ...f, rejected: undefined }));
+    } else if (res.status !== 401) setFails((f) => ({ ...f, rejected: { status: res.status } }));
   }, [api]);
 
   useEffect(() => {
@@ -139,8 +152,8 @@ function ConnectionsInner() {
       body: JSON.stringify({ id, action }),
     });
     setActioningId(null);
-    if (!res.ok) return toast(data.error || 'Failed', 'error');
-    toast(action === 'approve' ? 'Approved. It is live on Reference.' : 'Rejected');
+    if (!res.ok) return toast(`Couldn't ${action} the connection${data.error ? `: ${data.error}` : ''}. Try again.`, 'error', { retry: () => void act(id, action) });
+    toast(action === 'approve' ? 'Connection approved. It is live on Reference.' : 'Connection rejected.');
     refreshAll();
   }
 
@@ -179,40 +192,95 @@ function ConnectionsInner() {
   }, [titles, filter, kind, q]);
 
   const queueShown = useMemo(() => (queue ?? []).filter((c) => relFilter === 'all' || c.relationship === relFilter), [queue, relFilter]);
+  // keyboard for the review queue (§3.5): j / k move, a approve, r reject, e edit (opens the title in Coverage), ?
+  useListKeys(tab === 'queue' && queueShown.length > 0, (key, e) => {
+    const i = current ? queueShown.findIndex((c) => c.id === current) : -1;
+    const go = (n: number) => {
+      const c = queueShown[Math.min(queueShown.length - 1, Math.max(0, n))];
+      if (!c) return;
+      setCurrent(c.id);
+      document.getElementById(`conn-${c.id}`)?.scrollIntoView({ block: 'nearest' });
+    };
+    const cur = queueShown[i];
+    if (key === 'j') go(i + 1);
+    else if (key === 'k') go(i - 1);
+    else if (key === 'a' && cur) void act(cur.id, 'approve');
+    else if (key === 'r' && cur) void act(cur.id, 'reject');
+    else if (key === 'e' && cur) {
+      setTab('coverage');
+      setQ(cur.sourceTitle);
+      setOpen(`${cur.sourceMediaType}:${cur.sourceTmdbId}`);
+    } else if (key === '?') setHelp(true);
+    else return;
+    e.preventDefault();
+  });
+  useListKeys(tab === 'coverage', (key, e) => {
+    if (key !== '/') return;
+    e.preventDefault();
+    document.getElementById('coverage-search')?.focus();
+  });
+
   const queueRelCounts = useMemo(() => {
     const m: Record<string, number> = {};
     (queue ?? []).forEach((c) => (m[c.relationship] = (m[c.relationship] ?? 0) + 1));
     return m;
   }, [queue]);
 
+  const shownTitles = filtered.slice(0, visible);
+
   return (
     <>
       <PageHead title="Reference maps" sub="Every title in the library, and the connections between them.">
-        <a href={referenceHref('/')} target="_blank" rel="noopener" className="ad-btn ad-btn--sm">
-          <Icons.ArrowUpRight /> Open portal
+        <a href={referenceHref('/')} target="_blank" rel="noopener" className="btn btn--secondary btn--sm">
+          Open portal <Icons.ArrowUpRight aria-hidden="true" />
         </a>
-        <Link href="/admin/settings#library" className="ad-btn ad-btn--sm" title="Library sync lives in Settings">
-          <Icons.RefreshCw /> Library sync
+        <Link href="/admin/settings#library" className="btn btn--quiet ad-tool btn--sm">
+          <Icons.RefreshCw aria-hidden="true" /> Library sync
         </Link>
       </PageHead>
 
-      <div className="ad-seg" role="group" aria-label="View" style={{ marginBottom: 16 }}>
-        <button type="button" aria-pressed={tab === 'coverage'} onClick={() => setTab('coverage')}>
-          Coverage{summary ? ` (${summary.total})` : ''}
+      <div className="seg" role="group" aria-label="View" style={{ marginBottom: 16 }}>
+        <button type="button" className="seg-item" aria-pressed={tab === 'coverage'} onClick={() => setTab('coverage')}>
+          Coverage {summary && <b>{summary.total}</b>}
         </button>
-        <button type="button" aria-pressed={tab === 'queue'} onClick={() => setTab('queue')}>
-          Review queue{queue ? ` (${counts.reviewQueue})` : ''}
+        <button type="button" className="seg-item" aria-pressed={tab === 'queue'} onClick={() => setTab('queue')}>
+          Review queue {queue && <b>{counts.reviewQueue}</b>}
         </button>
-        <button type="button" aria-pressed={tab === 'rejected'} onClick={() => setTab('rejected')}>
-          Rejected{rejected ? ` (${rejected.length})` : ''}
+        <button type="button" className="seg-item" aria-pressed={tab === 'rejected'} onClick={() => setTab('rejected')}>
+          Rejected {rejected && <b>{rejected.length}</b>}
         </button>
       </div>
 
       {/* ───────── Coverage ───────── */}
       {tab === 'coverage' && (
         <>
+          <div className="ad-toolbar">
+            <div className="field-search">
+              <Icons.Search aria-hidden="true" />
+              <input
+                id="coverage-search"
+                type="search"
+                value={q}
+                onChange={(e) => { setQ(e.target.value); setVisible(60); }}
+                placeholder="Search by title, director or year"
+                aria-label="Search the library"
+              />
+              {q && (
+                <button type="button" className="field-search-clear" aria-label="Clear search" onClick={() => setQ('')}>
+                  <Icons.X aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            <div className="seg" role="group" aria-label="Type">
+              {(['all', 'movie', 'tv'] as const).map((k) => (
+                <button key={k} type="button" className="seg-item" aria-pressed={kind === k} onClick={() => { setKind(k); setVisible(60); }}>
+                  {k === 'all' ? 'All' : k === 'movie' ? 'Films' : 'Series'}
+                </button>
+              ))}
+            </div>
+          </div>
           {summary && (
-            <div className="ad-chips" style={{ marginBottom: 12 }}>
+            <div className="chips" role="group" aria-label="Coverage" style={{ marginBottom: 16, ['--chips-bleed' as string]: '16px' }}>
               {(
                 [
                   ['all', 'All titles', summary.total],
@@ -221,84 +289,119 @@ function ConnectionsInner() {
                   ['unmapped', 'Not mapped yet', summary.unmapped],
                 ] as const
               ).map(([k, label, n]) => (
-                <button key={k} type="button" className="ad-chip" aria-pressed={filter === k} onClick={() => { setFilter(k); setVisible(60); }}>
-                  {label} <b>{n}</b>
+                <button key={k} type="button" className="chip" aria-pressed={filter === k} onClick={() => { setFilter(k); setVisible(60); }}>
+                  {label} <b>{n.toLocaleString('en-US')}</b>
                 </button>
               ))}
             </div>
           )}
 
-          <div className="grid gap-2 sm:grid-cols-[1fr_auto]" style={{ marginBottom: 16 }}>
-            <div className="ad-search">
-              <Icons.Search />
-              <input
-                className="ad-field"
-                value={q}
-                onChange={(e) => { setQ(e.target.value); setVisible(60); }}
-                placeholder="Search by title, director or year"
-                aria-label="Search the library"
-              />
-            </div>
-            <div className="ad-seg" role="group" aria-label="Type">
-              {(['all', 'movie', 'tv'] as const).map((k) => (
-                <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setVisible(60); }}>
-                  {k === 'all' ? 'All' : k === 'movie' ? 'Films' : 'Series'}
-                </button>
-              ))}
-            </div>
-          </div>
-
           {loading ? (
-            <Skeletons n={6} h={76} />
+            <div className="ad-table-wrap"><TableSkeleton label="Loading titles" /></div>
+          ) : fails.coverage && titles.length === 0 ? (
+            <LoadError things="titles" fail={fails.coverage} onRetry={loadCoverage} />
           ) : filtered.length === 0 ? (
-            <Empty
-              icon="Library"
-              title={titles.length === 0 ? 'The library snapshot is empty' : 'No titles match'}
-              body={titles.length === 0 ? 'Run Library sync in Settings to pull the titles from Jellyfin.' : 'Try a different filter or search.'}
-            />
-          ) : (
-            <div className="grid gap-2">
-              {filtered.slice(0, visible).map((t) => {
-                const key = `${t.mediaType}:${t.tmdbId}`;
-                const isOpen = open === key;
-                return (
-                  <div key={key} className="ad-tile ad-tile--flush">
-                    <div className="flex flex-wrap items-center gap-3" style={{ padding: 12 }}>
-                      <Poster src={jf(t.jellyfinId)} />
-                      <div className="min-w-0 flex-1" style={{ minWidth: '10rem' }}>
-                        <p className="ad-text truncate" style={{ fontWeight: 600 }}>
-                          {t.title}
-                          {t.year && <span className="ad-muted" style={{ fontWeight: 400, marginLeft: 8 }}>{t.year}</span>}
-                          {t.mediaType === 'tv' && <span style={{ marginLeft: 8 }}><Badge>Series</Badge></span>}
-                        </p>
-                        <p className="ad-small ad-muted truncate">{t.directors || t.genres || ''}</p>
-                        <p className="ad-small" style={{ marginTop: 2 }}>
-                          {t.approved > 0 ? (
-                            <span style={{ color: 'var(--ad-green)' }}>{t.approved} live</span>
-                          ) : t.pending === 0 ? (
-                            <span className="ad-muted">Not mapped</span>
-                          ) : null}
-                          {t.pending > 0 && (
-                            <span style={{ color: 'var(--ad-yellow)', marginLeft: t.approved > 0 ? 10 : 0 }}>{t.pending} waiting</span>
-                          )}
-                        </p>
-                      </div>
-                      <a href={referenceHref(`/${t.mediaType}/${t.tmdbId}`)} target="_blank" rel="noopener" className="ad-btn ad-btn--sm">
-                        View
-                      </a>
-                      <button type="button" className={`ad-btn ad-btn--sm ${isOpen ? '' : 'ad-btn--primary'}`} onClick={() => setOpen(isOpen ? null : key)} aria-expanded={isOpen}>
-                        {isOpen ? 'Close' : 'Manage'}
-                      </button>
-                    </div>
-                    {isOpen && <FilmManager title={t} onChanged={refreshAll} />}
-                  </div>
-                );
-              })}
-              {filtered.length > visible && (
-                <button type="button" className="ad-btn ad-btn--block" onClick={() => setVisible((v) => v + 60)}>
-                  Show more ({filtered.length - visible} left)
+            titles.length === 0 ? (
+              <Empty icon="Library" title="The library snapshot is empty" body="Run Library sync in Settings to pull the titles from Jellyfin.">
+                <Link href="/admin/settings#library" className="btn btn--secondary">Open Settings</Link>
+              </Empty>
+            ) : (
+              <div className="ad-tile ad-state">
+                <p className="ad-state-line">No titles match these filters.</p>
+                <button type="button" className="btn btn--secondary btn--sm" onClick={() => { setQ(''); setFilter('all'); setKind('all'); }}>
+                  Clear filters
                 </button>
-              )}
+              </div>
+            )
+          ) : (
+            <div className="ad-table-wrap">
+              <table className="ad-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Title</th>
+                    <th scope="col">Director</th>
+                    <th scope="col">Type</th>
+                    <th scope="col" className="ad-num-cell">Live</th>
+                    <th scope="col" className="ad-num-cell">Waiting</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span className="ad-sr">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {shownTitles.map((t) => {
+                    const key = `${t.mediaType}:${t.tmdbId}`;
+                    const isOpen = open === key;
+                    const src = jf(t.jellyfinId, 64);
+                    const status =
+                      t.approved > 0 ? { tone: 'green' as const, label: 'Mapped' } : t.pending > 0 ? { tone: 'yellow' as const, label: 'Drafts only' } : { tone: 'neutral' as const, label: 'Not mapped' };
+                    const type = t.mediaType === 'tv' ? 'Series' : 'Film';
+                    return (
+                      <FragmentRows key={key}>
+                        <tr aria-selected={isOpen || undefined}>
+                          <td className="ad-main-cell">
+                            <div className="ad-cell-title">
+                              {src && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img className="ad-thumb" src={src} alt="" loading="lazy" width={32} height={48} />
+                              )}
+                              <div>
+                                <div className="ad-m-line">
+                                  <strong>
+                                    <button
+                                      type="button"
+                                      className="ad-row-link"
+                                      style={{ all: 'unset', cursor: 'pointer' }}
+                                      aria-expanded={isOpen}
+                                      onClick={() => setOpen(isOpen ? null : key)}
+                                    >
+                                      {t.title}
+                                    </button>
+                                    {t.year && <span className="ad-muted" style={{ fontWeight: 400 }}> {t.year}</span>}
+                                  </strong>
+                                  <span className="ad-m-only"><Badge tone={status.tone}>{status.label}</Badge></span>
+                                </div>
+                                <span className="ad-sub ad-m-only">
+                                  {[type, t.directors, t.approved ? `${t.approved} live` : null, t.pending ? `${t.pending} waiting` : null].filter(Boolean).join(' · ')}
+                                </span>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="ad-d ad-muted" style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.directors || '—'}</td>
+                          <td className="ad-d">{type}</td>
+                          <td className="ad-d ad-num-cell">{t.approved}</td>
+                          <td className="ad-d ad-num-cell">{t.pending}</td>
+                          <td className="ad-d"><Badge tone={status.tone}>{status.label}</Badge></td>
+                          <td className="ad-act ad-d">
+                            <span className="ad-act-row">
+                              <button type="button" className="btn btn--secondary btn--sm" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : key)}>
+                                {isOpen ? 'Close' : 'Manage'}
+                              </button>
+                              <a href={referenceHref(`/${t.mediaType}/${t.tmdbId}`)} target="_blank" rel="noopener" className="btn btn--icon btn--sm" aria-label={`View ${t.title} on Reference (opens in a new tab)`}>
+                                <Icons.ArrowUpRight aria-hidden="true" />
+                              </a>
+                            </span>
+                          </td>
+                        </tr>
+                        {isOpen && (
+                          <tr className="ad-expand">
+                            <td colSpan={7}>
+                              <FilmManager title={t} onChanged={refreshAll} />
+                            </td>
+                          </tr>
+                        )}
+                      </FragmentRows>
+                    );
+                  })}
+                </tbody>
+              </table>
+              <div className="ad-table-foot">
+                <span className="ad-micro">Showing {shownTitles.length.toLocaleString('en-US')} of {filtered.length.toLocaleString('en-US')}</span>
+                {filtered.length > visible && (
+                  <button type="button" className="btn btn--secondary btn--block" onClick={() => setVisible((v) => v + 60)}>
+                    Show 60 more
+                  </button>
+                )}
+              </div>
             </div>
           )}
         </>
@@ -307,25 +410,25 @@ function ConnectionsInner() {
       {/* ───────── Review queue ───────── */}
       {tab === 'queue' && (
         queue === null ? (
-          <Skeletons n={3} h={110} />
+          fails.queue ? <LoadError things="the review queue" fail={fails.queue} onRetry={loadQueue} /> : <Skeletons n={3} h={110} label="Loading the review queue" />
         ) : queue.length === 0 ? (
           <Empty title="The queue is empty" body="Everything waiting has been reviewed." />
         ) : (
-          <>
+          <div className="ad-has-bulk">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2" style={{ marginBottom: 12 }}>
               <p className="ad-small ad-muted" style={{ maxWidth: '40rem' }}>
                 These connections are less certain. Read the reason, check it if you can, then approve or reject.
               </p>
-              <a href="/referensi/galaxy" target="_blank" rel="noopener" className="ad-btn ad-btn--ghost ad-btn--sm">
-                <Icons.ArrowUpRight /> Preview in Galaxy
+              <a href="/referensi/galaxy" target="_blank" rel="noopener" className="btn btn--quiet ad-tool btn--sm">
+                Preview in Galaxy <Icons.ArrowUpRight aria-hidden="true" />
               </a>
             </div>
-            <div className="ad-chips" style={{ marginBottom: 12 }}>
-              <button type="button" className="ad-chip" aria-pressed={relFilter === 'all'} onClick={() => setRelFilter('all')}>
+            <div className="chips" role="group" aria-label="Relationship" style={{ marginBottom: 12, ['--chips-bleed' as string]: '16px' }}>
+              <button type="button" className="chip" aria-pressed={relFilter === 'all'} onClick={() => setRelFilter('all')}>
                 All <b>{queue.length}</b>
               </button>
               {REL_ORDER.filter((r) => queueRelCounts[r]).map((r) => (
-                <button key={r} type="button" className="ad-chip" aria-pressed={relFilter === r} onClick={() => setRelFilter(r)}>
+                <button key={r} type="button" className="chip" aria-pressed={relFilter === r} onClick={() => setRelFilter(r)}>
                   {relLabel('en', r)} <b>{queueRelCounts[r]}</b>
                 </button>
               ))}
@@ -337,36 +440,40 @@ function ConnectionsInner() {
                   c={c}
                   jf={jf}
                   busy={actioningId === c.id}
+                  current={current === c.id}
+                  onFocusCard={() => setCurrent(c.id)}
                   actions={
                     <>
-                      <button type="button" className="ad-btn ad-btn--primary ad-btn--sm" disabled={actioningId === c.id} onClick={() => act(c.id, 'approve')}>
-                        <Icons.Check /> Approve
+                      <button type="button" className={`btn btn--sm ${current === c.id ? 'btn--primary' : 'btn--secondary'}`} disabled={actioningId === c.id} onClick={() => act(c.id, 'approve')}>
+                        <Icons.Check aria-hidden="true" /> Approve
                       </button>
-                      <button type="button" className="ad-btn ad-btn--danger ad-btn--sm" disabled={actioningId === c.id} onClick={() => act(c.id, 'reject')}>
-                        <Icons.X /> Reject
+                      <button type="button" className="btn btn--danger btn--sm" disabled={actioningId === c.id} onClick={() => act(c.id, 'reject')}>
+                        <Icons.X aria-hidden="true" /> Reject
                       </button>
                     </>
                   }
                 />
               ))}
             </div>
+            <p className="ad-kbd-hint">Shortcuts: j k move · a approve · r reject · e edit · ?</p>
             <div className="ad-bulk">
               <span className="ad-small ad-muted">
                 {relFilter === 'all' ? `${queue.length} waiting` : `${queueShown.length} ${relLabel('en', relFilter).toLowerCase()} waiting`}
               </span>
               <span style={{ flex: 1 }} />
-              <button type="button" className="ad-btn ad-btn--primary ad-btn--sm" disabled={bulkBusy} onClick={() => bulkApprove(queueShown)}>
+              <button type="button" className="btn btn--primary btn--sm" disabled={bulkBusy} onClick={() => bulkApprove(queueShown)}>
                 {bulkBusy ? 'Approving…' : `Approve ${queueShown.length === queue.length ? 'all' : 'these'} ${queueShown.length}`}
               </button>
             </div>
-          </>
+            {help && <ShortcutsDialog keys={['j', 'a', 'r', 'e', '?']} onClose={() => setHelp(false)} />}
+          </div>
         )
       )}
 
       {/* ───────── Rejected ───────── */}
       {tab === 'rejected' && (
         rejected === null ? (
-          <Skeletons n={3} h={110} />
+          fails.rejected ? <LoadError things="rejected connections" fail={fails.rejected} onRetry={loadRejected} /> : <Skeletons n={3} h={110} label="Loading rejected connections" />
         ) : rejected.length === 0 ? (
           <Empty title="Nothing rejected" body="Connections you reject land here, so you can bring them back." />
         ) : (
@@ -382,8 +489,8 @@ function ConnectionsInner() {
                   jf={jf}
                   busy={actioningId === c.id}
                   actions={
-                    <button type="button" className="ad-btn ad-btn--sm" disabled={actioningId === c.id} onClick={() => act(c.id, 'approve')}>
-                      <Icons.RotateCcw /> Restore
+                    <button type="button" className="btn btn--secondary btn--sm" disabled={actioningId === c.id} onClick={() => act(c.id, 'approve')}>
+                      <Icons.RotateCcw aria-hidden="true" /> Restore
                     </button>
                   }
                 />
@@ -396,9 +503,23 @@ function ConnectionsInner() {
   );
 }
 
-function ConnCard({ c, jf, busy, actions }: { c: Conn; jf: (id?: string | null, w?: number) => string | null; busy: boolean; actions: React.ReactNode }) {
+/** Two table rows (the title and its open editor) under one key. */
+function FragmentRows({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
+}
+
+function ConnCard({
+  c, jf, busy, actions, current, onFocusCard,
+}: {
+  c: Conn;
+  jf: (id?: string | null, w?: number) => string | null;
+  busy: boolean;
+  actions: React.ReactNode;
+  current?: boolean;
+  onFocusCard?: () => void;
+}) {
   return (
-    <article className="ad-tile" aria-busy={busy}>
+    <article id={`conn-${c.id}`} className="ad-tile ad-card" aria-busy={busy} data-current={current ? '' : undefined} onFocusCapture={onFocusCard}>
       <div className="ad-row">
         <div className="flex shrink-0 gap-1.5">
           <Poster src={jf(c.sourceJellyfinId)} />
@@ -413,7 +534,7 @@ function ConnCard({ c, jf, busy, actions }: { c: Conn; jf: (id?: string | null, 
             {c.targetYear && <span className="ad-muted" style={{ fontWeight: 400 }}> {c.targetYear}</span>}
           </p>
           <p className="flex flex-wrap items-center gap-2" style={{ margin: '6px 0' }}>
-            <Badge>{relLabel('en', c.relationship, 'out', c.kind)}</Badge>
+            <Tag>{relLabel('en', c.relationship, 'out', c.kind)}</Tag>
             {c.confidence === 'medium' && <Badge tone="yellow">Less certain</Badge>}
             {c.source === 'admin' && <span className="ad-small ad-muted">added by you</span>}
           </p>
@@ -445,9 +566,13 @@ function FilmManager({ title, onChanged }: { title: CoverageTitle; onChanged: ()
   const [reasonId, setReasonId] = useState('');
   const [saving, setSaving] = useState(false);
 
+  const [fail, setFail] = useState<LoadFail | null>(null);
   const load = useCallback(async () => {
     const { res, data } = await api(`/api/admin/connections?film=${me}&status=ALL&limit=500`);
-    if (res.ok) setConns(data.connections);
+    if (res.ok) {
+      setConns(data.connections);
+      setFail(null);
+    } else if (res.status !== 401) setFail({ status: res.status });
   }, [api, me]);
 
   useEffect(() => {
@@ -480,7 +605,7 @@ function FilmManager({ title, onChanged }: { title: CoverageTitle; onChanged: ()
       body: JSON.stringify({ id, action }),
     });
     setBusy(null);
-    if (!res.ok) return toast(data.error || 'Failed', 'error');
+    if (!res.ok) return toast(`Couldn't ${action} the connection${data.error ? `: ${data.error}` : ''}. Try again.`, 'error', { retry: () => void act(id, action) });
     await load();
     onChanged();
   }
@@ -493,15 +618,15 @@ function FilmManager({ title, onChanged }: { title: CoverageTitle; onChanged: ()
       body: JSON.stringify({ id, action: 'update', relationship: editRel, reasonEn: editText, kind: editKind || null }),
     });
     setBusy(null);
-    if (!res.ok) return toast(data.error || 'Failed', 'error');
+    if (!res.ok) return toast(`Couldn't save the connection${data.error ? `: ${data.error}` : ''}. Try again.`, 'error', { retry: () => void saveEdit(id) });
     setEditing(null);
-    toast('Saved');
+    toast('Connection saved.');
     await load();
   }
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
-    if (!target) return toast('Pick a title from the search results first', 'error');
+    if (!target) return toast('Pick the other title from the search results first.', 'error');
     setSaving(true);
     const self = { tmdbId: title.tmdbId, mediaType: title.mediaType };
     const other = { tmdbId: target.tmdbId, mediaType: target.mediaType };
@@ -518,8 +643,8 @@ function FilmManager({ title, onChanged }: { title: CoverageTitle; onChanged: ()
       }),
     });
     setSaving(false);
-    if (!res.ok) return toast(data.error || 'Failed', 'error');
-    toast('Connection added and live');
+    if (!res.ok) return toast(`Couldn't add the connection${data.error ? `: ${data.error}` : ''}. Try again.`, 'error');
+    toast('Connection added. It is live.');
     setTarget(null);
     setTq('');
     setReasonEn('');
@@ -530,10 +655,10 @@ function FilmManager({ title, onChanged }: { title: CoverageTitle; onChanged: ()
   }
 
   return (
-    <div style={{ padding: '4px 12px 16px' }}>
-      <p className="ad-label" style={{ margin: '8px 0' }}>Connections</p>
+    <div style={{ padding: '12px 16px 20px', maxWidth: 900 }}>
+      <h3 className="ad-h2" style={{ margin: '4px 0 12px', fontSize: 16 }}>Connections of {title.title}</h3>
       {conns === null ? (
-        <div className="ad-skel" style={{ height: 48 }} />
+        fail ? <LoadError things="connections" fail={fail} onRetry={load} /> : <div className="ad-skel" style={{ height: 48 }} role="status" aria-label="Loading connections" />
       ) : conns.length === 0 ? (
         <p className="ad-small ad-muted" style={{ marginBottom: 16 }}>Nothing yet. Add the first connection below.</p>
       ) : (
@@ -557,32 +682,44 @@ function FilmManager({ title, onChanged }: { title: CoverageTitle; onChanged: ()
                 </div>
 
                 {isEditing ? (
-                  <div className="grid gap-2" style={{ marginTop: 10 }}>
-                    <select
-                      value={editRel}
-                      onChange={(e) => {
-                        setEditRel(e.target.value);
-                        if (!(REL_KINDS[e.target.value] ?? []).includes(editKind)) setEditKind('');
-                      }}
-                      className="ad-field"
-                      aria-label="Relationship"
-                    >
-                      {REL_ORDER.map((r) => (
-                        <option key={r} value={r}>{relLabel('en', r)}</option>
-                      ))}
-                    </select>
-                    {(REL_KINDS[editRel] ?? []).length > 0 && (
-                      <select value={editKind} onChange={(e) => setEditKind(e.target.value)} className="ad-field" aria-label="Label">
-                        <option value="">{`Default label: ${relLabel('en', editRel, 'out')}`}</option>
-                        {(REL_KINDS[editRel] ?? []).map((k) => (
-                          <option key={k} value={k}>{relLabel('en', editRel, 'out', k)}</option>
-                        ))}
-                      </select>
-                    )}
-                    <textarea value={editText} onChange={(e) => setEditText(e.target.value)} rows={3} className="ad-field" aria-label="Reason" />
+                  <div style={{ marginTop: 12 }}>
+                    <div className="grid gap-x-3 sm:grid-cols-2">
+                      <Field label="Relationship">
+                        {(p) => (
+                          <select
+                            {...p}
+                            value={editRel}
+                            onChange={(e) => {
+                              setEditRel(e.target.value);
+                              if (!(REL_KINDS[e.target.value] ?? []).includes(editKind)) setEditKind('');
+                            }}
+                            className="ad-field"
+                          >
+                            {REL_ORDER.map((r) => (
+                              <option key={r} value={r}>{relLabel('en', r)}</option>
+                            ))}
+                          </select>
+                        )}
+                      </Field>
+                      {(REL_KINDS[editRel] ?? []).length > 0 && (
+                        <Field label="Label" optional>
+                          {(p) => (
+                            <select {...p} value={editKind} onChange={(e) => setEditKind(e.target.value)} className="ad-field">
+                              <option value="">{`Default: ${relLabel('en', editRel, 'out')}`}</option>
+                              {(REL_KINDS[editRel] ?? []).map((k) => (
+                                <option key={k} value={k}>{relLabel('en', editRel, 'out', k)}</option>
+                              ))}
+                            </select>
+                          )}
+                        </Field>
+                      )}
+                    </div>
+                    <Field label="Reason in English" count={editText.length} max={220}>
+                      {(p) => <textarea {...p} value={editText} onChange={(e) => setEditText(e.target.value)} rows={3} className="ad-field" />}
+                    </Field>
                     <div className="flex gap-2">
-                      <button type="button" className="ad-btn ad-btn--primary ad-btn--sm" onClick={() => saveEdit(c.id)} disabled={busy === c.id}>Save</button>
-                      <button type="button" className="ad-btn ad-btn--ghost ad-btn--sm" onClick={() => setEditing(null)}>Cancel</button>
+                      <button type="button" className="btn btn--primary btn--sm" onClick={() => saveEdit(c.id)} disabled={busy === c.id}>Save</button>
+                      <button type="button" className="btn btn--quiet ad-tool btn--sm" onClick={() => setEditing(null)}>Cancel</button>
                     </div>
                   </div>
                 ) : (
@@ -590,21 +727,21 @@ function FilmManager({ title, onChanged }: { title: CoverageTitle; onChanged: ()
                     <p style={{ margin: '8px 0', color: 'rgba(255,255,255,0.82)' }}>{c.reasonEn || c.reason}</p>
                     <div className="flex flex-wrap gap-2">
                       {c.status !== 'APPROVED' && (
-                        <button type="button" className="ad-btn ad-btn--primary ad-btn--sm" onClick={() => act(c.id, 'approve')} disabled={busy === c.id}>
+                        <button type="button" className="btn btn--secondary btn--sm" onClick={() => act(c.id, 'approve')} disabled={busy === c.id}>
                           {c.status === 'REJECTED' ? 'Restore' : 'Approve'}
                         </button>
                       )}
                       {c.status !== 'REJECTED' && (
-                        <button type="button" className="ad-btn ad-btn--danger ad-btn--sm" onClick={() => act(c.id, 'reject')} disabled={busy === c.id}>Reject</button>
+                        <button type="button" className="btn btn--danger btn--sm" onClick={() => act(c.id, 'reject')} disabled={busy === c.id}>Reject</button>
                       )}
                       <button
                         type="button"
-                        className="ad-btn ad-btn--sm"
+                        className="btn btn--secondary btn--sm"
                         onClick={() => { setEditing(c.id); setEditRel(c.relationship); setEditText(c.reasonEn || c.reason); setEditKind(c.kind ?? ''); }}
                       >
                         Edit
                       </button>
-                      <button type="button" className="ad-btn ad-btn--ghost ad-btn--sm" onClick={() => act(c.id, 'delete')} disabled={busy === c.id}>Delete</button>
+                      <button type="button" className="btn btn--quiet ad-tool btn--sm" onClick={() => act(c.id, 'delete')} disabled={busy === c.id}>Delete</button>
                     </div>
                   </>
                 )}
@@ -614,83 +751,95 @@ function FilmManager({ title, onChanged }: { title: CoverageTitle; onChanged: ()
         </div>
       )}
 
-      <p className="ad-label" style={{ margin: '8px 0' }}>Add a connection</p>
-      <form onSubmit={add} className="grid gap-2">
-        <div className="grid gap-2 sm:grid-cols-2">
-          <select value={dir} onChange={(e) => setDir(e.target.value as 'out' | 'in')} className="ad-field" aria-label="Direction">
-            <option value="out">{title.title} references the title below</option>
-            <option value="in">The title below references {title.title}</option>
-          </select>
-          <select
-            value={rel}
-            onChange={(e) => {
-              setRel(e.target.value);
-              if (!(REL_KINDS[e.target.value] ?? []).includes(kind)) setKind('');
-            }}
-            className="ad-field"
-            aria-label="Relationship"
-          >
-            {REL_ORDER.map((r) => (
-              <option key={r} value={r}>{relLabel('en', r)}</option>
-            ))}
-          </select>
+      <h3 className="ad-h2" style={{ margin: '8px 0 12px', fontSize: 16 }}>Add a connection</h3>
+      <form onSubmit={add}>
+        <div className="grid gap-x-3 sm:grid-cols-2">
+          <Field label="Direction">
+            {(p) => (
+              <select {...p} value={dir} onChange={(e) => setDir(e.target.value as 'out' | 'in')} className="ad-field">
+                <option value="out">{title.title} references the other title</option>
+                <option value="in">The other title references {title.title}</option>
+              </select>
+            )}
+          </Field>
+          <Field label="Relationship">
+            {(p) => (
+              <select
+                {...p}
+                value={rel}
+                onChange={(e) => {
+                  setRel(e.target.value);
+                  if (!(REL_KINDS[e.target.value] ?? []).includes(kind)) setKind('');
+                }}
+                className="ad-field"
+              >
+                {REL_ORDER.map((r) => (
+                  <option key={r} value={r}>{relLabel('en', r)}</option>
+                ))}
+              </select>
+            )}
+          </Field>
         </div>
         {(REL_KINDS[rel] ?? []).length > 0 && (
-          <select value={kind} onChange={(e) => setKind(e.target.value)} className="ad-field" aria-label="Label">
-            <option value="">{`Default label: ${relLabel('en', rel, 'out')}`}</option>
-            {(REL_KINDS[rel] ?? []).map((k) => (
-              <option key={k} value={k}>{relLabel('en', rel, 'out', k)}</option>
-            ))}
-          </select>
+          <Field label="Label" optional help="A finer label, such as Prequel to or Spin-off of. Empty keeps the general one.">
+            {(p) => (
+              <select {...p} value={kind} onChange={(e) => setKind(e.target.value)} className="ad-field">
+                <option value="">{`Default: ${relLabel('en', rel, 'out')}`}</option>
+                {(REL_KINDS[rel] ?? []).map((k) => (
+                  <option key={k} value={k}>{relLabel('en', rel, 'out', k)}</option>
+                ))}
+              </select>
+            )}
+          </Field>
         )}
 
-        <div className="relative">
-          {target ? (
-            <div className="ad-field flex items-center justify-between" style={{ background: 'var(--ad-raised)' }}>
-              <span>
-                <b>{target.title}</b>
-                {target.year && <span className="ad-muted"> {target.year}</span>}
-              </span>
-              <button type="button" className="ad-btn ad-btn--ghost ad-btn--sm" onClick={() => setTarget(null)}>Change</button>
-            </div>
-          ) : (
-            <>
-              <input value={tq} onChange={(e) => setTq(e.target.value)} placeholder="Search the library for the other title" className="ad-field" aria-label="Other title" />
-              {hits.length > 0 && (
-                <ul className="absolute left-0 right-0 top-full z-20" style={{ marginTop: 4, padding: 4, listStyle: 'none', background: 'var(--ad-hover)', borderRadius: 8 }}>
-                  {hits.map((h) => (
-                    <li key={`${h.mediaType}-${h.tmdbId}`}>
-                      <button
-                        type="button"
-                        className="ad-btn ad-btn--ghost ad-btn--block"
-                        style={{ justifyContent: 'flex-start' }}
-                        onClick={() => { setTarget(h); setHits([]); }}
-                      >
-                        {h.title}
-                        {h.year && <span className="ad-muted">{h.year}</span>}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+        <Field label="Other title" help={target ? undefined : 'Type two letters or more, then pick from the list.'}>
+          {(p) => (
+            <div className="relative">
+              {target ? (
+                <div className="ad-field flex items-center justify-between" style={{ background: 'var(--ad-raised)' }}>
+                  <span>
+                    <b>{target.title}</b>
+                    {target.year && <span className="ad-muted"> {target.year}</span>}
+                  </span>
+                  <button type="button" className="btn btn--quiet ad-tool btn--sm" onClick={() => setTarget(null)}>Change</button>
+                </div>
+              ) : (
+                <>
+                  <input {...p} value={tq} onChange={(e) => setTq(e.target.value)} placeholder="Search the library" className="ad-field" autoComplete="off" />
+                  {hits.length > 0 && (
+                    <ul className="absolute left-0 right-0 top-full z-20" style={{ marginTop: 4, padding: 4, listStyle: 'none', background: 'var(--ad-hover)', borderRadius: 8 }}>
+                      {hits.map((h) => (
+                        <li key={`${h.mediaType}-${h.tmdbId}`}>
+                          <button
+                            type="button"
+                            className="btn btn--quiet ad-tool btn--block"
+                            style={{ justifyContent: 'flex-start', color: 'var(--ad-ink)' }}
+                            onClick={() => { setTarget(h); setHits([]); }}
+                          >
+                            {h.title}
+                            {h.year && <span className="ad-muted">{h.year}</span>}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
               )}
-            </>
+            </div>
           )}
-        </div>
+        </Field>
 
-        <textarea
-          value={reasonEn}
-          onChange={(e) => setReasonEn(e.target.value)}
-          rows={3}
-          placeholder="Why do they connect? One or two plain sentences, only what you can back up."
-          className="ad-field"
-          required
-          minLength={5}
-          maxLength={220}
-          aria-label="Reason in English"
-        />
-        <input value={reasonId} onChange={(e) => setReasonId(e.target.value)} placeholder="Indonesian version (optional)" className="ad-field" maxLength={220} aria-label="Reason in Indonesian" />
-        <div>
-          <button type="submit" className="ad-btn ad-btn--primary" disabled={saving}>{saving ? 'Saving…' : 'Add connection'}</button>
+        <Field label="Why they connect, in English" count={reasonEn.length} max={220} help="One or two plain sentences, only what you can back up.">
+          {(p) => (
+            <textarea {...p} value={reasonEn} onChange={(e) => setReasonEn(e.target.value)} rows={3} className="ad-field" required minLength={5} maxLength={220} />
+          )}
+        </Field>
+        <Field label="Alasan dalam Bahasa Indonesia" optional count={reasonId.length} max={220}>
+          {(p) => <input {...p} value={reasonId} onChange={(e) => setReasonId(e.target.value)} className="ad-field" maxLength={220} />}
+        </Field>
+        <div style={{ marginTop: 16 }}>
+          <button type="submit" className="btn btn--primary" disabled={saving}>{saving ? 'Saving…' : 'Add connection'}</button>
         </div>
       </form>
     </div>
@@ -699,7 +848,7 @@ function FilmManager({ title, onChanged }: { title: CoverageTitle; onChanged: ()
 
 export default function AdminConnectionsPage() {
   return (
-    <Suspense fallback={<Skeletons n={4} h={96} />}>
+    <Suspense fallback={<Skeletons n={4} h={96} label="Loading Reference" />}>
       <ConnectionsInner />
     </Suspense>
   );
