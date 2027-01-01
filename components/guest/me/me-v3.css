@@ -37,6 +37,9 @@
     position: sticky; top: calc(var(--bar-h, 72px) + 24px);
   }
   .me3-main { grid-column: 4 / span 8; max-width: 720px; min-width: 0; }
+  /* two request cards share 720px here (~350 each): the 80px indent under the thumb, meant for full-width cards,
+     left the stepper ~240px and pushed "Ready to watch" past the card edge (pending-1 signed-in QA) */
+  .me3-main .rq2-rgrid .rq2-rcard-rest { padding-left: 0; }
   .me3-pills { display: none; }
   .me3-body { margin-top: 0; }
   .me3-side .rq2-me-tab { min-height: 40px; padding: 0; background: none; border-radius: 0; color: var(--rq-muted); font-weight: 500; }
