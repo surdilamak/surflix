@@ -815,7 +815,10 @@ export interface ExploreStats {
   previews: {
     connections: ExplorePoster[];
     /** `items`: up to 10 in story order (the flag-off card shows the first 6) */
-    saga: { id: string; name: string; items: ExplorePoster[] } | null;
+    /** `items` stay in story order (the flag-off Explore card numbers them). `order` is the saga's curated opening
+     *  order (sagas.txt `@order`); when it is 'release', `itemsRelease` holds the lane in release order, so the
+     *  ONE_DOMAIN door shows what the saga page opens on (owner decision 3, round 2 controls) */
+    saga: { id: string; name: string; order: 'story' | 'release'; items: ExplorePoster[]; itemsRelease?: ExplorePoster[] } | null;
     /** door 1's pair; null when none qualifies or the lookup failed (added by the route) */
     pair?: ExplorePair | null;
   };
@@ -870,10 +873,14 @@ export async function exploreStats(): Promise<ExploreStats> {
       const poster = (e: SagaEntry): ExplorePoster => ({
         tmdbId: e.tmdbId!, mediaType: e.mediaType!, title: e.title, jellyfinId: e.jellyfinId!,
       });
+      const file = SAGAS.find((x) => x.id === chosen.id);
+      const order: 'story' | 'release' = file?.twoOrders && file.defaultOrder === 'release' ? 'release' : 'story';
       previews.saga = {
         id: chosen.id,
         name: chosen.name,
+        order,
         items: [...members].sort((a, b) => a.story - b.story).slice(0, EXPLORE_LANE).map(poster),
+        ...(order === 'release' ? { itemsRelease: [...members].sort((a, b) => a.rel - b.rel).slice(0, EXPLORE_LANE).map(poster) } : {}),
       };
       const adj = buildAdjacency(rows);
       const keys = new Set(members.map((e) => fk(e.mediaType!, e.tmdbId!)));

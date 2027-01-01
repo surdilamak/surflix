@@ -8,11 +8,13 @@
  *     - 768–1023: art on the left (55%), words on the right, all three in the first 1024px screen;
  *     - phones: compact cards; doors 1 and 3 put a 2:3 thumbnail beside the words, door 2 keeps its lane full
  *       width (a snap scroller) so the order still reads. The three headings fit the first 844px screen.
- *     Each card: art, heading (doors 1 and 2 link to their index page), lead (from 768), one fact line, one CTA.
- *     1. Connections: the poster pair with its relationship dot and label; fact "A (year) · Pays homage to · B
- *        (year)"; "Open the map" goes to the `from` title's film map.
- *     2. Watch in order: the saga lane as a numbered track (SagaTrack); "See the order".
- *     3. Galaxy: the still; "Open the Galaxy", the page's one orange button.
+ *     Each card (round 2 controls, C5 + Uli M1): art, a plain heading, lead (from 768), one fact line, one grey CTA to
+ *     the door's index on a shared baseline. The featured item is a text link on the fact line. No orange on Explore.
+ *     1. Connections: the poster pair with its relationship dot and label; the fact "A (year) · Pays homage to · B
+ *        (year) →" opens the `from` title's film map; "Browse connections" goes to the Connections index.
+ *     2. Watch in order: the saga lane as a numbered track (SagaTrack) in the saga's curated opening order; the fact
+ *        opens that saga; "See all N sagas" goes to the index.
+ *     3. Galaxy: the still; "Open the Galaxy" (the Galaxy is its own index).
  * Loading: the art slots hold their final size. Failure (/api/explore down): headings, leads and buttons still
  * render, the pair and the lane collapse (no empty box, no placeholder fact); the Galaxy still is static.
  * Motion: data-rv reveals only (components/reveal.tsx; .lc-root scopes them), off under reduced motion.
@@ -49,7 +51,7 @@ interface Data {
   counts: { connections: number; titlesWithConnections: number; sagas: number } | null;
   previews: {
     connections: Poster[];
-    saga: { id: string; name: string; items: Poster[] } | null;
+    saga: { id: string; name: string; order?: 'story' | 'release'; items: Poster[]; itemsRelease?: Poster[] } | null;
     pair?: Pair | null;
   };
 }
@@ -103,7 +105,10 @@ export function ExploreDoors() {
   const saga = data?.previews.saga ?? null;
   const loading = state === 'loading';
   const rel = pair ? t(REL_OUT[pair.relationship] ?? 'rel.visual.out') : '';
-  const lane = saga ? saga.items.slice(0, saveData ? LANE_SAVE_DATA : LANE_MAX) : [];
+  // the lane follows the saga's curated opening order, the one its page opens on (owner decision 3)
+  const release = saga?.order === 'release' && !!saga.itemsRelease?.length;
+  const laneItems = saga ? (release ? saga.itemsRelease! : saga.items) : [];
+  const lane = laneItems.slice(0, saveData ? LANE_SAVE_DATA : LANE_MAX);
   const mapHref = pair ? referenceHref(`/${pair.from.mediaType}/${pair.from.tmdbId}`) : referenceHref('/');
   const sagaHref = saga ? referenceHref(`/timeline/${encodeURIComponent(saga.id)}`) : referenceHref('/timeline');
 
@@ -148,20 +153,19 @@ export function ExploreDoors() {
               </div>
             )}
             <div className="xd-body">
-              <h2 className="t-heading xd-h">
-                <a href={referenceHref('/')} className="xd-h-link">
-                  {t('hub.explore.connections.name')}
-                  <ArrowRight aria-hidden="true" />
-                </a>
-              </h2>
+              <h2 className="t-heading xd-h">{t('hub.explore.connections.name')}</h2>
               <p className="xd-lead">{t('hub.explore.connections.desc')}</p>
               {pair && (
+                // the featured pair is one click away as a text link (Uli M1); the button goes to the index
                 <p className="xd-fact">
-                  {t('hub.explore.pair.fact', { from: pair.from.title, fromYear: pair.from.year ?? '', rel, to: pair.to.title, toYear: pair.to.year ?? '' }).replace(/ \(\)/g, '')}
+                  <a href={mapHref} className="xd-fact-link">
+                    {t('hub.explore.pair.fact', { from: pair.from.title, fromYear: pair.from.year ?? '', rel, to: pair.to.title, toYear: pair.to.year ?? '' }).replace(/ \(\)/g, '')}
+                    <ArrowRight aria-hidden="true" />
+                  </a>
                 </p>
               )}
               <div className="xd-actions">
-                <a href={mapHref} className="btn btn--secondary">{t('hub.explore.pair.cta')}</a>
+                <a href={referenceHref('/')} className="btn btn--secondary">{t('hub.explore.pair.cta2')}</a>
               </div>
             </div>
           </li>
@@ -178,7 +182,7 @@ export function ExploreDoors() {
                     scroll
                     eager
                     label={saga.name}
-                    total={saga.items.length}
+                    total={laneItems.length}
                     items={lane.map((p) => ({
                       key: `${p.mediaType}:${p.tmdbId}`,
                       title: p.title,
@@ -194,16 +198,20 @@ export function ExploreDoors() {
               </div>
             )}
             <div className="xd-body">
-              <h2 className="t-heading xd-h">
-                <a href={referenceHref('/timeline')} className="xd-h-link">
-                  {t('hub.explore.order.name')}
-                  <ArrowRight aria-hidden="true" />
-                </a>
-              </h2>
-              <p className="xd-lead">{t('hub.explore.order.desc')}</p>
-              {saga && <p className="xd-fact">{t('hub.explore.order.fact', { name: saga.name, n: fmt.format(saga.items.length) })}</p>}
+              <h2 className="t-heading xd-h">{t('hub.explore.order.name')}</h2>
+              <p className="xd-lead">{t('hub.explore.order.desc3')}</p>
+              {saga && (
+                <p className="xd-fact">
+                  <a href={sagaHref} className="xd-fact-link">
+                    {t(release ? 'hub.explore.order.factRelease' : 'hub.explore.order.fact', { name: saga.name, n: fmt.format(laneItems.length) })}
+                    <ArrowRight aria-hidden="true" />
+                  </a>
+                </p>
+              )}
               <div className="xd-actions">
-                <a href={sagaHref} className="btn btn--secondary">{t('hub.explore.order.cta')}</a>
+                <a href={referenceHref('/timeline')} className="btn btn--secondary">
+                  {c ? t('hub.explore.order.cta2', { n: fmt.format(c.sagas) }) : t('hub.explore.order.cta3')}
+                </a>
               </div>
             </div>
           </li>
@@ -220,7 +228,8 @@ export function ExploreDoors() {
               <p className="xd-lead">{t('hub.explore.galaxy.desc3')}</p>
               {c && <p className="xd-fact">{t('hub.explore.galaxy.fact', { t: fmt.format(c.titlesWithConnections), c: fmt.format(c.connections) })}</p>}
               <div className="xd-actions">
-                <a href={referenceHref('/galaxy')} className="btn btn--primary">{t('hub.explore.galaxy.cta')}</a>
+                {/* going somewhere is never orange (round 2, C2.7): the three doors share one button */}
+                <a href={referenceHref('/galaxy')} className="btn btn--secondary">{t('hub.explore.galaxy.cta')}</a>
               </div>
             </div>
           </li>

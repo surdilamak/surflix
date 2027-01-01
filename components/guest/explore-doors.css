@@ -45,13 +45,14 @@
 /* the words */
 .xd-body { min-width: 0; display: flex; flex-direction: column; }
 .xd .xd-h { color: var(--c-ink); }
-.xd-h-link { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; border-radius: 4px; }
-.xd-h-link svg { width: 18px; height: 18px; flex: none; color: var(--c-muted); transition: transform var(--dur-quick) var(--ease-standard); }
+/* the featured item: a text link on the fact line (Uli M1), no underline at rest, arrow nudges on hover */
+.xd-fact-link { color: inherit; text-decoration: none; border-radius: 4px; }
+.xd-fact-link svg { display: inline-block; width: 14px; height: 14px; margin-left: 6px; vertical-align: -2px; color: var(--c-muted); transition: transform var(--dur-quick) var(--ease-standard); }
 @media (hover: hover) {
-  .xd-h-link:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
-  .xd-h-link:hover svg { transform: translateX(2px); }
+  .xd-fact-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .xd-fact-link:hover svg { transform: translateX(2px); color: var(--c-ink); }
 }
-.xd-h-link:focus-visible { outline: 2px solid var(--rq-accent); outline-offset: 2px; }
+.xd-fact-link:focus-visible { outline: 2px solid var(--rq-accent); outline-offset: 2px; }
 .xd .xd-lead { display: none; margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: var(--c-muted); max-width: 48ch; }
 .xd .xd-fact { margin: 6px 0 0; font-size: 14px; line-height: 1.45; font-weight: 500; color: var(--c-ink); }
 .xd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -119,5 +120,5 @@
 @media (min-width: 1600px) { .xd-track { --st-w: 76px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .xd-frame img, .xd-h-link svg { transition: none; }
+  .xd-frame img, .xd-fact-link svg { transition: none; }
 }
