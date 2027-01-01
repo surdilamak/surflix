@@ -219,12 +219,14 @@ const EXPLORE_REASON_MAX = 160;
 
 /**
  * Explore door 1's pair (SITEWIDE-DIRECTION §5.4): an approved homage / inspired / visual / remake row with both titles
- * in the library, an English reason of at most 160 characters, and not the landing's pair (V2_PAIR). Picked per day
+ * in the library, an English reason of at most 160 characters, and neither title from the landing's pair (V2_PAIR). Picked per day
  * (day index mod the candidates, UTC), so it rotates without a cookie. Null when nothing qualifies.
  */
 export async function getExplorePair(now = Date.now()): Promise<ExplorePair | null> {
   const { pairs } = await connected();
-  const isLanding = (p: LandingPair) => p.from.tmdbId === V2_PAIR.from && p.to.tmdbId === V2_PAIR.to && p.from.mediaType === 'movie' && p.to.mediaType === 'movie';
+  // neither title of the landing's pair (Akira, Blade Runner), so the two pages never repeat a poster
+  const landingFilm = (f: LandingFilm) => f.mediaType === 'movie' && (f.tmdbId === V2_PAIR.from || f.tmdbId === V2_PAIR.to);
+  const isLanding = (p: LandingPair) => landingFilm(p.from) || landingFilm(p.to);
   const list = pairs
     .filter((p) => !isLanding(p) && p.reason && p.reason.length <= EXPLORE_REASON_MAX)
     .sort((a, b) => `${a.from.mediaType}:${a.from.tmdbId}>${a.to.mediaType}:${a.to.tmdbId}`.localeCompare(`${b.from.mediaType}:${b.from.tmdbId}>${b.to.mediaType}:${b.to.tmdbId}`));
