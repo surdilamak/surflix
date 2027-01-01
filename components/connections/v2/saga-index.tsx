@@ -15,6 +15,7 @@ import { useLang } from '../lang-provider';
 import { ExploreLens } from './explore-lens';
 import { PageHeader } from '@/components/guest/page-header';
 import { useOneDomain } from '@/components/one-domain-context';
+import { SagaTrack } from '@/components/guest/saga-track';
 
 const DESK = 4; // posters on a card from 768px (frame 106:3796)
 const PHONE = 3; // posters on a phone card (frame 106:3975)
@@ -63,20 +64,19 @@ export function SagaIndexV2({ sagas, jellyfinUrl }: { sagas: SagaCard[]; jellyfi
                   </h3>
                   <p className="rx-saga-count">{t('tl.index.titles', { n: fmt(s.total) })}</p>
                   {one ? (
-                    // ONE_DOMAIN (SITEWIDE-DIRECTION §6.4): the card fills with the lane, 96px posters in story order,
-                    // ending in a right-edge fade where it is cut; no "+N" tile (the count above says how many)
-                    <div className="rx-saga-lane" aria-hidden="true">
-                      {s.entries.slice(0, LANE).map((e) => (
-                        <span key={e.key} className="rx-saga-poster rx-saga-poster--lane">
-                          {e.jellyfinId && jellyfinUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={posterUrl(e.jellyfinId, jellyfinUrl, 160)} alt="" width={64} height={96} loading="lazy" decoding="async" />
-                          ) : (
-                            <span className="rx-saga-ghost">{t('tl.missing')}</span>
-                          )}
-                        </span>
-                      ))}
-                    </div>
+                    // ONE_DOMAIN (SITEWIDE-DIRECTION §6.4, round 2): the card fills with the saga's titles as a
+                    // numbered track in story order, fading where it is cut and ending in "+N more"
+                    <SagaTrack
+                      className="rx-saga-track"
+                      hidden
+                      total={s.total}
+                      items={s.entries.slice(0, LANE).map((e) => ({
+                        key: e.key,
+                        title: e.title,
+                        src: e.jellyfinId && jellyfinUrl ? posterUrl(e.jellyfinId, jellyfinUrl, 160) : null,
+                        missing: t('tl.missing'),
+                      }))}
+                    />
                   ) : (
                   <div className="rx-saga-shelf" aria-hidden="true">
                     {shown.map((e, i) => (

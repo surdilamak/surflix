@@ -3,8 +3,8 @@
  *
  * Numbers and poster previews for the Explore index. Public, read-only. Cached in memory for
  * 10 minutes (a response whose counts failed is not cached, so the next call retries).
- * SITEWIDE-DIRECTION §5.4 adds `previews.pair` (door 1, rotates per day), up to 10 saga items and
- * `previews.newest` (6 newest titles); every field that was there before keeps its shape.
+ * SITEWIDE-DIRECTION §5.4 adds `previews.pair` (door 1, rotates per day) and up to 10 saga items; every field
+ * that was there before keeps its shape. (`previews.newest` was dropped with the New on Surflix shelf.)
  */
 import { NextResponse } from 'next/server';
 import { exploreStats, type ExploreStats } from '@/lib/connections';

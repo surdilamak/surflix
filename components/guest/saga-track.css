@@ -1,0 +1,80 @@
+/*
+ * SagaTrack (saga-track.tsx). Prefix st-. Colours from :root --c-*, so it works in .rq-root and .ref-v2 alike.
+ * Knobs (set by the caller): --st-w poster width, --st-gap between steps, --st-dot node size.
+ * Track line and chevrons: --c-muted #a3a3ab, 7.14:1 on --c-surface, 6.2:1 on --c-raised (non-text >= 3:1).
+ */
+.st {
+  --st-w: 64px;
+  --st-gap: 12px;
+  --st-dot: 22px;
+  --st-line: var(--c-muted);
+  --st-end-w: 56px;
+  --st-bg: var(--c-surface); /* what the ring of the last node is cut from */
+  position: relative; display: flex; align-items: flex-start; min-width: 0;
+}
+
+.st-lane {
+  flex: 0 1 auto; min-width: 0; /* shrinks to its titles when they fit, so the end cap follows the last one */
+  display: flex; gap: var(--st-gap); margin: 0; padding: 0; list-style: none; overflow: hidden;
+}
+.st-lane[data-overflow] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+}
+.st--scroll .st-lane { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.st--scroll .st-lane::-webkit-scrollbar { display: none; }
+.st--scroll .st-step { scroll-snap-align: start; }
+
+.st-step { position: relative; flex: none; width: var(--st-w); display: flex; flex-direction: column; gap: 8px; }
+.st-poster {
+  position: relative; display: block; width: var(--st-w); aspect-ratio: 2 / 3; overflow: hidden;
+  border-radius: 4px; background: var(--c-raised);
+}
+.st-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.st-ghost { position: absolute; inset: auto 4px 4px; font-size: 10px; line-height: 1.2; color: var(--c-muted); }
+
+/* the node row: a disc on the track; the segment to the next node and its chevron hang off the node */
+.st-node { position: relative; display: flex; justify-content: center; height: var(--st-dot); }
+.st-dot {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--st-dot); height: var(--st-dot); border-radius: 50%;
+  background: var(--c-ink); color: var(--c-bg);
+  font-size: 12px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
+}
+/* segment: from this node's centre to the next one's (one step + the gap) */
+.st-step .st-node::before {
+  content: ''; position: absolute; top: calc(50% - 1px); left: 50%; height: 2px;
+  width: calc(var(--st-w) + var(--st-gap)); background: var(--st-line);
+}
+/* chevron at the segment's middle, pointing to the later title */
+.st-step .st-node::after {
+  content: ''; position: absolute; top: calc(50% - 4px);
+  left: calc(50% + (var(--st-w) + var(--st-gap)) / 2 - 3px);
+  width: 6px; height: 6px; border-top: 2px solid var(--st-line); border-right: 2px solid var(--st-line);
+  transform: rotate(45deg);
+}
+/* the last title: the track runs to the lane's edge (into the end cap), without a chevron */
+.st-step:last-child .st-node::before { width: 50%; }
+.st-step:last-child .st-node::after { display: none; }
+/* nothing after it (no cap): the last node is the end of the route, a ring, and no line leaves it */
+.st[data-end] .st-step:last-child .st-node::before { display: none; }
+.st[data-end] .st-step:last-child .st-dot { box-shadow: 0 0 0 3px var(--st-bg), 0 0 0 5px var(--c-ink); }
+
+/* end cap: "+N more" over a dashed run of the track that ends in an arrowhead */
+.st-end { flex: none; width: var(--st-end-w); display: flex; flex-direction: column; gap: 8px; }
+.st-more {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  height: calc(var(--st-w) * 1.5); visibility: hidden;
+  color: var(--c-ink); text-align: center;
+}
+.st-more[data-ready] { visibility: visible; }
+.st-more-n { font-size: 16px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.st-more-l { font-size: 12px; line-height: 1.2; color: var(--c-muted); }
+.st-node--end::before {
+  content: ''; position: absolute; top: calc(50% - 1px); left: 0; right: 10px; height: 0;
+  border-top: 2px dashed var(--st-line);
+}
+.st-arrow {
+  position: absolute; top: calc(50% - 6px); right: 2px; width: 0; height: 0;
+  border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 9px solid var(--st-line);
+}

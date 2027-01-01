@@ -566,12 +566,10 @@
 
 /* ── ONE_DOMAIN (SITEWIDE-DIRECTION §6.4): PageHeader owns the top spacing; saga cards carry the lane ── */
 .ref-v2 .rx-page--one { padding-top: 0; }
-.ref-v2 .rx-saga-lane {
-  display: flex; gap: var(--rx-gap); margin-top: 16px; overflow: hidden;
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent);
-}
-.ref-v2 .rx-saga-poster--lane { width: 64px; height: 96px; }
+/* the saga's titles as a numbered track (components/guest/saga-track.css); the ring of its end node is cut from
+   the card colour, which changes on hover */
+.ref-v2 .rx-saga-track { --st-w: 64px; --st-gap: 10px; margin-top: 16px; }
+.ref-v2 .rx-saga-card:hover .rx-saga-track { --st-bg: color-mix(in srgb, var(--surface) 60%, var(--raised)); }
 /* the lane is wider than a phone card: keep the grid track from growing to its min-content width */
 .ref-v2 .rx-page--one .rx-saga-grid { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 768px) { .ref-v2 .rx-page--one .rx-saga-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

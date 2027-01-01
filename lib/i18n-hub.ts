@@ -750,7 +750,8 @@ export const hubEn: Dict = {
   'hub.explore.galaxy.fact': "{t} titles, {c} connections, one map.",
   'hub.explore.galaxy.cta': "Open the Galaxy",
   'hub.explore.galaxy.alt': "A map of titles joined by thin lines",
-  'hub.explore.newStrip3': "New on Surflix",
+  'hub.saga.more': "more",
+  'hub.saga.moreSr': "and {n} more titles in this saga",
   // ── Your account, signed out (SITEWIDE-COPY, Nadia 2027-01-01) ──
   'hub.me.out.h': "Your requests, Watch later and updates live here.",
   'hub.me.out.lead': "Sign in with your Surflix account to see them.",
@@ -1481,7 +1482,8 @@ export const hubId: Dict = {
   'hub.explore.galaxy.fact': "{t} judul, {c} koneksi, satu peta.",
   'hub.explore.galaxy.cta': "Buka Galaksi",
   'hub.explore.galaxy.alt': "Peta judul yang dihubungkan garis tipis",
-  'hub.explore.newStrip3': "Baru di Surflix",
+  'hub.saga.more': "lagi",
+  'hub.saga.moreSr': "dan {n} judul lain di saga ini",
   // ── Your account, signed out (SITEWIDE-COPY, Nadia 2027-01-01) ──
   'hub.me.out.h': "Request, Tonton nanti, dan kabar terbarumu ada di sini.",
   'hub.me.out.lead': "Masuk dengan akun Surflix untuk melihatnya.",
