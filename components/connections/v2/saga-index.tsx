@@ -181,7 +181,8 @@ export function SagaIndexV2({ sagas, jellyfinUrl, members }: { sagas: SagaCard[]
             </p>
           </div>
         )}
-        <h2 id="rx-sagas-h" className="rx-h2">{t('tl.index.heading', { n: fmt(sagas.length) })}</h2>
+        {/* while filtering, the live count above already says how many match; the total heading stays for screen readers */}
+        <h2 id="rx-sagas-h" className={filterOn && term ? 'sr-only' : 'rx-h2'}>{t('tl.index.heading', { n: fmt(sagas.length) })}</h2>
         {/* while filtering, the results sit right under the heading (the caption comes back on clear) */}
         {!(filterOn && term) && <p className="rx-sagas-cap">{t('tl.index.caption', { n: fmt(titles) })}</p>}
 
