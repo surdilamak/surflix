@@ -7,6 +7,9 @@
  *    or Sign in + Get access (the Get access dialog).
  *  - Help & contact (#help): house rule, how requests work, how to get access, the admin's address.
  * A switch that is on uses ink, not accent (review H1).
+ * `v3` (ONE_DOMAIN, SITEWIDE-DIRECTION §6.3): signed out there is no Account group (the page's panel holds Sign in
+ * and Get access), and Help & contact leaves its tile: a heading and 16px prose on the room, max 60ch, with
+ * "Write the email" as a secondary button. The control groups keep their tiles.
  */
 'use client';
 
@@ -40,7 +43,7 @@ function Switch({ label, on, onChange, disabled, describedBy }: { label: string;
   );
 }
 
-export function SettingsSection() {
+export function SettingsSection({ v3 = false }: { v3?: boolean } = {}) {
   const { t, lang, setLang } = useLang();
   const viewer = useViewer();
   const config = useAppConfig();
@@ -102,6 +105,7 @@ export function SettingsSection() {
           </div>
         </div>
 
+        {!(v3 && viewer.status !== 'in') && (
         <div className="rq2-group" role="group" aria-labelledby="rq2-set-account">
           <h3 id="rq2-set-account" className="rq2-group-h">{t('hub.me.settings.account')}</h3>
           {viewer.status === 'in' ? (
@@ -134,6 +138,26 @@ export function SettingsSection() {
           )}
         </div>
 
+        )}
+
+        {v3 ? (
+          <div id="help" className="rq2-help me3-help" role="group" aria-labelledby="rq2-set-help">
+            <h3 id="rq2-set-help" className="t-heading">{t('hub.me.help.title')}</h3>
+            <div className="me3-help-body">
+              <p>{t('hub.me.help.rule')}</p>
+              <p>{t('hub.me.help.how')}</p>
+              {viewer.status === 'in' ? (
+                <p>{t('hub.me.help.contact')}</p>
+              ) : (
+                <div>
+                  <p className="me3-help-strong">{t('access.title')}</p>
+                  <p>{t('access.body')} {t('access.how')}</p>
+                </div>
+              )}
+              <a className="btn btn--secondary" href={viewer.status === 'in' ? `mailto:${ADMIN_EMAIL}` : mailto}>{t('hub.me.help.write')}</a>
+            </div>
+          </div>
+        ) : (
         <div id="help" className="rq2-group rq2-help" role="group" aria-labelledby="rq2-set-help">
           <h3 id="rq2-set-help" className="rq2-group-h">{t('hub.me.help.title')}</h3>
           <div className="rq2-help-body">
@@ -153,6 +177,7 @@ export function SettingsSection() {
             )}
           </div>
         </div>
+        )}
       </div>
     </MeSection>
   );

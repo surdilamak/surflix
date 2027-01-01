@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import { oneDomain } from '@/lib/nav-flag';
 import { notFound } from 'next/navigation';
 import { MeView } from '@/components/guest/me/me-view';
+import { meMosaic } from '@/lib/me-mosaic';
 import { ME_SECTIONS, type MeSectionKey } from '@/components/guest/me/sections';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,5 +17,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function MeSectionPage({ params }: { params: Promise<{ section: string }> }) {
   const { section } = await params;
   if (!ME_SECTIONS.some((s) => s.key === section)) notFound();
-  return <MeView section={section as MeSectionKey} />;
+  const mosaic = (await oneDomain()) ? await meMosaic() : undefined;
+  return <MeView section={section as MeSectionKey} mosaic={mosaic} />;
 }

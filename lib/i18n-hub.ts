@@ -751,6 +751,10 @@ export const hubEn: Dict = {
   'hub.explore.galaxy.cta': "Open the Galaxy",
   'hub.explore.galaxy.alt': "A map of titles joined by thin lines",
   'hub.explore.newStrip3': "New on Surflix",
+  // ── Your account, signed out (SITEWIDE-COPY, Nadia 2027-01-01) ──
+  'hub.me.out.h': "Your requests, Watch later and updates live here.",
+  'hub.me.out.lead': "Sign in with your Surflix account to see them.",
+  'hub.me.out.mosaic': "Posters of titles on Surflix",
 };
 
 export const hubId: Dict = {
@@ -1478,6 +1482,10 @@ export const hubId: Dict = {
   'hub.explore.galaxy.cta': "Buka Galaksi",
   'hub.explore.galaxy.alt': "Peta judul yang dihubungkan garis tipis",
   'hub.explore.newStrip3': "Baru di Surflix",
+  // ── Your account, signed out (SITEWIDE-COPY, Nadia 2027-01-01) ──
+  'hub.me.out.h': "Request, Tonton nanti, dan kabar terbarumu ada di sini.",
+  'hub.me.out.lead': "Masuk dengan akun Surflix untuk melihatnya.",
+  'hub.me.out.mosaic': "Poster judul yang ada di Surflix",
 };
 
 export const GENRES_EN: Record<string, string> = {
