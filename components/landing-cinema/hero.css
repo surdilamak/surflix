@@ -58,8 +58,10 @@
 }
 .lc-hero[data-plain] { --hero-field: var(--rq-surface); }
 @media (max-width: 1279px) { .lc-hero { --px: 64px; } }
-/* the dead band (HERO-CAROUSEL-DIRECTION §3): the cap goes 960 -> 1200 on laptops, so the 64px peek line is always reached */
-@media (min-width: 1280px) { .lc-hero { --hero-h: clamp(640px, 100svh - 64px, 1200px); } }
+/* laptops: the hero fills the whole first screen (owner, 2027-01-01: no peek of the next section before scrolling) */
+@media (min-width: 1280px) {
+  .lc-hero { --hero-h: clamp(640px, 100svh, 1200px); }
+}
 /* swipe: the page keeps vertical pan and pinch zoom; horizontal travel is ours (passive listeners, never blocked) */
 .lc-hero[data-rotate] { touch-action: pan-y pinch-zoom; }
 @media (max-width: 767px) {
@@ -206,4 +208,10 @@ html[data-js-reveal] .lc-hero-img[data-img='wait'] { opacity: 0; }
   .lc-credits > .lc-credit, .lc-credits > .lc-credit[data-on], .lc-car-arrow, .lc-car-btn::before { transition: none; }
   .lc-bar-fill:is([data-run='go'], [data-run='paused']) { animation: none; }
   .lc-btn { transition: background-color var(--dur-quick) var(--ease-standard); }
+}
+
+/* laptops: text 56px above the hero bottom (after the base rules so it wins) */
+@media (min-width: 1280px) {
+  .lc-hero-copy { padding-bottom: 56px; }
+  .lc-rail--wide { bottom: 44px; }
 }
