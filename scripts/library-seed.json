@@ -80,6 +80,16 @@
     "directors": "Nia DaCosta"
   },
   {
+    "tmdbId": 108545,
+    "mediaType": "tv",
+    "title": "3 Body Problem",
+    "originalTitle": null,
+    "year": 2024,
+    "jellyfinId": "72bcc10e05d3e19062f7b1a592ce41e8",
+    "genres": "Sci-Fi & Fantasy, Mystery, Drama",
+    "directors": null
+  },
+  {
     "tmdbId": 20453,
     "mediaType": "movie",
     "title": "3 Idiots",
@@ -1790,6 +1800,16 @@
     "directors": "Peter Weir"
   },
   {
+    "tmdbId": 293660,
+    "mediaType": "movie",
+    "title": "Deadpool",
+    "originalTitle": null,
+    "year": 2016,
+    "jellyfinId": "4add7cd02b5042b93bb97bd89631aee3",
+    "genres": "Action, Adventure, Comedy",
+    "directors": "Tim Miller"
+  },
+  {
     "tmdbId": 533535,
     "mediaType": "movie",
     "title": "Deadpool & Wolverine",
@@ -1798,6 +1818,16 @@
     "jellyfinId": "e8ab8870ffa5b0ce6a7f29e8629cb456",
     "genres": "Action, Comedy, Science Fiction",
     "directors": "Shawn Levy"
+  },
+  {
+    "tmdbId": 383498,
+    "mediaType": "movie",
+    "title": "Deadpool 2",
+    "originalTitle": null,
+    "year": 2018,
+    "jellyfinId": "7156e539872251d3b0fccebbc0ff4b00",
+    "genres": "Action, Adventure, Comedy",
+    "directors": "David Leitch"
   },
   {
     "tmdbId": 1671548,
@@ -2900,6 +2930,16 @@
     "directors": "Paul Schrader"
   },
   {
+    "tmdbId": 1401459,
+    "mediaType": "movie",
+    "title": "Fjord",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "5fb4ec728b96a5eb373d84198b854bef",
+    "genres": "Drama",
+    "directors": "Cristian Mungiu"
+  },
+  {
     "tmdbId": 67070,
     "mediaType": "tv",
     "title": "Fleabag",
@@ -3958,6 +3998,16 @@
     "jellyfinId": "45558f1731b627c6194eafaa108c6b8a",
     "genres": "Drama, Romance, TV Movie",
     "directors": "Robert Young"
+  },
+  {
+    "tmdbId": 578,
+    "mediaType": "movie",
+    "title": "Jaws",
+    "originalTitle": null,
+    "year": 1975,
+    "jellyfinId": "f1d8746b72639a4017fd07947ea78736",
+    "genres": "Adventure, Horror, Thriller",
+    "directors": "Steven Spielberg"
   },
   {
     "tmdbId": 44012,
@@ -5510,6 +5560,16 @@
     "directors": "Jorge Montesi, Dominique Othenin-Girard"
   },
   {
+    "tmdbId": 567604,
+    "mediaType": "movie",
+    "title": "Once Upon a Deadpool",
+    "originalTitle": null,
+    "year": 2018,
+    "jellyfinId": "f8b6c2dc17845102df8e7f3dac33b806",
+    "genres": "Action, Comedy, Adventure",
+    "directors": "David Leitch"
+  },
+  {
     "tmdbId": 335,
     "mediaType": "movie",
     "title": "Once Upon a Time in the West",
@@ -6538,6 +6598,16 @@
     "jellyfinId": "d8e57aed08005d39d4c52c61c08f516f",
     "genres": "Thriller, Crime, Drama",
     "directors": "Emerald Fennell"
+  },
+  {
+    "tmdbId": 1623160,
+    "mediaType": "movie",
+    "title": "Proxies",
+    "originalTitle": "En nombre de otro",
+    "year": 2026,
+    "jellyfinId": "6746f50c7730143d58628980c32fdd6c",
+    "genres": "Mystery, Thriller, Crime",
+    "directors": "Oriol Paulo"
   },
   {
     "tmdbId": 539,
@@ -8560,6 +8630,16 @@
     "directors": "Francis Lawrence"
   },
   {
+    "tmdbId": 1300968,
+    "mediaType": "movie",
+    "title": "The Hunger Games: Sunrise on the Reaping",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "347cad5b279dc4ff1d36ed40224fffc8",
+    "genres": "Science Fiction, Action, Adventure",
+    "directors": "Francis Lawrence"
+  },
+  {
     "tmdbId": 695721,
     "mediaType": "movie",
     "title": "The Hunger Games: The Ballad of Songbirds & Snakes",
@@ -8638,6 +8718,16 @@
     "jellyfinId": "f2cbf89952a916658689d2582c3f525a",
     "genres": "Drama, Thriller, Mystery",
     "directors": "Francine Maisler, Yorgos Lanthimos"
+  },
+  {
+    "tmdbId": 4238,
+    "mediaType": "tv",
+    "title": "The King of Queens",
+    "originalTitle": null,
+    "year": 1998,
+    "jellyfinId": "9fc3798de09372c2e7a8bd03179dad6a",
+    "genres": "Comedy",
+    "directors": null
   },
   {
     "tmdbId": 313346,
@@ -9470,6 +9560,16 @@
     "directors": "Michael Sucsy"
   },
   {
+    "tmdbId": 645710,
+    "mediaType": "movie",
+    "title": "The Voyeurs",
+    "originalTitle": null,
+    "year": 2021,
+    "jellyfinId": "ee68fbdbca45bbd2c953d697c380f5ab",
+    "genres": "Thriller",
+    "directors": "Michael Mohan"
+  },
+  {
     "tmdbId": 785084,
     "mediaType": "movie",
     "title": "The Whale",
@@ -9548,6 +9648,16 @@
     "jellyfinId": "fad8940393cf1ae6679cb777f3268407",
     "genres": "Crime, Drama, Comedy",
     "directors": "Martin Scorsese"
+  },
+  {
+    "tmdbId": 76170,
+    "mediaType": "movie",
+    "title": "The Wolverine",
+    "originalTitle": null,
+    "year": 2013,
+    "jellyfinId": "5e82fec812e154e545a6e4c2d9da5c78",
+    "genres": "Action, Science Fiction, Adventure",
+    "directors": "James Mangold"
   },
   {
     "tmdbId": 467244,
@@ -10268,6 +10378,16 @@
     "jellyfinId": "f28fce47e4b046e37070b6f60638b4b9",
     "genres": "Adventure, Action, Science Fiction",
     "directors": "Bryan Singer"
+  },
+  {
+    "tmdbId": 2080,
+    "mediaType": "movie",
+    "title": "X-Men Origins: Wolverine",
+    "originalTitle": null,
+    "year": 2009,
+    "jellyfinId": "0c69da9b70105dd8bb88b44286b5b091",
+    "genres": "Adventure, Action, Science Fiction",
+    "directors": "Gavin Hood"
   },
   {
     "tmdbId": 246655,

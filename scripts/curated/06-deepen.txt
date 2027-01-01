@@ -447,3 +447,63 @@ Wildwood (2026) > Moonlight (2016) | talent | h | Mahershala Ali voices the Band
 # Breeder_(film): "Maddie Phillips as Ainsley Kolb"; Gen_V: "Maddie Phillips as Cate Dunlap"
 Breeder (2026) > Gen V (2023) | talent | h | Maddie Phillips plays Ainsley Kolb here and Cate Dunlap in Gen V. || Maddie Phillips memerankan Ainsley Kolb di sini dan Cate Dunlap di Gen V.
 # Left unconnected on purpose: Club Kid (only a minor-role overlap with Apocalypse Now).
+
+# ========== Added 2027-01-01 (new library titles) ==========
+# ---------- Sunrise on the Reaping ----------
+# Sunrise cast: "Ralph Fiennes as Coriolanus Snow, the tyrannical president of Panem"; Conclave_(film): "Ralph Fiennes as Cardinal Thomas Lawrence"
+The Hunger Games: Sunrise on the Reaping (2026) > Conclave (2024) | talent | h | Ralph Fiennes plays Cardinal Lawrence in Conclave and President Snow in Sunrise on the Reaping. || Ralph Fiennes memerankan Kardinal Lawrence di Conclave dan Presiden Snow di Sunrise on the Reaping.
+# Sunrise cast: "Jesse Plemons as Plutarch Heavensbee, a young segment producer for the Hunger Games"; Bugonia_(film): "Jesse Plemons as Teddy Gatz, a conspiracy theory-obsessed beekeeper who kidnaps Michelle"
+The Hunger Games: Sunrise on the Reaping (2026) > Bugonia (2025) | talent | h | Jesse Plemons plays the kidnapper Teddy in Bugonia and a young Plutarch Heavensbee in Sunrise on the Reaping. || Jesse Plemons memerankan Teddy si penculik di Bugonia dan Plutarch Heavensbee muda di Sunrise on the Reaping.
+# Sunrise cast: "Kieran Culkin as Caesar Flickerman, the host of the Hunger Games"; A_Real_Pain: "Kieran Culkin as Benjamin "Benji" Kaplan, David's free-spirited cousin"
+The Hunger Games: Sunrise on the Reaping (2026) > A Real Pain (2024) | talent | h | Kieran Culkin plays Benji in A Real Pain and the Games host Caesar Flickerman in Sunrise on the Reaping. || Kieran Culkin memerankan Benji di A Real Pain dan pembawa acara Caesar Flickerman di Sunrise on the Reaping.
+# Sunrise cast: "Elle Fanning as Effie Trinket, a Capitol stylist for the District 12 tributes"; Sentimental_Value: "Elle Fanning as Rachel Kemp, a famous American actress"
+The Hunger Games: Sunrise on the Reaping (2026) > Sentimental Value (2025) | talent | h | Elle Fanning plays the actress Rachel Kemp in Sentimental Value and a young Effie Trinket in Sunrise on the Reaping. || Elle Fanning memerankan aktris Rachel Kemp di Sentimental Value dan Effie Trinket muda di Sunrise on the Reaping.
+# Sunrise cast: "Kelvin Harrison Jr. as Beetee Latier, victor of the 34th Hunger Games"; Waves_(2019_film): "Kelvin Harrison Jr. as Tyler Williams, a high school senior and competitive wrestler"
+The Hunger Games: Sunrise on the Reaping (2026) > Waves (2019) | talent | h | Kelvin Harrison Jr. leads Waves and plays a young Beetee in Sunrise on the Reaping. || Kelvin Harrison Jr. menjadi pemeran utama Waves dan memerankan Beetee muda di Sunrise on the Reaping.
+
+# ---------- The Voyeurs ----------
+# The_Voyeurs: "it stars Sydney Sweeney and Justice Smith as a young couple who spy on ... their neighbors across the street (Ben Hardy and Natasha Liu Bordizzo)"
+# Euphoria_(American_TV_series): "Sydney Sweeney as Cassie Jacobs"
+The Voyeurs (2021) > Euphoria (2019) | talent | h | Sydney Sweeney stars in both. || Sydney Sweeney membintangi keduanya.
+# Detective_Pikachu_(film): "Justice Smith as Tim Goodman, a former aspiring Pokémon Trainer"
+The Voyeurs (2021) > Pokémon Detective Pikachu (2019) | talent | h | Justice Smith leads both: Tim Goodman in Detective Pikachu, Thomas in The Voyeurs. || Justice Smith jadi pemeran utama keduanya: Tim Goodman di Detective Pikachu, Thomas di The Voyeurs.
+# X-Men:_Apocalypse: "Ben Hardy as Angel"
+The Voyeurs (2021) > X-Men: Apocalypse (2016) | talent | h | Ben Hardy plays Angel in X-Men: Apocalypse and the photographer Seb in The Voyeurs. || Ben Hardy memerankan Angel di X-Men: Apocalypse dan fotografer Seb di The Voyeurs.
+# Ahsoka_(TV_series): "Natasha Liu Bordizzo as Sabine Wren"
+Ahsoka (2023) > The Voyeurs (2021) | talent | h | Natasha Liu Bordizzo plays Julia in The Voyeurs and Sabine Wren in Ahsoka. || Natasha Liu Bordizzo memerankan Julia di The Voyeurs dan Sabine Wren di Ahsoka.
+
+# ---- X-Men (Fox) new titles: people ----
+# Deadpool_2: "Josh Brolin as Cable"; "Brolin also portrays the Marvel Comics character Thanos in the Marvel Cinematic Universe (MCU)." Avengers:_Infinity_War: "Thanos (Brolin)". Infinity War US release Apr 27, Deadpool 2 May 18, 2018.
+Deadpool 2 (2018) > Avengers: Infinity War (2018) | talent | h | Josh Brolin plays Thanos in Infinity War and Cable in Deadpool 2, released three weeks apart. || Josh Brolin memerankan Thanos di Infinity War dan Cable di Deadpool 2, yang rilis berselang tiga minggu.
+# Deadpool_2: "Zazie Beetz as Domino"; Joker_(2019_film): "Zazie Beetz as Sophie Dumond"; "Arthur pursues a relationship with his neighbor, single mother Sophie Dumond"
+Joker (2019) > Deadpool 2 (2018) | talent | h | Zazie Beetz plays Domino in Deadpool 2 and Sophie, Arthur's neighbour, in Joker. || Zazie Beetz memerankan Domino di Deadpool 2 dan Sophie, tetangga Arthur, di Joker.
+# John_Wick_(film): "Stahelski and Leitch successfully lobbied to co-direct the project"; "the Directors Guild of America (DGA) refused to co-credit them as directors due to internal rules, and Leitch was credited as a producer." Deadpool_2: "The film was directed by David Leitch"
+Deadpool 2 (2018) > John Wick (2014) | talent | h | David Leitch co-directed John Wick with Chad Stahelski, credited only as producer under Directors Guild rules, and directed Deadpool 2. || David Leitch ikut menyutradarai John Wick bersama Chad Stahelski, meski hanya dikreditkan sebagai produser karena aturan Directors Guild, lalu menyutradarai Deadpool 2.
+# Deadpool_(film): "Directed by Tim Miller, in his feature directorial debut"; Love,_Death_&_Robots: "an adult animated anthology web series created by Tim Miller for Netflix."
+Love, Death & Robots (2019) > Deadpool (2016) | talent | h | Tim Miller made his feature debut directing Deadpool and created Love, Death & Robots. || Tim Miller memulai debut film panjangnya dengan menyutradarai Deadpool dan menciptakan Love, Death & Robots.
+# Pokémon_Detective_Pikachu: "The film stars Ryan Reynolds as the voice and motion capture of Detective Pikachu"; Deadpool_(film): "Ryan Reynolds stars as the titular character"
+Pokémon Detective Pikachu (2019) > Deadpool (2016) | talent | h | Ryan Reynolds plays Deadpool and voices Detective Pikachu. || Ryan Reynolds memerankan Deadpool dan menyuarakan Detective Pikachu.
+# The_Wolverine_(film): "Hiroyuki Sanada as Shingen"; John_Wick:_Chapter_4: "Hiroyuki Sanada as Shimazu Koji, the manager of the Osaka Continental Hotel"
+John Wick: Chapter 4 (2023) > The Wolverine (2013) | talent | h | Hiroyuki Sanada plays Shingen in The Wolverine and Shimazu Koji, manager of the Osaka Continental, in Chapter 4. || Hiroyuki Sanada memerankan Shingen di The Wolverine dan Shimazu Koji, manajer Osaka Continental, di Chapter 4.
+# The_Prestige_(film): "Hugh Jackman as Robert "The Great Danton" Angier"; X-Men_Origins:_Wolverine: "Hugh Jackman stars as Wolverine"
+X-Men Origins: Wolverine (2009) > The Prestige (2006) | talent | h | Hugh Jackman plays the magician Robert Angier in The Prestige and Wolverine in Origins. || Hugh Jackman memerankan pesulap Robert Angier di The Prestige dan Wolverine di Origins.
+# The_Greatest_Showman: "The film stars Hugh Jackman, Zac Efron, Michelle Williams, Rebecca Ferguson, and Zendaya."; "The film is a heavily fictionalized depiction of the life of P. T. Barnum"; (Variety review quoted there) "a virtuoso Hugh Jackman as P. T. Barnum"; The_Wolverine_(film): "Hugh Jackman stars as Logan / Wolverine"
+The Greatest Showman (2017) > The Wolverine (2013) | talent | h | Hugh Jackman stars in both, as Wolverine and as P. T. Barnum. || Hugh Jackman membintangi keduanya, sebagai Wolverine dan sebagai P. T. Barnum.
+
+# ---- 3 Body Problem (2024 series) ----
+# 3_Body_Problem_(TV_series): "created by David Benioff, D. B. Weiss, and Alexander Woo"; "This was Benioff and Weiss' first television project since the conclusion of their series Game of Thrones (2011–2019)."; cast: John Bradley as "Jack Rooney", Liam Cunningham as "Thomas Wade", Jonathan Pryce as "Mike Evans"; List_of_Game_of_Thrones_characters: John Bradley / Samwell Tarly, Liam Cunningham / Davos Seaworth, Jonathan Pryce / The High Sparrow
+3 Body Problem (2024) > Game of Thrones (2011) | talent | h | David Benioff and D. B. Weiss created both, and brought John Bradley (Samwell Tarly), Liam Cunningham (Davos Seaworth) and Jonathan Pryce (the High Sparrow) with them. || David Benioff dan D. B. Weiss menciptakan keduanya, dan membawa serta John Bradley (Samwell Tarly), Liam Cunningham (Davos Seaworth), serta Jonathan Pryce (High Sparrow).
+# 3_Body_Problem_(TV_series): "Benedict Wong: Clarence "Da" Shi, an MI6 officer working for Wade"; Doctor_Strange_(2016_film): "Benedict Wong as Wong: A Master of the Mystic Arts"
+3 Body Problem (2024) > Doctor Strange (2016) | talent | h | Benedict Wong plays Wong in Doctor Strange and the MI6 officer Da Shi in 3 Body Problem. || Benedict Wong memerankan Wong di Doctor Strange dan perwira MI6 Da Shi di 3 Body Problem.
+
+# ---- Fjord (2026) ----
+# Fjord_(film): "written, directed, and co-produced by Cristian Mungiu"; lead actors "Sebastian Stan as Mihai Gheorghiu and Renate Reinsve as Lisbet Gheorghiu"; A_Different_Man: "starring Sebastian Stan, Renate Reinsve, and Adam Pearson."
+Fjord (2026) > A Different Man (2024) | talent | h | Sebastian Stan and Renate Reinsve, who starred together in A Different Man, reunite as the married couple Mihai and Lisbet in Fjord. || Sebastian Stan dan Renate Reinsve, yang sama-sama membintangi A Different Man, kembali berpasangan sebagai suami istri Mihai dan Lisbet di Fjord.
+# Sentimental_Value: "Renate Reinsve as Nora Borg, an actress from Oslo"; Fjord_(film): "Renate Reinsve as Lisbet Gheorghiu"
+Fjord (2026) > Sentimental Value (2025) | talent | h | Renate Reinsve plays the actress Nora Borg in Sentimental Value and Lisbet Gheorghiu in Fjord. || Renate Reinsve memerankan aktris Nora Borg di Sentimental Value dan Lisbet Gheorghiu di Fjord.
+# Thunderbolts*: "Sebastian Stan as Bucky Barnes / Winter Soldier"; Fjord_(film): "Sebastian Stan as Mihai Gheorghiu"
+Fjord (2026) > Thunderbolts* (2025) | talent | h | Sebastian Stan plays Bucky Barnes in Thunderbolts* and Mihai Gheorghiu in Fjord. || Sebastian Stan memerankan Bucky Barnes di Thunderbolts* dan Mihai Gheorghiu di Fjord.
+
+# ---- The King of Queens (1998 series) ----
+# The_King_of_Queens: Lou Ferrigno appears as himself, "the actor best known for his role as The Incredible Hulk," as the Heffernans' neighbor; The_Incredible_Hulk_(film): "Lou Ferrigno voices the Hulk." / "Ferrigno also has a cameo appearance in the film as a security guard whom Banner bribes with a pizza."
+The Incredible Hulk (2008) > The King of Queens (1998) | talent | h | Lou Ferrigno plays himself as the Heffernans' neighbour in The King of Queens, and voices the Hulk in The Incredible Hulk, with a cameo as a security guard. || Lou Ferrigno memerankan dirinya sendiri sebagai tetangga keluarga Heffernan di The King of Queens, dan mengisi suara Hulk di The Incredible Hulk, plus tampil sekilas sebagai satpam.

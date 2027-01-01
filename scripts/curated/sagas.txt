@@ -492,11 +492,13 @@ Weathering with You (2019) | main | 2019-07 | Taki and Mitsuha, grown | Taki, Mi
 
 # ============ THE HUNGER GAMES ============
 # Songbirds is the 10th Hunger Games, the first film is the 74th - a difference of 64 years.
-@saga hunger-games | The Hunger Games | Release order is the way in. The Ballad of Songbirds & Snakes is a prequel set 64 years earlier, and it lands differently once you already know who Snow becomes. || Urutan rilis adalah pintu masuknya. The Ballad of Songbirds & Snakes adalah prekuel berlatar 64 tahun sebelumnya, dan terasa berbeda kalau kamu sudah tahu Snow akan jadi siapa.
+# Sunrise_on_the_Reaping: "The 50th Hunger Games' reaping ceremony falls on Haymitch's sixteenth birthday." / "To mark the anniversary, the Second Quarter Quell"; released November 20, 2026. Epilogue: Lawrence and Hutcherson reprise Katniss and Peeta; Harrelson as older Haymitch.
+@saga hunger-games | The Hunger Games | Release order is the way in. The Ballad of Songbirds & Snakes is a prequel set 64 years earlier, and it lands differently once you already know who Snow becomes. Sunrise on the Reaping, the second prequel, sits between them: the 50th Games, 24 years before Katniss. || Urutan rilis adalah pintu masuknya. The Ballad of Songbirds & Snakes adalah prekuel berlatar 64 tahun sebelumnya, dan terasa berbeda kalau kamu sudah tahu Snow akan jadi siapa. Sunrise on the Reaping, prekuel kedua, ada di antaranya: Hunger Games ke-50, 24 tahun sebelum Katniss.
 @order release
 @lane main | The Hunger Games || The Hunger Games
 
 The Hunger Games: The Ballad of Songbirds & Snakes (2023) | main | 2023-11 | 10th Hunger Games | Coriolanus Snow is eighteen here, a student mentor; the man he becomes is the villain of the four films that came out first. || Coriolanus Snow berumur delapan belas di sini, mentor yang masih mahasiswa; sosok yang ia jadi kelak adalah penjahat di empat film yang rilis lebih dulu.
+The Hunger Games: Sunrise on the Reaping (2026) | main | 2026-11 | 50th Hunger Games | Haymitch at sixteen, in the Second Quarter Quell; he mentors Katniss 24 years later. Woody Harrelson, Jennifer Lawrence and Josh Hutcherson return in the epilogue. || Haymitch berumur enam belas, di Quarter Quell Kedua; 24 tahun kemudian ia jadi mentor Katniss. Woody Harrelson, Jennifer Lawrence, dan Josh Hutcherson kembali di epilog.
 The Hunger Games (2012) | main | 2012-03 | 74th Hunger Games
 The Hunger Games: Catching Fire (2013) | main | 2013-11 | 75th Hunger Games
 The Hunger Games: Mockingjay - Part 1 (2014) | main | 2014-11
@@ -546,12 +548,15 @@ El Camino: A Breaking Bad Movie (2019) | main | 2019-10 | Minutes after the fina
 # "This second timeline includes X-Men: Apocalypse and Dark Phoenix, spanning from 1983 to 1992."
 # In-story years from each film's plot section (1962, 1973/2023, 1983, 1992, Logan 2029). X-Men and X2 give no year: left empty.
 # Logan: Jackman "it's a slightly different universe" vs Mangold placing it with the core films (Logan_(film), X-Men_(film_series)).
-# Deadpool & Wolverine stays in the MCU saga only (it is an MCU film; its links to these films are talent rows).
-@saga x-men | X-Men (Fox) | Release order is the easy start. Days of Future Past is the hinge: it closes the original timeline and opens a new one, where Apocalypse and Dark Phoenix happen. Logan stands apart. || Urutan rilis paling gampang untuk mulai. Days of Future Past jadi engselnya: menutup garis waktu awal dan membuka garis waktu baru, tempat Apocalypse dan Dark Phoenix terjadi. Logan berdiri sendiri.
+# Deadpool & Wolverine stays in the MCU saga only (it is an MCU film; SAGA_OF maps one saga per title).
+# Deadpool films: X-Men_(film_series): "cameos from the young X-Men in Deadpool 2 attempt to convey these films are also part of the new timeline." Deadpool_(film): "a spin-off of the X-Men film series".
+# Once Upon a Deadpool: Deadpool_2: "A PG-13-rated version of the film, titled Once Upon a Deadpool, was released on December 12, 2018". Deadpool 2 US release May 18, 2018; Deadpool Feb 12, 2016.
+@saga x-men | X-Men (Fox) | Release order is the easy start. Days of Future Past is the hinge: it closes the original timeline and opens a new one, where Apocalypse and Dark Phoenix happen and the Deadpool films cameo in. Logan stands apart, and Deadpool & Wolverine carries on in the MCU. || Urutan rilis paling gampang untuk mulai. Days of Future Past jadi engselnya: menutup garis waktu awal dan membuka garis waktu baru, tempat Apocalypse dan Dark Phoenix terjadi dan tempat film Deadpool ikut mampir. Logan berdiri sendiri, dan Deadpool & Wolverine berlanjut di MCU.
 @order release
 @lane orig | Original timeline || Garis waktu awal
 @lane new | New timeline || Garis waktu baru | fork: X-Men: Days of Future Past (2014)
 @lane apart | Standing apart || Berdiri sendiri | fork: X-Men: Days of Future Past (2014)
+@lane deadpool | Deadpool || Deadpool | fork: X-Men: Days of Future Past (2014)
 
 X-Men Origins: Wolverine (2009) | orig | 2009 | | The film series page lists it first in the original timeline. || Halaman seri filmnya menaruhnya paling awal di garis waktu awal.
 X-Men: First Class (2011) | orig | 2011-06 | 1962
@@ -562,4 +567,7 @@ The Wolverine (2013) | orig | 2013
 X-Men: Days of Future Past (2014) | orig | 2014-05 | 2023 → 1973 | Logan goes back to 1973 and changes history, which erases the dark 2023 future and starts a new timeline. || Logan kembali ke 1973 dan mengubah sejarah, sehingga masa depan kelam 2023 terhapus dan garis waktu baru dimulai.
 X-Men: Apocalypse (2016) | new | 2016-05 | 1983
 Dark Phoenix (2019) | new | 2019-06 | 1992
+Deadpool (2016) | deadpool | 2016-02 | | A new take on the Wade Wilson Ryan Reynolds first played in Origins. || Versi baru Wade Wilson yang pertama kali diperankan Ryan Reynolds di Origins.
+Deadpool 2 (2018) | deadpool | 2018-05 | | The young X-Men from Apocalypse cameo, which places it in the new timeline. Deadpool & Wolverine continues it in the MCU saga. || Para X-Men muda dari Apocalypse muncul sekilas, yang menempatkannya di garis waktu baru. Kelanjutannya, Deadpool & Wolverine, ada di saga MCU.
+Once Upon a Deadpool (2018) | deadpool | 2018-12 | Same story, PG-13 cut | Deadpool 2 trimmed to PG-13 with a Fred Savage framing story. Watch one or the other. || Deadpool 2 yang dipangkas jadi PG-13 dengan cerita pembingkai bersama Fred Savage. Tonton salah satunya saja.
 Logan (2017) | apart | 2017-03 | 2029 | Its makers disagree on where it fits: Mangold places it with the main films, Jackman calls it a slightly different universe. || Pembuatnya tidak sepakat soal posisinya: Mangold menaruhnya bersama film utama, Jackman menyebutnya semesta yang sedikit berbeda.

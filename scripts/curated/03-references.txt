@@ -83,3 +83,20 @@ The Dark Knight (2008) > Batman: The Killing Joke (2016) | inspired | h | Heath 
 # Backported 2026-11-03 (audit): these rows existed only in connections-live.json. Text rewritten to what the cited sources support.
 X (2022) > Psycho (1960) | homage | h | Ti West said Psycho "loomed over" X (BFI, 5 Jul 2024). Wikipedia notes critics also cited Psycho among X's influences. || Ti West mengatakan Psycho "menghantui" X (BFI, 5 Juli 2024). Wikipedia mencatat kritikus juga menyebut Psycho sebagai salah satu pengaruh X.
 The Devil's Bath (2024) > The Witch (2015) | visual | m | Euronews's David Mouriquand sees "inescapable comparisons" to The Witch in this period piece; the A.V. Club's Matt Donato calls it more grounded and earthly than Eggers' film. || David Mouriquand (Euronews) melihat perbandingan yang tak terelakkan dengan The Witch; Matt Donato (A.V. Club) menilai film ini lebih membumi daripada karya Eggers.
+
+# ---- Added 2027-01-01: Jaws, Deadpool ----
+# Alien_(film): "With most of the plot in place, Shusett and O'Bannon presented their script to several studios, pitching it as "Jaws in space"."
+Alien (1979) > Jaws (1975) | inspired | h | Dan O'Bannon and Ronald Shusett pitched their script to the studios as "Jaws in space". || Dan O'Bannon dan Ronald Shusett menawarkan naskah mereka ke studio sebagai "Jaws di luar angkasa".
+
+# Nope_(film): "Peele announced Nope, which is his third directorial film, in November 2020. He cited King Kong (1933), The Wizard of Oz (1939), Jaws (1975), Close Encounters of the Third Kind (1977), Jurassic Park (1993) and Signs (2002) as his main inspirations."
+Nope (2022) > Jaws (1975) | inspired | h | Jordan Peele named Jaws among the main inspirations for Nope. || Jordan Peele menyebut Jaws sebagai salah satu inspirasi utama Nope.
+
+# bleedingcool.com (citing Empire), "Jurassic World Rebirth: How Jaws Influenced the Boat Scene": Edwards: "You can't put a fin in the water and have it be a threat to people on a boat without thinking of a particular film ... And I would feel really guilty about this, except for the fact that the screenplay was given to me by Steven Spielberg."
+# Jurassic_World_Rebirth (David Rooney, The Hollywood Reporter): "Edwards clearly is a devoted Spielberg fan, embedding subtle homages throughout, notably in the open water sequences that recall Jaws."
+Jurassic World Rebirth (2025) > Jaws (1975) | homage | m | Gareth Edwards said you cannot put a fin in the water near a boat without thinking of Jaws; The Hollywood Reporter's David Rooney saw its open-water sequences as a nod to it. || Gareth Edwards bilang sirip di air yang mengancam orang di atas perahu mustahil tidak mengingatkan pada Jaws; David Rooney dari The Hollywood Reporter melihat adegan laut lepasnya sebagai penghormatan pada film itu.
+
+# Back_to_the_Future_Part_II: "It also includes a brief moment of computer-generated imagery in a holographic shark used to promote a fictional Jaws 19"
+Back to the Future Part II (1989) > Jaws (1975) | homage | h | Part II's 2015 has a holographic shark advertising a made-up Jaws 19. || Tahun 2015 di Part II punya hiu hologram yang mengiklankan Jaws 19 rekaan.
+
+# Deadpool_2: "For the film's mid-credits sequence, archive footage of Reynolds portraying Deadpool in X-Men Origins: Wolverine (2009) is used"; "He uses it ... to kill an alternate version of himself confronting Wolverine"; "Archive footage of Hugh Jackman as Logan / Wolverine from X-Men Origins: Wolverine is used in the mid-credits sequence with Jackman's permission."
+Deadpool 2 (2018) > X-Men Origins: Wolverine (2009) | homage | h | In the mid-credits scene Deadpool time-travels into Origins and kills his own earlier version, cut together from archive footage of Reynolds and Jackman. || Di adegan tengah kredit, Deadpool menjelajah waktu ke Origins dan membunuh versi lamanya sendiri, dirangkai dari rekaman lama Reynolds dan Jackman.
