@@ -27,7 +27,7 @@ export function LandingCinema({
   return (
     <div className="lp-root lc-root">
       <Reveal />
-      <CinemaHeroSection hero={data?.hero ?? null} />
+      <CinemaHeroSection slides={data?.slides ?? (data?.hero ? [data.hero] : [])} />
       <ValueBand />
       <Devices />
       <RequestShelf shelf={data?.shelf ?? []} posterBase={posterBase} />

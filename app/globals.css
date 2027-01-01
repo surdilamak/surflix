@@ -61,6 +61,8 @@
   --dur-continuity: 320ms;
   --dur-celebrate: 400ms;
   --dur-slide: 320ms; /* the nav's sliding active pill (spike round 3) */
+  --dur-hero-swap: 1200ms; /* landing hero backdrop crossfade + settle (HERO-CAROUSEL-DIRECTION §1) */
+  --hero-dwell: 7000ms; /* time each landing hero backdrop stays, counted from the end of the crossfade */
   --stagger: 60ms;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -87,7 +89,7 @@
   :root {
     --rise: 0px; --rise-sm: 0px; --press-scale: 1; --press-scale-tile: 1; --hover-zoom: 1;
     --dur-reveal: 120ms; --dur-image: 0ms; --dur-base: 0ms; --dur-exit: 0ms; --dur-continuity: 0ms;
-    --dur-slide: 0ms; --stagger: 0ms;
+    --dur-slide: 0ms; --stagger: 0ms; --dur-hero-swap: 0ms;
   }
 }
 

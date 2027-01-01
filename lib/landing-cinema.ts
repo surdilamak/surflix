@@ -6,6 +6,8 @@
  * - Hero: HERO_POOL (8 titles), pool[day % 8] where `day` is the session pin (random per browser session, set by
  *   HomeV3Page; falls back to the WIB day when no pin is given), walking forward to the first title that is in
  *   LibraryTitle (the credit links to /title/{type}/{id}). None available -> `hero: null` = the plain-room hero (LC-03).
+ * - Hero slides (HERO-CAROUSEL-DIRECTION §1): slide 1 = that pick; slides 2 and 3 start at pool `pin+3` and `pin+6`
+ *   and walk forward to the next available title not already picked. Fewer available -> fewer slides.
  * - Shelf (12) and strip (8): LOVED, then the Explore pair; one shared `used` set, order hero > shelf > pair > strip.
  * - Everything but the day pick is cached for 10 minutes.
  */
@@ -66,8 +68,10 @@ export interface CinemaPair {
 }
 
 export interface CinemaData {
-  /** null = plain-room hero (no credit, text only) */
+  /** null = plain-room hero (no credit, text only); always equal to slides[0] */
   hero: CinemaHero | null;
+  /** 0-3 hero slides in rotation order (slide 1 = hero); every one is in the `used` set */
+  slides: CinemaHero[];
   /** up to 12 */
   shelf: CinemaPoster[];
   pair: CinemaPair | null;
@@ -160,6 +164,36 @@ export function pickHero<T>(
   return null;
 }
 
+/** Pool starts of the hero slides, relative to the pin (a stride of 3 is coprime with 8, so a spread). */
+export const SLIDE_OFFSETS = [0, 3, 6] as const;
+
+/**
+ * Up to 3 slides: each starts at `pin + offset` and walks forward to the first available entry not yet picked.
+ * Slide 1 is exactly pickHero()'s result.
+ */
+export function pickHeroSlides<T>(
+  now: Date,
+  have: (e: HeroPoolEntry) => T | undefined,
+  dayOverride?: number,
+): { entry: HeroPoolEntry; row: T; index: number }[] {
+  const day = dayOverride ?? wibDay(now);
+  const n = HERO_POOL.length;
+  const out: { entry: HeroPoolEntry; row: T; index: number }[] = [];
+  const taken = new Set<number>();
+  for (const off of SLIDE_OFFSETS) {
+    for (let i = 0; i < n; i++) {
+      const index = (((day + off + i) % n) + n) % n;
+      if (taken.has(index)) continue;
+      const row = have(HERO_POOL[index]);
+      if (!row) continue;
+      taken.add(index);
+      out.push({ entry: HERO_POOL[index], row, index });
+      break;
+    }
+  }
+  return out;
+}
+
 type Row = { tmdbId: number; mediaType: string; title: string; year: number | null; jellyfinId: string };
 
 const TTL_MS = 10 * 60 * 1000;
@@ -194,22 +228,22 @@ export async function getLandingCinemaData(opts: CinemaOptions = {}): Promise<Ci
   try {
     rows = await libraryRows();
   } catch {
-    return { hero: null, shelf: [], pair: null, strip: [] };
+    return { hero: null, slides: [], shelf: [], pair: null, strip: [] };
   }
   const miss = opts.missing;
   const lookup = (mt: string, id: number) => (miss?.has(id) ? undefined : rows.get(key(mt, id)));
 
   const used = new Set<string>();
-  const pick = pickHero(opts.now ?? new Date(), (e) => lookup(e.mediaType, e.tmdbId), opts.day);
-  let hero: CinemaHero | null = null;
-  if (pick) {
-    const { entry, row } = pick;
-    hero = {
-      tmdbId: entry.tmdbId, mediaType: entry.mediaType, title: row.title, year: row.year, jellyfinId: row.jellyfinId,
-      backdropPath: entry.backdropPath, color: entry.color, steps: entry.steps, href: href(entry.mediaType, entry.tmdbId),
-    };
-    used.add(key(entry.mediaType, entry.tmdbId));
-  }
+  const slides: CinemaHero[] = pickHeroSlides(opts.now ?? new Date(), (e) => lookup(e.mediaType, e.tmdbId), opts.day).map(
+    ({ entry, row }) => {
+      used.add(key(entry.mediaType, entry.tmdbId));
+      return {
+        tmdbId: entry.tmdbId, mediaType: entry.mediaType, title: row.title, year: row.year, jellyfinId: row.jellyfinId,
+        backdropPath: entry.backdropPath, color: entry.color, steps: entry.steps, href: href(entry.mediaType, entry.tmdbId),
+      };
+    },
+  );
+  const hero = slides[0] ?? null;
 
   const candidates: CinemaPoster[] = [];
   const seen = new Set<string>();
@@ -253,7 +287,7 @@ export async function getLandingCinemaData(opts: CinemaOptions = {}): Promise<Ci
   }
 
   const strip = take(STRIP_SIZE);
-  return { hero, shelf, pair, strip };
+  return { hero, slides, shelf, pair, strip };
 }
 
 /** Placeholder colours of the default Explore pair (Jellyfin Primary mean, scripts/measure-hero-pool.mjs). */

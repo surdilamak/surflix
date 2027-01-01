@@ -657,9 +657,19 @@ export const hubEn: Dict = {
   // ── hub.landing (cinematic) ──
   // Reused, not duplicated: hub.home3.h1, hub.home3.cta.catalog, hub.nav.signIn, access.link, hub.ql.signinRequest.
   // Privacy claims: Cloudflare analytics is on, so keep to the ads and data-selling wording. Donation copy stays out until a channel exists.
-  'hub.landing.hero.sub': 'Films and series on the screens you already have. No ads. Request what\'s missing, and explore how films connect.',
+  'hub.landing.hero.h1': 'Lights down. Pick something good.',
+  'hub.landing.hero.sub': 'A private library of films and series for friends and family. No ads. Not on the shelf? Request it.',
   'hub.landing.hero.invite': 'Have an invitation?',
   'hub.landing.hero.credit': 'On Surflix · {title} ({year})',
+  // carousel controls (HERO-COPY.md §1, Nadia)
+  'hub.landing.hero.carousel': 'Featured titles',
+  'hub.landing.hero.carouselRole': 'carousel',
+  'hub.landing.hero.pause': 'Pause backdrops',
+  'hub.landing.hero.play': 'Play backdrops',
+  'hub.landing.hero.slide': 'Show slide {n} of {m}: {title}',
+  'hub.landing.hero.prev': 'Previous slide',
+  'hub.landing.hero.next': 'Next slide',
+  'hub.landing.hero.now': 'Now showing: {title}',
   'hub.landing.shelf.label': 'Loved on Surflix',
   'hub.landing.why.h': 'Why it\'s different',
   'hub.landing.v1.t': 'Private, for friends and family',
@@ -1339,9 +1349,19 @@ export const hubId: Dict = {
   // ── hub.landing (cinematic) ──
   // Reused, not duplicated: hub.home3.h1, hub.home3.cta.catalog, hub.nav.signIn, access.link, hub.ql.signinRequest.
   // Privacy claims: Cloudflare analytics is on, so keep to the ads and data-selling wording. Donation copy stays out until a channel exists.
-  'hub.landing.hero.sub': 'Film dan serial di layar yang sudah kamu punya. Tanpa iklan. Request yang belum ada, dan jelajahi bagaimana film saling terhubung.',
+  'hub.landing.hero.h1': 'Lampu mati, tinggal pilih film.',
+  'hub.landing.hero.sub': 'Koleksi film dan serial pribadi buat teman dan keluarga. Tanpa iklan. Belum ada? Request aja.',
   'hub.landing.hero.invite': 'Punya undangan?',
   'hub.landing.hero.credit': 'Ada di Surflix · {title} ({year})',
+  // carousel controls (HERO-COPY.md §1, Nadia)
+  'hub.landing.hero.carousel': 'Judul pilihan',
+  'hub.landing.hero.carouselRole': 'carousel',
+  'hub.landing.hero.pause': 'Jeda latar',
+  'hub.landing.hero.play': 'Putar latar',
+  'hub.landing.hero.slide': 'Tampilkan slide {n} dari {m}: {title}',
+  'hub.landing.hero.prev': 'Slide sebelumnya',
+  'hub.landing.hero.next': 'Slide berikutnya',
+  'hub.landing.hero.now': 'Sedang tampil: {title}',
   'hub.landing.shelf.label': 'Favorit di Surflix',
   'hub.landing.why.h': 'Kenapa beda',
   'hub.landing.v1.t': 'Pribadi, untuk teman dan keluarga',

@@ -13,6 +13,10 @@
 }
 .lc-value-t { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
 .lc-value-grid .lc-body { margin-top: 8px; max-width: 40ch; }
+/* the hero's 64px peek must show heading ink, not padding (HERO-CAROUSEL-DIRECTION §3). The direction's 64px padding
+   put the H2's top exactly on the fold (0px of ink), so 32px: the peek shows most of the 40px H2 line. Tablet and
+   phone unchanged. */
+@media (min-width: 1280px) { .lc-values { padding-top: 32px; } }
 @media (max-width: 1279px) { .lc-value-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 767px) {
   .lc-values { padding-top: 64px; padding-bottom: 48px; }

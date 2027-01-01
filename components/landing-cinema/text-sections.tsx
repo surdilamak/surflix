@@ -33,7 +33,9 @@ export function ValueBand() {
   const { t } = useLang();
   return (
     <section className="lc-sec lc-values" aria-labelledby="lc-why">
-      <h2 id="lc-why" className="lc-h2" data-rv>
+      {/* no reveal: on laptops this heading is the hero's peek, part of the first screen (MOTION §7: the load
+          sequence owns it); hidden by the reveal it would show as nothing in the bottom 10% of the viewport */}
+      <h2 id="lc-why" className="lc-h2">
         {t('hub.landing.why.h')}
       </h2>
       <ul className="lc-value-grid" role="list" data-rv>

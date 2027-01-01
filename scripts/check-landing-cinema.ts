@@ -1,5 +1,6 @@
 /**
- * Check for lib/landing-cinema.ts (PLAN T1). Prints the hero, shelf, pair and strip and fails on duplicates.
+ * Check for lib/landing-cinema.ts (PLAN T1). Prints the hero slides, shelf, pair and strip and fails on duplicates.
+ * Slides (HERO-CAROUSEL-DIRECTION §1): slide 1 = the pin's pick, slides 2-3 from pin+3 / pin+6 walking forward.
  *   npx tsx scripts/check-landing-cinema.ts                 today's pick
  *   npx tsx scripts/check-landing-cinema.ts --day 3         force pool index source day N (day N -> pool[N % 8])
  *   npx tsx scripts/check-landing-cinema.ts --all-days      days 0..7, must give 8 different heroes
@@ -19,18 +20,22 @@ const fail = (m: string) => {
   console.log(`  FAIL ${m}`);
 };
 
+let miss: Set<number> | undefined;
 function check(label: string, d: CinemaData, quiet: boolean) {
   const keys: string[] = [];
-  if (d.hero) keys.push(`${d.hero.mediaType}:${d.hero.tmdbId}`);
+  for (const h of d.slides) keys.push(`${h.mediaType}:${h.tmdbId}`);
   for (const p of [...d.shelf, ...(d.pair ? [d.pair.from, d.pair.to] : []), ...d.strip]) keys.push(`${p.mediaType}:${p.tmdbId}`);
   const dupes = keys.filter((k, i) => keys.indexOf(k) !== i);
   if (!quiet) {
     console.log(`${label}`);
     console.log(`  hero  : ${d.hero ? `${d.hero.title} (${d.hero.year}) ${d.hero.mediaType}:${d.hero.tmdbId} steps ${JSON.stringify(d.hero.steps)} ${d.hero.href}` : 'none (plain room)'}`);
+    console.log(`  slides: ${d.slides.length} ${d.slides.map((h) => `${h.title} [${h.steps.d}/${h.steps.t}/${h.steps.p}]`).join(' | ')}`);
     console.log(`  shelf : ${d.shelf.length} ${d.shelf.map((p) => p.title).join(' | ')}`);
     console.log(`  pair  : ${d.pair ? `${d.pair.from.title} > ${d.pair.to.title} [${d.pair.relationship}]` : 'none (text only)'}`);
     console.log(`  strip : ${d.strip.length} ${d.strip.map((p) => p.title).join(' | ')}`);
   }
+  if (d.hero !== (d.slides[0] ?? null)) fail(`${label}: hero is not slides[0]`);
+  if (!miss && d.slides.length !== 3) fail(`${label}: ${d.slides.length} slides, want 3 with the full pool`);
   if (dupes.length) fail(`${label}: duplicate titles ${dupes.join(', ')}`);
   if (d.shelf.length !== 12) fail(`${label}: shelf has ${d.shelf.length}, want 12`);
   if (d.strip.length !== 8) fail(`${label}: strip has ${d.strip.length}, want 8`);
@@ -39,6 +44,7 @@ function check(label: string, d: CinemaData, quiet: boolean) {
 async function main() {
   const missingArg = val('--missing');
   const missing = missingArg ? new Set(missingArg.split(',').map(Number)) : undefined;
+  miss = missing;
   if (args.includes('--all-days')) {
     const heroes = new Set<string>();
     for (let n = 0; n < 8; n++) {
