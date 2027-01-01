@@ -570,6 +570,20 @@
    the card colour, which changes on hover */
 .ref-v2 .rx-saga-track { --st-w: 64px; --st-gap: 10px; margin-top: 16px; }
 .ref-v2 .rx-saga-card:hover .rx-saga-track { --st-bg: color-mix(in srgb, var(--surface) 60%, var(--raised)); }
+/* pending-1 #2: the lane is a snap scroller only where there is touch. It is lifted above the stretched title link
+   (.rx-stretch::after) so a swipe reaches it; a tap on it opens the saga through its click handler. With a mouse
+   only, the lane stays clipped under the link exactly as before (the whole card is the target). */
+.ref-v2 .rx-saga-lane { position: relative; }
+/* mouse: the stretched link paints over the lane (.st is position:relative, so without this the lane sat on top
+   and a click on a poster opened nothing), so the whole card is one real link, cmd-click included */
+.ref-v2 .rx-saga-card .rx-stretch::after { z-index: 1; }
+@media (any-pointer: coarse) {
+  .ref-v2 .rx-saga-lane { z-index: 2; cursor: pointer; }
+  .ref-v2 .rx-saga-lane .st-lane { touch-action: pan-x pan-y; }
+}
+@media not (any-pointer: coarse) {
+  .ref-v2 .rx-saga-lane .st--scroll .st-lane { overflow-x: hidden; }
+}
 /* the lane is wider than a phone card: keep the grid track from growing to its min-content width */
 .ref-v2 .rx-page--one .rx-saga-grid { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 768px) { .ref-v2 .rx-page--one .rx-saga-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

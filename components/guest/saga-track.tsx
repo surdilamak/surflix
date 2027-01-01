@@ -95,7 +95,15 @@ export function SagaTrack({
 
   return (
     <div className={`st ${scroll ? 'st--scroll' : ''} ${className}`} data-end={cap ? undefined : ''} aria-hidden={hidden || undefined}>
-      <ol ref={laneRef} className="st-lane" data-overflow={over && !atEnd ? '' : undefined} aria-label={hidden ? undefined : label}>
+      <ol
+        ref={laneRef}
+        className="st-lane"
+        data-overflow={over && !atEnd ? '' : undefined}
+        aria-label={hidden ? undefined : label}
+        // a decorative scroller must not become a tab stop (Chrome makes scrollers without focusable children
+        // keyboard-focusable); the surrounding link is the keyboard path
+        tabIndex={hidden && scroll ? -1 : undefined}
+      >
         {items.map((it, i) => (
           <li key={it.key} className="st-step">
             <span className="st-poster">

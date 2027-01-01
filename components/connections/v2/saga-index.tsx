@@ -2,7 +2,7 @@
  * Watch in order — index v2 (IA stage 2 round 2, Figma 106:3796 at 1440 / 106:3975 at 390).
  *
  * Header (title, tagline, lens switch) · "{n} sagas" + how sagas are built · one card per saga
- * (the whole card is the link): name, title count, the first posters in story order and "+N" ·
+ * (the title link is stretched over the card; on touch the lane scrolls above it): name, title count, the first posters in story order and "+N" ·
  * the lines of two titles as a compact list · "Not every title has one" with Browse connections.
  * Server data (listSagas) passed in by the page, so the list is in the first HTML.
  */
@@ -207,9 +207,16 @@ export function SagaIndexV2({ sagas, jellyfinUrl, members }: { sagas: SagaCard[]
                   {one ? (
                     // ONE_DOMAIN (SITEWIDE-DIRECTION §6.4, round 2): the card fills with the saga's titles as a
                     // numbered track in story order, fading where it is cut and ending in "+N more"
+                    // Touch (pending-1 #2): the lane scrolls sideways with snap instead of stopping at ~3 posters. It
+                    // sits above the stretched title link (CSS, any-pointer: coarse), so the card is never one link
+                    // wrapped around a scroller: the title stays the link, a swipe scrolls the lane, a tap on the
+                    // lane opens the saga (the browser sends no click after a pan). Keyboard and screen readers use
+                    // the title link; the lane stays aria-hidden and out of the tab order.
+                    <div className="rx-saga-lane" onClick={() => window.location.assign(sagaHref(s.id))}>
                     <SagaTrack
                       className="rx-saga-track"
                       hidden
+                      scroll
                       total={s.total}
                       items={s.entries.slice(0, LANE).map((e) => ({
                         key: e.key,
@@ -218,6 +225,7 @@ export function SagaIndexV2({ sagas, jellyfinUrl, members }: { sagas: SagaCard[]
                         missing: t('tl.missing'),
                       }))}
                     />
+                    </div>
                   ) : (
                   <div className="rx-saga-shelf" aria-hidden="true">
                     {shown.map((e, i) => (
