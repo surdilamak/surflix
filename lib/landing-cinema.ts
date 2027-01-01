@@ -3,7 +3,8 @@
  * Contract: .geeky/slices/landing-cinematic/PLAN.md §2.2. Curated constants measured offline (T2 writes the
  * numbers); no schema change and no Jellyseerr call on the request path. Server only.
  *
- * - Hero: HERO_POOL (8 titles), one per WIB day: pool[day % 8], walking forward to the first title that is in
+ * - Hero: HERO_POOL (8 titles), pool[day % 8] where `day` is the session pin (random per browser session, set by
+ *   HomeV3Page; falls back to the WIB day when no pin is given), walking forward to the first title that is in
  *   LibraryTitle (the credit links to /title/{type}/{id}). None available -> `hero: null` = the plain-room hero (LC-03).
  * - Shelf (12) and strip (8): LOVED, then the Explore pair; one shared `used` set, order hero > shelf > pair > strip.
  * - Everything but the day pick is cached for 10 minutes.
