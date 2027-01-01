@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
   const now = new Date();
   const lang = langOf(req.nextUrl.searchParams.get('lang'));
   const item = toPublic(
-    { id: 'preview', status: 'draft', createdBy: g.admin, createdAt: now, updatedAt: now, imagePath: isImageFile(file) ? file : null, ...parsed.data },
+    { id: 'preview', status: 'draft', createdBy: g.admin, createdAt: now, updatedAt: now, contentVersion: 1, imagePath: isImageFile(file) ? file : null, ...parsed.data },
     lang,
   );
   return ok({ lang, item });

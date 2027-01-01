@@ -36,7 +36,7 @@ export async function POST(req: NextRequest, { params }: Ctx) {
     if (e instanceof ImageError) return err(e.code === 'tooBig' ? 413 : 400, e.code, e.message);
     throw e;
   }
-  const row = await prisma.announcement.update({ where: { id }, data: { imagePath: name } });
+  const row = await prisma.announcement.update({ where: { id }, data: { imagePath: name, contentVersion: { increment: 1 } } });
   await removeImage(cur.imagePath);
   await logEvent('announcement.image', g.admin, id, { action: 'set' });
   return ok(toAdmin(row));
@@ -48,7 +48,7 @@ export async function DELETE(req: NextRequest, { params }: Ctx) {
   const { id } = await params;
   const cur = await prisma.announcement.findUnique({ where: { id } });
   if (!cur) return err(404, 'notFound', 'Announcement not found');
-  const row = await prisma.announcement.update({ where: { id }, data: { imagePath: null } });
+  const row = await prisma.announcement.update({ where: { id }, data: { imagePath: null, ...(cur.imagePath ? { contentVersion: { increment: 1 } } : {}) } });
   await removeImage(cur.imagePath);
   await logEvent('announcement.image', g.admin, id, { action: 'removed' });
   return ok(toAdmin(row));

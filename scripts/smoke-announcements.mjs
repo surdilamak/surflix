@@ -78,13 +78,28 @@ ok(r.status === 200, 'publish is idempotent');
 let a = await fetch(`${BASE}/api/announcements/active?lang=id`); let aj = await a.json();
 ok(/no-store/.test(a.headers.get('cache-control') || ''), 'active is no-store');
 const it = aj.items.find((i) => i.id === banner);
-ok(!!it && it.title === 'Pemeliharaan malam ini' && it.format === 'banner' && it.key.startsWith(banner + ':'), 'shown in ID with a dismissal key');
+ok(!!it && it.title === 'Pemeliharaan malam ini' && it.format === 'banner' && it.key === banner + '.1', 'shown in ID with a dismissal key');
 ok(!!(await active('?lang=en')).items.find((i) => i.id === banner && i.title === 'Maintenance tonight'), 'EN text');
 ok(!!(await active('?lang=xx')).items.find((i) => i.id === banner && i.title === 'Maintenance tonight'), 'unknown lang falls back to EN');
 r = await call('PATCH', `/api/admin/announcements/${banner}`, { titleId: '' });
 const en = (await active('?lang=id')).items.find((i) => i.id === banner);
 ok(r.status === 200 && en.title === 'Maintenance tonight', 'empty ID title falls back to EN');
-ok(en.key !== it.key, 'editing changes the dismissal key');
+ok(en.key !== it.key, 'editing visible content changes the dismissal key');
+const k1 = en.key;
+await call('PATCH', `/api/admin/announcements/${banner}`, { startsAt: null, endsAt: new Date(Date.now() + 86400e3).toISOString(), audience: 'everyone', titleEn: 'Maintenance tonight' });
+await call('POST', `/api/admin/announcements/${banner}/unpublish`); await call('POST', `/api/admin/announcements/${banner}/publish`);
+ok((await active('?lang=id')).items.find((i) => i.id === banner)?.key === k1, 'schedule, audience, status and same-text saves keep the key');
+await call('PATCH', `/api/admin/announcements/${banner}`, { titleId: 'Pemeliharaan' });
+const k2 = (await active('?lang=id')).items.find((i) => i.id === banner).key;
+ok(k2 !== k1, 'editing the ID title changes the key');
+
+console.log('dismissal cookie');
+const ck = `surflix_ann_dismissed=${encodeURIComponent(k2)}`;
+ok(!ids(await active('?lang=id', ck)).includes(banner), 'dismissed key is left out');
+ok(ids(await active('?lang=id&all=1', ck)).includes(banner), 'all=1 ignores the cookie');
+ok(ids(await active('?lang=id', `surflix_ann_dismissed=${encodeURIComponent(k1)}`)).includes(banner), 'an old key does not hide the edited one');
+ok(ids(await active('?lang=id', 'surflix_ann_dismissed=%E0%A4%A')).includes(banner), 'a garbage cookie is ignored');
+ok((await active('', 'surflix_lang=id')).items.find((i) => i.id === banner)?.title === 'Pemeliharaan', 'lang falls back to the surflix_lang cookie');
 
 console.log('window + audience');
 const mk = async (extra) => { const x = await call('POST', '/api/admin/announcements', { titleEn: 'W', ...extra }); await call('POST', `/api/admin/announcements/${x.json.id}/publish`); return x.json; };
@@ -135,6 +150,35 @@ ok(r.status === 200, 'modal publishes');
 const m = (await active('?lang=en')).items.find((i) => i.id === modal);
 ok(m?.format === 'modal' && m.image?.url === img2 && m.image.alt === 'Orange' && m.cta?.external === true, 'modal in /active with image, alt and external CTA');
 
+console.log('order');
+const ordered = (await active()).items.map((i) => i.id);
+const all = await Promise.all(ordered.map(async (id) => (await call('GET', `/api/admin/announcements/${id}`)).json));
+ok(all.every((x, i) => i === 0 || all[i - 1].updatedAt > x.updatedAt || (all[i - 1].updatedAt === x.updatedAt && all[i - 1].id > x.id)), 'active is updatedAt desc, id desc');
+
+console.log('image bumps the key');
+r = await call('GET', `/api/admin/announcements/${modal}`);
+const v0 = r.json.contentVersion;
+r = await call('POST', `/api/admin/announcements/${modal}/image`, form(await png(800, 400)), { raw: true });
+ok(r.json.contentVersion === v0 + 1, 'replacing the image bumps contentVersion');
+const img3 = r.json.imageUrl;
+
+console.log('duplicate');
+r = await call('POST', `/api/admin/announcements/${modal}/duplicate`);
+const dup = r.json;
+ok(r.status === 201 && dup.status === 'draft' && dup.titleEn === 'Modal (copy)' && dup.contentVersion === 1 && dup.startsAt === null && dup.bodyEn === 'Look at this', 'duplicate is a draft copy');
+ok(dup.imageUrl && dup.imageUrl !== img3 && (await fetch(BASE + dup.imageUrl)).status === 200, 'image file was copied under a new name');
+ok(!ids(await active()).includes(dup.id), 'duplicate is not live');
+r = await call('DELETE', `/api/admin/announcements/${dup.id}`);
+ok((await fetch(BASE + img3)).status === 200 && (await fetch(BASE + dup.imageUrl)).status === 404, 'deleting the copy leaves the original image');
+r = await call('POST', '/api/admin/announcements/nope/duplicate');
+ok(r.status === 404, 'duplicate of a missing one -> 404');
+r = await call('POST', `/api/admin/announcements/${modal}/duplicate`, undefined, { headers: { origin: 'https://evil.example' } });
+ok(r.status === 403, 'duplicate refuses cross-origin');
+{ const long = await call('POST', '/api/admin/announcements', { titleEn: 'x'.repeat(80) }); const d = await call('POST', `/api/admin/announcements/${long.json.id}/duplicate`);
+  ok(d.json.titleEn.length <= 80 && d.json.titleEn.endsWith(' (copy)'), 'long title still fits after (copy)'); await call('DELETE', `/api/admin/announcements/${long.json.id}`); await call('DELETE', `/api/admin/announcements/${d.json.id}`); }
+r = await fetch(`${BASE}/api/admin/announcements/${modal}/duplicate`, { method: 'POST' });
+ok(r.status === 401, 'duplicate needs a session');
+
 console.log('list, unpublish, delete');
 r = await call('GET', '/api/admin/announcements?limit=2');
 ok(r.status === 200 && r.json.items.length === 2 && !!r.json.nextCursor, 'list paginates');
@@ -145,7 +189,7 @@ ok(r.json.items.every((x) => x.status === 'draft'), 'status filter');
 r = await call('POST', `/api/admin/announcements/${banner}/unpublish`);
 ok(r.status === 200 && r.json.state === 'draft' && !ids(await active()).includes(banner), 'unpublish hides it now');
 r = await call('DELETE', `/api/admin/announcements/${modal}`);
-ok(r.status === 200 && (await fetch(BASE + img2)).status === 404, 'delete removes the row and the image');
+ok(r.status === 200 && (await fetch(BASE + img3)).status === 404, 'delete removes the row and the image');
 r = await call('GET', `/api/admin/announcements/${modal}`);
 ok(r.status === 404, 'gone');
 for (const id of [banner, future.id, soon.id, out.id, inn.id]) await call('DELETE', `/api/admin/announcements/${id}`);

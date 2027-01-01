@@ -371,6 +371,7 @@ model Announcement {
   imageAltId  String    @default("")
   startsAt    DateTime?
   endsAt      DateTime?
+  contentVersion Int    @default(1) // bumped only when visible content changes; drives the dismissal `key`
   createdBy   String    // admin username
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt

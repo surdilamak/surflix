@@ -112,7 +112,7 @@ export type Lang = 'en' | 'id';
 
 export interface PublicAnnouncement {
   id: string;
-  /** dismissal key: changes whenever the announcement is edited, so an edited one shows again */
+  /** dismissal key `<id>.<contentVersion>`: changes only when visible content changes (not schedule, audience or status) */
   key: string;
   format: Format;
   title: string;
@@ -123,12 +123,21 @@ export interface PublicAnnouncement {
   endsAt: string | null;
 }
 
+/** Fields a visitor can see. A change in any of these (or the image) bumps `contentVersion`, so dismissals reset. */
+const VISIBLE = ['format', 'titleEn', 'titleId', 'bodyEn', 'bodyId', 'ctaLabelEn', 'ctaLabelId', 'ctaUrl', 'imageAltEn', 'imageAltId', 'imagePath'] as const;
+
+export function visibleChanged(cur: Announcement, next: Partial<Announcement>): boolean {
+  return VISIBLE.some((k) => k in next && next[k] !== cur[k]);
+}
+
+export const announcementKey = (a: Pick<Announcement, 'id' | 'contentVersion'>) => `${a.id}.${a.contentVersion}`;
+
 export function toPublic(a: Announcement, lang: Lang): PublicAnnouncement {
   const pick = (en: string, id: string) => (lang === 'id' && id ? id : en);
   const label = pick(a.ctaLabelEn, a.ctaLabelId);
   return {
     id: a.id,
-    key: `${a.id}:${a.updatedAt.getTime()}`,
+    key: announcementKey(a),
     format: a.format === 'modal' ? 'modal' : 'banner',
     title: pick(a.titleEn, a.titleId),
     body: pick(a.bodyEn, a.bodyId),
@@ -158,6 +167,7 @@ export function toAdmin(a: Announcement, now = new Date()) {
     imageAltId: a.imageAltId,
     startsAt: a.startsAt?.toISOString() ?? null,
     endsAt: a.endsAt?.toISOString() ?? null,
+    contentVersion: a.contentVersion,
     createdBy: a.createdBy,
     createdAt: a.createdAt.toISOString(),
     updatedAt: a.updatedAt.toISOString(),
@@ -220,6 +230,18 @@ export async function saveImage(input: Buffer): Promise<string> {
   const name = `${randomBytes(16).toString('hex')}.webp`;
   await fs.writeFile(path.join(dir, name), out, { mode: 0o644 });
   return name;
+}
+
+/** Copy an image file under a new random name. Returns the new name, or null when the source is missing. */
+export async function copyImage(file: string | null | undefined): Promise<string | null> {
+  if (!file || !isImageFile(file)) return null;
+  const name = `${randomBytes(16).toString('hex')}.webp`;
+  try {
+    await fs.copyFile(path.join(imageDir(), file), path.join(imageDir(), name));
+    return name;
+  } catch {
+    return null;
+  }
 }
 
 export async function readImage(file: string): Promise<Buffer | null> {

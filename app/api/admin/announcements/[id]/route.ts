@@ -1,11 +1,11 @@
 /**
  * GET    /api/admin/announcements/:id
- * PATCH  /api/admin/announcements/:id   partial update (draft or published; editing bumps updatedAt, so dismissals reset)
+ * PATCH  /api/admin/announcements/:id   partial update (draft or published; dismissals reset only when visible content changes)
  * DELETE /api/admin/announcements/:id   also deletes the image file
  */
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
-import { publishProblem, removeImage, toAdmin, updateSchema } from '@/lib/announcements';
+import { publishProblem, removeImage, toAdmin, updateSchema, visibleChanged } from '@/lib/announcements';
 import { err, guard, logEvent, ok, readJson, zodMessage } from '@/lib/announcements-admin';
 
 export const dynamic = 'force-dynamic';
@@ -36,7 +36,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     const p = publishProblem(next);
     if (p) return err(400, 'invalid', p); // a live announcement must stay publishable; unpublish first to blank it
   }
-  const row = await prisma.announcement.update({ where: { id }, data: parsed.data });
+  const row = await prisma.announcement.update({ where: { id }, data: { ...parsed.data, ...(visibleChanged(cur, parsed.data) ? { contentVersion: { increment: 1 } } : {}) } });
   await logEvent('announcement.updated', g.admin, id, { fields: Object.keys(parsed.data) });
   return ok(toAdmin(row));
 }
