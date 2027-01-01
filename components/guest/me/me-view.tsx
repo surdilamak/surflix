@@ -25,7 +25,6 @@ import { PageHeader } from '@/components/guest/page-header';
 import './me-v3.css';
 import Link from 'next/link';
 import { useLang } from '@/components/connections/lang-provider';
-import { useOneDomain } from '@/components/one-domain-context';
 import { RequestsSection } from './requests-section';
 import { FollowingSection } from './following-section';
 import { LaterSection } from './later-section';
@@ -110,7 +109,7 @@ function MeViewOne({ section, mosaic }: { section?: MeSectionKey; mosaic: Mosaic
       <div className="rq-wrap me3 me3--out">
         <SignedOutPanel mosaic={mosaic} />
         <div className="me3-out-settings">
-          <SettingsSection v3 />
+          <SettingsSection />
         </div>
       </div>
     );
@@ -127,7 +126,7 @@ function MeViewOne({ section, mosaic }: { section?: MeSectionKey; mosaic: Mosaic
               <RequestsSection />
               <FollowingSection />
               <LaterSection />
-              <SettingsSection v3 />
+              <SettingsSection />
             </div>
           )}
         </div>
@@ -137,38 +136,7 @@ function MeViewOne({ section, mosaic }: { section?: MeSectionKey; mosaic: Mosaic
 }
 
 export function MeView({ section, mosaic }: { section?: MeSectionKey; mosaic?: MosaicPoster[] }) {
-  const { t } = useLang();
-  // IA v3 (ONE_DOMAIN): the page is "Your account" and Following is "Notified about" (copy deck §15)
-  const one = useOneDomain();
-  useLandOnSection(one ? undefined : section);
-  if (one) return <MeViewOne section={section} mosaic={mosaic ?? []} />;
-
-  return (
-    <div className="rq-wrap rq2-me pb-16 pt-6 md:pt-10">
-      <h1 className="rq2-title">{t(one ? 'hub.me.title3' : 'hub.me.title')}</h1>
-
-      <nav className="rq2-me-nav mt-4 md:mt-6" aria-label={t('hub.me.nav')}>
-        {ME_SECTIONS.map((s) => (
-          <Link
-            key={s.key}
-            href={`/me/${s.key}`}
-            scroll={false}
-            replace
-            aria-current={section === s.key ? 'location' : undefined}
-            className="rq2-me-tab"
-            onClick={() => document.getElementById(s.key)?.scrollIntoView({ block: 'start' })}
-          >
-            {t(one && s.key === 'following' ? 'hub.me.section.following3' : s.label)}
-          </Link>
-        ))}
-      </nav>
-
-      <div className="rq2-me-body">
-        <RequestsSection />
-        <FollowingSection />
-        <LaterSection />
-        <SettingsSection />
-      </div>
-    </div>
-  );
+  // the page is "Your account" and Following is "Notified about" (copy deck §15)
+  useLandOnSection(undefined);
+  return <MeViewOne section={section} mosaic={mosaic ?? []} />;
 }

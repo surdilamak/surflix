@@ -10,7 +10,6 @@ import { usePortal } from '@/lib/hooks/use-portal';
 import { posterUrl } from '@/lib/jellyfin';
 import { useLang } from './lang-provider';
 import { usePageAccent } from './v2/accent';
-import { useOneDomain } from '@/components/one-domain-context';
 import { Search, X } from 'lucide-react';
 
 interface Result {
@@ -42,7 +41,7 @@ export function SearchBox({
 }) {
   const { t } = useLang();
   const accent = usePageAccent();
-  const one = useOneDomain() && variant === 'v2';
+  const one = variant === 'v2';
   const inputRef = useRef<HTMLInputElement>(null);
   const config = useAppConfig();
   const { portalPath, hubHref } = usePortal();
@@ -119,7 +118,7 @@ export function SearchBox({
 
   return (
     <div ref={boxRef} className={`ref-search ref-search--${variant}${one ? ' ref-search--one' : ''}`} data-quiet={variant === 'v2' && !accent ? '' : undefined}>
-      {/* ONE_DOMAIN (round 2, C2.6): the pill field alone; Enter opens the first result, so no Find a title button */}
+      {/* (round 2, C2.6): the pill field alone; Enter opens the first result, so no Find a title button */}
       <div className={one ? 'field-search' : 'ref-search-row'}>
         {/* a real (visually hidden) label: the placeholder is only an example and disappears on typing */}
         <label htmlFor={inputId} className="ref-sr">

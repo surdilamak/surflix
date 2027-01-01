@@ -26,7 +26,6 @@ import { useRouter } from 'next/navigation';
 import { useLang } from '@/components/connections/lang-provider';
 import { useViewerOptional } from '@/components/connections/viewer-provider';
 import { usePortal } from '@/lib/hooks/use-portal';
-import { useOneDomain } from '@/components/one-domain-context';
 import { armChime, playChime } from '@/lib/chime';
 import { NOTIF_CLAIM, NOTIF_MUTE, NOTIF_SEEN, readNotifPref, writeNotifPref } from '@/lib/notif-pref';
 import { inboxText, relativeTime, type InboxItem } from '@/lib/notify-text';
@@ -88,7 +87,6 @@ interface Toast {
 function Bell() {
   const { t, lang } = useLang();
   const { hubHref } = usePortal();
-  const one = useOneDomain(); // IA v3: a Notification settings link at the foot of the panel (F11)
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const bellRef = useRef<HTMLButtonElement>(null);
@@ -427,13 +425,11 @@ function Bell() {
               </div>
             )}
           </div>
-          {one && (
-            <div className="pb-inbox-settings">
-              <a href="/me/settings" className="pb-inbox-link" onClick={(e) => { e.preventDefault(); closePanel(); router.push('/me/settings'); }}>
-                {t('pb.notif.settings')}
-              </a>
-            </div>
-          )}
+          <div className="pb-inbox-settings">
+            <a href="/me/settings" className="pb-inbox-link" onClick={(e) => { e.preventDefault(); closePanel(); router.push('/me/settings'); }}>
+              {t('pb.notif.settings')}
+            </a>
+          </div>
         </div>
       </dialog>
 

@@ -20,9 +20,7 @@ import { REL_COLOR, REL_VAR } from '@/lib/portal-data';
 import { REL_ORDER } from '@/lib/i18n';
 import { ArrowRight, Minus, Plus } from 'lucide-react';
 import { useLang } from './lang-provider';
-import { WatchLaterButton } from './watch-later-button';
 import { WatchButton } from './watch-link';
-import { useOneDomain } from '@/components/one-domain-context';
 import { useViewer } from './viewer-provider';
 
 export interface GraphNode {
@@ -205,11 +203,9 @@ interface ConnectionGraphProps {
   serverId?: string;
   /** path inside the portal, e.g. portalPath('/movie/62') */
   portalPath?: (p?: string) => string;
-  /** IA v2 skin: dark floating panel, interactive legend. The 3D stage itself is identical. */
-  v2?: boolean;
 }
 
-export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = false }: ConnectionGraphProps) {
+export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: ConnectionGraphProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState(0);
@@ -226,7 +222,6 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
   const [ringRel, setRingRel] = useState<string | null>(null);
   const [legendRel, setLegendRel] = useState<string | null>(null);
   const [pinRel, setPinRel] = useState<string | null>(null);
-  const one = useOneDomain();
   const [fullStory, setFullStory] = useState(false);
 
   const { t, rel, reason, story } = useLang();
@@ -312,7 +307,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
       const usable = Math.max(0.5, (width - inset) / height);
       // far enough that the ring + cases (±1.1) fit in the USABLE WIDTH & stage height
       let zW = (rx + 1.15) / (tanHalf * usable);
-      if (v2 && inset > 0) {
+      if (inset > 0) {
         // round 2 QA M5: with the floating panel the ring sits off-axis, so cases on the near half of
         // the ring (closer to the camera, up to rz) project wider than the flat fit above allows and
         // the left side got clipped. Fit the worst point of the near half instead:
@@ -326,7 +321,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
       let zH = (yAmp + 1.75) / tanHalf;
       // round 2 QA M5, height-limited stages (2560): the front case is the lowest and the nearest
       // (depth rz), so its bottom edge needs the camera rz further back than the flat fit
-      if (v2 && inset > 0) zH = Math.max(zH, ((yAmp + 1.75) / tanHalf + rz) * 1.04);
+      if (inset > 0) zH = Math.max(zH, ((yAmp + 1.75) / tanHalf + rz) * 1.04);
       const z = Math.max(zW, zH, 7) / zoom;
       // shift the camera right by half the panel footprint, so the ring moves left on screen
       const worldPerPx = (2 * z * tanHalf * camAspect) / width;
@@ -472,7 +467,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
     let selectedIdx = 0;
     let rotTarget: number | null = null;
     // round 2 QA M4: no drift under prefers-reduced-motion (v2 only; v1 unchanged)
-    const reduceMotion = v2 && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let autorotate = !reduceMotion;
     const apply = (i: number) => {
       selectedIdx = i;
@@ -686,20 +681,20 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
 
   // v2: hovering a case on the ring names its type; the legend dims every other cord
   hoverCb.current = (i) => {
-    if (!v2) return;
+    
     const n = i > 0 ? nodes[i] : undefined;
     setRingRel(n ? edgeByNode.get(n.id)?.relationship ?? null : null);
   };
   const activeRel = legendRel ?? pinRel ?? ringRel;
   useEffect(() => {
-    if (!v2) return;
+    
     tubesRef.current.forEach(({ rel, mat }) => {
       const on = !activeRel || rel === activeRel;
       mat.transparent = true;
       mat.opacity = on ? 1 : 0.15;
       mat.needsUpdate = true;
     });
-  }, [v2, activeRel]);
+  }, [activeRel]);
   useEffect(() => setFullStory(false), [selected]);
 
   if (nodes.length === 0) return null;
@@ -708,194 +703,22 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
   const edge = edgeByNode.get(node.id);
   const hasOwnMap = !node.isSource && (node.refCount ?? 0) > 0;
 
-  if (v2) {
-    const storyText = edge ? story(edge) : null;
-    const long = !!storyText && storyText.length > 360;
-    const src = posterSrc(node, jellyfinUrl);
-    const shownRel = legendRel ?? pinRel ?? ringRel;
-    return (
-      <div className="rx-fm-stage">
-        <div className="rx-fm-view">
-          {noGl ? (
-            <ul className="ref-stage-fallback rx-fm-fallback" aria-label={t('stage.fallback')}>
-              {nodes.map((n, i) => {
-                const fsrc = posterSrc(n, jellyfinUrl);
-                return (
-                  <li key={n.id}>
-                    <button type="button" aria-pressed={i === selected} onClick={() => setSelected(i)}>
-                      {fsrc ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={fsrc} alt="" width={150} height={210} loading="lazy" decoding="async" />
-                      ) : (
-                        <span className="ref-stage-fallback-blank" aria-hidden="true" />
-                      )}
-                      <span>
-                        {n.title}
-                        {n.year ? <small> {n.year}</small> : null}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <div ref={mountRef} className="rx-fm-canvas" />
-          )}
-          {/* top-left: the how-to line; while a case is under the pointer it names that case's type */}
-          {noGl ? (
-            <p className="rx-fm-hint rx-fm-hint--fallback">{t('stage.fallbackHint')}</p>
-          ) : ringRel ? (
-            <p className="rx-fm-hint rx-fm-hint--type">
-              <span className="rx-dot" style={{ '--c': REL_VAR[ringRel] } as React.CSSProperties} aria-hidden="true" />
-              {rel(ringRel)}
-            </p>
-          ) : (
-            <p className="rx-fm-hint" style={zoomPct > 105 ? { opacity: 0 } : undefined}>
-              {t('rx.fm.hint')}
-              {hiddenCount > 0 && <> {t('detail.more', { n: hiddenCount })}</>}
-            </p>
-          )}
-          {!noGl && (
-            <div className="rx-fm-zoom">
-              <button type="button" className={one ? 'btn btn--icon' : 'rx-btn'} onClick={() => zoomApi.current.by(1 / 1.35)} aria-label={t('tl.zoomOut')}>
-                <Minus aria-hidden="true" />
-              </button>
-              <button type="button" className={one ? 'btn btn--icon' : 'rx-btn'} onClick={() => zoomApi.current.by(1.35)} aria-label={t('tl.zoomIn')}>
-                <Plus aria-hidden="true" />
-              </button>
-              <button type="button" className={one ? 'btn btn--secondary' : 'rx-btn'} onClick={() => zoomApi.current.reset()} aria-label={t('stage.fit')}>
-                {t('rx.tl.fit')}
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Legend: hover or focus a type to dim every other cord; click pins it (touch). The type a case
-            on the ring belongs to lights up here too, which tells the two grey types apart. */}
-        {one ? (
-          // ONE_DOMAIN (round 2, C2.3 + Uli M4): the legend is a chip row with Catalog's behaviour: All, or show
-          // only one type (the pin). Hover and focus still light a type up on the ring.
-          <div className="rx-fm-legend rx-fm-chips">
-            <div className="chips" role="group" aria-label={t('stage.legend')}>
-              <button type="button" className="chip" aria-pressed={!pinRel} aria-label={t('rx.gx.allLabel')} onClick={() => setPinRel(null)}>
-                {t('rx.gx.all')}
-              </button>
-              {typesPresent.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  className="chip"
-                  aria-pressed={pinRel === k}
-                  data-off={pinRel && pinRel !== k ? '' : undefined}
-                  onMouseEnter={() => setLegendRel(k)}
-                  onMouseLeave={() => setLegendRel(null)}
-                  onFocus={() => setLegendRel(k)}
-                  onBlur={() => setLegendRel(null)}
-                  onClick={() => setPinRel((c) => (c === k ? null : k))}
-                >
-                  <span className="chip-dot" style={{ '--c': REL_COLOR[k] } as React.CSSProperties} aria-hidden="true" />
-                  {rel(k)}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-        <ul className="rx-fm-legend" aria-label={t('stage.legend')}>
-          {typesPresent.map((k) => (
-            <li key={k}>
-              <button
-                type="button"
-                aria-pressed={pinRel === k}
-                data-hot={shownRel === k ? '' : undefined}
-                data-dim={shownRel && shownRel !== k ? '' : undefined}
-                onMouseEnter={() => setLegendRel(k)}
-                onMouseLeave={() => setLegendRel(null)}
-                onFocus={() => setLegendRel(k)}
-                onBlur={() => setLegendRel(null)}
-                onClick={() => setPinRel((c) => (c === k ? null : k))}
-              >
-                <span className="rx-dot" style={{ '--c': REL_COLOR[k] } as React.CSSProperties} aria-hidden="true" />
-                {rel(k)}
-              </button>
-            </li>
-          ))}
-        </ul>
-        )}
-
-        <aside className="rx-fm-panel" ref={panelRef} aria-live="polite" aria-label={t('detail.why')}>
-          <p className="rx-fm-panel-label">{t('detail.why')}</p>
-          <div className="rx-fm-panel-head">
-            <span className="rx-fm-poster">
-              {src && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={src} alt="" loading="lazy" decoding="async" />
-              )}
-            </span>
-            <div>
-              <p className="rx-fm-kicker">
-                {edge ? (
-                  <>
-                    <span className="rx-dot" style={{ '--c': REL_VAR[edge.relationship] } as React.CSSProperties} aria-hidden="true" />
-                    {rel(edge.relationship, edge.direction, edge.kind)}
-                  </>
-                ) : (
-                  t('rx.fm.opened')
-                )}
-              </p>
-              <h3 className="rx-fm-name">
-                {node.title}
-                {node.year ? <small>{node.year}</small> : null}
-              </h3>
-              {viewer.isWatched(node.mediaType, node.tmdbId) && (
-                <p className="rx-fm-seen">
-                  <span aria-hidden="true">✓</span> {t('viewer.watched')}
-                </p>
-              )}
-            </div>
-          </div>
-          <p className="rx-fm-story" id="rx-fm-story" data-clamp={long && !fullStory ? '' : undefined}>
-            {/* round 2 QA m3: the kicker already says "The title you opened"; the body does not repeat it */}
-            {edge ? storyText ?? reason(edge) : t('rx.fm.openedBody')}
-          </p>
-          {(hasOwnMap || long || (node.jellyfinId && jellyfinUrl && viewer.status === 'in')) && (
-            <div className="rx-fm-actions">
-              {hasOwnMap && portalPath && (
-                <a className={one ? 'btn btn--quiet' : 'rx-btn rx-btn--text'} href={portalPath(`/${node.mediaType}/${node.tmdbId}`) || '/'}>
-                  {t('rx.fm.open', { title: node.title })}
-                  <ArrowRight aria-hidden="true" />
-                </a>
-              )}
-              {long && (
-                <button type="button" className={one ? 'btn btn--quiet' : 'rx-btn rx-btn--text'} aria-expanded={fullStory} aria-controls="rx-fm-story" onClick={() => setFullStory((v) => !v)}>
-                  {fullStory ? t('rx.fm.less') : t('rx.fm.full')}
-                </button>
-              )}
-              {/* signed out the bar carries access; signed in a quiet Watch (the stage has no accent button) */}
-              {node.jellyfinId && jellyfinUrl && viewer.status === 'in' && (
-                <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)} className={one ? 'btn btn--secondary' : 'rx-btn'} item={node.jellyfinId} arrow>
-                  {t('detail.watch')}
-                </WatchButton>
-              )}
-            </div>
-          )}
-        </aside>
-      </div>
-    );
-  }
-
+  const storyText = edge ? story(edge) : null;
+  const long = !!storyText && storyText.length > 360;
+  const src = posterSrc(node, jellyfinUrl);
   return (
-    <div className="ref-stage">
-      <div className="ref-stage-view">
+    <div className="rx-fm-stage">
+      <div className="rx-fm-view">
         {noGl ? (
-          <ul className="ref-stage-fallback" aria-label={t('stage.fallback')}>
+          <ul className="ref-stage-fallback rx-fm-fallback" aria-label={t('stage.fallback')}>
             {nodes.map((n, i) => {
-              const src = posterSrc(n, jellyfinUrl);
+              const fsrc = posterSrc(n, jellyfinUrl);
               return (
                 <li key={n.id}>
                   <button type="button" aria-pressed={i === selected} onClick={() => setSelected(i)}>
-                    {src ? (
+                    {fsrc ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={src} alt="" width={150} height={210} loading="lazy" decoding="async" />
+                      <img src={fsrc} alt="" width={150} height={210} loading="lazy" decoding="async" />
                     ) : (
                       <span className="ref-stage-fallback-blank" aria-hidden="true" />
                     )}
@@ -909,75 +732,121 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath, v2 = 
             })}
           </ul>
         ) : (
-          <div ref={mountRef} className="ref-stage-canvas" />
+          <div ref={mountRef} className="rx-fm-canvas" />
         )}
-
-        <ul className="ref-legend" aria-label={t('stage.legend')}>
-          {typesPresent.map((k) => (
-            <li key={k}>
-              <span className="ref-mark" style={{ '--c': REL_COLOR[k] } as React.CSSProperties} />
-              {rel(k)}
-            </li>
-          ))}
-        </ul>
-        {!noGl && (
-        <div className="ref-saga-zoom">
-          <button type="button" onClick={() => zoomApi.current.by(1 / 1.35)} aria-label={t('tl.zoomOut')}>
-            −
-          </button>
-          <span aria-hidden="true">{zoomPct}%</span>
-          <button type="button" onClick={() => zoomApi.current.by(1.35)} aria-label={t('tl.zoomIn')}>
-            +
-          </button>
-          <button type="button" onClick={() => zoomApi.current.reset()} aria-label={t('stage.fit')}>
-            ⤢
-          </button>
-        </div>
-        )}
+        {/* top-left: the how-to line; while a case is under the pointer it names that case's type */}
         {noGl ? (
-          <p className="ref-stage-hint ref-stage-hint--fallback">{t('stage.fallbackHint')}</p>
+          <p className="rx-fm-hint rx-fm-hint--fallback">{t('stage.fallbackHint')}</p>
+        ) : ringRel ? (
+          <p className="rx-fm-hint rx-fm-hint--type">
+            <span className="rx-dot" style={{ '--c': REL_VAR[ringRel] } as React.CSSProperties} aria-hidden="true" />
+            {rel(ringRel)}
+          </p>
         ) : (
-          <p className="ref-stage-hint" style={zoomPct > 105 ? { opacity: 0 } : undefined}>
-            {t('stage.hint')}
+          <p className="rx-fm-hint" style={zoomPct > 105 ? { opacity: 0 } : undefined}>
+            {t('rx.fm.hint')}
             {hiddenCount > 0 && <> {t('detail.more', { n: hiddenCount })}</>}
           </p>
         )}
+        {!noGl && (
+          <div className="rx-fm-zoom">
+            <button type="button" className="btn btn--icon" onClick={() => zoomApi.current.by(1 / 1.35)} aria-label={t('tl.zoomOut')}>
+              <Minus aria-hidden="true" />
+            </button>
+            <button type="button" className="btn btn--icon" onClick={() => zoomApi.current.by(1.35)} aria-label={t('tl.zoomIn')}>
+              <Plus aria-hidden="true" />
+            </button>
+            <button type="button" className="btn btn--secondary" onClick={() => zoomApi.current.reset()} aria-label={t('stage.fit')}>
+              {t('rx.tl.fit')}
+            </button>
+          </div>
+        )}
       </div>
 
-      <div className="ref-panel" ref={panelRef} aria-live="polite">
-        {edge && (
-          <p className="ref-panel-rel">
-            <span className="ref-mark" style={{ '--c': REL_VAR[edge.relationship] } as React.CSSProperties} />
-            {rel(edge.relationship, edge.direction, edge.kind)}
-          </p>
-        )}
-        <h3>
-          {node.title}
-          {node.year ? <small>{node.year}</small> : null}
-        </h3>
-        {viewer.isWatched(node.mediaType, node.tmdbId) && (
-          <p className="ref-seen-tag">
-            <span aria-hidden="true">✓</span> {t('viewer.watched')}
-          </p>
-        )}
-        <p className={edge && story(edge) ? 'ref-panel-story' : undefined}>
-          {edge ? story(edge) ?? reason(edge) : t('stage.default')}
-        </p>
-        <div className="ref-panel-actions">
-          {/* signed out: no repeat of "Sign in to watch" here, the hero above the stage carries it */}
-          {node.jellyfinId && jellyfinUrl && viewer.status === 'in' && (
-            <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)} item={node.jellyfinId}>
-              {t('detail.watch')}
-            </WatchButton>
-          )}
-          {node.jellyfinId && jellyfinUrl && <WatchLaterButton mediaType={node.mediaType} tmdbId={node.tmdbId} />}
-          {hasOwnMap && portalPath && (
-            <a className="ref-panel-link" href={portalPath(`/${node.mediaType}/${node.tmdbId}`) || '/'}>
-              {t('stage.openMap')}
-            </a>
-          )}
+      {/* Legend: hover or focus a type to dim every other cord; click pins it (touch). The type a case
+          on the ring belongs to lights up here too, which tells the two grey types apart. */}
+      <div className="rx-fm-legend rx-fm-chips">
+        <div className="chips" role="group" aria-label={t('stage.legend')}>
+          <button type="button" className="chip" aria-pressed={!pinRel} aria-label={t('rx.gx.allLabel')} onClick={() => setPinRel(null)}>
+            {t('rx.gx.all')}
+          </button>
+          {typesPresent.map((k) => (
+            <button
+              key={k}
+              type="button"
+              className="chip"
+              aria-pressed={pinRel === k}
+              data-off={pinRel && pinRel !== k ? '' : undefined}
+              onMouseEnter={() => setLegendRel(k)}
+              onMouseLeave={() => setLegendRel(null)}
+              onFocus={() => setLegendRel(k)}
+              onBlur={() => setLegendRel(null)}
+              onClick={() => setPinRel((c) => (c === k ? null : k))}
+            >
+              <span className="chip-dot" style={{ '--c': REL_COLOR[k] } as React.CSSProperties} aria-hidden="true" />
+              {rel(k)}
+            </button>
+          ))}
         </div>
       </div>
+
+      <aside className="rx-fm-panel" ref={panelRef} aria-live="polite" aria-label={t('detail.why')}>
+        <p className="rx-fm-panel-label">{t('detail.why')}</p>
+        <div className="rx-fm-panel-head">
+          <span className="rx-fm-poster">
+            {src && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={src} alt="" loading="lazy" decoding="async" />
+            )}
+          </span>
+          <div>
+            <p className="rx-fm-kicker">
+              {edge ? (
+                <>
+                  <span className="rx-dot" style={{ '--c': REL_VAR[edge.relationship] } as React.CSSProperties} aria-hidden="true" />
+                  {rel(edge.relationship, edge.direction, edge.kind)}
+                </>
+              ) : (
+                t('rx.fm.opened')
+              )}
+            </p>
+            <h3 className="rx-fm-name">
+              {node.title}
+              {node.year ? <small>{node.year}</small> : null}
+            </h3>
+            {viewer.isWatched(node.mediaType, node.tmdbId) && (
+              <p className="rx-fm-seen">
+                <span aria-hidden="true">✓</span> {t('viewer.watched')}
+              </p>
+            )}
+          </div>
+        </div>
+        <p className="rx-fm-story" id="rx-fm-story" data-clamp={long && !fullStory ? '' : undefined}>
+          {/* round 2 QA m3: the kicker already says "The title you opened"; the body does not repeat it */}
+          {edge ? storyText ?? reason(edge) : t('rx.fm.openedBody')}
+        </p>
+        {(hasOwnMap || long || (node.jellyfinId && jellyfinUrl && viewer.status === 'in')) && (
+          <div className="rx-fm-actions">
+            {hasOwnMap && portalPath && (
+              <a className="btn btn--quiet" href={portalPath(`/${node.mediaType}/${node.tmdbId}`) || '/'}>
+                {t('rx.fm.open', { title: node.title })}
+                <ArrowRight aria-hidden="true" />
+              </a>
+            )}
+            {long && (
+              <button type="button" className="btn btn--quiet" aria-expanded={fullStory} aria-controls="rx-fm-story" onClick={() => setFullStory((v) => !v)}>
+                {fullStory ? t('rx.fm.less') : t('rx.fm.full')}
+              </button>
+            )}
+            {/* signed out the bar carries access; signed in a quiet Watch (the stage has no accent button) */}
+            {node.jellyfinId && jellyfinUrl && viewer.status === 'in' && (
+              <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)} className="btn btn--secondary" item={node.jellyfinId} arrow>
+                {t('detail.watch')}
+              </WatchButton>
+            )}
+          </div>
+        )}
+      </aside>
     </div>
   );
 }

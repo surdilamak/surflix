@@ -27,7 +27,7 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
     // ?lang=id is shareable; if absent, use the shared cookie (default English)
     const pick = readLangPref();
     if (pick) setLangState(pick);
-    // first visit with no choice yet: the server's Accept-Language default (ONE_DOMAIN only, see app/layout.tsx)
+    // first visit with no choice yet: the server's Accept-Language default (see app/layout.tsx)
     else if (document.documentElement.dataset.defaultLang === 'id') setLangState('id');
   }, []);
 

@@ -1,7 +1,7 @@
 /*
  * Reference v2 (IA stage 2, round 2 frames 105:* / 106:* / 107:* / 109:* / 75:*): one dark theme and
  * one family across Explore (CREATIVE-DIRECTION decisions 1-2). Everything here is scoped to
- * .ref-root.ref-v2, which the layout sets only under navV2(); v1 keeps referensi.css as it was.
+ * .ref-root.ref-v2, which the layout always sets (the v1 skin went with the rollout flags, 2027-01).
  *
  * Part 1 remaps the Reference tokens to the dark room, so older ref-* rules follow along.
  * Part 2 holds the v2 primitives (prefix rx-): page header, lens switch, section head, tile, buttons.

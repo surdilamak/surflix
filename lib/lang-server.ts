@@ -2,13 +2,11 @@
  * Language for server components (landing). The `surflix_lang` cookie is shared with Request Hub and Reference;
  * ?lang=id|en in the URL wins so links can be shared.
  *
- * First visit (no cookie): with ONE_DOMAIN on, Accept-Language decides (ID when the browser prefers Indonesian,
- * otherwise EN). The cookie is NOT set here: it is written only when the person picks a language. With the flag off
- * the default stays English, as before.
+ * First visit (no cookie): Accept-Language decides (ID when the browser prefers Indonesian, otherwise EN). The
+ * cookie is NOT set here: it is written only when the person picks a language.
  */
 import { cookies, headers } from 'next/headers';
 import type { Lang } from './i18n';
-import { oneDomain } from './nav-flag';
 
 /** 'id' when Indonesian is the most preferred language of an Accept-Language header (q-values honoured), else 'en'. */
 export function langFromAcceptLanguage(header: string | null | undefined): Lang {
@@ -28,9 +26,8 @@ export function langFromAcceptLanguage(header: string | null | undefined): Lang 
   return best.tag === 'id' || best.tag.startsWith('id-') || best.tag === 'in' ? 'id' : 'en';
 }
 
-/** Language when the visitor has not chosen one yet (no cookie). EN unless ONE_DOMAIN is on and the browser prefers ID. */
+/** Language when the visitor has not chosen one yet (no cookie). EN unless the browser prefers ID. */
 export async function defaultLang(): Promise<Lang> {
-  if (!(await oneDomain())) return 'en';
   return langFromAcceptLanguage((await headers()).get('accept-language'));
 }
 

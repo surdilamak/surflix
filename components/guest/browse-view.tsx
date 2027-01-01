@@ -15,7 +15,7 @@
  * Empty: On Surflix + query → one line and the "Found outside the library" row (`outside`); the outside
  * lookup failed → Search everything; nothing anywhere → noneQuery + Clear search; filters with no result
  * → emptyScope + Try {next scope}. Loading: one skeleton for the grid after 300ms. Error: inline + Retry.
- * Every poster opens the existing DetailModal on a plain click. With ONE_DOMAIN each poster is also a real
+ * Every poster opens the existing DetailModal on a plain click. Each poster is also a real
  * link to `/title/{type}/{id}` (middle-click, ⌘-click, long-press, no-JS reach the page).
  *
  * Watch later: signed in, every poster that is on Surflix carries a bookmark toggle (top-right, its own
@@ -26,7 +26,7 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Search, X } from 'lucide-react';
 import type { JellyseerrMediaItem } from '@/lib/jellyseerr';
 import { posterUrl } from '@/lib/jellyfin';
@@ -40,7 +40,6 @@ import { PageHeader } from './page-header';
 import { PosterCard } from '@/components/ui/poster-card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { DetailModal } from '@/components/ui/detail-modal';
-import { useOneDomain } from '@/components/one-domain-context';
 import { useViewerOptional } from '@/components/connections/viewer-provider';
 import { WatchLaterToggle } from '@/components/connections/watch-later-button';
 import { OpenParamV3, fetchTitleItem } from './open-param';
@@ -78,10 +77,6 @@ const SORTS_BY_SCOPE: Record<BrowseScope, Sort[]> = {
   missing: ['trending', 'released', 'soon'],
   all: ['trending', 'released', 'soon'],
 };
-/** A wrapper element only when `on` (ONE_DOMAIN), so the flag-off markup has no extra node. Module level: stable. */
-function MaybeWrap({ on, className, children }: { on: boolean; className: string; children: React.ReactNode }) {
-  return on ? <div className={className}>{children}</div> : <>{children}</>;
-}
 
 /** A sort the scope does not offer becomes the nearest one it does (soon in On Surflix, added elsewhere). */
 function fitSort(scope: BrowseScope, sort: Sort): Sort {
@@ -179,12 +174,10 @@ export function BrowseView() {
 function BrowseInner() {
   const { t, lang } = useLang();
   const router = useRouter();
-  const pathname = usePathname();
   const sp = useSearchParams();
-  // IA v3 (ONE_DOMAIN): this page is the Catalog at /catalog (middleware rewrite of /browse)
-  const one = useOneDomain();
+  // this page is the Catalog at /catalog (middleware rewrite of /browse)
   const viewer = useViewerOptional();
-  const here = one ? '/catalog' : pathname;
+  const here = '/catalog';
   const config = useAppConfig();
   const mine = useMyRequests();
   const state = useMemo(() => readState(new URLSearchParams(sp.toString())), [sp]);
@@ -319,7 +312,7 @@ function BrowseInner() {
         markerLabel={own ? t('hub.poster.yours', { status: t(`hub.status.${own.status}`) }) : undefined}
         requestHint={!it.onSurflix && !own}
         // the title page is one-domain only (TITLE-PAGE-PLAN §1.3); a plain click keeps the quick-look
-        href={one ? `/title/${it.mediaType}/${it.tmdbId}` : undefined}
+        href={`/title/${it.mediaType}/${it.tmdbId}`}
         onClick={() => open(it)}
         // Watch later only for titles on Surflix; the toggle itself renders nothing signed out
         action={
@@ -366,33 +359,17 @@ function BrowseInner() {
   const emptyResult = status === 'ready' && items.length === 0;
 
   return (
-    <div className={one ? 'rq-wrap rq2-browse rq3c' : 'rq-wrap rq2-browse pb-16 pt-6 md:pt-10'}>
-      {/* ONE_DOMAIN: the shared page head (SITEWIDE-DIRECTION §6.1); the count row is always kept, as below */}
-      {one ? (
-        <PageHeader
-          title={t('hub.browse3.title')}
-          meta={<span aria-hidden={!countLine || emptyResult ? true : undefined}>{!countLine || emptyResult ? '\u00a0' : countLine}</span>}
-        />
-      ) : (
-      <header className="rq2-browse-head">
-        <h1 className="rq2-title">{t(one ? 'hub.browse3.title' : 'hub.browse2.title')}</h1>
-        {/* the library size, the same line in every scope and state (QA m8). Its row is always kept, so
-            the page never shifts; in an empty result it is hidden, not removed (it would read as a
-            count of the results next to "Nothing found"). */}
-        <p
-          className="rq2-small rq2-browse-count text-rq-muted"
-          aria-hidden={!countLine || emptyResult ? true : undefined}
-          data-hidden={!countLine || emptyResult ? '' : undefined}
-        >
-          {countLine ?? '\u00a0'}
-        </p>
-      </header>
-      )}
+    <div className="rq-wrap rq2-browse rq3c">
+      {/* the shared page head (SITEWIDE-DIRECTION §6.1); the count row is always kept, as below */}
+      <PageHeader
+        title={t('hub.browse3.title')}
+        meta={<span aria-hidden={!countLine || emptyResult ? true : undefined}>{!countLine || emptyResult ? '\u00a0' : countLine}</span>}
+      />
 
       {/* IA v3: search lives in the bar (131:59); the page field only shows while a query is active, to clear it */}
-      {(!one || state.q) && (
+      {(state.q) && (
       <form role="search" className="rq2-browse-search" onSubmit={(e) => { e.preventDefault(); go({ q: field.trim().length >= 2 ? field.trim() : '' }); }}>
-        <label htmlFor="rq2-browse-q" className="sr-only">{t(one ? 'hub.browse3.search.label' : 'hub.browse2.search.label')}</label>
+        <label htmlFor="rq2-browse-q" className="sr-only">{t('hub.browse3.search.label')}</label>
         <Search className="rq2-browse-search-glyph" aria-hidden="true" />
         <input
           id="rq2-browse-q"
@@ -412,8 +389,8 @@ function BrowseInner() {
       </form>
       )}
 
-      {/* ONE_DOMAIN: scope + toolbar share one row from 1024 (SITEWIDE-DIRECTION §6.1); a plain wrapper below */}
-      <MaybeWrap on={one} className="rq3c-bar">
+      {/* scope + toolbar share one row from 1024 (SITEWIDE-DIRECTION §6.1) */}
+      <div className="rq3c-bar">
       <ScopeSwitch sticky value={state.scope} onChange={(scope) => go({ scope, sort: state.sort === defaultSort(state.scope) ? defaultSort(scope) : state.sort })} className="mt-2 md:mt-4" />
 
       <div className="rq3-toolbar-wrap">
@@ -429,7 +406,7 @@ function BrowseInner() {
           countUrl={(f) => (state.scope === 'on' ? apiQuery({ ...state, ...f }, 1, 1) : null)}
         />
       </div>
-      </MaybeWrap>
+      </div>
 
       {state.scope === 'on' && state.sort === 'trending' && (
         <p className="rq2-small mt-3 text-rq-muted">{t('hub.browse2.trendingNote')}</p>
@@ -451,40 +428,19 @@ function BrowseInner() {
 
         {/* On Surflix + query + nothing: one line, then the outside row (review Q2) */}
         {status === 'ready' && items.length === 0 && hasQuery && state.scope === 'on' && outside && (outside.items.length > 0 || outside.error) && (
-          one ? (
-            // IA v3 empty search (136:5330): name the scope searched, one way out, then the Not on Surflix yet group
-            <div>
-              <h2 className="rq2-heading rq3-none-h">{t('pb.search.empty.title', { q: state.q })}</h2>
-              <button type="button" className="rq-btn rq-btn-secondary mt-4" onClick={() => go({ scope: 'all' })}>
-                {t('pb.search.empty.action')}
-              </button>
-              {outside.items.length > 0 && (
-                <div className="mt-10">
-                  <h2 className="rq2-heading">{t('hub.ql.missing.title')}</h2>
-                  {viewer?.status === 'out' && <p className="rq2-small mt-2 text-rq-muted">{t('pb.search.empty.hint.out')}</p>}
-                  <div className="rq-posters mt-4">{outside.items.map((it) => poster(it, 'missing'))}</div>
-                </div>
-              )}
-            </div>
-          ) : (
           <div>
-            <p className="rq2-lead rq2-browse-none text-white">{t('hub.browse2.noneOn', { q: state.q })}</p>
-            {outside.items.length > 0 ? (
+            <h2 className="rq2-heading rq3-none-h">{t('pb.search.empty.title', { q: state.q })}</h2>
+            <button type="button" className="rq-btn rq-btn-secondary mt-4" onClick={() => go({ scope: 'all' })}>
+              {t('pb.search.empty.action')}
+            </button>
+            {outside.items.length > 0 && (
               <div className="mt-10">
-                <h2 className="rq2-heading">{t('hub.browse2.outside')}</h2>
-                <p className="rq2-small mt-2 text-rq-muted">
-                  <span className="rq2-hint-pointer">{t('hub.browse2.outsideHint.pointer')}</span>
-                  <span className="rq2-hint-touch">{t('hub.browse2.outsideHint.touch')}</span>
-                </p>
+                <h2 className="rq2-heading">{t('hub.ql.missing.title')}</h2>
+                {viewer?.status === 'out' && <p className="rq2-small mt-2 text-rq-muted">{t('pb.search.empty.hint.out')}</p>}
                 <div className="rq-posters mt-4">{outside.items.map((it) => poster(it, 'missing'))}</div>
               </div>
-            ) : (
-              <button type="button" className="rq2-textbtn rq2-textbtn--edge mt-4" onClick={() => go({ scope: 'all' })}>
-                {t('hub.browse2.searchAll')}
-              </button>
             )}
           </div>
-          )
         )}
 
         {/* nothing anywhere for the query */}
@@ -523,8 +479,8 @@ function BrowseInner() {
         )}
 
         {showMore && (
-          <div className={one ? 'rq3c-more' : 'mt-10'}>
-            <button type="button" className={one ? 'btn btn--secondary btn--lg' : 'rq-btn rq-btn-secondary'} onClick={loadMore} disabled={moreState === 'loading'} aria-busy={moreState === 'loading'}>
+          <div className="rq3c-more">
+            <button type="button" className="btn btn--secondary btn--lg" onClick={loadMore} disabled={moreState === 'loading'} aria-busy={moreState === 'loading'}>
               {remaining != null
                 ? t('hub.browse2.moreOf', { n: fmt.format(Math.min(60, remaining)), total: fmt.format(resp?.total ?? 0) })
                 : t('hub.browse2.more')}
@@ -536,21 +492,19 @@ function BrowseInner() {
         )}
       </section>
 
-{one && (
-        <Suspense fallback={null}>
-          <OpenParamV3
-            signedIn={viewer?.status === 'in'}
-            known={!!viewer && viewer.status !== 'loading'}
-            onOpen={async (type, id, request) => {
-              const got = await fetchTitleItem(type, id);
-              if (!got) return setToast({ message: t('hub.open.error'), variant: 'error' });
-              setSelected(got.item);
-              if (request && !got.houseRuleBlocked) setRequestOpen(true);
-              else setDetailOpen(true);
-            }}
-          />
-        </Suspense>
-      )}
+<Suspense fallback={null}>
+<OpenParamV3
+ signedIn={viewer?.status === 'in'}
+ known={!!viewer && viewer.status !== 'loading'}
+ onOpen={async (type, id, request) => {
+   const got = await fetchTitleItem(type, id);
+   if (!got) return setToast({ message: t('hub.open.error'), variant: 'error' });
+   setSelected(got.item);
+   if (request && !got.houseRuleBlocked) setRequestOpen(true);
+   else setDetailOpen(true);
+ }}
+/>
+</Suspense>
             <DetailModal
         item={selected}
         open={detailOpen}

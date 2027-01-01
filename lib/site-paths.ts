@@ -163,11 +163,3 @@ export function toInternal(pathname: string): string | null {
   if (path === '/catalog' || path.startsWith('/catalog/')) return `/browse${path.slice('/catalog'.length)}`;
   return null;
 }
-
-/** Links that servers put into Telegram, email and push payloads. Flag off = today's value. */
-export function requestsLink(oneDomain: boolean): string {
-  return oneDomain ? '/me/requests' : '/requests';
-}
-export function adminRequestsLink(oneDomain: boolean): string {
-  return oneDomain ? '/admin/requests' : '/admin/pending';
-}

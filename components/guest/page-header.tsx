@@ -4,7 +4,7 @@
  * (.t-small, muted: counts), `aside` (right of the text from 1024, below it on smaller screens: the lens switch,
  * sort). `before` holds a back link ("← All sagas"), which stays a link, not an eyebrow.
  * Spacing: 48 / 40 / 24 from the bar, 12 title -> lead, 8 lead -> meta, 40 / 32 / 24 to the content.
- * Server-safe (no hooks), so server and client pages can both use it. Used under ONE_DOMAIN only.
+ * Server-safe (no hooks), so server and client pages can both use it.
  */
 import './page-header.css';
 

@@ -1,6 +1,7 @@
 /**
- * Data for the landing (server component): library numbers, posters, one real connection that
- * changes on each visit, and the titles used in each section.
+ * Data for Home v3 and the cinematic landing (server): library numbers, posters, one real connection that
+ * changes on each visit, and the titles used in each section. The v1 tile-board loader (getLandingData) was
+ * removed with the rollout flags (2027-01).
  * Pure DB read (no LLM). The film list is cached for 10 minutes; the connection pick is randomized per request.
  */
 import { prisma } from '@/lib/db';
@@ -88,11 +89,6 @@ async function connected() {
   return (cache = { at: Date.now(), films, pairs, saga });
 }
 
-async function libraryFilm(tmdbId: number): Promise<LandingFilm | null> {
-  const t = await prisma.libraryTitle.findUnique({ where: { tmdbId_mediaType: { tmdbId, mediaType: 'movie' } } });
-  return t ? { tmdbId: t.tmdbId, mediaType: t.mediaType, title: t.title, year: t.year, jellyfinId: t.jellyfinId, count: 0 } : null;
-}
-
 let statsCache: { at: number; movies: number; series: number; mapped: number } | null = null;
 
 async function libraryStats() {
@@ -103,26 +99,6 @@ async function libraryStats() {
     libraryIndex(),
   ]);
   return (statsCache = { at: Date.now(), movies, series, mapped: index.filter((r) => r[4] > 0).length });
-}
-
-export async function getLandingData() {
-  const [{ movies, series, mapped }, { films, pairs, saga }] = await Promise.all([libraryStats(), connected()]);
-
-  // 2001 opens the Streaming mosaic (a single subject in the center, reads as tile pieces).
-  const showcase = (await libraryFilm(62)) ?? films[0] ?? null;
-  // Demo film for the Request flow (Dune: Part Two), fallback: the first film.
-  const demo = (await libraryFilm(693134)) ?? films[1] ?? films[0] ?? null;
-  const spotlight = pairs.length ? pairs[Math.floor(Math.random() * pairs.length)] : null;
-
-  return {
-    stats: { movies, series, mapped },
-    hero: films.slice(0, 30),
-    gallery: films.length >= 50 ? films.slice(30, 50) : films.slice(0, 20),
-    showcase,
-    demo,
-    spotlight,
-    saga,
-  };
 }
 
 // ── Landing v2 (IA stage 2, Figma 73:3481 / 73:3633) ──────────────────────────────────────────────

@@ -1,5 +1,5 @@
 /**
- * 404 for the title page (copy §16.4): an unknown id, a wrong type, a bad id, or the one-domain flag off.
+ * 404 for the title page (copy §16.4): an unknown id, a wrong type or a bad id.
  * Search the catalog (Primary) + Back to the start (Text). Next adds <meta name="robots" content="noindex"> to a
  * 404 itself, so this metadata sets `robots: null` (drops the root layout's tag): one robots meta, not two (QA L5).
  * The X-Robots-Tag header (next.config.js) still says noindex, nofollow, noarchive. Title: "Title not found · Surflix".

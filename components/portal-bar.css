@@ -175,7 +175,7 @@
 @media (max-width: 767px) {
   .pb-bar[data-row] .pb-in { padding-bottom: 4px; }
   /* the row collapses (grid 1fr -> 0fr) while scrolling down; the sticky bar shrinks with it (Arka D3).
-     The links stay focusable: focus moving in reopens the row (portal-bar.tsx). */
+     The links stay focusable: focus moving in reopens the row (historically portal-bar.tsx). */
   .pb-row-wrap {
     display: grid; grid-template-rows: 1fr; position: relative; z-index: 2;
     transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1);

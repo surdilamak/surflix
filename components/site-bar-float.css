@@ -1,10 +1,9 @@
 /*
  * SiteBar v3, look="float": the cinematic landing's glass capsules (landing-cinematic PLAN §3 M2; numbers from
- * .planning/design/landing-cinematic/INDEX.md v1.3 build spec §3). With the cinematic flag on it is the bar of
- * every page that renders SiteBarV3 (`data-mode`: landing / hero = /title/* / flat = the rest); flag off, every
- * page keeps the 56/64/72px sticky bar in site-bar.css. Everything here is scoped to `.sb3f`.
+ * .planning/design/landing-cinematic/INDEX.md v1.3 build spec §3). It is the bar of every page that renders
+ * SiteBarV3 (`data-mode`: landing / hero = /title/* / flat = the rest). Everything here is scoped to `.sb3f`.
  * `--bar-h` (56px, 72px from 768, safe area NOT included) is set on :root only while this bar is mounted; the
- * page CSS that sits under the bar reads `var(--bar-h, <the default bar's value>)`, so flag off is unchanged.
+ * page CSS that sits under the bar reads `var(--bar-h, <the default bar's value>)`.
  *
  * Glass = room 40% + white 10%, blur(20px) saturate(150%), 1px inside edge white 18%, shadow 0 8 24 black 20%.
  * (Figma's Bar v4 rest fill reads room 100% by mistake; built from the INDEX numbers, per the brief.)

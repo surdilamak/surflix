@@ -4,7 +4,7 @@
  * - Phones (< 768px): bottom sheet. Larger: centered. Both are pure CSS (request.css .rq-dialog--sheet).
  * - The primary action follows useTitleState: Play ↗ / You requested this / Notify me / Downloading /
  *   Already requested / Request.
- * - With ONE_DOMAIN (title page, stage 3 wave 4): the title is a link to `/title/{type}/{id}` and the
+ * - The title page (stage 3 wave 4): the title is a link to `/title/{type}/{id}` and the
  *   status tile ends with an "Open page" Text button (Dimas C3), so one click reaches the page.
  */
 'use client';
@@ -22,7 +22,6 @@ import { ReferenceSection } from '@/components/connections/reference-section';
 import { JellyseerrMediaItem } from '@/lib/jellyseerr';
 import { useLang } from '@/components/connections/lang-provider';
 import { useViewerOptional } from '@/components/connections/viewer-provider';
-import { useOneDomain } from '@/components/one-domain-context';
 import { GetAccessButton } from '@/components/get-access-dialog';
 import { markReadySeen } from '@/lib/hooks/use-account-summary';
 import { ArrowUpRight, Lock } from 'lucide-react';
@@ -128,10 +127,9 @@ function ModalContent({
   // downloading in Jellyseerr, whichever button is shown (Request improvement stays offered)
   const isDownloading = base === 'processing';
   const viewer = useViewerOptional();
-  const one = useOneDomain();
   const signedOut = viewer?.status === 'out';
-  // the title page exists only with ONE_DOMAIN (TITLE-PAGE-PLAN §1.3)
-  const pageHref = one && (item.mediaType === 'movie' || item.mediaType === 'tv') ? `/title/${item.mediaType}/${item.id}` : null;
+  // the title page (TITLE-PAGE-PLAN §1.3)
+  const pageHref = (item.mediaType === 'movie' || item.mediaType === 'tv') ? `/title/${item.mediaType}/${item.id}` : null;
   const openPage = pageHref ? (
     <Link href={pageHref} className="rq-btn rq3-textbtn">
       {t('hub.title.openPage')}
@@ -139,20 +137,20 @@ function ModalContent({
   ) : null;
   // IA v3: a signed-in viewer opening a ready title has seen it (clears the account dot)
   useEffect(() => {
-    if (one && open && isAvailable && viewer?.status === 'in' && (item.mediaType === 'movie' || item.mediaType === 'tv')) {
+    if (open && isAvailable && viewer?.status === 'in' && (item.mediaType === 'movie' || item.mediaType === 'tv')) {
       markReadySeen({ tmdbId: item.id, mediaType: item.mediaType });
     }
-  }, [one, open, isAvailable, viewer?.status, item.id, item.mediaType]);
+  }, [open, isAvailable, viewer?.status, item.id, item.mediaType]);
 
   /**
-   * IA v3 (ONE_DOMAIN) quick-look states (Figma 132:216): the lock comes first, one reason, one accent.
+   * IA v3 quick-look states (Figma 132:216): the lock comes first, one reason, one accent.
    *  - house rule (made in Indonesia), signed in or out: the reason, no button (F18)
    *  - signed out, on Surflix: "Account needed", Sign in (accent), Get access (text) (F1)
    *  - signed out, not on Surflix: "Not on Surflix yet", Sign in to request (accent), Get access (text);
    *    after sign-in the request form opens on the same URL (F3)
    */
   let v3Block: React.ReactNode = null;
-  if (one && !isAvailable && detail?.houseRuleBlocked) {
+  if (!isAvailable && detail?.houseRuleBlocked) {
     v3Block = (
       <div className="rq3-ql-tile">
         <p className="rq3-ql-tile-h">{t('hub.form.houseRuleBlocked.title')}</p>
@@ -160,7 +158,7 @@ function ModalContent({
         {openPage && <div className="rq3-ql-actions">{openPage}</div>}
       </div>
     );
-  } else if (one && signedOut && isAvailable) {
+  } else if (signedOut && isAvailable) {
     v3Block = (
       <div className="rq3-ql-tile">
         <p className="rq3-ql-tile-h">
@@ -177,7 +175,7 @@ function ModalContent({
         </div>
       </div>
     );
-  } else if (one && signedOut && state === 'none') {
+  } else if (signedOut && state === 'none') {
     v3Block = (
       <div className="rq3-ql-tile">
         <p className="rq3-ql-tile-h">{t('hub.ql.missing.title')}</p>
@@ -249,7 +247,7 @@ function ModalContent({
         </div>
         {v3Block ?? (
         <div className="flex flex-col gap-2">
-          {isAvailable && one && viewer?.status === 'in' ? (
+          {isAvailable && viewer?.status === 'in' ? (
             <a href={playHref} target="_blank" rel="noopener" className="rq-btn rq-btn-primary w-full" aria-label={t('hub.home3.play.aria', { title })}>
               <span className="inline-flex items-center justify-center gap-1.5">
                 {t('hub.home3.play')}
@@ -266,14 +264,14 @@ function ModalContent({
             </WatchLink>
           ) : state === 'mine' ? (
             <>
-              <a href={one ? '/me/requests' : '/requests'} className="rq-btn rq-btn-secondary w-full" aria-describedby="rq-detail-mine">
+              <a href="/me/requests" className="rq-btn rq-btn-secondary w-full" aria-describedby="rq-detail-mine">
                 <span className="inline-flex items-center justify-center gap-1.5">
                   <Icons.Clock className="h-4 w-4" aria-hidden="true" />
                   {t('hub.follow.mine')}
                 </span>
               </a>
               <p id="rq-detail-mine" className="rq-small text-center text-rq-muted">
-                {t(one ? 'hub.follow.mineHint.v3' : 'hub.follow.mineHint')}
+                {t('hub.follow.mineHint.v3')}
               </p>
             </>
           ) : state === 'follow' ? (
@@ -404,11 +402,11 @@ function ModalContent({
         )}
 
         {/* a house-rule title has no request path, so no review footnote (QA M5) */}
-        {state === 'none' && !(one && detail?.houseRuleBlocked) && (
+        {state === 'none' && !(detail?.houseRuleBlocked) && (
           <div className="flex items-start gap-2 rounded-rq bg-rq-raised p-3">
             <Icons.Info className="mt-px h-4 w-4 shrink-0 text-rq-accent" />
             <p className="rq-small text-white">
-              {t(one ? 'hub.detail.review.v3' : 'hub.detail.review')}
+              {t('hub.detail.review.v3')}
             </p>
           </div>
         )}

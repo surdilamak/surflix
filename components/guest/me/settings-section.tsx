@@ -7,7 +7,7 @@
  *    or Sign in + Get access (the Get access dialog).
  *  - Help & contact (#help): house rule, how requests work, how to get access, the admin's address.
  * A switch that is on uses ink, not accent (review H1).
- * `v3` (ONE_DOMAIN, SITEWIDE-DIRECTION §6.3): signed out there is no Account group (the page's panel holds Sign in
+ * SITEWIDE-DIRECTION §6.3: signed out there is no Account group (the page's panel holds Sign in
  * and Get access), and Help & contact leaves its tile: a heading and 16px prose on the room, max 60ch, with
  * "Write the email" as a secondary button. The control groups keep their tiles.
  */
@@ -23,7 +23,6 @@ import { useMyRequests } from '@/lib/hooks/use-my-requests';
 import { iosWithoutInstall, usePushStatus } from '@/lib/hooks/use-push-status';
 import { NOTIF_MUTE, readNotifPref, writeNotifPref } from '@/lib/notif-pref';
 import { ArrowUpRight } from 'lucide-react';
-import { GetAccessButton } from '@/components/get-access-dialog';
 import { MeSection } from './me-section';
 
 function Switch({ label, on, onChange, disabled, describedBy }: { label: string; on: boolean; onChange: (v: boolean) => void; disabled?: boolean; describedBy?: string }) {
@@ -43,7 +42,7 @@ function Switch({ label, on, onChange, disabled, describedBy }: { label: string;
   );
 }
 
-export function SettingsSection({ v3 = false }: { v3?: boolean } = {}) {
+export function SettingsSection() {
   const { t, lang, setLang } = useLang();
   const viewer = useViewer();
   const config = useAppConfig();
@@ -105,79 +104,45 @@ export function SettingsSection({ v3 = false }: { v3?: boolean } = {}) {
           </div>
         </div>
 
-        {!(v3 && viewer.status !== 'in') && (
+        {viewer.status === 'in' && (
         <div className="rq2-group" role="group" aria-labelledby="rq2-set-account">
           <h3 id="rq2-set-account" className="rq2-group-h">{t('hub.me.settings.account')}</h3>
-          {viewer.status === 'in' ? (
-            <>
-              <div className="rq2-row rq2-row--split">
-                <span className="rq2-label">{t('hub.me.settings.signedInAs', { name: viewer.name ?? '' })}</span>
-                {viewer.via === 'jellyfin' ? (
-                  // a Jellyfin sign-in ends in Jellyfin; leaving Surflix, so ↗ and a new tab
-                  <a className="rq-btn rq-btn-secondary" href={streaming} target="_blank" rel="noopener" aria-describedby="rq2-set-signout-note" onClick={clearLocalGuestData}>
-                    {t('viewer.signout')}
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    <span className="sr-only">{t('pb.newTab')}</span>
-                  </a>
-                ) : (
-                  <button type="button" className="rq-btn rq-btn-secondary" onClick={viewer.logout}>{t('viewer.signout')}</button>
-                )}
-              </div>
-              {viewer.via === 'jellyfin' && (
-                <p id="rq2-set-signout-note" className="rq2-small px-4 pb-3 text-rq-muted">{t('hub.me.settings.signOutWatch')}</p>
-              )}
-            </>
-          ) : (
-            <div className="rq2-row rq2-row--split">
-              <button type="button" className="rq-btn rq-btn-secondary" onClick={() => viewer.openLogin()} disabled={viewer.status === 'loading'}>
-                {t('hub.nav.signIn')}
-              </button>
-              {/* Secondary: the bar already holds the accent Get access (one accent per screen, QA m6) */}
-              <GetAccessButton className="rq-btn rq-btn-secondary" />
-            </div>
+          <div className="rq2-row rq2-row--split">
+            <span className="rq2-label">{t('hub.me.settings.signedInAs', { name: viewer.name ?? '' })}</span>
+            {viewer.via === 'jellyfin' ? (
+              // a Jellyfin sign-in ends in Jellyfin; leaving Surflix, so ↗ and a new tab
+              <a className="rq-btn rq-btn-secondary" href={streaming} target="_blank" rel="noopener" aria-describedby="rq2-set-signout-note" onClick={clearLocalGuestData}>
+                {t('viewer.signout')}
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                <span className="sr-only">{t('pb.newTab')}</span>
+              </a>
+            ) : (
+              <button type="button" className="rq-btn rq-btn-secondary" onClick={viewer.logout}>{t('viewer.signout')}</button>
+            )}
+          </div>
+          {viewer.via === 'jellyfin' && (
+            <p id="rq2-set-signout-note" className="rq2-small px-4 pb-3 text-rq-muted">{t('hub.me.settings.signOutWatch')}</p>
           )}
         </div>
 
         )}
 
-        {v3 ? (
-          <div id="help" className="rq2-help me3-help" role="group" aria-labelledby="rq2-set-help">
-            <h3 id="rq2-set-help" className="t-heading">{t('hub.me.help.title')}</h3>
-            <div className="me3-help-body">
-              <p>{t('hub.me.help.rule')}</p>
-              <p>{t('hub.me.help.how')}</p>
-              {viewer.status === 'in' ? (
-                <p>{t('hub.me.help.contact')}</p>
-              ) : (
-                <div>
-                  <p className="me3-help-strong">{t('access.title')}</p>
-                  <p>{t('access.body')} {t('access.how')}</p>
-                </div>
-              )}
-              <a className="btn btn--secondary" href={viewer.status === 'in' ? `mailto:${ADMIN_EMAIL}` : mailto}>{t('hub.me.help.write')}</a>
-            </div>
-          </div>
-        ) : (
-        <div id="help" className="rq2-group rq2-help" role="group" aria-labelledby="rq2-set-help">
-          <h3 id="rq2-set-help" className="rq2-group-h">{t('hub.me.help.title')}</h3>
-          <div className="rq2-help-body">
+        <div id="help" className="rq2-help me3-help" role="group" aria-labelledby="rq2-set-help">
+          <h3 id="rq2-set-help" className="t-heading">{t('hub.me.help.title')}</h3>
+          <div className="me3-help-body">
             <p>{t('hub.me.help.rule')}</p>
             <p>{t('hub.me.help.how')}</p>
-            {/* one contact line (QA m2): signed out, the Get access text names the address and the link
-                writes to it; signed in, only the plain contact line */}
             {viewer.status === 'in' ? (
-              <a className="rq2-textbtn rq2-textbtn--edge" href={`mailto:${ADMIN_EMAIL}`}>{t('hub.me.help.contact')}</a>
+              <p>{t('hub.me.help.contact')}</p>
             ) : (
               <div>
-                <p className="rq2-label text-white">{t('access.title')}</p>
-                <p className="mt-1">{t('access.body')}</p>
-                <p className="mt-1">{t('access.how')}</p>
-                <a className="rq2-textbtn rq2-textbtn--edge mt-1" href={mailto}>{t('hub.me.help.write')}</a>
+                <p className="me3-help-strong">{t('access.title')}</p>
+                <p>{t('access.body')} {t('access.how')}</p>
               </div>
             )}
+            <a className="btn btn--secondary" href={viewer.status === 'in' ? `mailto:${ADMIN_EMAIL}` : mailto}>{t('hub.me.help.write')}</a>
           </div>
         </div>
-        )}
       </div>
     </MeSection>
   );

@@ -13,7 +13,6 @@
 
 import { useLang } from './lang-provider';
 import { useViewer } from './viewer-provider';
-import { useOneDomain } from '@/components/one-domain-context';
 import { ArrowUpRight } from 'lucide-react';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { titlePlayHref } from '@/lib/play-link';
@@ -36,8 +35,7 @@ export function WatchLink({
   const config = useAppConfig();
   // IA v3 (T19, copy deck D1): signed out, a text Watch button says "Account needed" (not "Sign in to
   // watch"); the click opens the sign-in dialog, which offers Get access for people without an account
-  const one = useOneDomain();
-  const outText = one && signInText ? t('hub.ql.chip.account') : signInText;
+  const outText = signInText ? t('hub.ql.chip.account') : signInText;
   if (viewer.status === 'in') {
     return (
       <a {...rest} className={className} href={item ? titlePlayHref(item, config, href) : href} target="_blank" rel="noopener">

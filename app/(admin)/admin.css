@@ -2,7 +2,7 @@
  * Admin (ADMIN-DIRECTION 2027-01-01): the guest family, one size down, built as a work tool.
  *  - Tokens are the site's --c-* (globals.css :root); --ad-* are aliases kept for one release, then deleted.
  *  - Controls are the guest ones (.btn*, .seg, .chip/.chips, .dd, .field-search, .link-back): globals.css scopes
- *    them to :is(html[data-one-domain], .ad-root), so they look the same with ONE_DOMAIN on and off.
+ *    them to :is(html[data-one-domain], .ad-root), so the admin gets them too.
  *  - Orange is the commit, one per region (page header, bulk bar, open item, dialog). Never an active tab or chip,
  *    never a tile fill or a bar. The only non-commit orange: the nav count badges and the "needs you" dots.
  *  - New parts here: .ad-table, .ad-stat, .ad-fieldset + .ad-fld (labelled field), .ad-status, .ad-datetime.

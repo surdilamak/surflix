@@ -1,5 +1,5 @@
 /**
- * Data for the cinematic landing (signed-out Home, behind the `landingCinema()` flag).
+ * Data for the cinematic landing (the signed-out Home).
  * Contract: .geeky/slices/landing-cinematic/PLAN.md §2.2. Curated constants measured offline (T2 writes the
  * numbers); no schema change and no Jellyseerr call on the request path. Server only.
  *

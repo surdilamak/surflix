@@ -7,7 +7,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useOneDomain } from '@/components/one-domain-context';
 import { useLang } from '@/components/connections/lang-provider';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { useMyRequests, watchHrefFor } from '@/lib/hooks/use-my-requests';
@@ -23,7 +22,6 @@ const POLL_MS = 60_000;
 
 export function RequestsSection() {
   const { t } = useLang();
-  const one = useOneDomain();
   const config = useAppConfig();
   const viewer = useViewer();
   const mine = useMyRequests();
@@ -78,7 +76,7 @@ export function RequestsSection() {
           variant="v2"
           sentence={t('hub.me.requests.empty')}
           why={t('hub.me.requests.emptyWhy')}
-          action={{ label: t(one ? 'hub.me.requests.emptyCta.v3' : 'hub.me.requests.emptyCta'), href: one ? '/catalog' : '/browse' }}
+          action={{ label: t('hub.me.requests.emptyCta.v3'), href: '/catalog' }}
         />
       )}
 

@@ -1,7 +1,7 @@
 /**
  * Where and when the guest site shows an announcement (ADMIN-DIRECTION §4.1-4.2). The server layout reads the active
  * items once (lib/announcements-slot.ts) and passes them in, so the banner is in the HTML. With nothing active the
- * layouts pass nothing and none of this renders (flag-off and no-announcement markup stay as they were).
+ * layouts pass nothing and none of this renders.
  *
  *  - <AnnouncementBannerSlot>: right after the site bar. In the flow on app pages; floating with the bar's glass
  *    over a hero (the cinematic landing, a title page with the float bar). Not on /verify or Galaxy (a full-height
@@ -24,8 +24,6 @@ export interface AnnouncementData {
   lang: Lang;
   banner: PublicAnnouncement | null;
   modal: PublicAnnouncement | null;
-  /** the cinematic flag: the float bar (and so the glass banner over heroes) */
-  cine: boolean;
 }
 
 const NO_BANNER = (p: string) => p.startsWith('/verify') || p === '/explore/galaxy' || p.startsWith('/referensi/galaxy');
@@ -100,7 +98,7 @@ export function AnnouncementBannerSlot({ data, hero }: { data: AnnouncementData;
   const { lang, banner } = useLocalised(data);
   if (!banner || NO_BANNER(pathname)) return null;
   // a glass strip over art: the cinematic landing (hero=true from the shell) or a title page under the float bar
-  const float = data.cine && (hero || pathname.startsWith('/title/'));
+  const float = hero || pathname.startsWith('/title/');
   return <AnnouncementBanner key={banner.key} item={banner} lang={lang} float={float} />;
 }
 

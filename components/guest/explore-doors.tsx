@@ -1,7 +1,6 @@
 /**
  * Explore, "three doors into the same library" (SITEWIDE-DIRECTION §5, reworked after owner feedback: the three
- * doors must all be visible when the page opens). ONE_DOMAIN only; the flag-off page keeps ExploreView
- * (explore-card.tsx).
+ * doors must all be visible when the page opens).
  *
  *  0. PageHeader: title, lead, one meta line with the three counts.
  *  1-3. Three equal cards on the surface colour, one row from 1024 (art on top), stacked rows below:

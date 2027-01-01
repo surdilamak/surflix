@@ -7,8 +7,6 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useLang } from './lang-provider';
-import { GetAccess } from './get-access';
-import { useOneDomain } from '@/components/one-domain-context';
 import { GetAccessButton } from '@/components/get-access-dialog';
 import { clearLocalGuestData, hadViewer, markViewerSeen } from '@/lib/guest-local';
 import { loadAppConfig } from '@/lib/hooks/use-app-config';
@@ -68,7 +66,6 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const after = useRef<LoginOptions | null>(null);
-  const one = useOneDomain();
 
   const apply = useCallback((d: { loggedIn?: boolean; name?: string; via?: 'form' | 'jellyfin'; played?: string[]; later?: string[]; guestId?: string | null }) => {
     if (d.loggedIn) {
@@ -234,7 +231,7 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
         <form onSubmit={submit}>
           <h2 id="ref-viewer-title">{t('viewer.title')}</h2>
           {/* IA v3: from the bar or the Account sheet the lead is about the account, not about map marks */}
-          <p>{t(context ? `viewer.lead.${context}` : one ? 'viewer.lead.generic' : 'viewer.lead')}</p>
+          <p>{t(context ? `viewer.lead.${context}` : 'viewer.lead.generic')}</p>
           <label>
             {t('viewer.user')}
             <input name="username" autoComplete="username" required maxLength={100} />
@@ -245,14 +242,10 @@ export function ViewerProvider({ children }: { children: React.ReactNode }) {
           </label>
           {error && <p role="alert" className="ref-viewer-error">{error}</p>}
           <small>{t('viewer.privacy')}</small>
-          {one ? (
-            <div className="ref-viewer-access">
-              {t('hub.noAccount')}{' '}
-              <GetAccessButton className="ref-viewer-access-btn" signIn={() => {}} />
-            </div>
-          ) : (
-            <GetAccess />
-          )}
+          <div className="ref-viewer-access">
+            {t('hub.noAccount')}{' '}
+            <GetAccessButton className="ref-viewer-access-btn" signIn={() => {}} />
+          </div>
           <div className="ref-viewer-actions">
             <button type="button" onClick={() => setOpen(false)}>{t('viewer.cancel')}</button>
             <button type="submit" disabled={busy}>{busy ? t('viewer.busy') : t('viewer.submit')}</button>

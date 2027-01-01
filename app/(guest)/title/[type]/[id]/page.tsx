@@ -12,9 +12,6 @@
  *    is skipped; the client then drops the parameter (DropRetryParam). It is done in the page render itself, not
  *    in a server action, so the page reads the result it just fetched.
  *
- * One-domain only (plan §1.3). With the ONE_DOMAIN flag off, /title/... is a 404: every link the page holds
- * (/catalog, /me/requests, /explore/...) is a one-domain path, and the split-host mode is being removed.
- * Dark deploy: nothing links here yet (wave 4).
  */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -23,7 +20,6 @@ import { headers } from 'next/headers';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { translate, type Lang } from '@/lib/i18n';
 import { getServerLang } from '@/lib/lang-server';
-import { oneDomain } from '@/lib/nav-flag';
 import { ogUrl } from '@/lib/og-url';
 import { getTitlePage } from '@/lib/title-page';
 import type { TitleDetails, TitlePageData, TitleType } from '@/lib/title-page-types';
@@ -65,7 +61,7 @@ const overLimit = cache(async (retry: boolean): Promise<boolean> => {
 
 async function load({ params, searchParams }: Props): Promise<{ lang: Lang; data: TitlePageData; type: TitleType; id: number; retry: boolean } | null> {
   const parsed = parse(await params);
-  if (!parsed || !(await oneDomain())) return null;
+  if (!parsed) return null;
   const retry = (await searchParams).retry === '1';
   const lang = await getServerLang();
   const data: TitlePageData = (await overLimit(retry)) ? { kind: 'down' } : await getTitlePage(parsed.type, parsed.id, lang, { retry });

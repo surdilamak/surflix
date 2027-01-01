@@ -131,8 +131,9 @@ html[data-js-reveal] .lc-root [data-rv][data-instant] [data-rv-item] {
  * Site-wide type scale, rhythm and buttons (SITEWIDE-DIRECTION §4). Unlayered :root, outside @theme, like the
  * motion tokens. The values are the landing's (components/landing-cinema/hero.css now reads them), so a page
  * title and a landing section head are the same family. Nothing uses the classes until a page opts in; the old
- * names (.lc-*, .rq2-title, .rq2-heading) stay until each page is touched. Under ONE_DOMAIN only
- * (html[data-one-domain]) the Hub page title .rq2-title becomes .t-title (40 / 34 / 28).
+ * names (.lc-*, .rq2-title, .rq2-heading) stay until each page is touched. Under html[data-one-domain] (always
+ * set by the root layout; the name outlived the ONE_DOMAIN flag) the Hub page title .rq2-title becomes .t-title
+ * (40 / 34 / 28).
  */
 :root {
   --type-display: clamp(2.25rem, 1.5rem + 3.2vw, 4rem); /* 36 / 48 / 64: hero H1, once per page */
@@ -192,8 +193,8 @@ html[data-one-domain] .rq2-title { font-size: var(--type-title); line-height: 1.
 }
 
 /*
- * One control family (SITEWIDE-DIRECTION Round 2, C2), under ONE_DOMAIN only, and in the admin (.ad-root, which also
- * runs with the flag off: ADMIN-DIRECTION §3.1). The values are Catalog's (.rq3c), lifted here so Catalog, every
+ * One control family (SITEWIDE-DIRECTION Round 2, C2), under html[data-one-domain] (every page) and in the admin
+ * (.ad-root: ADMIN-DIRECTION §3.1). The values are Catalog's (.rq3c), lifted here so Catalog, every
  * Explore page and the admin draw the same thing the same way.
  * Shape law: pill = choosing (.seg, .dd, .chip, .field-search); 8px = doing (.btn, .btn--icon); no fill = going.
  * Orange is never an active state here: it is a fill for "commit" only (.btn--primary) and the focus ring.

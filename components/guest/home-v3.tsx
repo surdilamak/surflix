@@ -1,11 +1,8 @@
 /**
- * Home v3 (IA v3, ONE_DOMAIN only): ONE page at `/` for both states (IA-V3 §3, §7 rule 4).
+ * Home v3 (IA v3): ONE page at `/` for both states (IA-V3 §3, §7 rule 4).
  *
- * Signed out (Figma 127:5367 / 128:5037): the landing content re-pointed. Hero with "Open catalog"
- * (Secondary) and Get access (text), the admin line, a 3×2 poster board; three doors in the order
- * Catalog, Explore (with its three links, F2), Watch ("Account needed", opens Get access); New on
- * Surflix; the figures; the band (Get access Secondary + Sign in text). The bar's Sign in is the page's
- * one accent (126:9). No spotlight here (Dimas M6: the Explore door is the spotlight).
+ * Signed out: the cinematic landing (components/landing-cinema/, landing-cinematic PLAN). The pre-cinematic
+ * signed-out Home (Figma 127:5367) was removed with the rollout flags (2027-01).
  *
  * Signed in (129:588 / 129:2370 / 129:598): the greeting line; Ready to watch (1 = the hero, 2+ = the hero
  * for the newest plus a short rail with See all → /me/requests?status=ready, F9); Your requests in
@@ -17,7 +14,7 @@
  * the first paint is the right page in the common case. Personal rows are fetched on the client, so the
  * signed-out page needs nothing personal from the server.
  *
- * Both `/` routes render this (app/(guest)/page.tsx and app/landing/page.tsx under the flag), so it does
+ * Both `/` routes render this (app/(guest)/page.tsx and app/landing/page.tsx), so it does
  * not matter which one the middleware picks. Every title tile is a real link to `/title/{type}/{id}`; a
  * plain left-click opens the quick-look instead. `/?open=` is redirected to the title page by the
  * middleware (site-paths), so OpenParamV3 here only catches a client-side `?open=` that skipped it.
@@ -28,14 +25,13 @@
 import dynamic from 'next/dynamic';
 import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Lock, X } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import type { JellyseerrMediaItem } from '@/lib/jellyseerr';
 import type { LandingFilm, LandingV2Data } from '@/lib/landing-data';
 import { posterUrl } from '@/lib/jellyfin';
 import { getYear } from '@/lib/utils';
 import { useLang } from '@/components/connections/lang-provider';
 import { useViewer } from '@/components/connections/viewer-provider';
-import { ADMIN_EMAIL } from '@/components/connections/get-access';
 import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { markReadySeen } from '@/lib/hooks/use-account-summary';
 import { IN_FLIGHT_STATUSES, progressOf, useMyRequests, watchHrefFor, type MyRequest } from '@/lib/hooks/use-my-requests';
@@ -44,22 +40,21 @@ import { DetailModal } from '@/components/ui/detail-modal';
 import { RequestFormModal } from '@/components/ui/request-form-modal';
 import { RemarkFormModal } from '@/components/ui/remark-form-modal';
 import { Toast } from '@/components/ui/toast';
-import { GetAccessButton } from '@/components/get-access-dialog';
 import { RequestCard } from '@/components/guest/me/request-card';
 import { toMediaItem, type BrowseItem } from '@/components/guest/browse-view';
 import { DevicesCard } from './devices-card';
 import { FeatureCard } from './feature-card';
 import { SectionHeader } from './section-header';
-import { InlineError, RailSkeleton, useLate, useRail, type Rail } from './home-view';
+import { InlineError, RailSkeleton, useLate, useRail, type Rail } from './home-rails';
 import { OpenParamV3, fetchTitleItem } from './open-param';
-// loaded only when rendered (flag on): flag off ships no new JS and its page markup stays as it was. SSR stays on.
+// loaded only when rendered (signed out). SSR stays on.
 const LandingCinema = dynamic(() => import('@/components/landing-cinema/landing-cinema').then((m) => m.LandingCinema));
 import type { CinemaData } from '@/lib/landing-cinema';
 import '@/app/landing/landing.css';
 import '@/app/landing/landing-v2.css';
 import './home-v3.css';
 
-/** The day ONE_DOMAIN is switched on for everyone (YYYY-MM-DD); empty = not yet, so the note shows. */
+/** The day the one-domain site went live for everyone (YYYY-MM-DD); the "Menus moved" note counts from it. */
 export const ONE_DOMAIN_SWITCH_DATE = '2026-12-30';
 const MOVED_DAYS = 14;
 const MOVED_KEY = 'surflix_moved_note_v3';
@@ -112,8 +107,7 @@ interface LaterItem {
 /* ─────────────────────────────────────────────────────────────────────────────────────────────── */
 
 /**
- * `cine`: the cinematic landing's data (landing-cinematic M6). `undefined` = the flag is off and the signed-out Home
- * is today's SignedOut, unchanged; `null` = the flag is on but the data failed (plain-room hero, no posters).
+ * `cine`: the cinematic landing's data (landing-cinematic M6); `null` = the data failed (plain-room hero, no posters).
  */
 export function HomeV3({
   data,
@@ -124,13 +118,12 @@ export function HomeV3({
   data: LandingV2Data | null;
   posterBase: string;
   hint: 'in' | 'out';
-  cine?: CinemaData | null;
+  cine: CinemaData | null;
 }) {
   const { t } = useLang();
   const viewer = useViewer();
   const mine = useMyRequests();
   const show = viewer.status === 'loading' ? hint : viewer.status;
-  const cinematic = cine !== undefined && show !== 'in';
 
   const [selected, setSelected] = useState<JellyseerrMediaItem | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -159,17 +152,10 @@ export function HomeV3({
     <OpenCtx.Provider value={openItem}>
       <div className="rq3-home">
         {show === 'in' && <h1 className="sr-only">{t('pb.nav.home')}</h1>}
-        {/* same child positions as before the cinematic landing, so flag off renders (and numbers useId) as it did */}
-        {cinematic ? null : <MovedNote signedIn={show === 'in'} />}
-        {show === 'in' ? (
-          <SignedIn data={data} posterBase={posterBase} />
-        ) : cinematic ? (
-          // no "Menus moved" note here (Kirana, A1 F6): the cinematic landing is for new visitors and the flip lands
-          // inside the note's window; it also shifted the value band once it mounted (CLS, A1 F5)
-          <LandingCinema data={cine ?? null} posterBase={posterBase} />
-        ) : (
-          <SignedOut data={data} posterBase={posterBase} />
-        )}
+        {/* the "Menus moved" note only signed in (Kirana, A1 F6): the cinematic landing is for new visitors, and the
+            note shifted its value band once it mounted (CLS, A1 F5). Same child positions as before (useId order). */}
+        {show === 'in' ? <MovedNote /> : null}
+        {show === 'in' ? <SignedIn data={data} posterBase={posterBase} /> : <LandingCinema data={cine} posterBase={posterBase} />}
       </div>
 
       <Suspense fallback={null}>
@@ -206,7 +192,7 @@ export function HomeV3({
 }
 
 /** "Menus moved" for 14 days after the switch (IA-V3 §4, copy deck §12); dismissible, per browser. */
-function MovedNote({ signedIn }: { signedIn: boolean }) {
+function MovedNote() {
   const { t } = useLang();
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -223,14 +209,8 @@ function MovedNote({ signedIn }: { signedIn: boolean }) {
     <div className="rq-wrap rq3-moved-wrap">
       <div className="rq2-moved">
         <p className="rq2-small">
-          {signedIn ? (
-            <>
-              <span className="rq3-wide-only">{t('hub.home3.moved.in.desktop')}</span>
-              <span className="rq3-narrow-only">{t('hub.home3.moved.in.phone')}</span>
-            </>
-          ) : (
-            t('hub.home3.moved.out')
-          )}
+          <span className="rq3-wide-only">{t('hub.home3.moved.in.desktop')}</span>
+          <span className="rq3-narrow-only">{t('hub.home3.moved.in.phone')}</span>
         </p>
         <button
           type="button"
@@ -308,173 +288,6 @@ function NewRail({ posterBase, greet }: { posterBase: string; greet?: string | n
 }
 
 /* ── Signed out ─────────────────────────────────────────────────────────────────────────────── */
-
-function LpPoster({ f, src, eager, decorative }: { f: LandingFilm; src: string; eager?: boolean; decorative?: boolean }) {
-  const { t } = useLang();
-  return (
-    <span className="lp2-poster" aria-hidden={decorative || undefined}>
-      {src ? (
-        // Jellyfin images come from the media host (not configured for next/image on this page, as on the
-        // landing); width/height + CSS aspect-ratio reserve the box, so nothing shifts.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} width={300} height={450} alt={decorative ? '' : t('lp.poster', { title: f.title })} loading={eager ? 'eager' : 'lazy'} decoding="async" />
-      ) : (
-        <span className="lp2-poster-missing">{f.title}</span>
-      )}
-    </span>
-  );
-}
-
-function SignedOut({ data, posterBase }: { data: LandingV2Data | null; posterBase: string }) {
-  const { t, lang } = useLang();
-  const viewer = useViewer();
-  const src = usePoster(posterBase);
-  const fmt = (n: number) => n.toLocaleString(lang === 'id' ? 'id-ID' : 'en-US');
-  const stats = data?.stats;
-  const numbers: Array<{ n: string; label: string }> = stats
-    ? [
-        { n: fmt(stats.movies), label: t('lp.stats.films') },
-        { n: fmt(stats.series), label: t('lp.stats.series') },
-        ...(stats.mapped != null ? [{ n: fmt(stats.mapped), label: t('lp.stats.mapped') }] : []),
-      ]
-    : [];
-  const pair = data?.pair ?? null;
-
-  return (
-    <div className="lp-root rq3-out">
-      <div className="lp2">
-        {/* ── Hero: the bar's Sign in is the one accent, so both actions here are quiet (126:9) ── */}
-        <section className="lp2-wrap lp2-hero" aria-labelledby="rq3-h1">
-          <div className="lp2-hero-copy">
-            <h1 id="rq3-h1" className="lp2-h1">{t('hub.home3.h1')}</h1>
-            <p className="lp2-lead">{t('hub.home3.lead')}</p>
-            <div className="lp2-actions">
-              <Link className="lp2-btn lp2-btn--secondary" href="/catalog">
-                {t('hub.home3.cta.catalog')}
-              </Link>
-              <GetAccessButton className="lp2-btn lp2-btn--text" />
-            </div>
-            <p className="lp2-note">{t('lp2.note', { email: ADMIN_EMAIL })}</p>
-          </div>
-          {data && data.hero.length >= 3 && (
-            <ul className="lp2-board" aria-label={t('lp2.board')}>
-              {data.hero.slice(0, 6).map((f) => (
-                <li key={`${f.mediaType}${f.tmdbId}`}>
-                  <LpPoster f={f} src={src(f.jellyfinId, 400)} eager />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {/* ── Three doors: Catalog, Explore (+ its three parts, F2), Watch (Account needed) ── */}
-        <section className="lp2-wrap lp2-section rq3-doors-sec" aria-labelledby="rq3-doors-h">
-          <h2 id="rq3-doors-h" className="lp2-h2">{t('lp2.doors.h')}</h2>
-          <p className="lp2-sub">{t('hub.home3.doors.sub')}</p>
-          <ul className="lp2-doors">
-            <li className="lp2-doorcard">
-              <div className="lp2-door-art lp2-door-art--row" aria-hidden="true">
-                {(data?.browse ?? []).slice(0, 4).map((f) => (
-                  <LpPoster key={`${f.mediaType}${f.tmdbId}`} f={f} src={src(f.jellyfinId, 240)} decorative />
-                ))}
-              </div>
-              <h3 className="lp2-h3">
-                <Link className="lp2-stretch" href="/catalog">
-                  {t('hub.home3.door.catalog.name')}
-                </Link>
-              </h3>
-              <p className="lp2-body lp2-muted">{t('hub.home3.door.catalog.line')}</p>
-            </li>
-            <li className="lp2-doorcard">
-              {pair && (
-                <figure className="lp2-door-art lp2-window">
-                  <LpPoster f={pair.from} src={src(pair.from.jellyfinId, 240)} decorative />
-                  <figcaption className="lp2-window-rel" data-rel={pair.relationship}>
-                    <span className="lp2-window-line" aria-hidden="true" />
-                    <span className="lp2-window-word">
-                      <span className="lp2-dot" aria-hidden="true" />
-                      {t(REL_KEY[pair.relationship] ?? 'lp.rel.visual')}
-                    </span>
-                    <span className="lp2-sr">{`${pair.from.title} → ${pair.to.title}`}</span>
-                  </figcaption>
-                  <LpPoster f={pair.to} src={src(pair.to.jellyfinId, 240)} decorative />
-                </figure>
-              )}
-              <h3 className="lp2-h3">
-                <Link className="lp2-stretch" href="/explore">
-                  {t('hub.home3.door.explore.name')}
-                </Link>
-              </h3>
-              <p className="lp2-body lp2-muted">{t('hub.home3.door.explore.line')}</p>
-              <nav className="rq3-door-links" aria-label={t('hub.home3.door.explore.name')}>
-                <Link href="/explore/connections">{t('hub.explore.connections.name')}</Link>
-                <Link href="/explore/order">{t('hub.explore.order.name')}</Link>
-                <Link href="/explore/galaxy">{t('hub.explore.galaxy.name')}</Link>
-              </nav>
-            </li>
-            <li className="lp2-doorcard">
-              <div className="lp2-door-art lp2-door-art--row" aria-hidden="true">
-                {(data?.watch ?? []).slice(0, 4).map((f) => (
-                  <LpPoster key={`${f.mediaType}${f.tmdbId}`} f={f} src={src(f.jellyfinId, 240)} decorative />
-                ))}
-              </div>
-              <h3 className="lp2-h3 rq3-door-h">
-                {/* signed out, the Watch door explains the lock instead of leading to a sign-in wall */}
-                <GetAccessButton className="lp2-stretch rq3-door-btn">{t('hub.home3.door.watch.name')}</GetAccessButton>
-                <span className="rq3-chip">
-                  <Lock aria-hidden="true" />
-                  {t('hub.home3.door.watch.chip')}
-                </span>
-              </h3>
-              <p className="lp2-body lp2-muted">{t('hub.home3.door.watch.line')}</p>
-            </li>
-          </ul>
-        </section>
-
-        {/* ── New on Surflix ── */}
-        <div className="lp2-wrap lp2-section rq3-out-rail">
-          <NewRail posterBase={posterBase} />
-        </div>
-
-        {/* ── Figures ── */}
-        {numbers.length > 0 && (
-          <section className="lp2-wrap rq3-figures" aria-label={t('lp2.numbers')}>
-            <ul className="lp2-numbers">
-              {numbers.map((x) => (
-                <li key={x.label} className="lp2-num">
-                  <span className="lp2-fig">{x.n}</span>
-                  <span className="lp2-small lp2-muted">{x.label}</span>
-                </li>
-              ))}
-              <li className="lp2-num lp2-num--text">
-                <span className="lp2-num-h">{t('lp2.noAds')}</span>
-                <span className="lp2-small lp2-muted lp2-wide-only">{t('lp2.noAdsSub')}</span>
-              </li>
-            </ul>
-          </section>
-        )}
-
-        {/* ── Band: Get access Secondary, Sign in text (the bar keeps the accent) ── */}
-        <div className="lp2-wrap lp2-section">
-          <section className="lp2-band" aria-labelledby="rq3-band-h">
-            <div className="lp2-band-copy">
-              <h2 id="rq3-band-h" className="lp2-h3">{t('hub.home3.band.title')}</h2>
-              <p className="lp2-body lp2-muted">{t('hub.home3.band.line')}</p>
-            </div>
-            <div className="lp2-band-actions">
-              <GetAccessButton className="lp2-btn lp2-btn--secondary lp2-btn--wide" />
-              <button type="button" className="lp2-btn lp2-btn--text" onClick={() => viewer.openLogin()}>
-                {t('hub.nav.signIn')}
-              </button>
-            </div>
-          </section>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ── Signed in ──────────────────────────────────────────────────────────────────────────────── */
 
 function SignedIn({ data, posterBase }: { data: LandingV2Data | null; posterBase: string }) {
   const { t, lang } = useLang();

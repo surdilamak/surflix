@@ -4,16 +4,14 @@
  * Save Web Push subscription for guestId (follow alias chain to canonical).
  * Idempotent — if the endpoint already exists, update guestId + lastUsed.
  *
- * One-domain mode: a subscribe from the apex origin removes this guest's other subscriptions with the
- * same userAgent (the same device's old request.* / reference.* subscription), so one device gets one
- * push. No schema change. Off while ONE_DOMAIN is off.
+ * A subscribe from the apex origin removes this guest's other subscriptions with the same userAgent (the
+ * same device's old request.* / reference.* subscription), so one device gets one push. No schema change.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { resolveCanonicalGuestId, touchGuestLang } from '@/lib/guest';
-import { HOST_COOKIE, oneDomainFrom } from '@/lib/one-domain';
 import { hostKind } from '@/lib/site-paths';
 
 const schema = z.object({
@@ -69,7 +67,7 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  if (body.userAgent && oneDomainFrom(req.cookies.get(HOST_COOKIE)?.value) && originIsApex(req)) {
+  if (body.userAgent && originIsApex(req)) {
     await prisma.pushSubscription.deleteMany({
       where: { guestId: canonicalId, userAgent: body.userAgent, NOT: { endpoint: body.endpoint } },
     });

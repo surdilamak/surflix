@@ -1,6 +1,5 @@
 /**
  * Reference Portal — Galaxy page body (client): loads the sky, then hands it to <Galaxy>.
- * Moved from app/referensi/galaxy/page.tsx so the page can read the IA stage 2 flag on the server.
  */
 'use client';
 
@@ -8,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { Galaxy, type GalaxyData } from './galaxy';
 import { useLang } from './lang-provider';
 
-export function GalaxyPage({ v2 = false }: { v2?: boolean }) {
+export function GalaxyPage() {
   const { t } = useLang();
   const [data, setData] = useState<GalaxyData | null>(null);
   const [error, setError] = useState(false);
@@ -21,6 +20,6 @@ export function GalaxyPage({ v2 = false }: { v2?: boolean }) {
       .catch(() => setError(true));
   }, [preview]);
 
-  if (error) return <p className={v2 ? 'rx-page rx-state' : 'ref-empty'} role="alert">{t(v2 ? 'rx.error' : 'detail.error')}</p>;
-  return <Galaxy data={data} onPreview={setPreview} v2={v2} />;
+  if (error) return <p className="rx-page rx-state" role="alert">{t('rx.error')}</p>;
+  return <Galaxy data={data} onPreview={setPreview} />;
 }

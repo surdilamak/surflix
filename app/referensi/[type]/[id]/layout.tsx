@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
   // Custom 1200x630 card (poster + connection count + three strongest connections)
   const image = `/api/og/${type}/${id}`;
-  const url = await ogUrl(); // public /explore/connections/<type>/<id> under ONE_DOMAIN
+  const url = await ogUrl(); // public /explore/connections/<type>/<id>
 
   return {
     title,

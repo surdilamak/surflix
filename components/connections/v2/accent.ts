@@ -12,9 +12,3 @@ import { useViewerOptional } from '../viewer-provider';
 export function usePageAccent(): boolean {
   return useViewerOptional()?.status === 'in';
 }
-
-/** class for the page's main button: primary when signed in, secondary otherwise */
-export function useMainBtn(extra = ''): string {
-  const accent = usePageAccent();
-  return `rx-btn rx-btn--main${accent ? ' rx-btn--primary' : ''}${extra ? ` ${extra}` : ''}`;
-}

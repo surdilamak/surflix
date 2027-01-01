@@ -814,10 +814,9 @@ export interface ExploreStats {
   counts: { connections: number; titlesWithConnections: number; sagas: number } | null;
   previews: {
     connections: ExplorePoster[];
-    /** `items`: up to 10 in story order (the flag-off card shows the first 6) */
-    /** `items` stay in story order (the flag-off Explore card numbers them). `order` is the saga's curated opening
-     *  order (sagas.txt `@order`); when it is 'release', `itemsRelease` holds the lane in release order, so the
-     *  ONE_DOMAIN door shows what the saga page opens on (owner decision 3, round 2 controls) */
+    /** `items`: up to 10, in story order. `order` is the saga's curated opening order (sagas.txt `@order`); when it
+     *  is 'release', `itemsRelease` holds the lane in release order, so the Explore door shows what the saga page
+     *  opens on (owner decision 3, round 2 controls) */
     saga: { id: string; name: string; order: 'story' | 'release'; items: ExplorePoster[]; itemsRelease?: ExplorePoster[] } | null;
     /** door 1's pair; null when none qualifies or the lookup failed (added by the route) */
     pair?: ExplorePair | null;

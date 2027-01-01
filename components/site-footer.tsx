@@ -9,8 +9,7 @@
  *     Help & contact · Terms · Privacy instead;
  *  4. the legal row at every width: "© {y} Surflix" and the Language switch (EN | ID text toggle, aria-pressed).
  *
- * Rendered only under ONE_DOMAIN (guest-shell.tsx, app/referensi/layout.tsx); the flag-off path keeps Footer /
- * PortalFooter. Galaxy is a full-height stage and has no footer, so this returns null there.
+ * Rendered by guest-shell.tsx and app/referensi/layout.tsx. Galaxy is a full-height stage and has no footer, so this returns null there.
  * Tokens live on `.sf` itself (site-footer.css), because the Reference root does not load request.css.
  */
 'use client';

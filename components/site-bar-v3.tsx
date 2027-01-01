@@ -1,7 +1,8 @@
 /**
- * SiteBar v3 + tabs + Account sheet (IA v3, ONE_DOMAIN only; Figma 126:1203, 128:5228, 127:502, 127:8,
- * 127:204, 134:3600, 134:3768, board 130:869). Mounted through SiteBar / SiteTabs in site-bar.tsx, so
- * every page (Hub, Explore, the signed-out Home) gets it from the same call.
+ * SiteBar v3 + tabs + Account sheet (IA v3; Figma 126:1203, 128:5228, 127:502, 127:8,
+ * 127:204, 134:3600, 134:3768, board 130:869). Mounted by the guest shell and the Reference layout, so
+ * every page (Hub, Explore, the signed-out Home) gets the same bar. It always draws the float look (FloatBar,
+ * site-bar-float.css); the solid "default" bar of the flag era was removed with the rollout flags (2027-01).
  *
  * Desktop (>=1024): Logo · segmented pill [Home | Catalog | Explore] · search field · spacer · right slot.
  *   Signed out: Sign in (Primary, the bar's one accent; no Get access in the bar). No EN/ID in the bar
@@ -53,7 +54,7 @@ import { WATCH_HOME_URL } from '@/lib/jellyfin';
 import { markReadySeen, useAccountSummary, type AccountSummary } from '@/lib/hooks/use-account-summary';
 import { useLang } from '@/components/connections/lang-provider';
 import { useViewerOptional } from '@/components/connections/viewer-provider';
-import { useLandingCinema, useSessionHint } from '@/components/landing-flag-context';
+import { useSessionHint } from '@/components/session-hint-context';
 import { NotifyBell } from '@/components/notify-bell';
 import { GetAccessButton } from '@/components/get-access-dialog';
 import { SiteSearch } from '@/components/site-search';
@@ -259,25 +260,19 @@ export function SiteBarV3({
   area,
   onLangChange,
   skipTo = 'content',
-  signIn = 'primary',
   look = 'default',
 }: {
   area?: SiteArea;
   onLangChange?: (l: 'en' | 'id') => void;
   skipTo?: string;
-  /** signed out: the bar's Sign in kind; 'secondary' where the page holds its own Primary Sign in */
-  signIn?: 'primary' | 'secondary';
-  /** 'float': the cinematic landing's glass capsules (site-bar-float.css); only `/`, signed out, flag on */
+  /** 'float': the cinematic landing's glass capsules (site-bar-float.css); only `/`, signed out */
   look?: 'default' | 'float';
 }) {
   const pathname = usePathname();
-  // The cinematic flag (ONE_DOMAIN + landingCinema()) puts the float look on every page that renders this bar
-  // (float-bar-sitewide brief): the landing keeps its own state machine, a title page floats over its hero, every
-  // other page starts glass with a spacer under the fixed bar. Flag off: the default bar, unchanged.
-  const cine = useLandingCinema();
+  // The float look is on every page that renders this bar (float-bar-sitewide brief): the landing keeps its own
+  // state machine, a title page floats over its hero, every other page starts glass with a spacer under the fixed bar.
   if (look === 'float') return <FloatBar area={area} skipTo={skipTo} mode="landing" onLangChange={onLangChange} />;
-  if (cine) return <FloatBar area={area} skipTo={skipTo} mode={pathname.startsWith('/title/') ? 'hero' : 'flat'} onLangChange={onLangChange} />;
-  return <DefaultBar area={area} onLangChange={onLangChange} skipTo={skipTo} signIn={signIn} />;
+  return <FloatBar area={area} skipTo={skipTo} mode={pathname.startsWith('/title/') ? 'hero' : 'flat'} onLangChange={onLangChange} />;
 }
 
 /** opening the requests list counts as seeing every ready request (clears the dot); both bar looks */
@@ -285,76 +280,6 @@ function useMarkReadySeenOnRequests(status: string, pathname: string, summary: A
   useEffect(() => {
     if (status === 'in' && pathname === '/me/requests' && summary.unseenReady > 0) markReadySeen({ all: true });
   }, [status, pathname, summary.unseenReady]);
-}
-
-function DefaultBar({
-  area,
-  onLangChange,
-  skipTo,
-  signIn,
-}: {
-  area?: SiteArea;
-  onLangChange?: (l: 'en' | 'id') => void;
-  skipTo: string;
-  signIn: 'primary' | 'secondary';
-}) {
-  const { t } = useLang();
-  const viewer = useViewerOptional();
-  const config = useAppConfig();
-  const pathname = usePathname();
-  const summary = useAccountSummary(pathname);
-  const status = viewer?.status ?? 'out';
-  const streaming = config?.jellyfinUrl || 'https://streaming.surflix.my.id';
-  // Watch ↗ through /api/watch?to=home (signed in to Jellyfin web) when the Play handoff is on; new tab either way
-  const watchHome = config?.playHandoff ? WATCH_HOME_URL : streaming;
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useMarkReadySeenOnRequests(status, pathname, summary);
-
-  return (
-    <>
-      <SkipLink to={skipTo} />
-      <header className="sb-bar sb3" data-scrolled={scrolled ? '' : undefined} data-viewer={status}>
-        <div className="sb-in">
-          <Link href="/" className="sb-logo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-wordmark.png" alt="Surflix" width={87} height={24} className="sb-wordmark" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-mark.png" alt="Surflix" width={24} height={24} className="sb-mark" />
-          </Link>
-
-          <NavPill area={area} />
-
-          {/* phones and tablets: the spacer sits before search; desktop: after it (search keeps one place) */}
-          <span className="sb-gap sb3-gap-small" />
-          <SiteSearch host="hub" />
-          <span className="sb-gap sb3-gap-wide" />
-
-          {status === 'in' && <NotifyBell />}
-          {status === 'in' && (
-            <a className="sb-btn sb-btn--secondary sb3-watch" href={watchHome} target="_blank" rel="noopener" aria-label={t('pb.watch.aria')}>
-              {t('nav.watch')}
-              <ArrowUpRight aria-hidden="true" />
-            </a>
-          )}
-          {status === 'loading' && <span className="sb-wait" aria-hidden="true" />}
-          {status === 'in' && <AvatarMenu summary={summary} onLangChange={onLangChange} />}
-          {status === 'out' && (
-            <button type="button" className={`sb-btn sb-btn--${signIn} sb3-signin`} data-kind={signIn} onClick={() => viewer?.openLogin()}>
-              {t('hub.nav.signIn')}
-            </button>
-          )}
-        </div>
-      </header>
-    </>
-  );
 }
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;

@@ -6,8 +6,7 @@
  *  - Results: from 2 characters, 300ms after the last keystroke, GET /api/browse?scope=all&q=…&limit=6
  *    (a stale request is aborted). Each row says whether the title is On Surflix or not yet.
  *    A level-1 popover under the field from 768px; a full-screen sheet under the bar on phones.
- *  - A row opens that title: with ONE_DOMAIN its page `/title/{type}/{id}` (D3); otherwise the
- *    quick-look through the Home `?open=` deep link, which every host can reach.
+ *  - A row opens that title's page `/title/{type}/{id}` (D3).
  *    Enter, or "See all results", goes to Browse › Everything with the query.
  *  - Loading: skeleton rows after 300ms. Error (429, 502, network): one line + "Search everything",
  *    which is the same Browse link. Nothing found: the Browse wording for an empty search.
@@ -20,7 +19,6 @@
  */
 'use client';
 
-import { useOneDomain } from '@/components/one-domain-context';
 import { hubPublicPath } from '@/lib/portal-urls';
 import { useEffect, useId, useRef, useState } from 'react';
 import Image from 'next/image';
@@ -55,7 +53,6 @@ const DEBOUNCE = 300;
 export function SiteSearch({ host }: { host: SiteHost }) {
   const { t } = useLang();
   const { hubHref } = usePortal();
-  const one = useOneDomain();
   const router = useRouter();
   const config = useAppConfig();
   const [open, setOpen] = useState(false); // the small-screen field (below 1280)
@@ -132,12 +129,10 @@ export function SiteSearch({ host }: { host: SiteHost }) {
   function go(path: string) {
     setPanel(false);
     setOpen(false);
-    if (one) router.push(hubPublicPath(path)); // one domain: same origin, Browse is /catalog
-    else if (host === 'hub') router.push(path);
-    else window.location.assign(hubHref(path));
+    router.push(hubPublicPath(path));
   }
   const browsePath = (s: string) => (s ? `/browse?scope=all&q=${encodeURIComponent(s)}` : '/browse?scope=all');
-  const openHit = (h: Hit) => go(one ? `/title/${h.mediaType}/${h.tmdbId}` : `/?open=${h.mediaType}:${h.tmdbId}`);
+  const openHit = (h: Hit) => go(`/title/${h.mediaType}/${h.tmdbId}`);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();

@@ -16,12 +16,9 @@ import type { SagaCard } from '@/lib/connections';
 import { useLang } from '../lang-provider';
 import { ExploreLens } from './explore-lens';
 import { PageHeader } from '@/components/guest/page-header';
-import { useOneDomain } from '@/components/one-domain-context';
 import { SagaTrack } from '@/components/guest/saga-track';
 
-const DESK = 4; // posters on a card from 768px (frame 106:3796)
-const PHONE = 3; // posters on a phone card (frame 106:3975)
-const LANE = 12; // ONE_DOMAIN lane: more than a 1728 card can show, so the fade always has something to cut
+const LANE = 12; // lane: more than a 1728 card can show, so the fade always has something to cut
 
 /** lower case, accents dropped: "pokemon" finds Pokémon */
 const norm = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -34,7 +31,7 @@ interface LibHit {
 }
 
 /**
- * ONE_DOMAIN (Uli M6): a filter with no saga is not a dead end. Titles in the library that match are listed (they
+  * (Uli M6): a filter with no saga is not a dead end. Titles in the library that match are listed (they
  * exist, they just have no order), then the rule in one line, then the Catalog search and a way back to every saga.
  */
 function NoOrder({ q, onClear }: { q: string; onClear: () => void }) {
@@ -87,8 +84,7 @@ function NoOrder({ q, onClear }: { q: string; onClear: () => void }) {
 
 export function SagaIndexV2({ sagas, jellyfinUrl, members }: { sagas: SagaCard[]; jellyfinUrl: string; members?: Record<string, string[]> }) {
   const { t, lang } = useLang();
-  const one = useOneDomain();
-  const filterOn = one && !!members;
+  const filterOn = !!members;
   const [q, setQ] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   // ?q= is read after mount (the list is server-rendered in full first), and kept in the URL so it can be shared
@@ -125,23 +121,13 @@ export function SagaIndexV2({ sagas, jellyfinUrl, members }: { sagas: SagaCard[]
   const matches = runs.length + pairs.length;
 
   return (
-    <div className={one ? 'rx-page rx-page--one' : 'rx-page'}>
-      {/* ONE_DOMAIN: the shared page head (SITEWIDE-DIRECTION §6.4), lens switch in the aside; flag off as before */}
-      {one ? (
-        <PageHeader title={t('hub.explore.order.name')} lead={t('hub.explore.order.desc3')} aside={<ExploreLens current="order" />} lens />
-      ) : (
-      <header className="rx-head">
-        <div className="rx-head-copy">
-          <h1 className="rx-title">{t('hub.explore.order.name')}</h1>
-          <p className="rx-sub">{t('hub.explore.order.desc')}</p>
-        </div>
-        <ExploreLens current="order" />
-      </header>
-      )}
+    <div className="rx-page rx-page--one">
+      {/* the shared page head (SITEWIDE-DIRECTION §6.4), lens switch in the aside */}
+      <PageHeader title={t('hub.explore.order.name')} lead={t('hub.explore.order.desc3')} aside={<ExploreLens current="order" />} lens />
 
       <section className="rx-sagas" aria-labelledby="rx-sagas-h">
         {filterOn && (
-          // ONE_DOMAIN (Uli M5): filter in place, saga names and the titles inside them
+          // (Uli M5): filter in place, saga names and the titles inside them
           <div className="rx-sfilter" role="search">
             <div className="field-search">
               <label htmlFor="rx-sfilter-q" className="rx-sr">{t('hub.order.filter.label')}</label>
@@ -196,7 +182,6 @@ export function SagaIndexV2({ sagas, jellyfinUrl, members }: { sagas: SagaCard[]
         ) : filterOn && runs.length === 0 ? null : (
           <ul className="rx-saga-grid">
             {runs.map((s) => {
-              const shown = s.entries.slice(0, DESK);
               return (
                 <li key={s.id} className="rx-tile rx-saga-card">
                   <h3 className="rx-saga-name">
@@ -206,48 +191,20 @@ export function SagaIndexV2({ sagas, jellyfinUrl, members }: { sagas: SagaCard[]
                     {t('tl.index.titles', { n: fmt(s.total) })}
                     {filterOn && term && hit.get(s.id) ? <span className="rx-saga-via"> · {t('hub.order.filter.via', { title: hit.get(s.id)! })}</span> : null}
                   </p>
-                  {one ? (
-                    // ONE_DOMAIN (SITEWIDE-DIRECTION §6.4, round 2): the card fills with the saga's titles as a
-                    // numbered track in story order, fading where it is cut and ending in "+N more"
-                    // Touch (pending-1 #2): the lane scrolls sideways with snap instead of stopping at ~3 posters. It
-                    // sits above the stretched title link (CSS, any-pointer: coarse), so the card is never one link
-                    // wrapped around a scroller: the title stays the link, a swipe scrolls the lane, a tap on the
-                    // lane opens the saga (the browser sends no click after a pan). Keyboard and screen readers use
-                    // the title link; the lane stays aria-hidden and out of the tab order.
-                    <div className="rx-saga-lane" onClick={() => window.location.assign(sagaHref(s.id))}>
-                    <SagaTrack
-                      className="rx-saga-track"
-                      hidden
-                      scroll
-                      total={s.total}
-                      items={s.entries.slice(0, LANE).map((e) => ({
-                        key: e.key,
-                        title: e.title,
-                        src: e.jellyfinId && jellyfinUrl ? posterUrl(e.jellyfinId, jellyfinUrl, 160) : null,
-                        missing: t('tl.missing'),
-                      }))}
-                    />
-                    </div>
-                  ) : (
-                  <div className="rx-saga-shelf" aria-hidden="true">
-                    {shown.map((e, i) => (
-                      <span key={e.key} className="rx-saga-poster" data-desk-only={i >= PHONE ? '' : undefined}>
-                        {e.jellyfinId && jellyfinUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={posterUrl(e.jellyfinId, jellyfinUrl, 160)} alt="" width={64} height={96} loading="lazy" decoding="async" />
-                        ) : (
-                          <span className="rx-saga-ghost">{t('tl.missing')}</span>
-                        )}
-                      </span>
-                    ))}
-                    {s.total > PHONE && (
-                      <span className="rx-saga-rest">
-                        <span className="rx-phone-only">+{s.total - Math.min(PHONE, shown.length)}</span>
-                        <span className="rx-desk-only">+{s.total - shown.length}</span>
-                      </span>
-                    )}
+                  <div className="rx-saga-lane" onClick={() => window.location.assign(sagaHref(s.id))}>
+                  <SagaTrack
+                    className="rx-saga-track"
+                    hidden
+                    scroll
+                    total={s.total}
+                    items={s.entries.slice(0, LANE).map((e) => ({
+                      key: e.key,
+                      title: e.title,
+                      src: e.jellyfinId && jellyfinUrl ? posterUrl(e.jellyfinId, jellyfinUrl, 160) : null,
+                      missing: t('tl.missing'),
+                    }))}
+                  />
                   </div>
-                  )}
                 </li>
               );
             })}
@@ -276,7 +233,7 @@ export function SagaIndexV2({ sagas, jellyfinUrl, members }: { sagas: SagaCard[]
           <h2 id="rx-none-h" className="rx-h2">{t('tl.index.noneHeading')}</h2>
           <p className="rx-none-text">{t('tl.index.noneBody')}</p>
         </div>
-        <a className={one ? 'btn btn--secondary' : 'rx-btn'} href={portalPath('') || '/'}>{t('rx.tl.browse')}</a>
+        <a className="btn btn--secondary" href={portalPath('') || '/'}>{t('rx.tl.browse')}</a>
       </section>
     </div>
   );

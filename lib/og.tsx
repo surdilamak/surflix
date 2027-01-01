@@ -9,10 +9,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { relLabel, translate, type Lang } from '@/lib/i18n';
 import { REL_COLOR } from '@/lib/portal-data';
-import { oneDomainEnv } from '@/lib/one-domain';
 
-/** Footer text on the cards: the apex once ONE_DOMAIN is on (env only, crawlers carry no cookie). */
-const cardHost = () => (oneDomainEnv() ? 'surflix.my.id' : 'reference.surflix.my.id');
+/** Footer text on the cards: the one site. */
+const cardHost = () => 'surflix.my.id';
 
 const W = 1200;
 const H = 630;

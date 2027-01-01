@@ -1,10 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
-import { landingCinema, oneDomain } from '@/lib/nav-flag';
 import { cookies, headers } from 'next/headers';
 import { defaultLang, getServerLang } from '@/lib/lang-server';
-import { OneDomainProvider } from '@/components/one-domain-context';
-import { LandingFlagProvider } from '@/components/landing-flag-context';
+import { SessionHintProvider } from '@/components/session-hint-context';
 import { ogUrl, PUBLIC_PATH_HEADER } from '@/lib/og-url';
 import { translate } from '@/lib/i18n';
 
@@ -47,7 +45,7 @@ const metadata: Metadata = {
   },
 };
 
-/** ONE_DOMAIN: og:url is the page's own apex URL (PROD-QA F2), not Home's. Flag off: unchanged. */
+/** og:url is the page's own apex URL (PROD-QA F2), not Home's. */
 /**
  * Link previews (WhatsApp, Telegram, X): the dark site card from /api/og/site and the landing's title and
  * description, in the visitor's language (crawlers send no cookie, so usually EN). Before 2027-01 this was the
@@ -85,34 +83,29 @@ const REVEAL_FLAG_SCRIPT =
   ')})(document.documentElement)';
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // ONE_DOMAIN (T9): passed to client components through context, so SSR and hydration build the same links.
-  // data-default-lang: the first-visit language (Accept-Language, flag on only) until the person picks one.
-  const one = await oneDomain();
-  const firstLang = one ? await defaultLang() : 'en';
-  // Cinematic landing flag: meaningful only with ONE_DOMAIN on (it replaces SignedOut inside Home v3).
-  const cine = one && (await landingCinema());
-  // Float bar (flag on only): did the request carry a session cookie? Same cookie names as the middleware's `/` split.
-  const jar = cine ? await cookies() : null;
-  const session = !!jar && (jar.has('surflix_viewer') || jar.has('surflix_sso'));
+  // data-default-lang: the first-visit language (Accept-Language) until the person picks one.
+  const firstLang = await defaultLang();
+  // data-one-domain on <html>: a styling hook in globals.css (the shared controls); it outlived the ONE_DOMAIN flag.
+  // Float bar: did the request carry a session cookie? Same cookie names as the middleware's `/` split.
+  const jar = await cookies();
+  const session = jar.has('surflix_viewer') || jar.has('surflix_sso');
   // QA L4: the title page renders its text on the server in the visitor's language, so the first paint's
   // <html lang> says so too. Only there: elsewhere the client's LangProvider sets `lang` after hydration, and
   // admin / legal stay English, so a cookie-based value here would be wrong for them. The public-path header
-  // is set by the middleware on every apex request (flag on only) and never trusted from the client.
-  const path = one ? (await headers()).get(PUBLIC_PATH_HEADER) : null;
+  // is set by the middleware on every page request and never trusted from the client.
+  const path = (await headers()).get(PUBLIC_PATH_HEADER);
   const lang = path?.startsWith('/title/') ? await getServerLang() : 'en';
   return (
     // suppressHydrationWarning covers the <html> element only: the inline script below sets data-js-reveal on it
     // before React hydrates (the shared reveal utility gates on that attribute; without JS content stays visible).
     // The same script drops the flag after REVEAL_FALLBACK_MS unless <Reveal /> has mounted (data-rv-ready), so
     // a blocked chunk or a hydration crash cannot keep content hidden (MOTION §7, review S4).
-    <html lang={lang} className="dark" data-one-domain={one ? '' : undefined} data-default-lang={firstLang} suppressHydrationWarning>
+    <html lang={lang} className="dark" data-one-domain="" data-default-lang={firstLang} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: REVEAL_FLAG_SCRIPT }} />
       </head>
       <body className="min-h-screen bg-rq-bg text-white antialiased">
-        <OneDomainProvider value={one}>
-          <LandingFlagProvider value={cine} session={session}>{children}</LandingFlagProvider>
-        </OneDomainProvider>
+        <SessionHintProvider session={session}>{children}</SessionHintProvider>
       </body>
     </html>
   );

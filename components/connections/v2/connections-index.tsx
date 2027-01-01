@@ -21,7 +21,6 @@ import { SearchBox } from '../search-box';
 import { letterOf } from '../title-index';
 import { ExploreLens } from './explore-lens';
 import { PageHeader } from '@/components/guest/page-header';
-import { useOneDomain } from '@/components/one-domain-context';
 
 const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '#'];
 
@@ -43,11 +42,10 @@ function useJson<T>(url: string, pick: (d: unknown) => T) {
 
 function ErrorState({ onRetry }: { onRetry: () => void }) {
   const { t } = useLang();
-  const one = useOneDomain();
   return (
     <div className="rx-state" role="alert">
       <p style={{ margin: 0 }}>{t('rx.error')}</p>
-      <button type="button" className={one ? 'btn btn--secondary' : 'rx-btn'} style={{ marginTop: 12 }} onClick={onRetry}>
+      <button type="button" className="btn btn--secondary" style={{ marginTop: 12 }} onClick={onRetry}>
         {t('rx.retry')}
       </button>
     </div>
@@ -56,7 +54,6 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
 
 export function ConnectionsIndexV2() {
   const { t, lang } = useLang();
-  const one = useOneDomain();
   const config = useAppConfig();
   const { portalPath } = usePortal();
   const [films, retryFilms] = useJson<PortalFilm[]>('/api/connections/films', (d) => (d as { films: PortalFilm[] }).films);
@@ -108,19 +105,9 @@ export function ConnectionsIndexV2() {
   const list = byLetter.get(current) ?? [];
 
   return (
-    <div className={one ? 'rx-page rx-page--one' : 'rx-page'}>
-      {/* ONE_DOMAIN: the shared page head (SITEWIDE-DIRECTION §6.4), lens switch in the aside; flag off as before */}
-      {one ? (
-        <PageHeader title={t('hub.explore.connections.name')} lead={t('hub.explore.connections.desc')} aside={<ExploreLens current="map" />} lens />
-      ) : (
-      <header className="rx-head">
-        <div className="rx-head-copy">
-          <h1 className="rx-title">{t('hub.explore.connections.name')}</h1>
-          <p className="rx-sub">{t('hub.explore.connections.desc')}</p>
-        </div>
-        <ExploreLens current="map" />
-      </header>
-      )}
+    <div className="rx-page rx-page--one">
+      {/* the shared page head (SITEWIDE-DIRECTION §6.4), lens switch in the aside */}
+      <PageHeader title={t('hub.explore.connections.name')} lead={t('hub.explore.connections.desc')} aside={<ExploreLens current="map" />} lens />
 
       <div className="rx-idx-search">
         <SearchBox variant="v2" />
@@ -195,17 +182,17 @@ export function ConnectionsIndexV2() {
         ) : (
           <>
             <p className="rx-h2-sub">{rows.state === 'ok' ? t('index.sub', { n: fmt(rows.data.length) }) : '\u00a0'}</p>
-            <div className={one ? 'rx-az rx-az1' : 'rx-az'} role="group" aria-label={t('rx.az')}>
+            <div className="rx-az rx-az1" role="group" aria-label={t('rx.az')}>
               {LETTERS.map((l) => (
                 <button
                   key={l}
                   type="button"
                   aria-pressed={l === current}
                   aria-label={
-                    // ONE_DOMAIN (Uli M12): the count per letter in the name and on hover
-                    one && byLetter.has(l) ? letterCount(l) : t('rx.az.letter', { l })
+                    // (Uli M12): the count per letter in the name and on hover
+                    byLetter.has(l) ? letterCount(l) : t('rx.az.letter', { l })
                   }
-                  title={one && byLetter.has(l) ? letterCount(l) : undefined}
+                  title={byLetter.has(l) ? letterCount(l) : undefined}
                   disabled={rows.state !== 'ok' || !byLetter.has(l)}
                   onClick={() => setLetter(l)}
                 >

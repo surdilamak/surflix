@@ -11,7 +11,6 @@ import { useEffect, useState } from 'react';
 import { Icons } from '@/components/ui/icons';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { useLang } from '@/components/connections/lang-provider';
-import { useOneDomain } from '@/components/one-domain-context';
 
 interface ReferenceSectionProps {
   tmdbId: number;
@@ -21,7 +20,6 @@ interface ReferenceSectionProps {
 export function ReferenceSection({ tmdbId, mediaType }: ReferenceSectionProps) {
   const { referenceHref } = usePortal();
   const { t } = useLang();
-  const one = useOneDomain();
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -49,7 +47,7 @@ export function ReferenceSection({ tmdbId, mediaType }: ReferenceSectionProps) {
       <span className="inline-flex items-center justify-center gap-1.5">
         <Icons.Sparkles className="h-4 w-4" />
         {/* one domain: no "Reference" name for guests, Explore's words instead (QA M4) */}
-        {t(one ? 'hub.detail.connections' : 'hub.detail.refMap', { n: count })}
+        {t('hub.detail.connections', { n: count })}
         <Icons.ExternalLink className="h-3 w-3 text-white/50" />
       </span>
     </a>

@@ -1,10 +1,9 @@
 /**
- * Guest layout (server): fonts, the Hub CSS, and the IA stage 2 nav flag. The chrome itself lives in
- * the client GuestShell; without the flag it renders exactly the v1 bar and footer.
+ * Guest layout (server): fonts, the Hub CSS and the active announcements. The chrome itself lives in
+ * the client GuestShell.
  */
 import localFont from 'next/font/local';
 import './request.css';
-import { navV2 } from '@/lib/nav-flag';
 import { GuestShell } from '@/components/guest/guest-shell';
 import { getAnnouncementData } from '@/lib/announcements-slot';
 
@@ -18,15 +17,14 @@ const font = localFont({
 });
 
 export default async function GuestLayout({ children }: { children: React.ReactNode }) {
-  const v2 = await navV2();
-  // ONE_DOMAIN + something active only; otherwise null and the shell renders as before
+  // null when nothing is active; the shell then renders no banner or pop-up
   const ann = await getAnnouncementData();
   return (
     <div
       className="rq-root flex min-h-svh flex-col"
       style={{ ['--rq-font' as string]: font.style.fontFamily, ['--sb-font' as string]: font.style.fontFamily }}
     >
-      <GuestShell v2={v2} {...(ann ? { ann } : {})}>
+      <GuestShell {...(ann ? { ann } : {})}>
         {children}
       </GuestShell>
     </div>
