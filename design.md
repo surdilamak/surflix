@@ -308,6 +308,8 @@ All three views — 3D film map, Watch order, and Galaxy — use **one and the s
 
 All animation is turned off under `@media (prefers-reduced-motion: reduce)`.
 
+The cinematic landing and the one-domain surfaces have their own motion tokens (`--dur-*`, `--ease-*`, `--stagger`, `--dur-hero-swap`, `--hero-dwell` in `app/globals.css`); the full spec is `.geeky/design/MOTION.md`.
+
 ---
 
 ## 8. Components
@@ -411,11 +413,20 @@ All animation is turned off under `@media (prefers-reduced-motion: reduce)`.
 **`pb-bar`** — PortalBar, one sticky row
 - Logo + portal name + local links + three-site pill + language pill. Minimum height 56px. Below 767px the logo, name, and local links are hidden.
 
+**Float glass bar** (`components/site-bar-v3.tsx`, `site-bar-float.css`, 2026-12; on with `LANDING_CINEMA`) — the site-wide bar on the one-domain site. Three modes: *landing* (transparent over the cinematic hero), *hero* (`/title/*`, transparent over the backdrop, glass after scroll) and *flat* (glass from first paint plus a spacer). Centre capsule Home / Catalog / Explore + a search capsule; right side Sign in, or bell / Watch / avatar as glass capsules. One `--bar-h` variable (56px, 72px from 768). Tablet 768–1023 keeps the bottom tabs outside the landing; the nav capsule appears from 1024.
+
 **`footer`** — Separate implementations: `.lp-footer` and `.ref-footer`. Not yet unified.
+
+### Cinematic landing hero (`components/landing-cinema/`, prefix `lc-`, 2026-12 → 2027-01)
+
+Full-bleed backdrop with an adaptive scrim (left, bottom, top, veil; step S0–S2 measured per title and width), the text block bottom-left on the page margin (H1 `--lc-display` 36/48/64, sub `--lc-lead`, primary + secondary buttons 48px, invite link), and a credit "On Surflix · Title (year)" bottom right (under the invite on phones).
+- **>= 1280:** hero height `clamp(640px, 100svh, 1200px)`, text 56px above the hero bottom; no part of the next section shows before scrolling (owner, 2027-01-01).
+- **Carousel (3 slides):** one fixed stage, only the backdrop and its credit change; 7 s dwell, `--dur-hero-swap` 1200ms crossfade with a one-shot settle `scale(1.03 → 1)`. Indicator = one 6px dot per slide, the current one an 18px ink pill (buttons, 44px tall hit area). Click the backdrop for the next slide (the cursor is a pointer there, not over the text block). **No pause button, no arrows, no progress fill** (owner decision; it knowingly misses WCAG 2.2.2 — hover, focus, out-of-view and reduced motion stop it).
+- Scroll: backdrop parallax (96 / 64 / 40px) and the text fading out over the first half of the hero, CSS scroll timelines only.
 
 ### Deliberately NOT present
 
-The PlayStation comparison has several components that were **not built** because there is no need for them: `pagination-dot` (there are no paginated pages), `carousel-paddle` (all rails scroll directly, not with buttons), and `sub-nav` (PortalBar already holds the local links). Do not create them just for completeness.
+The PlayStation comparison has several components that were **not built** because there is no need for them: `pagination-dot` (there are no paginated pages; the only dots are the landing hero carousel indicator), `carousel-paddle` (all rails scroll directly, not with buttons), and `sub-nav` (PortalBar already holds the local links). Do not create them just for completeness.
 
 ## 9. Known Gaps
 

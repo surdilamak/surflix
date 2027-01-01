@@ -8,7 +8,9 @@
 **Surflix** is a custom request platform for a self-hosted Jellyfin media server. Idrus built it as an alternative to the default Jellyseerr UI, with a more premium design and a UX that is friendlier to guests (family, friends) who don't want to deal with accounts.
 
 ### Live Deployment
-Domain map (as of 2026-05-15):
+**Since 2026-12 (ONE_DOMAIN=1 on prod) everything is one site on `surflix.my.id`**: `/` (landing when signed out, Home when signed in), `/catalog`, `/explore` (Reference lives at `/explore/connections`), `/title/{type}/{id}`, `/me`. `request.surflix.my.id/*` and `reference.surflix.my.id/*` answer **307** to the matching apex path (flip to permanent 308 planned on/after 2027-01-13). The split-host map below is what the middleware still serves with ONE_DOMAIN off. Details: "One domain, flags and Jellyfin sign-in" at the end of this file.
+
+Domain map (as of 2026-05-15, split hosts):
 - **`surflix.my.id`** & **`www.surflix.my.id`** → **Landing page** (this app, `/landing` via middleware): a tile board showing the three sites (Streaming, Request Hub, Surflix Reference). Server component, data from `lib/landing-data.ts`, its own CSS `app/landing/landing.css` (prefix `lp-`), Bricolage Grotesque font, taste-skill direction `dense-tiles`
 - **`request.surflix.my.id`** → **Request Hub** (this app, default routes)
 - **`reference.surflix.my.id`** → **Surflix Reference** (this app, `/referensi/*` via middleware): a map of how the films/series in the library connect to each other (homage, inspired, visual, remake, universe, director, talent). English default + ID toggle. Admin: `/admin/connections`. Data: `scripts/curated/*.txt` → `scripts/build-connections.js` → `scripts/import-*.js`
@@ -178,11 +180,9 @@ git add . && git commit -m "..." && git push
 # 3. GitHub Actions auto-build (~3-5 minutes, amd64-only)
 # Monitor: https://github.com/surdilamak/surflix/actions
 
-# 4. On Unraid: pull & restart
-ssh root@192.168.68.8
-cd /mnt/user/appdata/surflix
-docker-compose -f docker-compose.prod.yml pull
-docker-compose -f docker-compose.prod.yml up -d
+# 4. On Unraid: deploy through Dockge (there is no docker-compose / `docker compose` CLI on Unraid)
+#    Dockge -> stack "surflix" -> Update (pulls the new image and recreates the container).
+#    Env changes: edit the stack's .env in Dockge, Save, then Update (a plain restart does not reload env).
 ```
 
 ## ⚠️ Known Issues & Parked Items
@@ -417,3 +417,36 @@ All four layouts use `next/font/local`, not `next/font/google`. Fetching fonts a
 - `director` connections are created automatically from `scripts/curated/directors.list`, not written per line: the name there is a **lookup key** into Jellyfin's `directors` column, so do not change it for display purposes. Use `| as: Nama EN || Nama ID` if the sentence needs another name (director duos), `| +Judul (tahun)` / `| -Judul (tahun)` to add/exclude films, and write by hand in `06-deepen.txt` if you need a truly specific sentence.
 - Be careful when splitting curation lines with `split('|')`: the bilingual separator `||` gets cut too. Join the leftover pieces back together (this has happened in `sagas.txt`, `@lane`, and `as:`).
 - **Three lenses on one title** (`components/connections/lens-switch.tsx`, 2026-10-21): the Map / Watch order / Galaxy control that appears on the film map page (above the 3D stage, not below it), the Galaxy panel, and the Watch order panel. It always points to the title currently being viewed (`?film=` / `?select=`), not to the feature's home page. Lenses that do not apply are hidden: without a saga there is no Watch order, without connections there is no Map; if only one remains, the control is not rendered at all.
+
+## One domain, flags and Jellyfin sign-in (2026-12 → 2027-01)
+
+### Flags (all live on prod since 2027-01-01)
+Every flag is an env var in the Dockge stack plus a per-browser cookie override set with `GET /api/nav?...` (cookie on the parent domain, 90 days; `clear` follows the env again). The cookie wins both ways.
+
+| Env | Cookie (via `/api/nav`) | What it does | Code |
+|---|---|---|---|
+| `ONE_DOMAIN=1` | `surflix_host` (`?host=one\|split\|clear`) | one site on the apex; forces NAV_V2 | `lib/one-domain.ts` (edge-safe), `middleware.ts` |
+| `NAV_V2=1` | `surflix_nav` (`?v=v2\|v1\|clear`) | IA v3 navigation (Home / Catalog / Explore) | `lib/nav-flag.ts` |
+| `LANDING_CINEMA=1` | `surflix_lp` (`?lp=cine\|off\|clear`) | cinematic signed-out landing + float glass bar site-wide (needs ONE_DOMAIN) | `lib/nav-flag.ts`, `components/landing-cinema/`, `components/site-bar-v3.tsx` |
+| `PLAY_HANDOFF=1` | `surflix_play` (`?play=on\|off\|clear`) | Play / Watch links sign the viewer in to Jellyfin first | `lib/handoff-token.ts`, `app/api/watch/route.ts` |
+
+`/api/config` reports `playHandoff` (true only when the flag is on **and** `handoffTarget()` is usable). With any flag off the markup is the pre-flag markup; the smoke scripts check that.
+
+### Cinematic landing hero (`components/landing-cinema/hero.tsx`, `hero.css`)
+- Pool: `HERO_POOL` in `lib/landing-cinema.ts`, **8 titles, do not grow it** (owner). Each entry pins a TMDB `backdropPath`, a colour field and measured scrim steps (S0–S2 for desktop / tablet / phone) from `scripts/measure-hero-pool.mjs` (`--verify` must pass after any change).
+- **Random per browser session**: the session cookie `surflix_hero` pins a pool index (`lib/hero-pin.ts`, set by `HeroPin`). Slides are pin, pin+3, pin+6, each walking forward to a title that is in the library. QA override: `/?lcday=N` with `surflix_lp=cine`.
+- **3-slide carousel**: 7 s per slide, 1200 ms crossfade, loops while the hero is in view; pauses on mouse hover, keyboard focus, <50% in view, hidden tab; reduced motion = no auto-advance. Change slide: click the backdrop, the dots, arrow keys on the dots, horizontal swipe. **No pause button, no arrows, no progress bar** (owner, 2027-01-01; this knowingly misses WCAG 2.2.2). Scrim = heaviest step of the 3 slides. Save-Data / 2g = still.
+- Backdrops come from TMDB `original` through next/image (q70) so retina laptops get sharp art.
+- At >=1280 the hero fills the first screen (`100svh`, cap 1200) and the text sits 56px above its bottom: nothing of the next section shows before scrolling (owner).
+- Copy: `hub.landing.hero.h1` "Lights down. Pick something good." / "Lampu mati, tinggal pilih film." (`hub.home3.h1` is a different key used elsewhere). Voice for landing copy: cinephile, relaxed; rules in `.geeky/content/HERO-COPY.md`.
+- Direction: `.geeky/design/HERO-CAROUSEL-DIRECTION.md` (Dimas), amended by the owner decisions above.
+
+### Sign in once: Surflix -> Jellyfin (`PLAY_HANDOFF`)
+- Signing in to Surflix does **not** sign in to Jellyfin by itself. The Jellyfin session is created when the viewer opens Jellyfin **from Surflix**: every Play / Watch / Streaming link goes to `/api/watch?item=<id>&back=<path>` (or `?to=home`), which answers 303 to `https://streaming.surflix.my.id/SurflixSso/Handoff#t=<token>`. Opening Jellyfin from a bookmark still shows its login.
+- Token: HMAC (key derived from `SSO_SHARED_SECRET`), 60 s, single use, bound to the browser by the `surflix_handoff` nonce cookie. Any failure falls back to the plain Jellyfin details link. The links keep the old look (new tab, ↗).
+- Lands on the Jellyfin **details page**, signed in. It does not start playback: direct-to-player was tried and failed on prod and is parked in `BACKLOG.md`.
+- Jellyfin **admin** accounts are excluded by default (plugin env `SURFLIX_SSO_HANDOFF_ADMINS=true` to opt in); they get the plain link.
+- Surflix sign-out also signs out Jellyfin web (hop through `/SurflixSso/SignOut#r=`).
+- **Plugin** `jellyfin-plugin/Surflix.Sso` (C#, Jellyfin 12.x), current **1.1.1.0**. CI workflow "Build Jellyfin plugin (Surflix SSO)" uploads the artifact `surflix-sso-plugin`. Install (Idrus, on Unraid): stop container `Jellyfin`, replace the folder `/mnt/cache/appdata/Jellyfin/plugins/Surflix SSO_<ver>`, start; the log must show `Loaded plugin: Surflix SSO <ver>`. Plugin env on the Jellyfin container: `SURFLIX_SSO_SECRET`, `SURFLIX_SSO_DOMAIN`, `SURFLIX_SSO_RETURN_HOSTS`, `SURFLIX_SSO_PUBLIC_ORIGIN`.
+- Checks: `scripts/check-handoff-token.ts` (shared test vectors with the plugin self-test), `scripts/smoke-watch-handoff.mjs`. Test vectors use a throwaway secret, never the real one.
+- Plan and review: `.geeky/slices/sso-direct-play/PLAN.md`, `CODE-REVIEW.md`.
