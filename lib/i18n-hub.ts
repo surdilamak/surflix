@@ -773,6 +773,14 @@ export const hubEn: Dict = {
   'hub.me.out.h': "Your requests, Watch later and updates live here.",
   'hub.me.out.lead': "Sign in with your Surflix account to see them.",
   'hub.me.out.mosaic': "Posters of titles on Surflix",
+  // announcements (ADMIN-ANNOUNCEMENTS-COPY §1)
+  'hub.ann.region': 'Announcement',
+  'hub.ann.dismiss': 'Dismiss announcement',
+  'hub.ann.modal.close': 'Close announcement',
+  'hub.ann.close': 'Close',
+  'hub.ann.gotIt': 'Got it',
+  'hub.ann.newTab': 'Opens in a new tab',
+  'hub.ann.dialog': 'Announcement',
 };
 
 export const hubId: Dict = {
@@ -1522,6 +1530,14 @@ export const hubId: Dict = {
   'hub.me.out.h': "Request, Tonton nanti, dan kabar terbarumu ada di sini.",
   'hub.me.out.lead': "Masuk dengan akun Surflix untuk melihatnya.",
   'hub.me.out.mosaic': "Poster judul yang ada di Surflix",
+  // announcements (ADMIN-ANNOUNCEMENTS-COPY §1)
+  'hub.ann.region': 'Pengumuman',
+  'hub.ann.dismiss': 'Tutup pengumuman',
+  'hub.ann.modal.close': 'Tutup pengumuman',
+  'hub.ann.close': 'Tutup',
+  'hub.ann.gotIt': 'Oke',
+  'hub.ann.newTab': 'Dibuka di tab baru',
+  'hub.ann.dialog': 'Pengumuman',
 };
 
 export const GENRES_EN: Record<string, string> = {

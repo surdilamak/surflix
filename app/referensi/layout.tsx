@@ -18,6 +18,8 @@ import { SiteBar, SiteTabs } from '@/components/site-bar';
 import { navV2, oneDomain } from '@/lib/nav-flag';
 import { APEX } from '@/lib/site-paths';
 import { ogUrl } from '@/lib/og-url';
+import { getAnnouncementData } from '@/lib/announcements-slot';
+import { AnnouncementBannerSlot, AnnouncementModalHost } from '@/components/announcements/announcements-host';
 import './referensi.css';
 import './ref-v2.css';
 
@@ -64,6 +66,8 @@ export default async function ReferensiLayout({ children }: { children: React.Re
   const v2 = await navV2();
   // ONE_DOMAIN: the site's one footer (SITEWIDE-DIRECTION §3; none on Galaxy); flag off: PortalFooter as before
   const one = await oneDomain();
+  // the announcement banner / pop-up: ONE_DOMAIN and something active only (null otherwise: markup unchanged)
+  const ann = await getAnnouncementData();
   return (
     // v2: one dark theme and one family (CREATIVE-DIRECTION decisions 1-2); tokens remapped in ref-v2.css
     <div
@@ -77,7 +81,10 @@ export default async function ReferensiLayout({ children }: { children: React.Re
       <LangProvider>
         <ViewerProvider>
           {v2 ? (
-            <SiteBar host="reference" area="explore" />
+            <>
+              <SiteBar host="reference" area="explore" />
+              {ann && <AnnouncementBannerSlot data={ann} />}
+            </>
           ) : (
             <PortalBar current="reference" nav={<PortalHeader />} account={<AccountMenu />} accountPanel={<AccountMenu inline />} />
           )}
@@ -92,6 +99,7 @@ export default async function ReferensiLayout({ children }: { children: React.Re
           {one ? <SiteFooter /> : <PortalFooter v2={v2} />}
           {/* after the footer: the tabs come last in tab order on phones (QA m10) */}
           {v2 && <SiteTabs host="reference" area="explore" />}
+          {ann && <AnnouncementModalHost data={ann} />}
         </ViewerProvider>
       </LangProvider>
     </div>

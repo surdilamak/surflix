@@ -18,6 +18,7 @@ import { LandingV2 } from './landing-v2';
 import { landingCinema, oneDomain } from '@/lib/nav-flag';
 import { HomeV3Page } from '@/components/guest/home-v3-page';
 import { GuestShell } from '@/components/guest/guest-shell';
+import { getAnnouncementData } from '@/lib/announcements-slot';
 import '../(guest)/request.css';
 
 export const dynamic = 'force-dynamic';
@@ -122,11 +123,12 @@ export default async function LandingPage({ searchParams }: { searchParams?: Pro
   // IA v3 (ONE_DOMAIN): `/` is one page for both states. This route (the middleware's `/` without a session
   // cookie) renders the same Home v3 in the same Hub chrome as app/(guest)/page.tsx.
   if (await oneDomain()) {
+    const ann = await getAnnouncementData();
     return (
       <div className="rq-root flex min-h-svh flex-col">
         {/* hint "out": the middleware sends only cookie-less visitors here, so the bar can pick its look before
             the viewer check answers. Only with the cinematic flag on, so the flag-off payload stays as it was. */}
-        <GuestShell v2 {...((await landingCinema()) ? { hint: 'out' as const } : {})}>
+        <GuestShell v2 {...((await landingCinema()) ? { hint: 'out' as const } : {})} {...(ann ? { ann } : {})}>
           <HomeV3Page lcday={(await searchParams)?.lcday} />
         </GuestShell>
       </div>

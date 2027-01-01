@@ -6,6 +6,7 @@ import localFont from 'next/font/local';
 import './request.css';
 import { navV2 } from '@/lib/nav-flag';
 import { GuestShell } from '@/components/guest/guest-shell';
+import { getAnnouncementData } from '@/lib/announcements-slot';
 
 // Fonts are vendored in the repo so the build does not need to fetch them from Google.
 // Fetching at build time broke CI three times in one day.
@@ -18,12 +19,16 @@ const font = localFont({
 
 export default async function GuestLayout({ children }: { children: React.ReactNode }) {
   const v2 = await navV2();
+  // ONE_DOMAIN + something active only; otherwise null and the shell renders as before
+  const ann = await getAnnouncementData();
   return (
     <div
       className="rq-root flex min-h-svh flex-col"
       style={{ ['--rq-font' as string]: font.style.fontFamily, ['--sb-font' as string]: font.style.fontFamily }}
     >
-      <GuestShell v2={v2}>{children}</GuestShell>
+      <GuestShell v2={v2} {...(ann ? { ann } : {})}>
+        {children}
+      </GuestShell>
     </div>
   );
 }

@@ -22,6 +22,7 @@ import { SiteBarV3 } from '@/components/site-bar-v3';
 import { useOneDomain } from '@/components/one-domain-context';
 import { useLandingCinema } from '@/components/landing-flag-context';
 import { REQUESTED_EVENT } from '@/lib/hooks/use-requested';
+import { AnnouncementBannerSlot, AnnouncementModalHost, type AnnouncementData } from '@/components/announcements/announcements-host';
 
 /** request statuses that are still on their way (everything except the end states) */
 const IN_PROGRESS = new Set(['PENDING_ADMIN', 'APPROVED', 'ON_SCHEDULE', 'PROCESSING']);
@@ -151,19 +152,35 @@ function HubTabsV2() {
   return <SiteTabs host="hub" area={areaOf(pathname)} />;
 }
 
+/** The announcement banner under the bar; floating with glass over the cinematic landing's hero (ONE_DOMAIN only). */
+function ShellBanner({ ann, hint }: { ann: AnnouncementData; hint?: 'out' }) {
+  const hero = useCinematicLanding(hint);
+  return <AnnouncementBannerSlot data={ann} hero={hero} />;
+}
+
+function ShellModal({ ann, hint }: { ann: AnnouncementData; hint?: 'out' }) {
+  const hero = useCinematicLanding(hint);
+  return <AnnouncementModalHost data={ann} hero={hero} />;
+}
+
 /**
+ * `ann`: the active announcements from the server layout (lib/announcements-slot.ts); absent with the flag off or
+ * with nothing active, and then nothing extra renders.
+ *
  * `hint`: "out" only from app/landing/page.tsx with the cinematic flag on (see useCinematicLanding). Left out
  * everywhere else, so those pages render exactly as before.
  */
-export function GuestShell({ v2, hint, children }: { v2: boolean; hint?: 'out'; children: React.ReactNode }) {
+export function GuestShell({ v2, hint, ann, children }: { v2: boolean; hint?: 'out'; ann?: AnnouncementData | null; children: React.ReactNode }) {
   return (
     <LangProvider>
       <ViewerProvider>
         {v2 ? <HubBarV2 hint={hint} /> : <HubBar />}
+        {ann && <ShellBanner ann={ann} hint={hint} />}
         {/* id: the skip link's target (v2) */}
         <main id={v2 ? 'content' : undefined} className="flex-1">{children}</main>
         <ShellFooter v2={v2} />
         {v2 && <HubTabsV2 />}
+        {ann && <ShellModal ann={ann} hint={hint} />}
       </ViewerProvider>
     </LangProvider>
   );

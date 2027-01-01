@@ -1,0 +1,153 @@
+/*
+ * Announcements, guest side (ADMIN-DIRECTION §4.1-4.2). Prefix ann-. Colours and motion from globals.css :root.
+ * Also drawn inside the admin editor's preview frame (same components, same CSS), so nothing here may depend on
+ * html[data-one-domain] or on .rq-root.
+ *
+ * No orange anywhere: the banner is information and the pop-up's buttons go somewhere or acknowledge.
+ */
+
+/* ── banner ── */
+.ann-slot { --ann-m: var(--rq-margin, clamp(16px, 2.2vw, 32px)); padding: 8px var(--ann-m) 0; }
+/* over a hero (landing, title backdrop): floats under the bar at the bar's width, scrolls away with the page */
+.ann-slot--float {
+  position: absolute; left: 0; right: 0; z-index: 45; padding: 0;
+  top: calc(var(--bar-h, 56px) + env(safe-area-inset-top, 0px) + 8px);
+}
+.ann-slot--float > .ann-bar { margin-inline: var(--sb3f-m, 16px); }
+@media (min-width: 768px) { .ann-slot--float > .ann-bar { margin-inline: max(var(--sb-margin, 24px), 24px); } }
+/* the preview frame positions itself; no page margins there */
+.ann-slot--preview { padding: 8px var(--ann-m) 0; }
+.ann-slot--preview.ann-slot--float { position: absolute; padding: 0; top: calc(var(--bar-h, 56px) + 8px); }
+
+.ann-bar {
+  position: relative; display: flex; align-items: center; gap: 12px;
+  min-height: 44px; padding: 0 4px 0 16px; border-radius: 8px;
+  background: var(--c-surface); color: var(--c-ink);
+  font-size: 15px; line-height: 1.35;
+  overflow: hidden;
+  transition: height var(--dur-exit) var(--ease-in), opacity var(--dur-exit) var(--ease-in), margin var(--dur-exit) var(--ease-in);
+}
+/* the float bar's glass skin (site-bar-float.css capsules): room tint + wash + 1px edge + blur */
+.ann-slot--float .ann-bar {
+  background-color: rgb(13 13 15 / 0.55);
+  background-image: linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.1));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), 0 8px 24px rgb(0 0 0 / 0.2);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ann-slot--float .ann-bar { background: var(--c-raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ann-slot--float .ann-bar { background: var(--c-raised); }
+}
+.ann-bar[data-leaving] { opacity: 0; }
+.ann-bar-icon { flex: none; width: 16px; height: 16px; color: var(--c-muted); }
+.ann-bar-text { flex: 1 1 auto; min-width: 0; margin: 0; display: flex; align-items: baseline; gap: 12px; }
+.ann-bar-title { flex: 0 0 auto; max-width: 70%; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the body clamps first: it shrinks to nothing before the title gives up a letter */
+.ann-bar-body { flex: 1 1 0; min-width: 0; color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ann-bar-body:empty { display: none; }
+.ann-bar-cta.btn.btn--quiet {
+  flex: none; min-height: 44px; margin: 0; padding: 0 12px; font-size: 15px; font-weight: 500; color: var(--c-ink); gap: 6px;
+}
+.ann-bar-cta svg { width: 16px; height: 16px; flex: none; }
+.ann-x {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px;
+  background: transparent; color: var(--c-muted); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-quick) var(--ease-standard);
+}
+.ann-x svg { width: 16px; height: 16px; }
+.ann-x:hover { color: var(--c-ink); }
+.ann-x:focus-visible, .ann-bar-cta:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
+.ann-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* phones: up to two lines of text (title, then body, wrapping), the link as its own 44 row, ✕ top-right */
+@container ann (max-width: 599px) {
+  .ann-bar { flex-wrap: wrap; align-items: flex-start; gap: 0 12px; padding: 0 0 0 16px; }
+  .ann-bar-icon { margin-top: 14px; }
+  .ann-bar-text { display: block; flex: 1 1 0; padding: 11px 0; }
+  .ann-bar-title, .ann-bar-body { display: inline; white-space: normal; max-width: none; }
+  .ann-bar-title { margin-right: 8px; }
+  .ann-bar-text {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  }
+  .ann-x { order: 2; }
+  .ann-bar-cta.btn.btn--quiet { order: 3; flex-basis: 100%; justify-content: flex-start; margin: -8px 0 0 16px; padding: 0 12px 0 0; }
+}
+.ann-slot { container: ann / inline-size; }
+
+/* ── pop-up ── */
+.ann-dialog {
+  /* the native <dialog>: the card is the only visible thing; the element itself is the scrim's hit area */
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 24px 16px;
+  border: 0; background: transparent; color: var(--c-ink); overflow: hidden;
+  display: none; align-items: center; justify-content: center;
+}
+.ann-dialog[open] { display: flex; }
+.ann-dialog::backdrop { background: rgb(13 13 15 / 0.72); }
+/* the preview frame's copy: positioned inside the frame, its own scrim, never the top layer */
+.ann-inline { position: absolute; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: rgb(13 13 15 / 0.72); }
+
+.ann-card {
+  position: relative; display: flex; flex-direction: column; width: 560px; max-width: 100%; max-height: calc(100svh - 48px);
+  border-radius: 8px; background: var(--c-surface); overflow: hidden;
+  font-size: 16px; line-height: 1.5;
+}
+.ann-inline .ann-card { max-height: calc(100% - 0px); }
+/* sized by the dialog's own width (a container), so the preview frame's Phone and Laptop get the real layouts */
+.ann-dialog, .ann-inline { container: annm / inline-size; }
+@container annm (max-width: 1023px) { .ann-card { width: 520px; } }
+.ann-media { position: relative; flex: none; aspect-ratio: 16 / 9; background: var(--c-raised); overflow: hidden; }
+.ann-media img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--dur-image) var(--ease-out); }
+.ann-media img[data-loaded] { opacity: 1; }
+.ann-card .ann-close {
+  position: absolute; top: 4px; right: 4px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px;
+  padding: 0; border: 0; background: transparent; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.ann-card .ann-close::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: rgb(13 13 15 / 0.6); }
+.ann-card .ann-close svg { position: relative; width: 16px; height: 16px; }
+.ann-card .ann-close:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; border-radius: 50%; }
+.ann-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px 24px 0; }
+.ann-card:not([data-image]) .ann-scroll { padding-right: 56px; }
+.ann-title { margin: 0; color: var(--c-ink); outline: none; }
+.ann-title:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 4px; border-radius: 2px; }
+.ann-body { margin: 8px 0 0; color: var(--c-muted); white-space: pre-line; }
+.ann-actions { flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 12px 24px; padding: 24px; }
+.ann-actions .btn--quiet { margin: 0; padding: 0 12px; }
+@container annm (max-width: 767px) {
+  .ann-card { width: 100%; }
+  .ann-scroll { padding: 20px 20px 0; }
+  .ann-card:not([data-image]) .ann-scroll { padding-right: 56px; }
+  .ann-actions { flex-direction: column; align-items: stretch; padding: 20px; gap: 8px; }
+  .ann-actions .btn { width: 100%; }
+}
+
+/* motion: enter = fade + rise + scale .98 -> 1 over --dur-base; exit = fade + scale .98 over --dur-exit.
+   Reduced motion: the tokens zero the rise and the durations; opacity alone stays (120ms, below). */
+@keyframes ann-in { from { opacity: 0; transform: translateY(var(--rise-sm, 8px)) scale(0.98); } }
+@keyframes ann-fade-in { from { opacity: 0; } }
+.ann-dialog[open] .ann-card, .ann-inline .ann-card { animation: ann-in var(--dur-base, 240ms) var(--ease-out); }
+.ann-dialog[open]::backdrop, .ann-inline { animation: ann-fade-in var(--dur-base, 240ms) var(--ease-out); }
+.ann-dialog[data-leaving] .ann-card, .ann-inline[data-leaving] .ann-card {
+  opacity: 0; transform: scale(0.98); transition: opacity var(--dur-exit, 160ms) var(--ease-in), transform var(--dur-exit, 160ms) var(--ease-in);
+}
+.ann-inline[data-leaving] { opacity: 0; transition: opacity var(--dur-exit, 160ms) var(--ease-in); }
+@media (prefers-reduced-motion: reduce) {
+  .ann-dialog[open] .ann-card, .ann-inline .ann-card, .ann-dialog[open]::backdrop, .ann-inline { animation: ann-fade-in 120ms linear; }
+  .ann-dialog[data-leaving] .ann-card, .ann-inline[data-leaving] .ann-card, .ann-inline[data-leaving] { transform: none; transition: opacity 120ms linear; }
+  .ann-bar { transition: none; }
+  .ann-media img { transition: none; }
+}
+
+/* a title page under the float bar: the hero's text moves down by the banner (measured into --ann-h by the banner;
+   the fallbacks are its usual heights, so the first paint is already close), and the art still reaches the top */
+:root:has(.sb3f[data-mode='hero']):has(.ann-slot--float) .tp-hero--art { --ann-room: calc(var(--ann-h, 64px) + 8px); }
+@media (max-width: 767px) {
+  :root:has(.sb3f[data-mode='hero']):has(.ann-slot--float) .tp-hero--art {
+    grid-template-rows: minmax(calc(96px + var(--tp-bar) + var(--ann-room)), auto) minmax(144px, auto) auto auto;
+  }
+}
+@media (min-width: 768px) {
+  :root:has(.sb3f[data-mode='hero']):has(.ann-slot--float) .tp-hero--art { --ann-room: calc(var(--ann-h, 44px) + 8px); padding-top: calc(24px + var(--tp-bar) + var(--ann-room)); }
+}
