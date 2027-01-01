@@ -6,6 +6,7 @@ import { defaultLang, getServerLang } from '@/lib/lang-server';
 import { OneDomainProvider } from '@/components/one-domain-context';
 import { LandingFlagProvider } from '@/components/landing-flag-context';
 import { ogUrl, PUBLIC_PATH_HEADER } from '@/lib/og-url';
+import { translate } from '@/lib/i18n';
 
 const SITE_URL = 'https://surflix.my.id';
 const SITE_TITLE = 'Surflix · Personal Media Hub';
@@ -31,14 +32,6 @@ const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     siteName: 'Surflix',
-    images: [
-      {
-        url: '/logo-wordmark.png',
-        width: 1354,
-        height: 372,
-        alt: 'Surflix · Request Hub',
-      },
-    ],
     locale: 'en_US',
     type: 'website',
   },
@@ -46,7 +39,6 @@ const metadata: Metadata = {
     card: 'summary_large_image',
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ['/logo-wordmark.png'],
   },
   appleWebApp: {
     capable: true,
@@ -56,9 +48,22 @@ const metadata: Metadata = {
 };
 
 /** ONE_DOMAIN: og:url is the page's own apex URL (PROD-QA F2), not Home's. Flag off: unchanged. */
+/**
+ * Link previews (WhatsApp, Telegram, X): the dark site card from /api/og/site and the landing's title and
+ * description, in the visitor's language (crawlers send no cookie, so usually EN). Before 2027-01 this was the
+ * transparent wordmark PNG, which chat apps drew on white, and the old "media butler" copy.
+ */
 export async function generateMetadata(): Promise<Metadata> {
   const url = await ogUrl();
-  return url ? { ...metadata, openGraph: { ...metadata.openGraph, url } } : metadata;
+  const lang = await getServerLang();
+  const title = translate(lang, 'lp.meta.title');
+  const description = translate(lang, 'lp.meta.desc');
+  const image = { url: `/api/og/site${lang === 'id' ? '?lang=id' : ''}`, width: 1200, height: 630, alt: title, type: 'image/jpeg' };
+  return {
+    ...metadata,
+    openGraph: { ...metadata.openGraph, title, description, images: [image], locale: lang === 'id' ? 'id_ID' : 'en_US', ...(url ? { url } : {}) },
+    twitter: { ...metadata.twitter, title, description, images: [image.url] },
+  };
 }
 
 export const viewport: Viewport = {

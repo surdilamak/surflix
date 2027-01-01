@@ -7,7 +7,7 @@ import { ImageResponse } from 'next/og';
 import sharp from 'sharp';
 import fs from 'node:fs';
 import path from 'node:path';
-import { relLabel } from '@/lib/i18n';
+import { relLabel, translate, type Lang } from '@/lib/i18n';
 import { REL_COLOR } from '@/lib/portal-data';
 import { oneDomainEnv } from '@/lib/one-domain';
 
@@ -158,4 +158,83 @@ export async function defaultCard(): Promise<Response> {
     ),
     { width: W, height: H, fonts: f2, headers }
   ));
+}
+
+/**
+ * Site card for link previews of surflix.my.id (WhatsApp, Telegram, X): a film still behind a dark scrim, the
+ * wordmark and the landing hero copy. Replaces the transparent logo PNG, which chat apps drew on white.
+ * One fixed still (not the per-session hero pick) so the preview a chat app caches stays the same. The rendered
+ * JPEG is kept in memory per language; a failed backdrop fetch renders the card on the plain dark field instead.
+ */
+const SITE_STILL = 'https://image.tmdb.org/t/p/w1280/DZ5KkiZmBbnzHnCRouh2P0s9b3.jpg'; // Dune: Part Two, from HERO_POOL
+const siteCache = new Map<Lang, Buffer>();
+
+function wordmark(): string | null {
+  try {
+    const png = fs.readFileSync(path.join(process.cwd(), 'public', 'logo-wordmark.png'));
+    return `data:image/png;base64,${png.toString('base64')}`;
+  } catch {
+    return null;
+  }
+}
+
+export async function siteCard(lang: Lang): Promise<Response> {
+  const jpegHeaders = { ...headers, 'content-type': 'image/jpeg' };
+  const hit = siteCache.get(lang);
+  if (hit) return new Response(new Uint8Array(hit), { headers: jpegHeaders });
+
+  const [still, logo] = [await fetchPoster(SITE_STILL), wordmark()];
+  // "Lights down. Pick something good." -> two lines at the first sentence break
+  const h1 = translate(lang, 'hub.landing.hero.h1');
+  const cut = h1.search(/[.,] /);
+  const lines = cut > 0 ? [h1.slice(0, cut + 1), h1.slice(cut + 2)] : [h1];
+  const sub = lang === 'id' ? 'Film dan serial pilihan buat teman dan keluarga. Tanpa iklan.' : 'Hand-picked films and series for friends and family. No ads.';
+  const tags = lang === 'id' ? 'Tonton · Request · Jelajahi' : 'Watch · Request · Explore';
+
+  const res = new ImageResponse(
+    (
+      <div style={{ width: W, height: H, display: 'flex', position: 'relative', background: '#0d0d0f', color: INK, fontFamily: 'Bricolage' }}>
+        {still ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={still} width={W} height={H} style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, objectFit: 'cover' }} alt="" />
+        ) : null}
+        <div
+          style={{
+            position: 'absolute', left: 0, top: 0, width: W, height: H, display: 'flex',
+            backgroundImage: 'linear-gradient(90deg, rgba(13,13,15,0.97) 0%, rgba(13,13,15,0.9) 38%, rgba(13,13,15,0.45) 70%, rgba(13,13,15,0.15) 100%)',
+          }}
+        />
+        <div
+          style={{
+            position: 'absolute', left: 0, top: 0, width: W, height: H, display: 'flex',
+            backgroundImage: 'linear-gradient(0deg, rgba(13,13,15,0.85) 0%, rgba(13,13,15,0) 40%)',
+          }}
+        />
+        <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: W, height: H, padding: '64px 72px' }}>
+          {logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logo} width={262} height={72} alt="" />
+          ) : (
+            <div style={{ display: 'flex', fontSize: 40, fontWeight: 600, color: ACCENT }}>Surflix</div>
+          )}
+          <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 900 }}>
+            {lines.map((l, i) => (
+              <div key={i} style={{ display: 'flex', fontSize: 80, fontWeight: 600, lineHeight: 1.0, letterSpacing: -3 }}>{l}</div>
+            ))}
+            <div style={{ display: 'flex', fontSize: 30, color: '#c9c9cf', marginTop: 26, lineHeight: 1.3, maxWidth: 720 }}>{sub}</div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', fontSize: 24 }}>
+            <div style={{ display: 'flex', fontWeight: 600 }}>surflix.my.id</div>
+            <div style={{ display: 'flex', width: 6, height: 6, borderRadius: 6, background: ACCENT, margin: '0 16px' }} />
+            <div style={{ display: 'flex', color: '#c9c9cf' }}>{tags}</div>
+          </div>
+        </div>
+      </div>
+    ),
+    { width: W, height: H, fonts: loadFonts() }
+  );
+  const png = Buffer.from(await res.arrayBuffer());
+  const jpg = await sharp(png).flatten({ background: '#0d0d0f' }).jpeg({ quality: 80, mozjpeg: true }).toBuffer();
+  if (still) siteCache.set(lang, jpg); // retry the backdrop next time if it failed
+  return new Response(new Uint8Array(jpg), { headers: jpegHeaders });
 }
