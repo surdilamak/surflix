@@ -33,6 +33,43 @@ export function ConnectionRow({ row, lang, jellyfinUrl }: { row: Row; lang: Lang
 }
 
 /**
+ * One connection as the poster pair (SITEWIDE-DIRECTION §6.2, used when a title has 1 or 2): this title's poster
+ * behind, the other's in front, then the relationship (dot in its colour + label), the other title and the short
+ * reason. The whole block links to the other title's page, like a row. Server component.
+ */
+export function ConnectionPair({
+  row,
+  here,
+  lang,
+  jellyfinUrl,
+}: {
+  row: Row;
+  here: { type: TitleType; jellyfinId: string | null; title: string; year: number | null };
+  lang: Lang;
+  jellyfinUrl: string;
+}) {
+  const name = row.year ? `${row.title} (${row.year})` : row.title;
+  return (
+    <li>
+      <Link href={`/title/${row.type}/${row.tmdbId}`} className="tp-pair" data-rel={row.relationship}>
+        <span className="tp-pair-art" aria-hidden="true">
+          <TitlePoster type={here.type} jellyfinId={here.jellyfinId} jellyfinUrl={jellyfinUrl} width={120} height={180} className="tp-pair-back" />
+          <TitlePoster type={row.type} jellyfinId={row.jellyfinId} jellyfinUrl={jellyfinUrl} width={100} height={150} className="tp-pair-front" />
+        </span>
+        <span className="tp-pair-body">
+          <span className="tp-pair-rel">
+            <span className="tp-pair-dot" aria-hidden="true" />
+            {relLabel(lang, row.relationship, row.direction, row.kind)}
+          </span>
+          <span className="tp-pair-title">{name}</span>
+          {row.reason && <span className="tp-pair-reason">{row.reason}</span>}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/**
  * A poster from Jellyfin when the title is in the library. Otherwise the same quiet slot as the hero (Dimas MF1,
  * QA L1): surface fill, radius 8, one muted Film / Tv icon sized to the slot, no text (the caption names it).
  * `type` null (a watch-order entry that is not on Surflix) draws the Film icon.

@@ -4,7 +4,7 @@
  * breakpoints (1200 = the "1440" layout, the same switch the sections use).
  *
  * Page padding 0 below 768 (the hero bleeds; sections carry 16), 24 at 768, 32 from 1200.
- * Hero to first section: 40 below 768, 64 from 768.
+ * Hero to first section and section to section: --space-block (40 -> 80), SITEWIDE-DIRECTION §6.2.
  *
  * Scrim: one gradient of the room colour, never a second overlay (Dimas M1). Stops were set by measuring text
  * contrast over a very bright real backdrop (Blade Runner 2049, w1280) and the LOTR art at 1440/768/390:
@@ -21,7 +21,7 @@
  * picture, where TMDB backdrops keep their subject; wider phones show a narrower slice around the same 45%.
  */
 
-.tp-page { display: flex; flex-direction: column; gap: 40px; padding: 0 0 40px; }
+.tp-page { display: flex; flex-direction: column; gap: var(--space-block); padding: 0 0 40px; } /* 40 -> 80 (SITEWIDE §6.2) */
 
 /* ── hero, below 768: band (backdrop + poster + title), then the body ─────────────────────────── */
 .tp-hero {
@@ -90,7 +90,7 @@
 
 /* ── 768 and up: backdrop on the room, poster left, details column right ─────────────────────── */
 @media (min-width: 768px) {
-  .tp-page { gap: 64px; padding: 0 24px 64px; }
+  .tp-page { padding: 0 24px 64px; }
   .tp-page--error { padding: 64px 24px; }
   .tp-error-h { font-size: 32px; }
 
@@ -150,8 +150,6 @@
   }
   .tp-hero-poster { width: 280px; height: 420px; }
   .tp-title { font-size: 64px; }
-  /* one column when main is empty (S1): aligned with the details column */
-  .tp-page .tp-sections--single { margin-left: 312px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

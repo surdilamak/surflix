@@ -1,12 +1,13 @@
 /*
  * Title page sections (tp-*), TITLE-PAGE.md "Sections", "Connection row", "Watch order", "Cast and crew".
  * Unlayered, on the rq-* tokens of the guest root. Mobile first; 768 and 1200 are the breakpoints.
- * Gaps: section to section 40 below 768 and 64 from 768; heading to content 16; row to row 8.
+ * SITEWIDE-DIRECTION §6.2: one column on the room, --space-block between sections, heads at 24 from 768; no tiles
+ * (rows, seasons and the cast list sit on the room); 1-2 connections show as the poster pair (.tp-pair).
+ * Heading to content 16; row to row 16.
  * Below 768 the page has no padding (the hero bleeds), so the sections carry 16 themselves.
  */
 
-.tp-sections { display: flex; flex-direction: column; gap: 40px; padding-inline: 16px; }
-.tp-sections-main, .tp-sections-side { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
+.tp-sections { display: flex; flex-direction: column; gap: var(--space-block); padding-inline: 16px; }
 
 .tp-sec { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .tp-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; }
@@ -28,17 +29,45 @@
 }
 .tp-poster-icon { width: 20px; height: 20px; flex: none; }
 .tp-saga-poster .tp-poster-icon { width: 28px; height: 28px; }
-/* a placeholder on a surface row (How it connects) needs one step up to stay a visible slot */
-.tp-conn .tp-poster--empty { background: var(--rq-raised); }
+/* the quiet slot on the room */
+.tp-conn .tp-poster--empty, .tp-pair .tp-poster--empty { background: var(--rq-surface); }
+
+/* 1-2 connections: the poster pair (the Explore door idiom, smaller); relationship colours as the landing's */
+.tp-pairs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 900px) { .tp-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; } .tp-pairs:has(> li:only-child) { grid-template-columns: minmax(0, 760px); } }
+.tp-pair {
+  --rel: #8a8576; display: flex; align-items: center; gap: 24px; color: var(--rq-ink); text-decoration: none;
+  border-radius: var(--rq-r, 8px);
+}
+.tp-pair[data-rel='homage'] { --rel: #f7941d; }
+.tp-pair[data-rel='inspired'] { --rel: #4f8ff0; }
+.tp-pair[data-rel='remake'] { --rel: #1f9d7d; }
+.tp-pair[data-rel='universe'] { --rel: #a78bfa; }
+.tp-pair:focus-visible { outline-offset: 4px; }
+.tp-pair-art { position: relative; flex: none; width: 164px; height: 200px; }
+.tp-pair-back { position: absolute; left: 0; top: 0; width: 120px; height: 180px; }
+.tp-pair-front { position: absolute; left: 64px; top: 20px; width: 100px; height: 150px; box-shadow: 0 0 0 3px var(--rq-bg); }
+.tp-pair-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tp-pair-rel { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; line-height: 1.3; color: var(--rq-muted); }
+.tp-pair-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--rel); }
+.tp-pair-title { font-size: 18px; font-weight: 600; line-height: 1.25; }
+.tp-pair-reason { max-width: 48ch; font-size: 14px; line-height: 1.45; color: var(--rq-muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+@media (hover: hover) { .tp-pair:hover .tp-pair-title { text-decoration: underline; text-underline-offset: 3px; } }
+@media (max-width: 479.98px) {
+  .tp-pair { align-items: flex-start; gap: 16px; }
+  .tp-pair-art { width: 124px; height: 152px; }
+  .tp-pair-back { width: 92px; height: 138px; }
+  .tp-pair-front { left: 48px; top: 14px; width: 76px; height: 114px; }
+}
 
 /* How it connects */
-.tp-conn-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tp-conn-list { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; max-width: 880px; }
 .tp-conn {
-  display: flex; align-items: center; gap: 16px; min-height: 108px; padding: 12px;
-  border-radius: var(--rq-r, 8px); background: var(--rq-surface); color: var(--rq-ink); text-decoration: none;
-  transition: background-color 0.18s;
+  display: flex; align-items: center; gap: 16px; min-height: 84px;
+  border-radius: var(--rq-r, 8px); color: var(--rq-ink); text-decoration: none;
 }
-.tp-conn:hover { background: var(--rq-raised); }
+@media (hover: hover) { .tp-conn:hover .tp-conn-title { text-decoration: underline; text-underline-offset: 3px; } }
+.tp-conn:focus-visible { outline-offset: 4px; }
 .tp-conn-poster { width: 56px; height: 84px; }
 .tp-conn-body { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
 .tp-conn-title { font-size: 15px; font-weight: 500; line-height: 1.3; }
@@ -84,10 +113,10 @@ a.tp-saga-link:hover .tp-saga-cap { text-decoration: underline; text-underline-o
 .tp-saga-item[data-here] .tp-saga-sub { color: var(--rq-ink); font-weight: 500; }
 
 /* Seasons */
-.tp-seasons { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tp-seasons { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px 32px; margin: 0; padding: 0; list-style: none; max-width: 880px; }
 .tp-season {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  margin: 0; padding: 12px; border-radius: var(--rq-r, 8px); background: var(--rq-surface);
+  margin: 0; min-height: 44px;
 }
 .tp-season-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tp-season-name { font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--rq-ink); }
@@ -95,34 +124,23 @@ a.tp-saga-link:hover .tp-saga-cap { text-decoration: underline; text-underline-o
 .tp-season--summary { font-size: 15px; line-height: 1.4; color: var(--rq-ink); }
 
 /* Cast and crew: stacked below 768, a 96 label column from 768 */
-.tp-crew { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 16px; border-radius: var(--rq-r, 8px); background: var(--rq-surface); }
+.tp-crew { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; max-width: 880px; }
 .tp-crew-row { display: flex; flex-direction: column; gap: 4px; }
 .tp-crew-row dt { font-size: 13px; line-height: 1.4; color: var(--rq-muted); }
 .tp-crew-row dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--rq-ink); }
 
 @media (min-width: 768px) {
-  .tp-sections, .tp-sections-main, .tp-sections-side { gap: 64px; }
   .tp-sections { padding-inline: 0; }
   .tp-sec-h { font-size: 24px; }
   .tp-sec-link--head { display: inline-flex; flex: none; }
   .tp-sec-link--foot { display: none; }
   .tp-conn-reason { -webkit-line-clamp: 1; }
   .tp-crew-row { flex-direction: row; gap: 16px; }
-  .tp-crew-row dt { flex: none; width: 96px; padding-top: 1px; }
+  .tp-crew-row dt { flex: none; width: 120px; padding-top: 1px; }
   .tp-crew { gap: 12px; }
 }
 
 /* L3: from 1600 the sections stop at 1600 wide (on the hero's left edge); the hero art stays full width */
 @media (min-width: 1600px) {
   .tp-sections { max-width: 1600px; }
-}
-
-/* two columns from 1200: main fills, side 440 (S1); one 720 column when main has nothing */
-@media (min-width: 1200px) {
-  .tp-sections--split { display: grid; grid-template-columns: minmax(0, 1fr) 440px; column-gap: 48px; align-items: start; }
-  .tp-sections--single { max-width: 720px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tp-conn { transition: none; }
 }

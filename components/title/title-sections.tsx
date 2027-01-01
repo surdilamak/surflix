@@ -10,16 +10,17 @@
  *  - Cast and crew     Director or Creators, Cast (first 8), Studio or Network; each row hides on its own.
  * Every section hides when it has nothing (never "No connections yet").
  *
- * Layout (S1): from 1200 two columns, main (connections, watch order) and side 440 (seasons, then cast).
- * When main is empty the split is dropped and everything sits in one column, 720 max. Below 1200 one column
- * in the order connections, watch order, seasons, cast. Header links move under the content below 768.
- * Styles: title-sections.css.
+ * Layout (SITEWIDE-DIRECTION §6.2, owner decision 3): one column on the room in the order connections, watch
+ * order, seasons, cast; --space-block between sections, heads at 24. No tiles: connection rows, season rows and
+ * the cast list sit on the room. With 1 or 2 connections they show as the poster pair (this title behind, the
+ * other in front, the relationship dot and label), not as a lone row. Header links move under the content
+ * below 768. Styles: title-sections.css.
  */
 import Link from 'next/link';
 import { translate, type Lang } from '@/lib/i18n';
 import type { SeasonRow, TitleDetails } from '@/lib/title-page-types';
 import { StatusChip, type TitleChipState } from './status-tile';
-import { ConnectionRow, sagaHref } from './connection-row';
+import { ConnectionPair, ConnectionRow, sagaHref } from './connection-row';
 import { SagaStrip } from './saga-strip';
 import './title-sections.css';
 
@@ -27,6 +28,9 @@ type SectionDetails = Pick<
   TitleDetails,
   | 'type'
   | 'tmdbId'
+  | 'title'
+  | 'year'
+  | 'jellyfinId'
   | 'connections'
   | 'saga'
   | 'seasons'
@@ -95,11 +99,25 @@ export function TitleSections({ details, lang }: { details: SectionDetails; lang
         title={t('hub.title.connects')}
         link={{ href: `/explore/connections/${type}/${tmdbId}`, label: t('hub.detail.connections', { n: details.connections.total }) }}
       >
-        <ul className="tp-conn-list">
-          {details.connections.top.map((row) => (
-            <ConnectionRow key={`${row.type}-${row.tmdbId}-${row.relationship}-${row.direction}`} row={row} lang={lang} jellyfinUrl={jf} />
-          ))}
-        </ul>
+        {details.connections.top.length <= 2 ? (
+          <ul className="tp-pairs">
+            {details.connections.top.map((row) => (
+              <ConnectionPair
+                key={`${row.type}-${row.tmdbId}-${row.relationship}-${row.direction}`}
+                row={row}
+                here={{ type, jellyfinId: details.jellyfinId, title: details.title, year: details.year }}
+                lang={lang}
+                jellyfinUrl={jf}
+              />
+            ))}
+          </ul>
+        ) : (
+          <ul className="tp-conn-list">
+            {details.connections.top.map((row) => (
+              <ConnectionRow key={`${row.type}-${row.tmdbId}-${row.relationship}-${row.direction}`} row={row} lang={lang} jellyfinUrl={jf} />
+            ))}
+          </ul>
+        )}
       </Section>
     ) : null;
 
@@ -169,19 +187,11 @@ export function TitleSections({ details, lang }: { details: SectionDetails; lang
   if (!hasMain && !hasSide) return null;
 
   return (
-    <div className={`tp-sections ${hasMain ? (hasSide ? 'tp-sections--split' : 'tp-sections--main') : 'tp-sections--single'}`}>
-      {hasMain && (
-        <div className="tp-sections-main">
-          {connections}
-          {order}
-        </div>
-      )}
-      {hasSide && (
-        <div className="tp-sections-side">
-          {seasons}
-          {cast}
-        </div>
-      )}
+    <div className="tp-sections">
+      {connections}
+      {order}
+      {seasons}
+      {cast}
     </div>
   );
 }
