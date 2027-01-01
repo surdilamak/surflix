@@ -12,6 +12,15 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useRouter } from 'next/navigation';
 import { Icons } from '@/components/ui/icons';
 
+/** Fired on window right before a 401 sends the admin to the login page. */
+export const AUTH_LOST_EVENT = 'surflix-admin-auth-lost';
+
+/** /admin/login?next=<this page>, so signing in again lands where the admin was. */
+export function loginHref(): string {
+  const here = window.location.pathname + window.location.search;
+  return here.startsWith('/admin') && !here.startsWith('/admin/login') ? `/admin/login?next=${encodeURIComponent(here)}` : '/admin/login';
+}
+
 interface Counts {
   pendingRequests: number;
   reviewQueue: number;
@@ -70,7 +79,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         return { res: { ok: false, status: 0, headers: new Headers() } as unknown as Response, data: { network: true } };
       }
       if (res.status === 401) {
-        router.push('/admin/login');
+        // let an open form keep its work (the announcement editor listens), then come back here after signing in
+        window.dispatchEvent(new Event(AUTH_LOST_EVENT));
+        router.push(loginHref());
       }
       const data = await res.json().catch(() => ({}));
       return { res, data };

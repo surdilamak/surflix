@@ -6,7 +6,8 @@
  *    + Save changes; ended = Duplicate as draft, nothing orange. Delete and Duplicate live in the ⋯ menu.
  *  - Publish never silently disables: it scrolls to the first problem and says how many there are.
  *  - Live preview column (>= 1024) or an Edit / Preview switch with a sticky action bar (< 1024).
- *  - Unsaved changes: beforeunload, and an in-app "Leave without saving?" on links inside the admin.
+ *  - Unsaved changes: beforeunload, and an in-app "Leave without saving?" on links inside the admin. A 401 (session
+ *    ran out) keeps the form in sessionStorage and puts it back after signing in again.
  * Time is WIB everywhere; the API gets ISO strings with +07:00.
  */
 'use client';
@@ -16,7 +17,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ImagePlus, Lightbulb } from 'lucide-react';
 import { Icons } from '@/components/ui/icons';
-import { useAdmin } from '@/components/admin/context';
+import { AUTH_LOST_EVENT, loginHref, useAdmin } from '@/components/admin/context';
 import { Badge, Field, LoadError, RowMenu, Skeletons, type LoadFail } from '@/components/admin/ui';
 import { toWibInput, wibLong, wibParts } from '@/lib/admin-format';
 import {
@@ -51,6 +52,29 @@ function plus(base: string, days: number): string {
   return toWibInput(new Date(ms + days * 86400_000));
 }
 
+/** The form kept across a sign-in (session ran out mid-edit). One slot; only for the same announcement, for 2 h. */
+const STASH_KEY = 'surflix_admin_ann_stash';
+const STASH_MS = 2 * 3600_000;
+function stashForm(forId: string, form: Form) {
+  try {
+    sessionStorage.setItem(STASH_KEY, JSON.stringify({ forId, form, at: Date.now() }));
+  } catch {}
+}
+function takeStash(forId: string): Form | null {
+  try {
+    const raw = sessionStorage.getItem(STASH_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as { forId?: string; form?: Form; at?: number };
+    if (v.forId !== forId) return null;
+    sessionStorage.removeItem(STASH_KEY);
+    if (!v.form || typeof v.at !== 'number' || Date.now() - v.at > STASH_MS) return null;
+    return { ...EMPTY, ...v.form };
+  } catch {
+    return null;
+  }
+}
+const RESTORED = 'Your unsaved changes are back after signing in. Save to keep them.';
+
 const TIPS = (
   <>
     <p>
@@ -78,6 +102,7 @@ export function AnnouncementEditor({ id }: { id: string | null }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [view, setView] = useState<'edit' | 'preview'>(sp.get('view') === 'preview' ? 'preview' : 'edit');
   const [upload, setUpload] = useState<{ progress: number; error: string | null } | null>(null);
+  const [restored, setRestored] = useState(false);
   const leaving = useRef(false);
   const autoPublish = useRef(sp.get('publish') === '1');
 
@@ -101,11 +126,39 @@ export function AnnouncementEditor({ id }: { id: string | null }) {
     setSaved(data);
     const f = formOf(data);
     setBase(f);
-    setForm(f);
-  }, [api, id]);
+    const kept = takeStash(id);
+    setForm(kept ?? f);
+    if (kept && dirtyOf(kept, f)) {
+      setRestored(true);
+      toast(RESTORED);
+    }
+  }, [api, id, toast]);
   useEffect(() => {
     load();
   }, [load]);
+  // a new announcement: put back what was typed before the session ran out
+  useEffect(() => {
+    if (id) return;
+    const kept = takeStash('new');
+    if (kept && dirtyOf(kept, EMPTY)) {
+      setForm(kept);
+      setRestored(true);
+      toast(RESTORED);
+    }
+  }, [id, toast]);
+
+  // ── session ran out (a 401 anywhere in the admin): keep the form for after signing in ──
+  const formRef = useRef(form);
+  formRef.current = form;
+  const baseRef = useRef(base);
+  baseRef.current = base;
+  const keepForLogin = useCallback(() => {
+    if (dirtyOf(formRef.current, baseRef.current)) stashForm(saved?.id ?? id ?? 'new', formRef.current);
+  }, [saved?.id, id]);
+  useEffect(() => {
+    window.addEventListener(AUTH_LOST_EVENT, keepForLogin);
+    return () => window.removeEventListener(AUTH_LOST_EVENT, keepForLogin);
+  }, [keepForLogin]);
 
   // ── unsaved changes guard ──
   useEffect(() => {
@@ -208,6 +261,7 @@ export function AnnouncementEditor({ id }: { id: string | null }) {
     if (!keepForm) setForm(f);
     setServerErr({});
     setLine(null);
+    setRestored(false);
     if (!id) {
       leaving.current = true;
       router.replace(`/admin/announcements/${row.id}`);
@@ -364,7 +418,10 @@ export function AnnouncementEditor({ id }: { id: string | null }) {
       xhr.onerror = () => resolve({ status: 0, data: {} });
       xhr.send(fd);
     });
-    if (result.status === 401) return router.push('/admin/login');
+    if (result.status === 401) {
+      keepForLogin();
+      return router.push(loginHref());
+    }
     if (result.status < 200 || result.status >= 300) {
       const msg = imageError(result.status, result.data, file);
       setUpload({ progress: 0, error: msg });
@@ -667,6 +724,11 @@ export function AnnouncementEditor({ id }: { id: string | null }) {
 
           <div className="ae-end">
             {note}
+            {restored && !line && (
+              <p className="ad-note" role="status" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <Icons.Info aria-hidden="true" style={{ width: 16, height: 16, flex: 'none' }} /> {RESTORED}
+              </p>
+            )}
             {line && (
               <p className="ad-fld-error" role="alert" style={{ fontSize: 14 }}>
                 <Icons.AlertCircle aria-hidden="true" /> {line}

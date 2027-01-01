@@ -1,6 +1,6 @@
 /**
  * Admin sign-in form (client). The page (page.tsx) sends an admin who is already signed in to /admin.
- * After a successful login it goes straight to /admin.
+ * After a successful login it goes to `next` (an admin path the page already checked) or to /admin.
  */
 'use client';
 
@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Icons } from '@/components/ui/icons';
 
-export default function AdminLoginForm() {
+export default function AdminLoginForm({ next = null }: { next?: string | null }) {
   const router = useRouter();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -38,7 +38,7 @@ export default function AdminLoginForm() {
         setLoading(false);
         return;
       }
-      router.push('/admin');
+      router.push(next ?? '/admin');
     } catch {
       setError('Network error. Try again.');
       setLoading(false);
