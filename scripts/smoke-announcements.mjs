@@ -1,0 +1,154 @@
+/**
+ * Smoke for announcements (admin CRUD, publish, public /active, images). Writes to the server's DB, so point it at a
+ * THROWAWAY local server only:
+ *   BASE=http://localhost:3742 ADMIN_USER=smoke ADMIN_PASS=<plain password> node scripts/smoke-announcements.mjs
+ * The server needs SESSION_SECRET, ADMIN_USERNAME + ADMIN_PASSWORD_HASH (bcrypt of ADMIN_PASS), a scratch DATABASE_URL
+ * and ANNOUNCEMENT_DIR pointing at a scratch folder (also pass it here as ANNOUNCEMENT_DIR to check files on disk).
+ */
+import sharp from 'sharp';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const BASE = process.env.BASE || 'http://localhost:3000';
+const DIR = process.env.ANNOUNCEMENT_DIR || '';
+let failed = 0;
+const ok = (c, m) => { if (!c) failed++; console.log(`  ${c ? 'ok  ' : 'FAIL'} ${m}`); };
+
+if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(BASE)) { console.error('Refusing: BASE must be localhost'); process.exit(2); }
+
+let cookie = '';
+async function call(method, url, body, { raw, headers } = {}) {
+  const r = await fetch(BASE + url, {
+    method, redirect: 'manual',
+    headers: { ...(cookie ? { cookie } : {}), ...(body && !raw ? { 'content-type': 'application/json' } : {}), ...headers },
+    body: body ? (raw ? body : JSON.stringify(body)) : undefined,
+  });
+  let json = null; try { json = await r.clone().json(); } catch {}
+  return { status: r.status, json, res: r };
+}
+const active = async (qs = '', ck = '') => (await fetch(`${BASE}/api/announcements/active${qs}`, { headers: ck ? { cookie: ck } : {} })).json();
+const ids = (j) => j.items.map((i) => i.id);
+const png = (w = 600, h = 300) => sharp({ create: { width: w, height: h, channels: 3, background: '#ff5200' } }).png().toBuffer();
+const form = (buf, name = 'a.png', type = 'image/png') => { const f = new FormData(); f.set('file', new Blob([buf], { type }), name); return f; };
+
+console.log('auth');
+let r = await call('GET', '/api/admin/announcements');
+ok(r.status === 401 && r.json?.code === 'unauthorized', '401 without a session');
+r = await call('POST', '/api/admin/announcements', { titleEn: 'x' });
+ok(r.status === 401, 'POST 401 without a session');
+r = await call('POST', '/api/admin/login', { username: process.env.ADMIN_USER, password: process.env.ADMIN_PASS });
+ok(r.status === 200, 'admin login');
+cookie = (r.res.headers.getSetCookie?.() ?? []).map((c) => c.split(';')[0]).join('; ');
+
+console.log('validation');
+const bad = async (body, what) => { const x = await call('POST', '/api/admin/announcements', body); ok(x.status === 400 && x.json?.code === 'invalid', `${what} -> 400 (${x.status})`); };
+await bad({}, 'title is required');
+await bad({ titleEn: 'Hi <script>alert(1)</script>' }, 'HTML in title refused');
+await bad({ titleEn: 'Hi', bodyEn: '<b>bold</b>' }, 'HTML in body refused');
+await bad({ titleEn: 'x'.repeat(81) }, 'title too long');
+await bad({ titleEn: 'Hi', ctaUrl: 'javascript:alert(1)', ctaLabelEn: 'Go' }, 'javascript: link refused');
+await bad({ titleEn: 'Hi', ctaUrl: 'http://example.com', ctaLabelEn: 'Go' }, 'http: link refused');
+await bad({ titleEn: 'Hi', ctaUrl: '//evil.example/x', ctaLabelEn: 'Go' }, 'protocol-relative link refused');
+await bad({ titleEn: 'Hi', ctaUrl: 'data:text/html,x', ctaLabelEn: 'Go' }, 'data: link refused');
+await bad({ titleEn: 'Hi', ctaUrl: '/ok' }, 'link without a label refused');
+await bad({ titleEn: 'Hi', format: 'popup' }, 'unknown format');
+await bad({ titleEn: 'Hi', startsAt: '2030-01-02T00:00:00Z', endsAt: '2030-01-01T00:00:00Z' }, 'end before start');
+await bad({ titleEn: 'Hi', startsAt: 'tomorrow' }, 'non-ISO date');
+await bad({ titleEn: 'Hi', surprise: 1 }, 'unknown field refused');
+r = await call('POST', '/api/admin/announcements', { titleEn: 'Hi' }, { headers: { origin: 'https://evil.example' } });
+ok(r.status === 403, `cross-origin write refused (${r.status})`);
+
+console.log('create, draft is private');
+r = await call('POST', '/api/admin/announcements', { titleEn: 'Maintenance tonight', titleId: 'Pemeliharaan malam ini', bodyEn: 'Short break at 22:00.', format: 'banner', ctaUrl: '/explore', ctaLabelEn: 'See more', ctaLabelId: 'Lihat' });
+ok(r.status === 201 && r.json.status === 'draft' && r.json.state === 'draft', 'created as draft');
+const banner = r.json.id;
+ok(!ids(await active()).includes(banner), 'draft not in /active');
+r = await call('GET', `/api/admin/announcements/${banner}/preview?lang=id`);
+ok(r.status === 200 && r.json.item.title === 'Pemeliharaan malam ini' && r.json.item.cta?.label === 'Lihat' && r.json.item.cta.external === false, 'preview of a draft (ID)');
+r = await call('POST', '/api/admin/announcements/preview?lang=en', { titleEn: 'Unsaved', format: 'modal', bodyEn: 'b' });
+ok(r.status === 200 && r.json.item.title === 'Unsaved', 'preview of unsaved form state');
+r = await call('POST', '/api/admin/announcements/preview', { titleEn: '<i>x</i>' });
+ok(r.status === 400, 'preview validates too');
+
+console.log('publish + /active');
+r = await call('POST', `/api/admin/announcements/${banner}/publish`);
+ok(r.status === 200 && r.json.state === 'live', 'publish -> live');
+r = await call('POST', `/api/admin/announcements/${banner}/publish`);
+ok(r.status === 200, 'publish is idempotent');
+let a = await fetch(`${BASE}/api/announcements/active?lang=id`); let aj = await a.json();
+ok(/no-store/.test(a.headers.get('cache-control') || ''), 'active is no-store');
+const it = aj.items.find((i) => i.id === banner);
+ok(!!it && it.title === 'Pemeliharaan malam ini' && it.format === 'banner' && it.key.startsWith(banner + ':'), 'shown in ID with a dismissal key');
+ok(!!(await active('?lang=en')).items.find((i) => i.id === banner && i.title === 'Maintenance tonight'), 'EN text');
+ok(!!(await active('?lang=xx')).items.find((i) => i.id === banner && i.title === 'Maintenance tonight'), 'unknown lang falls back to EN');
+r = await call('PATCH', `/api/admin/announcements/${banner}`, { titleId: '' });
+const en = (await active('?lang=id')).items.find((i) => i.id === banner);
+ok(r.status === 200 && en.title === 'Maintenance tonight', 'empty ID title falls back to EN');
+ok(en.key !== it.key, 'editing changes the dismissal key');
+
+console.log('window + audience');
+const mk = async (extra) => { const x = await call('POST', '/api/admin/announcements', { titleEn: 'W', ...extra }); await call('POST', `/api/admin/announcements/${x.json.id}/publish`); return x.json; };
+const future = await mk({ startsAt: new Date(Date.now() + 3600e3).toISOString() });
+ok(future.state === 'scheduled' || (await call('GET', `/api/admin/announcements/${future.id}`)).json.state === 'scheduled', 'future start = scheduled');
+ok(!ids(await active()).includes(future.id), 'not shown before startsAt');
+const soon = await mk({ endsAt: new Date(Date.now() + 2500).toISOString() });
+ok(ids(await active()).includes(soon.id), 'shown before endsAt');
+r = await call('POST', '/api/admin/announcements', { titleEn: 'Old', endsAt: new Date(Date.now() - 1000).toISOString() });
+r = await call('POST', `/api/admin/announcements/${r.json.id}/publish`);
+ok(r.status === 400 && r.json.code === 'notPublishable', 'cannot publish an already-ended announcement');
+const out = await mk({ audience: 'signed_out' });
+const inn = await mk({ audience: 'signed_in' });
+const i1 = ids(await active());
+ok(i1.includes(out.id) && !i1.includes(inn.id), 'anonymous sees signed_out, not signed_in');
+await new Promise((res) => setTimeout(res, 3000));
+ok(!ids(await active()).includes(soon.id), 'hidden after endsAt');
+
+console.log('modal needs a body; image');
+r = await call('POST', '/api/admin/announcements', { titleEn: 'Modal', format: 'modal' });
+const modal = r.json.id;
+r = await call('POST', `/api/admin/announcements/${modal}/publish`);
+ok(r.status === 400, 'modal without a message is not publishable');
+await call('PATCH', `/api/admin/announcements/${modal}`, { bodyEn: 'Look at this', imageAltEn: 'Orange', ctaUrl: 'https://example.com/x', ctaLabelEn: 'Open' });
+r = await call('POST', `/api/admin/announcements/${modal}/image`, form(await png()), { raw: true });
+ok(r.status === 200 && /^\/api\/announcements\/image\/[a-f0-9]{32}\.webp$/.test(r.json.imageUrl || ''), 'image uploaded');
+const img1 = r.json.imageUrl;
+let g = await fetch(BASE + img1);
+const buf = Buffer.from(await g.arrayBuffer());
+ok(g.status === 200 && g.headers.get('content-type') === 'image/webp' && (await sharp(buf).metadata()).format === 'webp', 'served as image/webp');
+ok(/immutable/.test(g.headers.get('cache-control') || ''), 'immutable cache header');
+if (DIR) ok(fs.existsSync(path.join(DIR, path.basename(img1))), 'file on disk');
+r = await call('POST', `/api/admin/announcements/${modal}/image`, form(await png(3000, 1500)), { raw: true });
+const img2 = r.json.imageUrl;
+ok(r.status === 200 && img2 !== img1 && (await sharp(Buffer.from(await (await fetch(BASE + img2)).arrayBuffer())).metadata()).width === 1600, 'replace: new file, resized to 1600 wide');
+ok((await fetch(BASE + img1)).status === 404, 'old image deleted on replace');
+r = await call('POST', `/api/admin/announcements/${modal}/image`, form(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><script>1</script></svg>'), 'a.svg', 'image/svg+xml'), { raw: true });
+ok(r.status === 400 && r.json.code === 'badImage', 'SVG refused');
+r = await call('POST', `/api/admin/announcements/${modal}/image`, form(Buffer.from('not an image'), 'a.png', 'image/png'), { raw: true });
+ok(r.status === 400 && r.json.code === 'badImage', 'non-image with an image mime refused');
+r = await call('POST', `/api/admin/announcements/${modal}/image`, form(Buffer.alloc(2 * 1024 * 1024 + 10, 1)), { raw: true });
+ok(r.status === 413, `over 2 MB refused (${r.status})`);
+ok((await fetch(BASE + img2)).status === 200, 'failed uploads leave the current image alone');
+ok((await fetch(`${BASE}/api/announcements/image/..%2F..%2Fetc%2Fpasswd`)).status === 404, 'path traversal -> 404');
+ok((await fetch(`${BASE}/api/announcements/image/abc.webp`)).status === 404, 'unknown name -> 404');
+r = await call('POST', `/api/admin/announcements/${modal}/publish`);
+ok(r.status === 200, 'modal publishes');
+const m = (await active('?lang=en')).items.find((i) => i.id === modal);
+ok(m?.format === 'modal' && m.image?.url === img2 && m.image.alt === 'Orange' && m.cta?.external === true, 'modal in /active with image, alt and external CTA');
+
+console.log('list, unpublish, delete');
+r = await call('GET', '/api/admin/announcements?limit=2');
+ok(r.status === 200 && r.json.items.length === 2 && !!r.json.nextCursor, 'list paginates');
+r = await call('GET', `/api/admin/announcements?limit=50&cursor=${r.json.nextCursor}`);
+ok(r.status === 200 && Array.isArray(r.json.items), 'next page');
+r = await call('GET', '/api/admin/announcements?status=draft&limit=50');
+ok(r.json.items.every((x) => x.status === 'draft'), 'status filter');
+r = await call('POST', `/api/admin/announcements/${banner}/unpublish`);
+ok(r.status === 200 && r.json.state === 'draft' && !ids(await active()).includes(banner), 'unpublish hides it now');
+r = await call('DELETE', `/api/admin/announcements/${modal}`);
+ok(r.status === 200 && (await fetch(BASE + img2)).status === 404, 'delete removes the row and the image');
+r = await call('GET', `/api/admin/announcements/${modal}`);
+ok(r.status === 404, 'gone');
+for (const id of [banner, future.id, soon.id, out.id, inn.id]) await call('DELETE', `/api/admin/announcements/${id}`);
+
+console.log(failed ? `\n${failed} FAILED` : '\nall passed');
+process.exit(failed ? 1 : 0);

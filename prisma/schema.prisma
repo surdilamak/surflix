@@ -346,3 +346,35 @@ model Notification {
   @@index([guestId, readAt])
   @@index([guestId, createdAt])
 }
+
+// =====================================================
+// ANNOUNCEMENT: admin-authored message shown to visitors as a thin banner under the site bar
+// or as a centred modal (with an optional image). Bilingual (EN required, ID falls back to EN).
+// Shown when status = "published" and now is inside [startsAt, endsAt); drafts are never public.
+// Dismissal is client-side, keyed by id + updatedAt. The image file lives on the /data volume
+// (see lib/announcements.ts); imagePath is only the generated file name.
+// =====================================================
+model Announcement {
+  id          String    @id @default(cuid())
+  format      String    @default("banner") // "banner" | "modal"
+  status      String    @default("draft") // "draft" | "published"
+  audience    String    @default("everyone") // "everyone" | "signed_in" | "signed_out"
+  titleEn     String
+  titleId     String    @default("")
+  bodyEn      String    @default("")
+  bodyId      String    @default("")
+  ctaLabelEn  String    @default("")
+  ctaLabelId  String    @default("")
+  ctaUrl      String    @default("") // "" | "/relative/path" | "https://..."
+  imagePath   String?   // generated file name, e.g. "<32 hex>.webp"
+  imageAltEn  String    @default("")
+  imageAltId  String    @default("")
+  startsAt    DateTime?
+  endsAt      DateTime?
+  createdBy   String    // admin username
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, startsAt, endsAt])
+  @@index([createdAt])
+}
