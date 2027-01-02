@@ -112,6 +112,9 @@ function RequestsInner() {
       } else if (data.code === 'already') {
         const name = REQUEST_STATUS[data.status]?.label.toLowerCase() ?? String(data.status ?? '').toLowerCase();
         toast(`This request is already ${name}, so it can't be approved again.`, 'error');
+      } else if (data.code === 'jellyseerr_rejected' && typeof data.upstream === 'number' && data.upstream >= 400 && data.upstream < 500) {
+        // a 4xx from Jellyseerr will fail the same way again: no Retry (code review F4)
+        toast(`Couldn't approve ${r.title}.${reason ? ` ${reason}.` : ''} Check the request in Jellyseerr or Settings.`, 'error', { action: settings });
       } else {
         toast(`Couldn't approve ${r.title}.${reason ? ` ${reason}.` : ''} Try again. If it fails twice, check Settings.`, 'error', { retry, action: settings });
       }

@@ -6,13 +6,15 @@
  *
  * Errors carry a `code` so the admin toast can name the cause (UX audit 2027-01 m6):
  *  - `jellyseerr_not_configured` (503): JELLYSEERR_URL or JELLYSEERR_API_KEY is empty; Retry cannot help.
- *  - `jellyseerr_unreachable` (502): no answer (refused, timeout, DNS); a Retry may help after an outage.
- *  - `jellyseerr_rejected` (502): Jellyseerr answered with an error.
+ *  - `jellyseerr_unreachable` (502): a network error or a timeout (no HTTP answer); a Retry may help after an outage.
+ *  - `jellyseerr_rejected` (502, with `upstream`): Jellyseerr answered with an HTTP error. A 4xx is permanent, so the
+ *    admin page offers no Retry for it; a 5xx keeps Retry. Anything else (a bug, not the network) is also `rejected`.
  *  - `already` (400, with `status`): the request is no longer pending.
  * Each `error` is one sentence with one final period; the client adds its own words around it.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import axios from 'axios';
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { jellyseerr } from '@/lib/jellyseerr';
@@ -72,12 +74,14 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: any) {
     console.error('[Approve] Jellyseerr create request failed:', err.message);
-    // axios: no `response` means nothing answered (refused, timeout, DNS)
-    const unreachable = !err?.response;
+    // only a real network failure or timeout counts as "not answering" (code review F4): an axios error with no
+    // HTTP response. A TypeError in our own code must not read as an outage with a Retry.
+    const unreachable = axios.isAxiosError(err) && !err.response;
+    const upstream = axios.isAxiosError(err) ? err.response?.status ?? null : null;
     return NextResponse.json(
       unreachable
         ? { error: "Jellyseerr isn't answering.", code: 'jellyseerr_unreachable' }
-        : { error: "Jellyseerr didn't accept the request.", code: 'jellyseerr_rejected' },
+        : { error: "Jellyseerr didn't accept the request.", code: 'jellyseerr_rejected', upstream },
       { status: 502 }
     );
   }

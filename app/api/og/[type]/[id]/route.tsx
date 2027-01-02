@@ -1,6 +1,6 @@
 /**
  * GET /api/og/[type]/[id]  → preview card 1200x630 for one film (used as og:image and twitter:image).
- * Unknown films fall back to the generic Reference card.
+ * Unknown films fall back to the generic Surflix card (defaultCard).
  */
 import { NextRequest } from 'next/server';
 import { getFilmOgData } from '@/lib/connections';

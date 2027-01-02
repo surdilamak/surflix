@@ -100,14 +100,16 @@ export async function filmCard(f: OgFilm): Promise<Response> {
             </div>
             <div style={{ display: 'flex', fontSize: 30, color: MUTED, marginTop: 18 }}>
               {f.year ? <span style={{ display: 'flex', marginRight: 14 }}>{f.year}</span> : null}
-              {f.year ? <span style={{ display: 'flex', marginRight: 14 }}>·</span> : null}
+              {/* title pages use this card too, so a title with no map and no scores shows the year alone, never the
+                  Reference-era "map in progress" (code review F3) */}
+              {f.year && (f.connections > 0 || f.scores) ? <span style={{ display: 'flex', marginRight: 14 }}>·</span> : null}
               {f.connections > 0 ? (
                 <span style={{ display: 'flex', color: INK }}>
                   {f.connections} {f.connections === 1 ? 'connection' : 'connections'}
                 </span>
-              ) : (
-                <span style={{ display: 'flex' }}>{f.scores ? clip(f.scores, 52) : 'map in progress'}</span>
-              )}
+              ) : f.scores ? (
+                <span style={{ display: 'flex' }}>{clip(f.scores, 52)}</span>
+              ) : null}
             </div>
           </div>
 
@@ -144,7 +146,7 @@ export async function defaultCard(): Promise<Response> {
           fontFamily: 'Bricolage', padding: 72,
         }}
       >
-        <div style={{ display: 'flex', fontSize: 30, fontWeight: 600, color: ACCENT }}>Surflix Reference</div>
+        <div style={{ display: 'flex', fontSize: 30, fontWeight: 600, color: ACCENT }}>Surflix</div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', fontSize: 132, fontWeight: 600, lineHeight: 0.95, letterSpacing: -6 }}>Every film</div>
           <div style={{ display: 'flex', fontSize: 132, fontWeight: 600, lineHeight: 0.95, letterSpacing: -6 }}>leaves a trail.</div>

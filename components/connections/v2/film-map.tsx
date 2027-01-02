@@ -60,12 +60,13 @@ export function FilmMapV2({
   id?: string;
 }) {
   const { t, rel, reason } = useLang();
-  const { portalPath } = usePortal();
+  const { portalPath, hubHref } = usePortal();
   const viewer = useViewer();
   const [all, setAll] = useState(false);
   // m4: a title that is not in the library has no name here except from its facts (already prefetched by the page)
   const facts = useTitleFacts(type ?? 'movie', id ?? '0');
-  const titleHref = type && id ? `/title/${type}/${id}` : null;
+  // the title page is a hub path, so it goes through hubHref (portalPath would map it into /explore/connections)
+  const titleHref = type && id ? hubHref(`/title/${type}/${id}`) : null;
   const titleName = lib?.title || (facts?.title ?? '');
   const home = portalPath('') || '/';
   // round 2, C2.4/C2.5: the shared control family

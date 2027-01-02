@@ -20,7 +20,6 @@
 
 import {
   Ban,
-  BellRing,
   CalendarDays,
   Check,
   CircleAlert,
@@ -47,8 +46,7 @@ export type TitleChipState =
   | 'none' // Not on Surflix yet (text only)
   | 'soon' // Coming soon (unreleased)
   | 'account' // Account needed (signed out, on Surflix)
-  | 'houseRule' // We can't add this one
-  | 'following'; // Notified about
+  | 'houseRule'; // We can't add this one (the 'following' chip went with UX audit 2027-01 m3: the request chip stays)
 
 type ChipTone = 'ready' | 'problem' | 'neutral' | 'quiet';
 
@@ -64,7 +62,6 @@ const CHIPS: Record<TitleChipState, { key: string; icon: LucideIcon | null; tone
   soon: { key: 'hub.home3.soon', icon: CalendarDays, tone: 'neutral' },
   account: { key: 'hub.ql.chip.account', icon: Lock, tone: 'neutral' },
   houseRule: { key: 'hub.form.houseRuleBlocked.title', icon: Ban, tone: 'neutral' },
-  following: { key: 'hub.title.following.chip', icon: BellRing, tone: 'neutral' },
 };
 
 /** The chip for a Surflix request status (PENDING_ADMIN … FAILED); unknown or empty -> 'none'. */

@@ -1,4 +1,4 @@
-/** GET /api/og/default → generic Surflix Reference preview card. */
+/** GET /api/og/default → generic Surflix preview card. */
 import { defaultCard } from '@/lib/og';
 
 export const dynamic = 'force-dynamic';
