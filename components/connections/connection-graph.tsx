@@ -118,8 +118,8 @@ function drawCover(c: HTMLCanvasElement, node: GraphNode, poster?: HTMLImageElem
     }
   }
 
-  // subtle gloss on the upper part of the cover (glossy print)
-  g.fillStyle = 'rgba(255,255,255,0.05)';
+  // a faint print sheen on the upper part of the cover (was 0.05, which read as a haze band on light posters)
+  g.fillStyle = 'rgba(255,255,255,0.025)';
   g.fillRect(0, 0, w, h * 0.3);
 }
 
@@ -258,7 +258,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
     renderer.setSize(width, height, false); // size is set by CSS (100%), not inline px
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.04;
     mount.appendChild(renderer.domElement);
     const el = renderer.domElement;
     el.style.display = 'block';
@@ -266,13 +266,14 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
 
     const scene = new THREE.Scene();
 
-    // Studio reflections: make the plastic & glossy cover look real
+    // Studio light for the plastic, kept soft (owner 2027-01-02: the reflection read as a mirror). The room
+    // environment is blurred (0.04 -> 0.12) and dimmed, the key light carries a bit more so the art stays bright.
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.12).texture;
     scene.environment = envTex;
-    scene.environmentIntensity = 0.85;
+    scene.environmentIntensity = 0.45;
 
-    const key = new THREE.DirectionalLight(0xffffff, 1.1);
+    const key = new THREE.DirectionalLight(0xffffff, 1.25);
     key.position.set(3, 5, 6);
     scene.add(key);
 
@@ -341,7 +342,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
     const disposables: Array<{ dispose: () => void }> = [pmrem, envTex];
 
     const shell = new THREE.MeshPhysicalMaterial({
-      color: 0x0b3a86, roughness: 0.32, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.18,
+      color: 0x0b3a86, roughness: 0.45, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.4,
     });
         const shadowTex = shadowTexture();
     const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.8 });
@@ -379,7 +380,10 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
         coverTex.needsUpdate = true;
       };
       coverRefresh.current[i] = paint;
-      const coverMat = new THREE.MeshPhysicalMaterial({ map: coverTex, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.12 });
+      // a satin sleeve, not a mirror: a broad soft sheen that never washes out the poster
+      const coverMat = new THREE.MeshPhysicalMaterial({
+        map: coverTex, roughness: 0.62, specularIntensity: 0.6, clearcoat: 0.12, clearcoatRoughness: 0.5,
+      });
       const cover = new THREE.Mesh(new THREE.PlaneGeometry(W - INSET * 2, H - INSET * 2), coverMat);
       cover.position.z = D / 2 + 0.002;
       cover.userData.nodeIndex = i;
@@ -394,7 +398,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
       spineTex.colorSpace = THREE.SRGBColorSpace;
       spineTex.anisotropy = maxAniso;
       textures.push(spineTex);
-      const spineMat = new THREE.MeshPhysicalMaterial({ map: spineTex, roughness: 0.4, clearcoat: 0.6 });
+      const spineMat = new THREE.MeshPhysicalMaterial({ map: spineTex, roughness: 0.55, clearcoat: 0.2, clearcoatRoughness: 0.45 });
       const spine = new THREE.Mesh(new THREE.PlaneGeometry(D - 0.04, H - INSET * 2), spineMat);
       spine.rotation.y = -Math.PI / 2;
       spine.position.x = -W / 2 - 0.002;
