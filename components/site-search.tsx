@@ -29,6 +29,7 @@ import { useAppConfig } from '@/lib/hooks/use-app-config';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { posterUrl } from '@/lib/jellyfin';
 import { tmdbImage } from '@/lib/utils';
+import { rankSuggestions } from '@/lib/search-rank';
 import type { SiteHost } from '@/components/site-links';
 
 interface Hit {
@@ -82,11 +83,12 @@ export function SiteSearch({ host }: { host: SiteHost }) {
     const ctrl = new AbortController();
     const id = setTimeout(() => {
       setRes({ status: 'loading', q: query });
-      fetch(`/api/browse?scope=all&limit=6&q=${encodeURIComponent(query)}`, { cache: 'no-store', signal: ctrl.signal })
+      // 12 in, 6 out: the client re-rank (M6) can lift an exact match that upstream placed 7th-12th
+      fetch(`/api/browse?scope=all&limit=12&q=${encodeURIComponent(query)}`, { cache: 'no-store', signal: ctrl.signal })
         .then(async (r) => {
           if (!r.ok) throw new Error(String(r.status));
           const d: { items?: Hit[] } = await r.json();
-          setRes({ status: 'ready', q: query, items: (d.items ?? []).slice(0, 6) });
+          setRes({ status: 'ready', q: query, items: rankSuggestions(d.items ?? [], query).slice(0, 6) });
         })
         .catch((e) => {
           if ((e as Error).name !== 'AbortError') setRes({ status: 'error', q: query });
@@ -269,7 +271,11 @@ export function SiteSearch({ host }: { host: SiteHost }) {
                 onClick={() => openHit(h)}
                 onMouseEnter={() => setActive(i)}
               >
-                <span className="sb-hit-thumb">{thumb(h)}</span>
+                {/* the box is reserved with the title's initial until the poster paints over it (M6) */}
+                <span className="sb-hit-thumb">
+                  <span className="sb-hit-initial" aria-hidden="true">{Array.from(h.title.trim())[0]?.toUpperCase() ?? ''}</span>
+                  {thumb(h)}
+                </span>
                 <span className="sb-hit-lines">
                   <span className="sb-hit-title">{h.title}</span>
                   <span className="sb-hit-meta">{fmtMeta(h)}</span>
