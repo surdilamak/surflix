@@ -38,6 +38,12 @@
 - [ ] **Admin login honours `?next=`**: a signed-out visit to an old deep admin link (`request.*/admin/requests`) takes two hops (apex `/admin/requests` -> `/admin/login`) because the old host cannot see the apex cookie. Fix: `/admin/login?next=<safe path>` (reuse `lib/safe-next.ts`) and send old-host `/admin/*` straight there. Small.
 - [ ] **Surflix -> Jellyfin sign-in** (idea, not planned yet): today SSO is one-way (Jellyfin plugin cookie signs you in to Surflix). Signing in on Surflix does not sign you in to streaming; Jellyfin keeps its token in its own localStorage. Would need a signed one-time ticket from Surflix and a plugin endpoint that creates the session. Needs a plan (Pram) and a security review (Raka).
 
+## 🟡 Link previews of title pages (2027-01-02)
+
+- [ ] **Fast lane for link-preview bots on `/title/{type}/{id}`** (parked by Idrus: it works for now; do it if empty previews start to happen often). Symptom seen on 2027-01-02: the first WhatsApp share of a title nobody had opened recently showed no title and no image (Oppenheimer); the same link with `?x=1` a minute later was fine. Cause: a cold title page waits for the Jellyseerr detail (up to 4 s) and OMDb facts (up to 2 s) before the first byte, there is no `loading.tsx`, and the page cache is in memory only (300 entries, 30 min, lost on deploy) against ~1,060 library titles, so WhatsApp gives up first (cold 1.9-2.6 s measured, warm ~0.1 s). Pre-warming every title is out: OMDb's free tier is ~1,000 requests a day.
+  Plan: `middleware.ts` matches preview-bot user agents (WhatsApp, facebookexternalhit/Facebot, TelegramBot, Twitterbot, Discordbot, Slackbot, LinkedInBot) on `/title/*` and rewrites to a small route that returns only the `<head>` (title, description, `og:*`, `twitter:*`): the title-page cache if warm, else `LibraryTitle` (title, year) plus the overview from `getDetailCached` with a ~1 s budget, else the `hub.title.meta.fallback.*` sentence. Target under ~1 s. Cap `getTitleFacts` in `/api/og/[type]/[id]` at ~1.5 s too. People keep the normal page.
+  Workaround until then: open the link once in a browser before sharing, or add any query (`?x=1`). WhatsApp caches a preview per `og:url` (the query is dropped there), so an already-cached link can keep its old card for a while.
+
 ## 🔵 Search Console follow-ups (check once, then forget)
 
 - [ ] **After the one-domain switch (2026-12-30)**: nothing to register. The existing Domain property `surflix.my.id` already covers the apex and every subdomain. Do **not** submit a sitemap: the site has been private since 2026-11-04 (`noindex` on every response), and the goal is for Google to drop it. What is left is the 2026-11-04 "Phase 2": Search Console -> Removals -> "Remove all URLs with this prefix" for `surflix.my.id`, `request.` and `reference.`; once Pages shows them gone, switch `robots.ts` to `Disallow: /` and delete the sitemap routes. Owner: Idrus.
@@ -280,6 +286,7 @@
 - [x] **Request Hub is still mixed Indonesian/English**; the Referensi portal and the landing are already English. Decide: i18n the hub or standardize on one language.
 - [x] **Landing hardcodes URLs** (2026-10-20, awaiting deploy): the landing cards are now derived from the hostname via `buildPortalUrls()` (`lib/hooks/use-portal.ts`, extended for apex/www). Production is unchanged; locally the cards go to `/` and `/referensi`. SSR still renders the production URLs.
 - [x] **Compose in Dockge** aligned with the repo (Idrus, 2026-10-21).
+- [ ] **"Suggest a connection" on a film map with no connections** (UX audit 2027-01 m4, owner 2027-01-02: not now). The dead end now links to the title page (`Open {title}`). A suggestion needs its own small form and endpoint: `/api/remark` is for improvements to titles already on Surflix and rejects titles that are not in the library (`notInLibrary`), which is exactly the case in the audit (The Matrix, 603). Copy is drafted in `.geeky/content/UX-AUDIT-COPY.md` §9 (`detail.suggest`, `detail.suggestHint`).
 
 ## 🧹 Cleanup
 
