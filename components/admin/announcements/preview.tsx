@@ -16,7 +16,18 @@ import './preview.css';
 
 const FRAMES = { laptop: { w: 1440, h: 900, bar: 72 }, phone: { w: 390, h: 780, bar: 56 } } as const;
 
-export function AnnouncementPreview({ form, imageUrl, onProblem }: { form: Form; imageUrl: string | null; onProblem?: (msg: string | null) => void }) {
+export function AnnouncementPreview({
+  form,
+  imageUrl,
+  onProblem,
+  onPhoneClamp,
+}: {
+  form: Form;
+  imageUrl: string | null;
+  onProblem?: (msg: string | null) => void;
+  /** a banner whose text is cut at the phone clamp (4 lines) in the previewed language; false when it fits */
+  onPhoneClamp?: (clamped: boolean) => void;
+}) {
   const [device, setDevice] = useState<'laptop' | 'phone'>('laptop');
   const [lang, setLang] = useState<'en' | 'id'>('en');
   const [item, setItem] = useState<PublicAnnouncement | null>(null);
@@ -68,6 +79,19 @@ export function AnnouncementPreview({ form, imageUrl, onProblem }: { form: Form;
   }, [form, imageUrl, lang]);
 
   useEffect(() => onProblem?.(error), [error, onProblem]);
+
+  // phone clamp (UX audit 2027-01 M3): a hidden 390-wide copy of the banner is measured whatever device is shown,
+  // so the editor can warn before the admin ever switches to Phone
+  const probeRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!onPhoneClamp) return;
+    const text = probeRef.current?.querySelector<HTMLElement>('.ann-bar-text');
+    if (!item || item.format !== 'banner' || !text) return onPhoneClamp(false);
+    const check = () => onPhoneClamp(text.scrollHeight > text.clientHeight + 1);
+    check();
+    // the webfont can land after the first measure and change the wrap
+    document.fonts?.ready.then(check).catch(() => {});
+  }, [item, onPhoneClamp]);
   // a new item or a new device shows it again
   useEffect(() => setHidden(false), [item?.key, item?.format, device]);
 
@@ -145,6 +169,11 @@ export function AnnouncementPreview({ form, imageUrl, onProblem }: { form: Form;
           </div>
         )}
       </div>
+      {item && item.format === 'banner' && (
+        <div ref={probeRef} className="ap-probe" aria-hidden="true" inert style={{ ['--rq-margin' as string]: '16px' }}>
+          <AnnouncementBanner key={`probe-${item.key}-${lang}`} item={item} lang={lang} preview />
+        </div>
+      )}
       <p className="ad-micro ad-muted" style={{ marginTop: 8 }}>
         This is how visitors see it. Banners show on every page except sign-in; pop-ups show once per visitor, a moment after the page loads.
       </p>

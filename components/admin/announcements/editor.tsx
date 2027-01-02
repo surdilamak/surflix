@@ -103,6 +103,8 @@ export function AnnouncementEditor({ id }: { id: string | null }) {
   const [view, setView] = useState<'edit' | 'preview'>(sp.get('view') === 'preview' ? 'preview' : 'edit');
   const [upload, setUpload] = useState<{ progress: number; error: string | null } | null>(null);
   const [restored, setRestored] = useState(false);
+  // the preview's hidden 390-wide banner is cut at four lines (UX audit 2027-01 M3)
+  const [phoneClamp, setPhoneClamp] = useState(false);
   const leaving = useRef(false);
   const autoPublish = useRef(sp.get('publish') === '1');
 
@@ -579,9 +581,12 @@ export function AnnouncementEditor({ id }: { id: string | null }) {
                 error={errs.bodyEn}
                 warn={
                   form.format === 'banner'
-                    ? soft > LIMITS.bannerSoft
-                      ? `Title and message are ${soft} characters. On a laptop this is cut at about 110, and on a phone it wraps to two lines.`
-                      : undefined
+                    ? phoneClamp
+                      ? // PLACEHOLDER copy (Nadia, phase B): the phone preview clamps
+                        `On a phone this is cut after four lines. Shorten the title or the message so the key fact shows.`
+                      : soft > LIMITS.bannerSoft
+                        ? `Title and message are ${soft} characters. On a laptop this is cut at about 110; on a phone it wraps to up to four lines.`
+                        : undefined
                     : undefined
                 }
               >
@@ -596,7 +601,7 @@ export function AnnouncementEditor({ id }: { id: string | null }) {
                   />
                 )}
               </Field>
-              {form.format === 'banner' && soft <= LIMITS.bannerSoft && (
+              {form.format === 'banner' && soft <= LIMITS.bannerSoft && !phoneClamp && (
                 <p className="ad-fld-help" style={{ marginTop: -8, marginBottom: 16 }}>{soft} of about 110 with the title. Fits one line on a laptop.</p>
               )}
             </div>
@@ -738,7 +743,7 @@ export function AnnouncementEditor({ id }: { id: string | null }) {
         </form>
 
         <aside className="ae-preview" aria-label="Preview">
-          <AnnouncementPreview form={form} imageUrl={form.format === 'modal' ? imageUrl : null} />
+          <AnnouncementPreview form={form} imageUrl={form.format === 'modal' ? imageUrl : null} onPhoneClamp={setPhoneClamp} />
         </aside>
       </div>
 

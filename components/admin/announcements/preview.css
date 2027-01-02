@@ -29,3 +29,5 @@
 .ap-posters i { aspect-ratio: 2 / 3; border-radius: 8px; }
 .ap-empty { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; }
 .ap-empty p { margin: 0; padding: 12px 16px; border-radius: 8px; background: var(--c-raised); font-size: 15px; color: var(--c-muted); }
+/* hidden 390-wide banner measured for the phone clamp warning (M3); off-screen, never read aloud, never a Tab stop */
+.ap-probe { position: absolute; left: -10000px; top: 0; width: 390px; visibility: hidden; pointer-events: none; font-family: inherit; }

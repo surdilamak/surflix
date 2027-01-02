@@ -62,7 +62,8 @@
 .ann-x:focus-visible, .ann-bar-cta:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
 .ann-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* phones: up to two lines of text (title, then body, wrapping), the link as its own 44 row, ✕ top-right */
+/* phones: up to four lines of text (title, then body, wrapping; UX audit 2027-01 M3), the link as its own 44 row,
+   ✕ top-right. The admin editor warns when its phone preview clamps (preview.tsx, onPhoneClamp). */
 @container ann (max-width: 599px) {
   .ann-bar { flex-wrap: wrap; align-items: flex-start; gap: 0 12px; padding: 0 0 0 16px; }
   .ann-bar-icon { margin-top: 14px; }
@@ -71,7 +72,7 @@
   .ann-bar-title, .ann-bar-body { display: inline; white-space: normal; max-width: none; }
   .ann-bar-title { margin-right: 8px; }
   .ann-bar-text {
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden;
   }
   .ann-x { order: 2; }
   .ann-bar-cta.btn.btn--quiet { order: 3; flex-basis: 100%; justify-content: flex-start; margin: -8px 0 0 16px; padding: 0 12px 0 0; }
@@ -112,8 +113,11 @@
 .ann-card .ann-close:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; border-radius: 50%; }
 .ann-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px 24px 0; }
 .ann-card:not([data-image]) .ann-scroll { padding-right: 56px; }
+/* the title only takes focus from script when the pop-up opens (tabindex=-1, never a Tab stop), so it draws no ring:
+   touch users saw an orange box around it (UX audit 2027-01 m9). Focus stays on it for screen readers. */
 .ann-title { margin: 0; color: var(--c-ink); outline: none; }
-.ann-title:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 4px; border-radius: 2px; }
+/* 0,3,0 so it beats the page skins' own rings (`.rq-root :focus-visible`, 0,2,0, loads later) */
+.ann-card .ann-title:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
 .ann-body { margin: 8px 0 0; color: var(--c-muted); white-space: pre-line; }
 .ann-actions { flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 12px 24px; padding: 24px; }
 .ann-actions .btn--quiet { margin: 0; padding: 0 12px; }
