@@ -26,6 +26,7 @@ import type { SagaFull, SagaEntry } from '@/lib/connections';
 import { ExploreLens } from './v2/explore-lens';
 import { usePageAccent } from './v2/accent';
 import { PageHeader } from '@/components/guest/page-header';
+import { sagaCardLabel } from '@/lib/saga-label';
 
 type Mode = 'story' | 'release';
 
@@ -91,11 +92,30 @@ export function SagaStage({
   const ordered = useMemo(() => [...saga.entries].sort((a, b) => index(a) - index(b)), [saga.entries, index]);
 
   const laneOf = useCallback((id: string) => Math.max(0, saga.lanes.findIndex((l) => l.id === id)), [saga.lanes]);
+  /**
+   * Phones (UX audit 2027-01 M2): each lane starts at the left edge with its own first card, so no lane opens as an
+   * empty band whose cards sit far right on the shared axis. Cards keep their order inside the lane; the shared
+   * left-to-right axis across lanes (and the fork connectors that draw it) is a desktop/tablet thing.
+   */
+  const laneRank = useMemo(() => {
+    const seen = new Map<string, number>();
+    const rank = new Map<string, number>();
+    for (const e of ordered) {
+      const n = seen.get(e.lane) ?? 0;
+      rank.set(e.key, n);
+      seen.set(e.lane, n + 1);
+    }
+    return { rank, longest: Math.max(1, ...seen.values()) };
+  }, [ordered]);
+  const slots = phone ? laneRank.longest : saga.entries.length;
   const world = useMemo(
-    () => ({ w: geo.padL + geo.padR + (saga.entries.length - 1) * col + geo.cw, h: geo.top + saga.lanes.length * geo.laneH }),
-    [saga.entries.length, saga.lanes.length, col, geo]
+    () => ({ w: geo.padL + geo.padR + (slots - 1) * col + geo.cw, h: geo.top + saga.lanes.length * geo.laneH }),
+    [slots, saga.lanes.length, col, geo]
   );
-  const cardX = useCallback((e: SagaEntry) => geo.padL + index(e) * col, [index, col, geo]);
+  const cardX = useCallback(
+    (e: SagaEntry) => geo.padL + (phone ? laneRank.rank.get(e.key) ?? 0 : index(e)) * col,
+    [index, col, geo, phone, laneRank]
+  );
   // v2 phones: the card sits under its lane label
   const cardY = useCallback((e: SagaEntry) => geo.top + laneOf(e.lane) * geo.laneH + geo.label, [laneOf, geo]);
 
@@ -360,7 +380,7 @@ export function SagaStage({
     if (!view) return;
     const place = () => {
       if (!phoneKnown) return;
-      const gaps = Math.max(1, saga.entries.length - 1);
+      const gaps = Math.max(1, slots - 1);
       const next = Math.round(Math.max(geo.col, Math.min(geo.maxCol, (view.clientWidth * 0.88 - geo.padL - geo.padR - geo.cw - leftOf()) / gaps)));
       // spacing first: placing the camera before the cards move would put it in the wrong spot, and a
       // glide started now would be cancelled when the world (and the gesture effect) changes
@@ -390,7 +410,7 @@ export function SagaStage({
     const ro = new ResizeObserver(place);
     ro.observe(view);
     return () => ro.disconnect();
-  }, [apply, centerOn, clamp, settle, wanted, world, saga.entries.length, geo, leftOf, start, col, phoneKnown]);
+  }, [apply, centerOn, clamp, settle, wanted, world, slots, geo, leftOf, start, col, phoneKnown]);
 
   const choose = (e: SagaEntry) => {
     const view = viewRef.current;
@@ -472,7 +492,8 @@ export function SagaStage({
               {saga.lanes.map((l) => {
                 const own = ordered.filter((e) => e.lane === l.id);
                 const parent = l.fork ? byKey.get(l.fork) : undefined;
-                if (!own.length || !parent) return null;
+                // phones: lanes are compacted to their own first card (M2), so a fork line would cross other lanes
+                if (phone || !own.length || !parent) return null;
                 const x = Math.min(cardX(parent), cardX(own[0])) - 11;
                 const y1 = cardY(parent) + geo.ph / 2;
                 const y2 = cardY(own[0]) + geo.ph / 2;
@@ -488,7 +509,10 @@ export function SagaStage({
               })}
             </svg>
 
-            {ordered.map((e) => (
+            {ordered.map((e) => {
+              const when = e.jellyfinId ? (mode === 'story' ? e.when ?? released(e.release) : released(e.release)) : t('tl.missing');
+              const seen = viewer.isWatched(e.mediaType, e.tmdbId);
+              return (
               <button
                 key={e.key}
                 type="button"
@@ -496,6 +520,8 @@ export function SagaStage({
                 data-sel={selected?.key === e.key ? '' : undefined}
                 data-missing={e.jellyfinId ? undefined : ''}
                 aria-pressed={selected?.key === e.key}
+                // the card shows a short label (M4); the accessible name keeps the full title
+                aria-label={[e.title, when, seen ? t('viewer.watched') : ''].filter(Boolean).join(', ')}
                 style={{ width: geo.cw, transform: `translate3d(${cardX(e)}px, ${cardY(e)}px, 0)` }}
                 onClick={() => choose(e)}
                 onFocus={() => centerOn(e)}
@@ -505,16 +531,17 @@ export function SagaStage({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={posterUrl(e.jellyfinId, jellyfinUrl, 220)} alt="" draggable={false} loading="lazy" />
                   ) : null}
-                  {viewer.isWatched(e.mediaType, e.tmdbId) && (
+                  {seen && (
                     <span className="rx-sseen" role="img" aria-label={t('viewer.watched')} title={t('viewer.watched')}>✓</span>
                   )}
                 </span>
                 <span className="rx-scap">
-                  <b title={e.title}>{e.title}</b>
-                  <small>{e.jellyfinId ? (mode === 'story' ? e.when ?? released(e.release) : released(e.release)) : t('tl.missing')}</small>
+                  <b title={e.title}>{sagaCardLabel(e.title, saga.name)}</b>
+                  <small>{when}</small>
                 </span>
               </button>
-            ))}
+              );
+            })}
           </div>
 
           {/* lane labels: fixed on the left (gutter) or above each lane (phones); vertical follow only */}
