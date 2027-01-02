@@ -16,7 +16,7 @@
  * Lines (owner, 2027-01-02): each lane has a thin rail through its cards in the current order (the watch
  * path, at poster mid-height, under the posters); a lane that forks off another is joined to its parent
  * by a dashed line. Phones keep every lane compacted to its own first card, so instead of a cross-lane
- * fork line the lane opens with "Branches from {title}" and a short dashed stub into its first card: no
+ * fork line the lane opens with a short dashed marker and "Branches from {title}": no
  * line ever leaves its own lane band. Below 1024 (where the panel used to sit static under the stage)
  * a tapped card opens the panel as a bottom sheet (HubDialog, native <dialog>).
  */
@@ -40,7 +40,14 @@ type Mode = 'story' | 'release';
 
 /** Path geometry in "world px" (before zoom): frame 107:3983 (92×138 posters, 112 apart). */
 interface Geo { col: number; cw: number; ph: number; rail: number; laneH: number; padL: number; padR: number; top: number; label: number; maxCol: number }
-const GEO_V2: Geo = { col: 112, cw: 92, ph: 138, rail: 69, laneH: 138 + 10 + 40 + 24, padL: 24, padR: 40, top: 24, label: 0, maxCol: 132 };
+/** caption block under a poster: 10px gap + title (2 lines max) + date line (2 lines max, clamped in CSS) */
+const CAP_H = 10 + 72;
+/** clear space between one lane's captions and the next lane; the desktop fork's horizontal run sits in its middle */
+const LANE_GAP = 16;
+const GEO_V2: Geo = { col: 112, cw: 92, ph: 138, rail: 69, laneH: 138 + CAP_H + LANE_GAP, padL: 24, padR: 40, top: 24, label: 0, maxCol: 132 };
+/** phones: the dashed marker before "Branches from {title}" and the gap after it */
+const MARK_W = 20;
+const MARK_GAP = 8;
 // phones: each lane label sits above its lane, so the lane gets 28px more
 const GEO_V2_PHONE: Geo = { ...GEO_V2, laneH: GEO_V2.laneH + 28, label: 28, padL: 16, top: 8 };
 /** v2 desktop: width of the fixed lane-label gutter on the left of the stage */
@@ -601,17 +608,21 @@ export function SagaStage({
                   const parent = forked[i] && l.fork ? byKey.get(l.fork) : undefined;
                   let fork: string | null = null;
                   if (parent && phone) {
-                    // stub: from beside the "Branches from" row, down into the first card's top edge
+                    // an inline marker at the "Branches from" row's text mid-height; no vertical part, so it stays in its lane
                     const my = cardY(first) - FORK_H / 2 - 2;
-                    fork = `M${cardX(first) + 12} ${my} H${cardX(first) + 4} V${cardY(first) + 10}`;
+                    fork = `M${cardX(first)} ${my} H${cardX(first) + MARK_W}`;
                   } else if (parent) {
-                    const x = Math.min(cardX(parent), cardX(first)) - 11;
-                    fork = `M${cardX(parent)} ${cardY(parent) + geo.ph / 2} H${x} V${y} H${cardX(first)}`;
+                    // out of the parent's poster low on its left, down beside it, then along the clear gap under the
+                    // parent lane's captions (never on a rail), down beside the first card, into it at mid-height
+                    const px = cardX(parent) - 11;
+                    const fx = cardX(first) - 11;
+                    const run = cardY(parent) + geo.ph + CAP_H + LANE_GAP / 2;
+                    fork = `M${cardX(parent)} ${cardY(parent) + geo.ph - 12} H${px} V${run} H${fx} V${y} H${cardX(first)}`;
                   }
                   return (
                     <g key={l.id}>
                       {own.length > 1 && <path className="rx-srail" data-lane={l.id} d={`M${cardX(first) + geo.cw / 2} ${y} H${cardX(last) + geo.cw / 2}`} />}
-                      {fork && <path className={phone ? 'rx-sfork rx-sfork--stub' : 'rx-sfork'} data-lane={l.id} d={fork} />}
+                      {fork && <path className={phone ? 'rx-sfork rx-sfork--mark' : 'rx-sfork'} data-lane={l.id} d={fork} />}
                     </g>
                   );
                 })}
@@ -628,7 +639,7 @@ export function SagaStage({
                   <span
                     key={l.id}
                     className="rx-sbranch"
-                    style={{ transform: `translate3d(${cardX(first) + 16}px, ${cardY(first) - FORK_H - 2}px, 0)`, height: FORK_H, maxWidth: world.w - cardX(first) - 16 - geo.padR / 2 }}
+                    style={{ transform: `translate3d(${cardX(first) + MARK_W + MARK_GAP}px, ${cardY(first) - FORK_H - 2}px, 0)`, height: FORK_H, maxWidth: world.w - cardX(first) - MARK_W - MARK_GAP - geo.padR / 2 }}
                   >
                     {t('tl.branchesFrom', { title: parent.title })}
                   </span>
