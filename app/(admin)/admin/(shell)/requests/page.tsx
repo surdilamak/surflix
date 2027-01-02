@@ -101,7 +101,20 @@ function RequestsInner() {
     });
     markBusy(r.id, false);
     if (!res.ok) {
-      toast(`Couldn't approve ${r.title}${data.error ? `: ${data.error}` : ''}. Try again.`, 'error', { retry: () => void approve(r, seasons) });
+      // name the cause (UX audit 2027-01 m6): Retry only where a second try can work
+      const settings = { label: 'Open Settings', run: () => router.push('/admin/settings') };
+      const retry = () => void approve(r, seasons);
+      const reason = typeof data.error === 'string' ? data.error.trim().replace(/\.+$/, '') : '';
+      if (data.code === 'jellyseerr_not_configured') {
+        toast(`Couldn't approve ${r.title}. Jellyseerr isn't connected.`, 'error', { action: settings });
+      } else if (data.code === 'jellyseerr_unreachable') {
+        toast(`Couldn't approve ${r.title}. Jellyseerr isn't answering.`, 'error', { retry, action: settings });
+      } else if (data.code === 'already') {
+        const name = REQUEST_STATUS[data.status]?.label.toLowerCase() ?? String(data.status ?? '').toLowerCase();
+        toast(`This request is already ${name}, so it can't be approved again.`, 'error');
+      } else {
+        toast(`Couldn't approve ${r.title}.${reason ? ` ${reason}.` : ''} Try again. If it fails twice, check Settings.`, 'error', { retry, action: settings });
+      }
       return false;
     }
     setAll((prev) => (prev ?? []).map((x) => (x.id === r.id ? { ...x, status: 'ON_SCHEDULE', approvedAt: new Date().toISOString() } : x)));
@@ -413,14 +426,16 @@ function PendingCard({
   return (
     <article id={`req-${r.id}`} tabIndex={-1} className="ad-tile ad-card" data-current={current ? '' : undefined} onFocusCapture={onFocusCard} aria-label={r.title}>
       <div className="ad-row">
-        <input
-          type="checkbox"
-          className="ad-check"
-          checked={checked}
-          onChange={(e) => onCheck(e.target.checked)}
-          aria-label={`Select ${r.title}`}
-          style={{ marginTop: 4 }}
-        />
+        {/* the label is the 44px hit area on touch (m7); the box itself stays 22px */}
+        <label className="ad-check-hit">
+          <input
+            type="checkbox"
+            className="ad-check"
+            checked={checked}
+            onChange={(e) => onCheck(e.target.checked)}
+            aria-label={`Select ${r.title}`}
+          />
+        </label>
         <Poster src={poster(r.posterPath)} size="lg" alt="" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-2">

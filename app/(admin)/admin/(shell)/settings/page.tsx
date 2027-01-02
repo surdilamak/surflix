@@ -198,7 +198,7 @@ export default function AdminSettingsPage() {
             <p className="ad-text" style={{ fontWeight: 600 }}>Not configured</p>
             <p className="ad-small ad-muted" style={{ marginTop: 4 }}>
               Set TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT_ID in the server environment to get new requests in Telegram and approve them from there.{' '}
-              <a href="https://core.telegram.org/bots/tutorial" target="_blank" rel="noopener" style={{ color: 'var(--ad-ink)', textDecoration: 'underline', textUnderlineOffset: 3 }}>
+              <a className="ad-inline-hit" href="https://core.telegram.org/bots/tutorial" target="_blank" rel="noopener" style={{ color: 'var(--ad-ink)', textDecoration: 'underline', textUnderlineOffset: 3 }}>
                 How to create a bot ↗
               </a>
             </p>

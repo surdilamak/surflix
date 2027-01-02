@@ -3,6 +3,13 @@
  *
  * Admin approve request → forward to Jellyseerr → status PROCESSING.
  * Jellyseerr will auto-create it in Radarr/Sonarr.
+ *
+ * Errors carry a `code` so the admin toast can name the cause (UX audit 2027-01 m6):
+ *  - `jellyseerr_not_configured` (503): JELLYSEERR_URL or JELLYSEERR_API_KEY is empty; Retry cannot help.
+ *  - `jellyseerr_unreachable` (502): no answer (refused, timeout, DNS); a Retry may help after an outage.
+ *  - `jellyseerr_rejected` (502): Jellyseerr answered with an error.
+ *  - `already` (400, with `status`): the request is no longer pending.
+ * Each `error` is one sentence with one final period; the client adds its own words around it.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -45,9 +52,13 @@ export async function POST(req: NextRequest) {
 
   if (request.status !== 'PENDING_ADMIN') {
     return NextResponse.json(
-      { error: `This request is already ${request.status}, so it cannot be approved again.` },
+      { error: `This request is already ${request.status}, so it cannot be approved again.`, code: 'already', status: request.status },
       { status: 400 }
     );
+  }
+
+  if (!process.env.JELLYSEERR_URL || !process.env.JELLYSEERR_API_KEY) {
+    return NextResponse.json({ error: "Jellyseerr isn't connected.", code: 'jellyseerr_not_configured' }, { status: 503 });
   }
 
   // 2. Forward to Jellyseerr
@@ -61,8 +72,12 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: any) {
     console.error('[Approve] Jellyseerr create request failed:', err.message);
+    // axios: no `response` means nothing answered (refused, timeout, DNS)
+    const unreachable = !err?.response;
     return NextResponse.json(
-      { error: 'Failed to forward to Jellyseerr. Check the Jellyseerr logs.' },
+      unreachable
+        ? { error: "Jellyseerr isn't answering.", code: 'jellyseerr_unreachable' }
+        : { error: "Jellyseerr didn't accept the request.", code: 'jellyseerr_rejected' },
       { status: 502 }
     );
   }
