@@ -523,7 +523,12 @@
   .ref-v2 .rx-fm-all { margin-top: 56px; }
 }
 @media (min-width: 1024px) {
-  .ref-v2 .rx-fm-view { height: clamp(560px, 72svh, 760px); }
+  /* --fit-h: the first screen minus bar, page head, legend and a peek of "All connections" (v2/stage-fit.ts) */
+  .ref-v2 .rx-fm-view { height: var(--fit-h, clamp(560px, 72svh, 760px)); }
+  .ref-v2 .rx-fm-all { margin-top: 32px; }
+  /* the fitted stage is short enough for the floating panel to reach its bottom: the zoom row sits bottom-left
+     (as on the Galaxy), where the panel never is */
+  .ref-v2 .rx-fm-zoom { right: auto; left: 16px; }
   .ref-v2 .rx-fm-hint { display: flex; left: 32px; top: 28px; }
   .ref-v2 .rx-fm-hint--fallback { display: block; left: 0; top: auto; }
   .ref-v2 .rx-fm-legend { padding: 4px 24px 20px; }
@@ -674,3 +679,10 @@
   .ref-v2 .rx-page--one .rx-sstage .rx-shint { top: 12px; }
 }
 .ref-v2 .rx-page--one .rx-sfilter { margin: 0 0 32px; }
+
+/* ── Explore fit (owner 2027-01-02): one page head on the three lenses; on a short first screen (a 718px laptop) it
+   gives up some air so the stage, and the peek below it, fit ─────────────────────────────────────────────────── */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .ref-v2 .ph--lens { padding-top: 24px; margin-bottom: 24px; }
+  .ref-v2 .rx-gx-pagehead .ph--lens { margin-bottom: 0; }
+}

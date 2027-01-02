@@ -27,6 +27,7 @@ import { useLang } from './lang-provider';
 import { RefSheet, SHEET_QUERY } from './ref-sheet';
 import { WatchButton } from './watch-link';
 import { useViewer } from './viewer-provider';
+import { useStageFit } from './v2/stage-fit';
 
 export interface GraphNode {
   id: string;
@@ -61,6 +62,8 @@ export interface GraphData {
 
 // The 3D graph only fits a dozen or so cases; the rest are in the list below it.
 const MAX_NODES = 14;
+/** px of "All connections" (its heading and the top of the first row) left above the fold under the stage */
+const FIT_PEEK = 96;
 
 // Case size (scene units): ratio similar to a real disc case
 const W = 1.5;
@@ -259,6 +262,18 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
   const hiddenCount = data.edges.length - edges.length;
   const edgeByNode = new Map(edges.map((e) => [e.to, e]));
   const typesPresent = REL_ORDER.filter((k) => edges.some((e) => e.relationship === k));
+
+  // (owner 2027-01-02) from 1024 the stage fits the first screen and leaves a peek of "All connections" below it;
+  // a map with few cases gets a shorter stage. Set before the ring mounts, so its first camera fit is at this height
+  // (later changes go through the ResizeObserver below, which refits the camera).
+  const viewRef = useRef<HTMLDivElement>(null);
+  const legendRef = useRef<HTMLDivElement>(null);
+  useStageFit(viewRef, () => ({
+    peek: FIT_PEEK,
+    min: 320,
+    max: nodes.length - 1 <= 3 ? 520 : 720,
+    below: () => legendRef.current?.offsetHeight ?? 0,
+  }));
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -812,7 +827,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
   );
   return (
     <div className="rx-fm-stage">
-      <div className="rx-fm-view">
+      <div className="rx-fm-view" ref={viewRef}>
         {noGl ? (
           <ul className="ref-stage-fallback rx-fm-fallback" aria-label={t('stage.fallback')}>
             {nodes.map((n, i) => {
@@ -879,7 +894,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
 
       {/* Legend: hover or focus a type to dim every other cord; click pins it (touch). The type a case
           on the ring belongs to lights up here too, which tells the two grey types apart. */}
-      <div className="rx-fm-legend rx-fm-chips">
+      <div className="rx-fm-legend rx-fm-chips" ref={legendRef}>
         <div className="chips" role="group" aria-label={t('stage.legend')}>
           <button type="button" className="chip" aria-pressed={!pinRel} aria-label={t('rx.gx.allLabel')} onClick={() => setPinRel(null)}>
             {t('rx.gx.all')}
