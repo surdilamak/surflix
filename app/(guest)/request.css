@@ -572,6 +572,9 @@ textarea.rq-input { padding-block: 12px; }
   border: 0; border-radius: var(--rq-r); background: transparent; color: var(--rq-muted); cursor: pointer;
 }
 .rq2-browse-search-x:hover { color: var(--rq-ink); }
+/* the one-letter hint under the Catalog field (m1); empty when not needed, so it holds no room */
+.rq2-browse-min { margin: 8px 0 0; font-size: 13px; line-height: 16px; color: var(--rq-muted); }
+.rq2-browse-min:empty { margin: 0; }
 .rq2-browse-search-x svg { width: 20px; height: 20px; }
 .rq2-hint-touch { display: inline; }
 .rq2-hint-pointer { display: none; }

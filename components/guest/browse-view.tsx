@@ -368,6 +368,7 @@ function BrowseInner() {
 
       {/* IA v3: search lives in the bar (131:59); the page field only shows while a query is active, to clear it */}
       {state.q && (
+      <>
       <form role="search" className="rq2-browse-search" onSubmit={(e) => { e.preventDefault(); go({ q: field.trim().length >= 2 ? field.trim() : '' }); }}>
         <label htmlFor="rq2-browse-q" className="sr-only">{t('hub.browse3.search.label')}</label>
         <Search className="rq2-browse-search-glyph" aria-hidden="true" />
@@ -378,6 +379,7 @@ function BrowseInner() {
           autoComplete="off"
           maxLength={100}
           placeholder={t('pb.search.placeholder')}
+          aria-describedby="rq2-browse-q-min"
           value={field}
           onChange={(e) => setField(e.target.value)}
         />
@@ -387,6 +389,11 @@ function BrowseInner() {
           </button>
         )}
       </form>
+      {/* one letter is not searched (UX-22 / audit 2027-01 m1): say so instead of showing the whole catalog silently */}
+      <p id="rq2-browse-q-min" className="rq2-browse-min" role="status">
+        {field.trim().length === 1 ? t('hub.search.min') : ''}
+      </p>
+      </>
       )}
 
       {/* scope + toolbar share one row from 1024 (SITEWIDE-DIRECTION §6.1) */}
