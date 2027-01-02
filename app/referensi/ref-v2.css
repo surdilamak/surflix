@@ -192,6 +192,7 @@
   height: clamp(420px, var(--saga-h), 640px);
 }
 .ref-v2 .rx-sview[data-grabbing] { cursor: grabbing; }
+.ref-v2 .rx-sclip { position: absolute; inset: 0; }
 .ref-v2 .rx-strack { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 /* lines under the cards: a thin rail per lane (the watch path) and dashed forks; one calm stroke for every lane */
 .ref-v2 .rx-slines { position: absolute; inset: 0; overflow: visible; color: var(--muted); pointer-events: none; }
@@ -272,7 +273,15 @@
 
 /* 1024: the panel floats on the right of the stage; zoom row bottom-right; hint top-left */
 @media (min-width: 1024px) {
-  .ref-v2 .rx-sview { height: clamp(520px, var(--saga-h), 760px); }
+  /* --fit-h: the first screen minus bar, page head, toolbar and a peek (v2/stage-fit.ts), capped by the saga's size */
+  .ref-v2 .rx-sview { height: var(--fit-h, clamp(520px, var(--saga-h), 760px)); }
+  /* the floating panel is 400px at right 16px; the track fades out over the 32px before its edge and is clipped at
+     it (clip-path also stops the hidden cards taking clicks), matching the usable area of insetOf() */
+  .ref-v2 .rx-sclip {
+    clip-path: inset(0 416px 0 0);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 448px), transparent calc(100% - 416px));
+    mask-image: linear-gradient(to right, #000 calc(100% - 448px), transparent calc(100% - 416px));
+  }
   .ref-v2 .rx-shint { display: block; }
   .ref-v2 .rx-szoom { position: absolute; z-index: 3; right: 8px; bottom: 8px; padding: 0; }
   .ref-v2 .rx-spanel { position: absolute; z-index: 4; right: 16px; top: 16px; width: 400px; margin: 0; }
@@ -686,3 +695,14 @@
   .ref-v2 .ph--lens { padding-top: 24px; margin-bottom: 24px; }
   .ref-v2 .rx-gx-pagehead .ph--lens { margin-bottom: 0; }
 }
+/* the saga tip: two lines, then More / Less (saga-stage.tsx SagaTip); the button is a 44px target that takes 24px of
+   the flow */
+.ref-v2 .rx-saga-tip1 { display: block; }
+.ref-v2 .rx-saga-tip1[data-clamp] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.ref-root.ref-v2 .rx-tipmore {
+  display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0 -10px -8px; padding: 0 8px;
+  border: 0; border-radius: var(--rx-r); background: none; cursor: pointer;
+  font: inherit; font-size: var(--rx-small); font-weight: 500; color: var(--ink);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.ref-root.ref-v2 .rx-tipmore:hover { background: var(--raised); }

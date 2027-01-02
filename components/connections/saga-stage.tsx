@@ -22,7 +22,7 @@
  */
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Minus, Plus } from 'lucide-react';
 import { RefSheet, SHEET_QUERY } from './ref-sheet';
 import { usePortal } from '@/lib/hooks/use-portal';
@@ -35,6 +35,7 @@ import { ExploreLens } from './v2/explore-lens';
 import { usePageAccent } from './v2/accent';
 import { PageHeader } from '@/components/guest/page-header';
 import { sagaCardLabel } from '@/lib/saga-label';
+import { FIT_QUERY, useStageFit } from './v2/stage-fit';
 
 type Mode = 'story' | 'release';
 
@@ -56,6 +57,43 @@ const GUTTER = 136;
 const FORK_H = 24;
 const MIN_K = 0.2;
 const MAX_K = 2.4;
+/** px of the page under the stage left above the fold (owner 2027-01-02: the stage fits the screen + a peek) */
+const FIT_PEEK = 64;
+/** px kept clear at the top and bottom of the first, fitted view: the how-to line sits over the stage's top edge */
+const FIT_HINT = 48;
+
+/**
+ * The saga tip under the title (owner 2027-01-02): two lines, then "More" / "Less". The button only shows when
+ * the text actually overflows two lines; it toggles the full text in place (aria-expanded, aria-controls).
+ */
+function SagaTip({ text }: { text: string }) {
+  const { t } = useLang();
+  const id = useId();
+  const ref = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+  const [over, setOver] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || open) return;
+    const check = () => setOver(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [open, text]);
+  return (
+    <>
+      <span ref={ref} id={id} className="rx-saga-tip1" data-clamp={open ? undefined : ''}>
+        {text}
+      </span>
+      {(over || open) && (
+        <button type="button" className="rx-tipmore" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+          {open ? t('tl.tipLess') : t('tl.tipMore')}
+        </button>
+      )}
+    </>
+  );
+}
 
 export function SagaStage({
   saga,
@@ -159,6 +197,10 @@ export function SagaStage({
     () => ({ w: geo.padL + geo.padR + (slots - 1) * col + geo.cw, h: Math.max(lanes.bottom, geo.top + geo.laneH) }),
     [slots, lanes.bottom, col, geo]
   );
+
+  // from 1024 the view fits the first screen below the page head and the toolbar, less a peek; a short saga gets a
+  // shorter stage (never more than its lanes need at full size)
+  useStageFit(viewRef, () => ({ peek: FIT_PEEK, min: 300, max: Math.min(760, Math.max(360, world.h + 96)) }), [world.h]);
   const cardX = useCallback(
     (e: SagaEntry) => geo.padL + (phone ? laneRank.rank.get(e.key) ?? 0 : index(e)) * col,
     [index, col, geo, phone, laneRank]
@@ -448,9 +490,14 @@ export function SagaStage({
       }
       if (first.current) {
         first.current = false;
-        // v2: the first view always centres the selected title (the targeted one, else the start)
-        if (wanted) centerOn(wanted, 1, true);
-        else if (start) centerOn(start, 1, true);
+        // v2: the first view always centres the selected title (the targeted one, else the start). From 1024
+        // (owner 2027-01-02) it opens at the zoom that fits every lane into the stage's height, so no lane starts
+        // below the fold; a saga that then still fits the width sits centred, a longer one starts at its title.
+        // The centre is the usable area (left of the floating panel: insetOf), so no card opens under the panel.
+        // (the top FIT_HINT px stay clear for the how-to line over the stage's top-left corner)
+        const k0 = window.matchMedia(FIT_QUERY).matches ? Math.max(MIN_K, Math.min(1, (usableH() - FIT_HINT) / world.h)) : 1;
+        if (wanted) centerOn(wanted, k0, true);
+        else if (start) centerOn(start, k0, true);
         else {
           // start from the beginning of the path at a still-readable size; the ⤢ button shows everything
           // short sagas are scaled up to fill the stage; long ones stay at reading size
@@ -468,7 +515,7 @@ export function SagaStage({
     const ro = new ResizeObserver(place);
     ro.observe(view);
     return () => ro.disconnect();
-  }, [apply, centerOn, clamp, settle, wanted, world, slots, geo, leftOf, start, col, phoneKnown]);
+  }, [apply, centerOn, clamp, settle, wanted, world, slots, geo, leftOf, start, col, phoneKnown, usableH]);
 
   const choose = (e: SagaEntry, el: HTMLElement) => {
     const view = viewRef.current;
@@ -559,7 +606,7 @@ export function SagaStage({
           </a>
         }
         title={saga.name}
-        lead={<span className="rx-saga-tip1">{saga.tip[loc]}</span>}
+        lead={<SagaTip text={saga.tip[loc]} />}
         meta={`${t('tl.count', { n: saga.total })}${saga.twoOrders ? ` · ${t('tl.index.two')}` : ''}`}
         aside={<ExploreLens current="order" film={selFilm} sagaId={saga.id} hasMap={!!selected && selected.count > 0} />}
       />
@@ -593,6 +640,8 @@ export function SagaStage({
         </div>
 
         <div className="rx-sview" ref={viewRef}>
+          {/* from 1024 the track is clipped (and faded) at the floating panel's edge: no card ever sits under it */}
+          <div className="rx-sclip">
           <div className="rx-strack" ref={trackRef} style={{ width: world.w, height: world.h }}>
             <svg className="rx-slines" width={world.w} height={world.h} aria-hidden="true">
               {/* keyed by order and layout: the lines fade in again once the cards have moved (no fade with reduced motion) */}
@@ -678,6 +727,7 @@ export function SagaStage({
               </button>
               );
             })}
+          </div>
           </div>
 
           {/* lane labels: fixed on the left (gutter) or above each lane (phones); vertical follow only */}

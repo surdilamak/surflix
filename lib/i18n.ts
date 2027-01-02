@@ -113,6 +113,9 @@ const en: Dict = {
   'tl.index.noneBody': 'A film that only shares a look, a director or a cast with another film has no watch order to follow: there is no right place to start. Those titles still have a map of their own.',
   'tl.mode': 'Order',
   'tl.count': '{n} titles',
+  // the saga tip under the title, clamped to two lines (owner 2027-01-02)
+  'tl.tipMore': 'More',
+  'tl.tipLess': 'Less',
   'tl.missing': 'Not on Surflix',
   'tl.series': 'Series',
   'tl.watch': 'Watch',
@@ -365,6 +368,8 @@ const id: Dict = {
   'tl.index.noneBody': 'Film yang cuma berbagi tampilan, sutradara, atau pemain dengan film lain tidak punya urutan tonton: tidak ada titik mulai yang benar. Judul seperti itu tetap punya petanya sendiri.',
   'tl.mode': 'Urutan',
   'tl.count': '{n} judul',
+  'tl.tipMore': 'Selengkapnya',
+  'tl.tipLess': 'Sembunyikan',
   'tl.missing': 'Belum ada di Surflix',
   'tl.series': 'Serial',
   'tl.watch': 'Tonton',
