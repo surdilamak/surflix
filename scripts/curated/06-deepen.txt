@@ -666,3 +666,111 @@ Piece by Piece (2024) > 808 (2015) | talent | h | Pharrell Williams is among the
 # Piece_by_Piece_(2024_film): "Pharrell was able to make a comeback, collaborating with [[Daft Punk]] and [[Nile Rodgers]] on the single "Get Lucky""; "... [[Daft Punk]], [[Jimmy Iovine]], ... also make appearances as themselves."
 # Daft_Punk_Unchained: "interviews with Daft Punk's closest collaborators, including [[Pharrell Williams]], [[Giorgio Moroder]], [[Nile Rodgers]]"
 Piece by Piece (2024) > Daft Punk Unchained (2015) | talent | h | Pharrell is interviewed in Daft Punk Unchained as one of the duo's closest collaborators; in Piece by Piece, Daft Punk appear as themselves and "Get Lucky" marks his comeback. || Pharrell diwawancarai di Daft Punk Unchained sebagai salah satu kolaborator terdekat duo itu; di Piece by Piece, Daft Punk tampil sebagai diri mereka sendiri dan "Get Lucky" menandai kebangkitannya.
+
+# ---- 2027-01-02 · zero-connection titles, batches D/E/F ----
+# Good_Boy_(2025_Komasa_film): "It stars Stephen Graham, Andrea Riseborough, Anson Boon, and Kit Rakusen." / "Stephen Graham as Chris"; Adolescence_(TV_series): "Adolescence is a psychological crime drama television series created by Jack Thorne and Stephen Graham" / "Stephen Graham as Eddie Miller"
+Good Boy (2026) > Adolescence (2025) | talent | h | Stephen Graham co-created Adolescence and plays the father, Eddie Miller, then leads Jan Komasa's Good Boy as Chris, a father who keeps a teenager chained in his house. || Stephen Graham ikut menciptakan Adolescence dan memerankan sang ayah, Eddie Miller, lalu memimpin Good Boy karya Jan Komasa sebagai Chris, ayah yang merantai seorang remaja di rumahnya.
+
+# G20_(film): "The film stars Viola Davis, who also produces the film, as the US president who must use her military skills to fight off terrorists"; The_Hunger_Games:_The_Ballad_of_Songbirds_&_Snakes: "Viola Davis was cast as Volumnia Gaul, the head gamemaker of the 10th annual Hunger Games."
+G20 (2025) > The Hunger Games: The Ballad of Songbirds & Snakes (2023) | talent | h | Viola Davis plays head gamemaker Volumnia Gaul in The Ballad of Songbirds & Snakes, then stars in and produces G20 as a US president fighting off terrorists. || Viola Davis memerankan kepala gamemaker Volumnia Gaul di The Ballad of Songbirds & Snakes, lalu membintangi sekaligus memproduseri G20 sebagai presiden AS yang melawan teroris.
+
+# Antony_Starr: "He is best known for portraying John / Homelander in the satirical superhero series The Boys" / "He appeared as a terrorist leader in the Viola Davis starrer action thriller G20."
+G20 (2025) > The Boys (2019) | talent | h | Antony Starr, best known as Homelander in The Boys, plays the terrorist leader in G20. || Antony Starr, yang paling dikenal sebagai Homelander di The Boys, memerankan pemimpin teroris di G20.
+
+# Antony_Starr: "From 2013 to 2016, Starr starred in the television series, Banshee, his first role on American television. Playing an unnamed ex-con who, after 15 years in prison, assumes the identity of Lucas Hood, becoming the new Sheriff of Banshee." / "He appeared as a terrorist leader in the Viola Davis starrer action thriller G20."
+G20 (2025) > Banshee (2013) | talent | h | Antony Starr leads Banshee as the ex-con posing as Sheriff Lucas Hood, and plays the terrorist leader in G20. || Antony Starr memimpin Banshee sebagai mantan narapidana yang menyamar menjadi Sheriff Lucas Hood, dan memerankan pemimpin teroris di G20.
+
+# Club_Kid_(film): "It is produced by Alex Coco and Galen Core" / "While the film was in pre-production, Coco won an Academy Award for Anora, which Firstman said helped the film get made."; Anora: "producers Alex Coco and Samantha Quan"
+Club Kid (2026) > Anora (2024) | talent | h | Alex Coco produced both; he won an Academy Award for Anora while Club Kid was in pre-production, which Jordan Firstman said helped the film get made. || Alex Coco memproduseri keduanya; ia memenangi Oscar untuk Anora saat Club Kid masih praproduksi, dan menurut Jordan Firstman itu membantu film ini terwujud.
+
+# Cosmos:_A_Spacetime_Odyssey: "Four albums of Alan Silvestri's score were released digitally in 2014."; Alan_Silvestri: "He has won two Emmys, both for Cosmos: A Spacetime Odyssey" / "the three Back to the Future films (1985, 1989, 1990)"
+Cosmos (2014) > Back to the Future (1985) | talent | h | Alan Silvestri scored the Back to the Future films and won two Emmys for his music for Cosmos: A Spacetime Odyssey. || Alan Silvestri menggarap musik film-film Back to the Future dan memenangi dua Emmy untuk musiknya di Cosmos: A Spacetime Odyssey.
+
+# Alan_Silvestri: "Silvestri has composed the scores for five Marvel Cinematic Universe films: Captain America: The First Avenger (2011), The Avengers (2012), ..." / "He has won two Emmys, both for Cosmos: A Spacetime Odyssey"
+Cosmos (2014) > The Avengers (2012) | talent | h | Alan Silvestri composed the score of The Avengers and won two Emmys for Cosmos: A Spacetime Odyssey. || Alan Silvestri menggubah musik The Avengers dan memenangi dua Emmy untuk Cosmos: A Spacetime Odyssey.
+
+# Hiroaki_Hirata: "He is best known for voicing Sanji in One Piece."; From_Old_Country_Bumpkin_to_Master_Swordsman: "Beryl Gardinant ... Voiced by: Hiroaki Hirata (Japanese)"
+From Old Country Bumpkin to Master Swordsman (2025) > One Piece (1999) | talent | h | Hiroaki Hirata, best known as the voice of Sanji in One Piece, voices the middle-aged sword master Beryl Gardinant. || Hiroaki Hirata, yang paling dikenal sebagai pengisi suara Sanji di One Piece, menyuarakan Beryl Gardinant, guru pedang paruh baya.
+
+# Get_Jiro: "Jiro (voiced by Brian Tee) is a "mysterious sushi chef" from Japan"; Brian_Tee: "In James Mangold's The Wolverine (2013), starring Hugh Jackman, Tee played Noburo Mori, a sadistic minister of justice"
+GET JIRO (2026) > The Wolverine (2013) | talent | h | Brian Tee plays Noburo Mori, the sadistic justice minister of The Wolverine, and voices the sushi chef Jiro in GET JIRO. || Brian Tee memerankan Noburo Mori, menteri kehakiman yang keji di The Wolverine, dan menyuarakan koki sushi Jiro di GET JIRO.
+
+# Abstract_–_The_Art_of_Design: episodes "Paula Scher: Graphic Design" (season 1) and "Jonathan Hoefler": Typeface Design (season 2); Helvetica_(film), interviewees: "Michael Bierut, Leslie Savan, Tobias Frere-Jones, Jonathan Hoefler, Erik Spiekermann, Neville Brody" / "Lars Müller, Paula Scher, Stefan Sagmeister"
+Abstract: The Art of Design (2017) > Helvetica (2007) | talent | h | Graphic designer Paula Scher and type designer Jonathan Hoefler are both interviewed in Helvetica, and each gets an episode of Abstract. || Desainer grafis Paula Scher dan desainer huruf Jonathan Hoefler sama-sama diwawancarai di Helvetica, dan masing-masing mendapat satu episode Abstract.
+
+# Abstract_–_The_Art_of_Design: episode "Ruth Carter": Costume Design (season 2); Black_Panther_(film): "Costume designer Ruth E. Carter referenced the Maasai, Himba, Dogon, Basotho, Tuareg" / "Overall, Carter created 700 costumes for the film"
+Abstract: The Art of Design (2017) > Black Panther (2018) | talent | h | Ruth E. Carter, who created 700 costumes for Black Panther, is profiled in the costume-design episode of Abstract's second season. || Ruth E. Carter, yang membuat 700 kostum untuk Black Panther, diprofilkan di episode desain kostum musim kedua Abstract.
+
+# Briar_Levit: Graphic Means is "a feature documentary about graphic design production methods before desktop publishing." / interviewees "Ken Garland, Adrian Shaughnessy, Tobias Frere-Jones, Dan Rhatigan and Art Chantry"; Helvetica_(film), interviewees: "Michael Bierut, Leslie Savan, Tobias Frere-Jones, Jonathan Hoefler"
+Graphic Means: A History of Graphic Design Production (2017) > Helvetica (2007) | talent | h | Type designer Tobias Frere-Jones is interviewed in both documentaries: Helvetica on one typeface, Graphic Means on how design was produced before desktop publishing. || Desainer huruf Tobias Frere-Jones diwawancarai di kedua dokumenter ini: Helvetica tentang satu jenis huruf, Graphic Means tentang produksi desain sebelum era desktop publishing.
+
+# Heima (infobox): "Directed by Dean DeBlois"; opening: "is a documentary film and double DVD set about the tour around Iceland in the summer of 2006 of the band Sigur Rós."; How_to_Train_Your_Dragon_(2025_film): "It was written and directed by Dean DeBlois, who co-wrote and co-directed the original animated film."
+How to Train Your Dragon (2025) > Heima (2007) | talent | h | Dean DeBlois directed Heima, the film of Sigur Rós's 2006 tour of Iceland, and wrote and directed the live-action How to Train Your Dragon. || Dean DeBlois menyutradarai Heima, film tur Sigur Rós keliling Islandia tahun 2006, lalu menulis dan menyutradarai How to Train Your Dragon versi live-action.
+
+# How_to_Make_It_in_America: "Scott 'Kid Cudi' Mescudi as Domingo Brown"; X_(2022_film): "The film also stars Jenna Ortega, Martin Henderson, Brittany Snow, Owen Campbell, Stephen Ure, and Scott Mescudi." / "Scott Mescudi as Jackson"
+X (2022) > How to Make It in America (2010) | talent | h | Scott "Kid Cudi" Mescudi plays Domingo Brown in How to Make It in America and Jackson in Ti West's X. || Scott "Kid Cudi" Mescudi memerankan Domingo Brown di How to Make It in America dan Jackson di X karya Ti West.
+
+# How_to_Make_It_in_America: "Joe Pantoliano as Felix De Florio (Season 2)"; Memento_(film): "Starring Guy Pearce, Carrie-Anne Moss, and Joe Pantoliano" / "Joe Pantoliano as John Edward "Teddy" Gammell"
+How to Make It in America (2010) > Memento (2000) | talent | h | Joe Pantoliano plays Teddy in Memento and joins the second season of How to Make It in America as Felix De Florio. || Joe Pantoliano memerankan Teddy di Memento dan bergabung di musim kedua How to Make It in America sebagai Felix De Florio.
+
+# I_Swear_(film): "The film stars Robert Aramayo as Davidson, alongside Maxine Peake, Shirley Henderson, and Peter Mullan in supporting roles."; The_Lord_of_the_Rings:_The_Rings_of_Power: "Robert Aramayo as Elrond" / "Peter Mullan as Durin III"
+I Swear (2025) > The Lord of the Rings: The Rings of Power (2022) | talent | h | Robert Aramayo (Elrond) and Peter Mullan (King Durin III) from The Rings of Power meet again in I Swear, with Aramayo in the lead as John Davidson. || Robert Aramayo (Elrond) dan Peter Mullan (Raja Durin III) dari The Rings of Power bertemu lagi di I Swear, dengan Aramayo sebagai pemeran utama John Davidson.
+
+# I_Swear_(film): "The film stars Robert Aramayo as Davidson, alongside Maxine Peake, Shirley Henderson, and Peter Mullan in supporting roles."; Trainspotting_(film): "Peter Mullan as Swanney "Mother Superior"" / "Shirley Henderson as Gail Houston"
+I Swear (2025) > Trainspotting (1996) | talent | h | Shirley Henderson (Gail) and Peter Mullan (Mother Superior) from Trainspotting both have supporting roles in I Swear. || Shirley Henderson (Gail) dan Peter Mullan (Mother Superior) dari Trainspotting sama-sama mendapat peran pendukung di I Swear.
+
+# Iron_Lung_(film): "Troy Baker as David"; The_Last_of_Us_(TV_series): "Troy Baker as James, David's aide." / "Baker previously portrayed Joel in the video games."
+# NOTE: Baker is third-billed in Iron Lung and a guest in the series; kept because of the Joel-in-the-games fact. Drop if talent rows must be leads.
+Iron Lung (2026) > The Last of Us (2023) | talent | h | Troy Baker, Joel in The Last of Us games, plays James, David's aide, in the series and David in Markiplier's Iron Lung. || Troy Baker, pengisi suara Joel di gim The Last of Us, memerankan James, ajudan David, di serialnya dan David di Iron Lung karya Markiplier.
+
+# Love_at_First_Sight_(2023_film): "Haley Lu Richardson as Hadley Sullivan"; The_White_Lotus: "Michael Imperioli, Aubrey Plaza, F. Murray Abraham, Adam DiMarco, Tom Hollander, and Haley Lu Richardson were confirmed to star in the second season"
+Love at First Sight (2023) > The White Lotus (2021) | talent | h | Haley Lu Richardson stars in the second season of The White Lotus and leads Love at First Sight as Hadley Sullivan. || Haley Lu Richardson membintangi musim kedua The White Lotus dan memimpin Love at First Sight sebagai Hadley Sullivan.
+
+# Mayday_(2026_film): "written and directed by John Francis Daley and Jonathan Goldstein"; Spider-Man:_Homecoming: "Directed by Jon Watts from a screenplay by the writing teams of Jonathan Goldstein and John Francis Daley"
+Mayday (2026) > Spider-Man: Homecoming (2017) | talent | h | Jonathan Goldstein and John Francis Daley co-wrote Spider-Man: Homecoming and wrote and directed Mayday. || Jonathan Goldstein dan John Francis Daley ikut menulis Spider-Man: Homecoming, lalu menulis dan menyutradarai Mayday.
+
+# Mayday_(2026_film): "Ryan Reynolds as Troy "Assassin" Kelly"; Deadpool_(film): "Ryan Reynolds stars as the titular character"
+Mayday (2026) > Deadpool (2016) | talent | h | Ryan Reynolds plays the title role in Deadpool and Troy "Assassin" Kelly in Mayday. || Ryan Reynolds memerankan tokoh utama di Deadpool dan Troy "Assassin" Kelly di Mayday.
+
+# Neighbors_(TV_series): "Josh Safdie, Ronald Bronstein, and Eli Bush serve as executive producers under their Central Pictures banner, alongside A24."; Marty_Supreme: "Marty Supreme is a 2025 American sports comedy-drama film directed by Josh Safdie, who co-wrote it with Ronald Bronstein."
+Neighbors (2026) > Marty Supreme (2025) | talent | h | Josh Safdie and Ronald Bronstein, who wrote Marty Supreme together, are executive producers of the HBO docuseries Neighbors. || Josh Safdie dan Ronald Bronstein, yang menulis Marty Supreme bersama, menjadi produser eksekutif serial dokumenter HBO Neighbors.
+
+# Neighbors_(TV_series): (as above); Uncut_Gems: "Uncut Gems is a 2019 American crime thriller film directed by Josh and Benny Safdie, who wrote it with Ronald Bronstein."
+Neighbors (2026) > Uncut Gems (2019) | talent | h | Josh Safdie and Ronald Bronstein, two of the writers of Uncut Gems, are executive producers of Neighbors. || Josh Safdie dan Ronald Bronstein, dua penulis Uncut Gems, menjadi produser eksekutif Neighbors.
+
+# Other_Mommy: "Jessica Chastain as Ursula Martin, Bela's mother and Russ' wife" / "Chastain also portrays the demonic entity known as "Other Mommy""; Interstellar_(film): "It features an ensemble cast led by Matthew McConaughey, Anne Hathaway, Jessica Chastain, Bill Irwin" / Chastain as "Murphy "Murph" Cooper"
+Other Mommy (2026) > Interstellar (2014) | talent | h | Jessica Chastain plays the adult Murph in Interstellar and both Ursula and the entity called Other Mommy in Rob Savage's horror film. || Jessica Chastain memerankan Murph dewasa di Interstellar, serta Ursula sekaligus entitas bernama Other Mommy di film horor Rob Savage.
+
+# Other_Mommy: "Dichen Lachman as Lois Anthony, an exorcist"; Severance_(TV_series): "Dichen Lachman as Ms. Casey/Gemma Scout, who serves as the wellness counselor on the severed floor at Lumon."
+Other Mommy (2026) > Severance (2022) | talent | h | Dichen Lachman plays Ms. Casey, Lumon's wellness counselor, in Severance and the exorcist Lois Anthony in Other Mommy. || Dichen Lachman memerankan Ms. Casey, konselor wellness Lumon, di Severance dan pengusir setan Lois Anthony di Other Mommy.
+
+# Palmer_(film): "Justin Timberlake as Eddie Palmer, a former college football star and ex-convict"; In_Time: "Justin Timberlake as Will Salas, factory worker, Rachel's 28-year-old son."
+Palmer (2021) > In Time (2011) | talent | h | Justin Timberlake plays Will Salas in In Time and leads Palmer as Eddie Palmer, an ex-convict and former college football star. || Justin Timberlake memerankan Will Salas di In Time dan memimpin Palmer sebagai Eddie Palmer, mantan napi dan bekas bintang football kampus.
+
+# Teenage_Sex_and_Death_at_Camp_Miasma: "a 2026 American satirical surrealist slasher film written and directed by Jane Schoenbrun"; "Cinematographer Eric Yue shot the film on 35mm, marking his second collaboration with Schoenbrun following I Saw the TV Glow (2024)."; "Musician Alex G composed the film's score, having previously worked on Schoenbrun's films We're All Going to the World's Fair and I Saw the TV Glow."
+# NOTE: alternatively add "Jane Schoenbrun" to directors.list (2 films in the library now); do not do both.
+Teenage Sex and Death at Camp Miasma (2026) > I Saw the TV Glow (2024) | director | h | Both are Jane Schoenbrun films; cinematographer Eric Yue and composer Alex G return from I Saw the TV Glow. || Keduanya film Jane Schoenbrun; sinematografer Eric Yue dan komposer Alex G kembali dari I Saw the TV Glow.
+
+# Verity_(film): "The film stars Anne Hathaway, Dakota Johnson, and Josh Hartnett."; "Anne Hathaway as Verity Crawford, a bestselling author"; Anne_Hathaway: "before rising to prominence with the comedies The Devil Wears Prada (2006) and Get Smart (2008)"
+Verity (2026) > The Devil Wears Prada (2006) | talent | h | Anne Hathaway rose to prominence with The Devil Wears Prada and plays the bestselling author Verity Crawford in Verity. || Anne Hathaway melejit lewat The Devil Wears Prada dan memerankan penulis laris Verity Crawford di Verity.
+
+# Dakota_Johnson: "That same year, she had a leading role in Celine Song's romance film Materialists (2025), alongside Chris Evans and Pedro Pascal. Johnson starred with Anne Hathaway and Josh Hartnett in Michael Showalter's film adaptation of Colleen Hoover's novel Verity (2026)."
+Verity (2026) > Materialists (2025) | talent | h | Dakota Johnson leads Celine Song's Materialists and stars with Anne Hathaway and Josh Hartnett in Verity. || Dakota Johnson memimpin Materialists karya Celine Song dan bermain bersama Anne Hathaway serta Josh Hartnett di Verity.
+
+# Wicker_(film): "Olivia Colman as the Fisherwoman"; Olivia_Colman: "She received further Academy Award nominations for her performances in the dramas The Father (2020) and The Lost Daughter (2021)."
+Wicker (2026) > The Father (2020) | talent | h | Olivia Colman was Oscar-nominated for The Father and plays the Fisherwoman in Wicker. || Olivia Colman dinominasikan Oscar untuk The Father dan memerankan sang Nelayan Perempuan di Wicker.
+
+# Wicker_(film): "Peter Dinklage as the Basketmaker"; Peter_Dinklage: "Portraying Tyrion Lannister on the HBO television series Game of Thrones (2011–2019), he won the Primetime Emmy Award for Outstanding Supporting Actor in a Drama Series a record four times."
+Wicker (2026) > Game of Thrones (2011) | talent | h | Peter Dinklage won a record four Emmys as Tyrion Lannister in Game of Thrones and plays the Basketmaker in Wicker. || Peter Dinklage memenangi rekor empat Emmy sebagai Tyrion Lannister di Game of Thrones dan memerankan sang Perajin Keranjang di Wicker.
+
+# Wicker_(film): "Alexander Skarsgård as the Wicker Husband"; Alexander_Skarsgård: "In 2023, Skarsgård starred in the thriller Infinity Pool"
+Wicker (2026) > Infinity Pool (2023) | talent | h | Alexander Skarsgård starred in the thriller Infinity Pool and plays the title's Wicker Husband. || Alexander Skarsgård membintangi thriller Infinity Pool dan memerankan sang Suami Anyaman di Wicker.
+
+# Richard_Pryor: "He gained acclaim for his collaborations with Gene Wilder, including the films Silver Streak (1976), Stir Crazy (1980), See No Evil, Hear No Evil (1989), and Another You (1991)."; "He appears on the scooter in his last film appearance, a small role in David Lynch's Lost Highway (1997) playing an auto-repair garage manager named Arnie."
+Lost Highway (1997) > See No Evil, Hear No Evil (1989) | talent | h | Richard Pryor co-stars with Gene Wilder in See No Evil, Hear No Evil; his last film appearance was a small role as garage manager Arnie in Lost Highway. || Richard Pryor beradu akting dengan Gene Wilder di See No Evil, Hear No Evil; penampilan film terakhirnya adalah peran kecil sebagai manajer bengkel Arnie di Lost Highway.
+
+# The_Portrait_(2023_film): "Natalia Cordova-Buckley, Ryan Kwanten, Mark-Paul Gosselaar and Virginia Madsen were cast in lead roles."; Virginia_Madsen: "She starred as Speaker Kimble Hookstraten in the first season of the ABC political drama series Designated Survivor."
+The Portrait (2023) > Designated Survivor (2016) | talent | h | Virginia Madsen plays Speaker Kimble Hookstraten in the first season of Designated Survivor and has a lead role in The Portrait. || Virginia Madsen memerankan Ketua DPR Kimble Hookstraten di musim pertama Designated Survivor dan mendapat peran utama di The Portrait.
+
+# The_Perfect_Lie: "starring Yoo Yeon-seok and Seo Hyun-jin"; "Yoo Yeon-seok as Min Jun-ho / A cardiac surgeon who raises his son as a single father."; Yoo_Yeon-seok: "After making his acting debut in 2003 with a small role in Oldboy"; "was immediately cast as the younger version of Yoo Ji-tae's character due to their resemblance"
+The Perfect Lie (2026) > Oldboy (2003) | talent | h | Yoo Yeon-seok made his acting debut in Oldboy as the younger version of Yoo Ji-tae's character, and leads The Perfect Lie as cardiac surgeon Min Jun-ho. || Yoo Yeon-seok memulai debut aktingnya di Oldboy sebagai versi muda tokoh Yoo Ji-tae, dan memimpin The Perfect Lie sebagai dokter bedah jantung Min Jun-ho.
