@@ -104,7 +104,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const d = r.data.details;
   const title = pageTitle(lang, d.type, d.title, d.year);
   const desc = description(lang, { ...d, overview: r.data.kind === 'ok' ? r.data.details.overview : null });
-  const image = d.connections.total > 0 ? `/api/og/${d.type}/${d.tmdbId}` : '/api/og/default';
+  // Always the film's own card: without connections it shows the scores and the synopsis instead (lib/og.tsx)
+  const image = `/api/og/${d.type}/${d.tmdbId}`;
   const url = await ogUrl();
   return {
     title,

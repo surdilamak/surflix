@@ -1,5 +1,5 @@
 /**
- * Preview image (1200x630) for Surflix Reference: poster on the left, title, connection count, and the three
+ * Preview image (1200x630) for a title page or film map: poster on the left, title, connection count, and the three
  * strongest connections on the right. Used by the /api/og/[type]/[id] and /api/og/default routes.
  * The Bricolage Grotesque font is read from public/fonts (included in the standalone image).
  */
@@ -94,7 +94,7 @@ export async function filmCard(f: OgFilm): Promise<Response> {
 
         <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 56, flex: 1, justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', fontSize: 26, fontWeight: 600, color: ACCENT, letterSpacing: -0.5 }}>Surflix Reference</div>
+            <div style={{ display: 'flex', fontSize: 26, fontWeight: 600, color: ACCENT, letterSpacing: -0.5 }}>Surflix</div>
             <div style={{ display: 'flex', fontSize: titleSize, fontWeight: 600, lineHeight: 1.02, letterSpacing: -2.4, marginTop: 22 }}>
               {clip(f.title, 56)}
             </div>
