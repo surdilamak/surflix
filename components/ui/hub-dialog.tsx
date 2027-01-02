@@ -19,10 +19,14 @@ interface HubDialogProps {
   labelledBy: string;
   size?: 'form' | 'wide';
   sheet?: boolean;
+  /** replaces the rq-dialog classes, for surfaces that style their own dialog (the Watch order sheet) */
+  className?: string;
+  /** where focus returns on close; default is whatever had focus at open (a tap on iOS does not focus a button) */
+  opener?: React.RefObject<HTMLElement | null>;
   children: React.ReactNode;
 }
 
-export function HubDialog({ open, onClose, labelledBy, size = 'form', sheet = false, children }: HubDialogProps) {
+export function HubDialog({ open, onClose, labelledBy, size = 'form', sheet = false, className, opener, children }: HubDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
 
@@ -30,11 +34,11 @@ export function HubDialog({ open, onClose, labelledBy, size = 'form', sheet = fa
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) {
-      returnTo.current = document.activeElement as HTMLElement | null;
+      returnTo.current = opener?.current ?? (document.activeElement as HTMLElement | null);
       d.showModal();
     }
     if (!open && d.open) d.close();
-  }, [open]);
+  }, [open, opener]);
 
   // scroll lock follows `open` alone, so it is always released (also under StrictMode's double effects)
   useEffect(() => {
@@ -64,7 +68,7 @@ export function HubDialog({ open, onClose, labelledBy, size = 'form', sheet = fa
     <dialog
       ref={ref}
       aria-labelledby={labelledBy}
-      className={`rq-dialog rq-dialog--${size}${sheet ? ' rq-dialog--sheet' : ''}`}
+      className={className ?? `rq-dialog rq-dialog--${size}${sheet ? ' rq-dialog--sheet' : ''}`}
       onCancel={(e) => {
         // a nested dialog's cancel reaches here through React's tree: only the top dialog closes (QA m3)
         if (e.target !== e.currentTarget) return;
