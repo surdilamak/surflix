@@ -70,7 +70,7 @@ export default async function PrivacyPage({ searchParams }: Props) {
 
       <h2>{t('h.signin')}</h2>
       <P k="signin.1" />
-      <List keys={['signin.2', 'signin.3', 'signin.4']} />
+      <List keys={['signin.2', 'signin.3', 'signin.4', 'signin.5']} />
 
       <h2>{t('h.use')}</h2>
       <List keys={['use.req', 'use.remark', 'use.later', 'use.notify', 'use.bell', 'use.admin']} />
@@ -79,7 +79,7 @@ export default async function PrivacyPage({ searchParams }: Props) {
       <P k="push" />
 
       <h2>{t('h.device')}</h2>
-      <List keys={['device.lang', 'device.ann', 'device.notif', 'device.name']} />
+      <List keys={['device.lang', 'device.ann', 'device.notif', 'device.hero', 'device.name']} />
       <P k="device.foot" />
 
       <h2>{t('h.server')}</h2>

@@ -217,12 +217,26 @@ function BrowseInner() {
     [state, router, here]
   );
 
-  // the field follows the URL (bar search, back/forward); typing updates the URL after 400ms
-  useEffect(() => setField(state.q), [state.q]);
+  // the field follows the URL (bar search, back/forward); typing updates the URL after 400ms. A URL change that came
+  // from typing does not write back into the field: editing "ab" down to "a" clears q, and the field must keep its
+  // "a" (and stay mounted with its hint) instead of being emptied (code review F2)
+  const typedQ = useRef<string | null>(null);
+  useEffect(() => {
+    if (typedQ.current === state.q) {
+      typedQ.current = null;
+      return;
+    }
+    typedQ.current = null;
+    setField(state.q);
+  }, [state.q]);
   useEffect(() => {
     const v = field.trim();
     if (v === state.q || (v.length === 1 && !state.q)) return;
-    const id = setTimeout(() => go({ q: v.length >= 2 ? v : '' }), 400);
+    const id = setTimeout(() => {
+      const next = v.length >= 2 ? v : '';
+      typedQ.current = next;
+      go({ q: next });
+    }, 400);
     return () => clearTimeout(id);
   }, [field]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -367,8 +381,8 @@ function BrowseInner() {
       />
 
       {/* IA v3: search lives in the bar (131:59); the page field only shows while a query is active, to clear it */}
-      {state.q && (
-      <>
+      {/* shown while a query is active, and while the visitor is still typing in it (a one-letter field clears q) */}
+      {(state.q || field) && (
       <form role="search" className="rq2-browse-search" onSubmit={(e) => { e.preventDefault(); go({ q: field.trim().length >= 2 ? field.trim() : '' }); }}>
         <label htmlFor="rq2-browse-q" className="sr-only">{t('hub.browse3.search.label')}</label>
         <Search className="rq2-browse-search-glyph" aria-hidden="true" />
@@ -389,12 +403,12 @@ function BrowseInner() {
           </button>
         )}
       </form>
-      {/* one letter is not searched (UX-22 / audit 2027-01 m1): say so instead of showing the whole catalog silently */}
+      )}
+      {/* one letter is not searched (UX-22 / audit 2027-01 m1): say so instead of showing the whole catalog silently.
+          Always mounted, only its text changes, so screen readers announce it (code review F2). */}
       <p id="rq2-browse-q-min" className="rq2-browse-min" role="status">
         {field.trim().length === 1 ? t('hub.search.min') : ''}
       </p>
-      </>
-      )}
 
       {/* scope + toolbar share one row from 1024 (SITEWIDE-DIRECTION §6.1) */}
       <div className="rq3c-bar">
