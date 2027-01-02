@@ -592,11 +592,36 @@
 @media (min-width: 1024px) { .ref-v2 .rx-fm-chips .chips { padding: 2px 24px; } .ref-v2 .rx-fm-legend.rx-fm-chips { padding: 8px 0 20px; } }
 .ref-v2 .rx-page--one .rx-fm-panel .rx-fm-actions { margin-left: 0; }
 
-/* Galaxy: slim header (title at the heading step + the lens), one 44px row from 1024 */
-.ref-v2 .rx-gxh { display: flex; flex-direction: column; gap: 12px; padding: 24px var(--margin) 16px; }
-.ref-v2 .rx-gxh-title { color: var(--ink); }
+/* Galaxy, immersive (owner 2027-01-02): the sky runs full-bleed from the top of the screen, under the float bar and
+   the page head, which is the same PageHeader as Connections and Watch in order (title step, lens on its first line
+   from 1024) laid over the sky on a scrim. Pulled up by the bar spacer unless an announcement banner is showing
+   (then it starts under the banner, as before). Height: the rest of the screen, so the sky below the bar is always
+   at least 100svh - bar - tabs (galaxy.tsx measures --gx-top for the banner case, --gx-head for the controls). */
+.ref-root.ref-v2 .rx-galaxy {
+  --gx-under: 0px;
+  height: calc(100svh - var(--gx-top, 0px) - var(--tabs-h, 0px));
+  min-height: calc(600px + var(--gx-under));
+}
+.ref-root.ref-v2:not(:has(.ann-slot)) .rx-galaxy {
+  --gx-under: calc(var(--bar-h, 56px) + env(safe-area-inset-top, 0px));
+  height: calc(100svh - var(--tabs-h, 0px));
+  margin-top: calc(-1 * var(--gx-under));
+}
+.ref-v2 .rx-gx-pagehead {
+  position: absolute; z-index: 4; left: 0; right: 0; top: 0;
+  padding: var(--gx-under) var(--margin) 0;
+  pointer-events: none;
+  /* the sky's own colour (galaxy.tsx BG #05070a): title and lens stay >= 4.5:1 over the brightest dots */
+  background: linear-gradient(to bottom, rgb(5 7 10 / 0.9) 0, rgb(5 7 10 / 0.82) calc(100% - 32px), rgb(5 7 10 / 0) 100%);
+}
+.ref-v2 .rx-gx-pagehead .ph { margin-bottom: 0; padding-bottom: 32px; }
+.ref-v2 .rx-gx-pagehead :is(a, button) { pointer-events: auto; }
+/* the controls start where the head's scrim fades out */
+.ref-v2 .rx-galaxy .rx-gx-top { top: calc(var(--gx-head, 0px) - 16px); }
+.ref-v2 .rx-galaxy .ref-galaxy-text { padding-top: calc(var(--gx-head, 0px) + 24px); }
 @media (min-width: 1024px) {
-  .ref-v2 .rx-gxh { flex-direction: row; align-items: center; justify-content: space-between; gap: 32px; min-height: 44px; padding-bottom: 16px; }
+  .ref-v2 .rx-galaxy .rx-gx-top { top: calc(var(--gx-head, 0px) - 8px); }
+  .ref-v2 .rx-galaxy .rx-gx-panel { top: calc(var(--gx-head, 0px) - 8px); max-height: calc(100% - var(--gx-head, 0px) - 16px); }
 }
 /* Galaxy chips: one scrolling row with edge bleed and an edge fade on phones and tablets, wrapped beside the sky from 1024 */
 .ref-v2 .rx-gx-top > .rx-gx-chips1 {

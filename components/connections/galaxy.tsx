@@ -24,6 +24,7 @@ import { useLang } from './lang-provider';
 import { SearchBox } from './search-box';
 import { useViewer } from './viewer-provider';
 import { ExploreLens } from './v2/explore-lens';
+import { PageHeader } from '@/components/guest/page-header';
 
 // [tmdbId, mediaType, title, year, jellyfinId, degree, cluster, x, y]
 type N = [number, string, string, number | null, string | null, number, number, number, number];
@@ -67,14 +68,28 @@ export function Galaxy({
 
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  // the Galaxy fills the screen below the bar, so measure the bar instead of guessing its height
+  // The sky runs full-bleed from the top of the screen, under the float bar and the page head (owner 2027-01-02).
+  // `--gx-top` = where the sky starts in the page (0 when it is pulled up under the bar; the bar spacer plus the
+  // announcement banner when one is showing), so its height is the rest of the screen and the part below the bar
+  // is always at least 100svh - bar. `--gx-head` = the bottom of the overlaid page head, where the controls start.
+  const headRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const fit = () => el.style.setProperty('--bar-h', `${Math.round(el.getBoundingClientRect().top + window.scrollY)}px`);
+    const fit = () => {
+      el.style.setProperty('--gx-top', `${Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY))}px`);
+      const head = headRef.current;
+      if (head) el.style.setProperty('--gx-head', `${Math.round(head.getBoundingClientRect().bottom - el.getBoundingClientRect().top)}px`);
+      measureRef.current();
+    };
     fit();
+    const ro = new ResizeObserver(fit);
+    if (headRef.current) ro.observe(headRef.current);
     window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', fit);
+    };
   }, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [selected, setSelected] = useState<number | null>(null);
@@ -258,6 +273,10 @@ export function Galaxy({
       const { w, h } = size.current;
       const wr = wrap.getBoundingClientRect();
       const boxes: Array<[number, number, number, number]> = [];
+      // the page head (and the bar above it) sits on a scrim over the top of the sky: no label lands in that band,
+      // and the sky centres in the space below it
+      const hb = headRef.current ? Math.max(0, headRef.current.getBoundingClientRect().bottom - wr.top) : 0;
+      if (hb) boxes.push([0, 0, w, hb]);
       for (const el of [introRef.current, footRef.current]) {
         if (!el || el.offsetParent === null) continue; // hidden (phones, while a title is selected)
         // the children, not the box: empty width next to a short line should not block labels
@@ -287,7 +306,8 @@ export function Galaxy({
           // wide: the copy is a column on the left, so the sky centres in the space to its right
           const left = ir.right - wr.left + 24;
           tx = left / 2;
-          fitSize = Math.min(w - left, h);
+          ty = hb / 2;
+          fitSize = Math.min(w - left, h - hb);
         } else {
           // stacked: the sky centres in the band between the copy and the controls and is sized to it, so
           // its dense core is not drawn under the text (Arka D2). The core is about two thirds of the fit
@@ -801,6 +821,12 @@ export function Galaxy({
       <canvas ref={canvasRef} aria-label={t('galaxy.sub')} className={input ? 'is-ready' : undefined} hidden={listView} />
       {!input && <p className="rx-gx-loading" role="status">{t('galaxy.loading')}</p>}
 
+      {/* (owner 2027-01-02) the same page head as Connections and Watch in order (PageHeader: title step, lens on
+          its first line from 1024), laid over the top of the sky on a scrim; only its controls take the pointer */}
+      <div className="rx-gx-pagehead" ref={headRef}>
+        <PageHeader lens title={t('hub.explore.galaxy.name')} aside={<ExploreLens current="galaxy" />} />
+      </div>
+
       <div className="rx-gx-top" ref={introRef}>
           
           
@@ -982,16 +1008,5 @@ export function Galaxy({
     </div>
   );
     
-  // (round 2, C4 + owner decision 2): a slim header, the title at the heading step and the lens in the
-  // same spot as on the other Explore pages; the sky keeps the rest of the screen (--bar-h is measured from the
-  // sky's own top, so it includes this row)
-  return (
-    <>
-      <header className="rx-gxh">
-        <h1 className="t-heading rx-gxh-title">{t('hub.explore.galaxy.name')}</h1>
-        <ExploreLens current="galaxy" />
-      </header>
-      {sky}
-    </>
-  );
+  return sky;
 }
