@@ -336,10 +336,10 @@ Avengers: Doomsday (2026) > X-Men (2000) | universe/cameo | h | Five X-Men from 
 # Spider-Man_(2002_film): "[[Tobey Maguire]] as [[Peter Parker (2002 film series character)|Peter Parker / Spider-Man]]"
 Avengers: Doomsday (2026) > Spider-Man (2002) | universe/cameo | h | Tobey Maguire's Peter Parker from the Raimi films returns, defending his own universe in the war that opens the film until Magneto destroys it. || Peter Parker versi Tobey Maguire dari film-film Raimi kembali, mempertahankan semestanya sendiri dalam perang pembuka film sampai Magneto menghancurkannya.
 
-# CONDITIONAL: only after the Jellyfin item is re-identified as the film (see FLAG 1). Leave commented until then.
+# The Jellyfin item was re-identified as the film on 2027-01-02 (TMDB title: "The Fantastic 4: First Steps").
 # Avengers:_Doomsday: "members of the [[Avengers]], [[Fantastic Four]], and [[X-Men]] unite in an attempt to save their three respective universes."; "[[Earth-828]], the universe of the [[Fantastic Four]]"; cast: "Kirby said Sue has become more fearless since her near-death in the film ''[[The Fantastic Four: First Steps]]'' (2025)"
 # The_Fantastic_Four:_First_Steps: "[[Robert Downey Jr.]] makes an uncredited cameo appearance in the [[mid-credits scene]] as [[Victor von Doom]]"; "This scene was directed by ''[[Avengers: Doomsday]]'' (2026) directors [[Anthony and Joe Russo]] during the production of that film."
-# Avengers: Doomsday (2026) > The Fantastic Four: First Steps (2025) | universe/sequel | h | The Fantastic Four of Earth-828 cross into the main line here. First Steps' mid-credits scene, with Robert Downey Jr.'s Doom, was shot by the Russos during Doomsday's production. || Fantastic Four dari Earth-828 menyeberang ke garis utama di sini. Adegan tengah kredit First Steps, dengan Doom yang diperankan Robert Downey Jr., direkam Russo bersaudara di tengah produksi Doomsday.
+Avengers: Doomsday (2026) > The Fantastic 4: First Steps (2025) | universe/sequel | h | The Fantastic Four of Earth-828 cross into the main line here. First Steps' mid-credits scene, with Robert Downey Jr.'s Doom, was shot by the Russos during Doomsday's production. || Fantastic Four dari Earth-828 menyeberang ke garis utama di sini. Adegan tengah kredit First Steps, dengan Doom yang diperankan Robert Downey Jr., direkam Russo bersaudara di tengah produksi Doomsday.
 
 # ---- Ti West's X trilogy: MaXXXine ----
 # MaXXXine: "It is the third and final installment in West's [[X (film series)|''X'' trilogy]] and a direct sequel to ''[[X (2022 film)|X]]'' (2022)."
