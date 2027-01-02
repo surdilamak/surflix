@@ -30,8 +30,9 @@ export function buildStatusChangeNotif(opts: {
   let id: Text;
   switch (status) {
     case 'AVAILABLE':
-      en = { title: `${title} is ready to watch`, body: 'Tap to play it.' };
-      id = { title: `${title} siap ditonton`, body: 'Ketuk untuk memutarnya.' };
+      // pointer-neutral (UX audit 2027-01 m10), same words as the bell (pb.notif.b.request_available)
+      en = { title: `${title} is ready to watch`, body: 'Open it to play.' };
+      id = { title: `${title} siap ditonton`, body: 'Buka untuk menonton.' };
       break;
     case 'PARTIALLY_AVAILABLE':
       en = { title: `${title} is partly ready`, body: 'Some episodes are ready to watch.' };

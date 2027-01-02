@@ -7,7 +7,7 @@
  *  - Plain Ready shows no track (review T1), except when it turned ready while this page was open:
  *    then the track stays so its one celebratory fill can play.
  *  - No notify toggle on your own request (review H1). If push is off, in-flight cards offer the
- *    "Turn on pings" text button instead.
+ *    "Notify me on this device" text button instead (hub.me.turnOnPings).
  */
 'use client';
 

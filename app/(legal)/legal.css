@@ -130,3 +130,14 @@
 @media (max-width: 639px) {
   .lg-404-links { grid-template-columns: 1fr; }
 }
+
+/* back link + EN/ID switch share the top row (privacy page, UX audit 2027-01 M1) */
+.lg-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 28px; }
+.lg-top .lg-back { margin-bottom: 0; }
+.lg-lang { display: flex; gap: 4px; }
+.lg-lang a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--r);
+  font-size: var(--step-small); font-weight: 500; color: var(--muted); transition: color 0.2s var(--ease);
+}
+.lg-lang a:hover { color: var(--ink); }
+.lg-lang a[aria-current] { color: var(--ink); background: var(--c-raised); }

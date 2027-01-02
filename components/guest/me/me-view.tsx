@@ -136,7 +136,7 @@ function MeViewOne({ section, mosaic }: { section?: MeSectionKey; mosaic: Mosaic
 }
 
 export function MeView({ section, mosaic }: { section?: MeSectionKey; mosaic?: MosaicPoster[] }) {
-  // the page is "Your account" and Following is "Notified about" (copy deck §15)
+  // the page is "Your account" and Following is "Waiting for" (UX audit 2027-01 m3)
   useLandOnSection(undefined);
   return <MeViewOne section={section} mosaic={mosaic ?? []} />;
 }

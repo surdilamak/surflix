@@ -1,6 +1,6 @@
 /**
  * usePushStatus (IA stage 2): this browser's Web Push state, shared by every caller on the page
- * (My Surflix settings, the request cards' "Turn on pings", the notify prompt after a request).
+ * (My Surflix settings, the request cards' "Notify me on this device", the notify prompt after a request).
  * Nothing here prompts by itself: `enable` must run from a click (lib/push-client.ts).
  */
 'use client';

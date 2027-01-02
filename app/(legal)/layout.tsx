@@ -6,7 +6,7 @@
  * sites link to it absolutely via homeHref().
  *
  * Uses the landing's visual language and font (lp-*), because it is an apex page.
- * English only, following the landing — see CLAUDE.md, the landing is not translated yet.
+ * Terms is English only; Privacy is bilingual (legal.privacy.* in lib/i18n-hub.ts, UX audit 2027-01 M1).
  */
 import localFont from 'next/font/local';
 import '../landing/landing.css';

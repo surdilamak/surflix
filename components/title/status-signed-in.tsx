@@ -13,8 +13,8 @@
  *                         return) opens the form once, then the param is removed.
  *  - mine                 the request's chip and hint, the StatusTrack, See your requests (Secondary).
  *  - follow / processing / requested (D2: Notify me works when busy in Jellyseerr only too)
- *                         off: Notify me when it's ready (Primary). on: Notified about chip, We'll notify you
- *                         (Secondary, aria-pressed=true; a click turns it off) + Stop notifying me (Text).
+ *                         off: Notify me when it's ready (Primary). on (UX audit 2027-01 m3): the request's own status
+ *                         chip stays, one line ("We'll tell you here and in the bell…"), one action: Stop notifying me (Text).
  *  - declined             the note under "Note from the admin" (or the no-note line), the "what now" line (S6).
  *  - delayed              hub.status.FAILED.hint + hub.title.failed.next.
  *  - house rule           as signed out, without the help link.
@@ -22,7 +22,7 @@
  */
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Bell, Bookmark, Plus } from 'lucide-react';
 import { useLang } from '@/components/connections/lang-provider';
@@ -230,6 +230,15 @@ function FollowBlock({ details, ts }: { details: TitleStatusInput; ts: TitleStat
   // ok = the outcome for screen readers only (the visible line already changed); err = shown
   const [msg, setMsg] = useState<{ text: string; err: boolean } | null>(null);
   const on = ts.following;
+  // the pressed button goes away (UX audit 2027-01 m3: one action per state), so focus moves to the one that replaces it
+  const stopRef = useRef<HTMLButtonElement>(null);
+  const notifyRef = useRef<HTMLButtonElement>(null);
+  const [moveFocus, setMoveFocus] = useState(false);
+  useEffect(() => {
+    if (!moveFocus) return;
+    setMoveFocus(false);
+    (on ? stopRef : notifyRef).current?.focus();
+  }, [on, moveFocus]);
 
   async function send(method: 'POST' | 'DELETE') {
     setBusy(true);
@@ -248,7 +257,9 @@ function FollowBlock({ details, ts }: { details: TitleStatusInput; ts: TitleStat
       if (res.status === 401) viewer.openLogin('request');
       else if (res.ok) {
         ts.setFollowing(method === 'POST');
-        setMsg({ text: t(method === 'POST' ? 'hub.follow.followingHint' : 'hub.title.in.follow.line'), err: false });
+        setMoveFocus(true);
+        // screen readers only, and not the visible line's words, so nothing is read twice (m3)
+        setMsg({ text: t(method === 'POST' ? 'hub.follow.live' : 'hub.title.in.follow.line'), err: false });
       } else if (res.status === 409 && (data.code === 'notOpen' || data.code === 'alreadyAvailable')) {
         setMsg({ text: t('hub.follow.gone'), err: true });
         ts.recheck();
@@ -262,21 +273,16 @@ function FollowBlock({ details, ts }: { details: TitleStatusInput; ts: TitleStat
 
   return (
     <StatusTile>
-      <StatusChip state={on ? 'following' : busyChip(ts.page, ts.openStatus)} />
+      {/* m3: the request's own status chip stays when following; one line, one action */}
+      <StatusChip state={busyChip(ts.page, ts.openStatus)} />
       <StatusLine>{t(on ? 'hub.follow.followingHint' : 'hub.title.in.follow.line')}</StatusLine>
       <ActionRow>
         {on ? (
-          <>
-            <button type="button" className={tpBtn('secondary')} aria-pressed="true" disabled={busy} onClick={() => send('DELETE')}>
-              <Bell aria-hidden="true" />
-              {t('hub.follow.following')}
-            </button>
-            <button type="button" className={tpBtn('text')} disabled={busy} onClick={() => send('DELETE')}>
-              {t('hub.follow.unfollow')}
-            </button>
-          </>
+          <button ref={stopRef} type="button" className={tpBtn('text')} disabled={busy} onClick={() => send('DELETE')}>
+            {t('hub.follow.unfollow')}
+          </button>
         ) : (
-          <button type="button" className={tpBtn('primary')} disabled={busy} aria-busy={busy || undefined} onClick={() => send('POST')}>
+          <button ref={notifyRef} type="button" className={tpBtn('primary')} disabled={busy} aria-busy={busy || undefined} onClick={() => send('POST')}>
             <Bell aria-hidden="true" />
             {t('hub.follow.notify')}
           </button>

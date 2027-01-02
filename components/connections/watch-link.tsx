@@ -35,7 +35,8 @@ export function WatchLink({
   const config = useAppConfig();
   // IA v3 (T19, copy deck D1): signed out, a text Watch button says "Account needed" (not "Sign in to
   // watch"); the click opens the sign-in dialog, which offers Get access for people without an account
-  const outText = signInText ? t('hub.ql.chip.account') : signInText;
+  // a verb on the button (UX audit 2027-01 m2): "Account needed" stays for chips, where it is a state
+  const outText = signInText ? t('hub.watch.signin') : signInText;
   if (viewer.status === 'in') {
     return (
       <a {...rest} className={className} href={item ? titlePlayHref(item, config, href) : href} target="_blank" rel="noopener">
