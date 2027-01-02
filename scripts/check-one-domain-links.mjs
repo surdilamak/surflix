@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * One-domain path map check: no server, no DB. Transpiles lib/site-paths.ts and lib/safe-next.ts on the fly and
- * proves the §2.2 path map rows and the safe `next` rule. (The ONE_DOMAIN flag precedence and the flag-dependent
+ * proves the §2.2 path map rows, the safe `next` rule and (by reading the source) the notification, email and Telegram
+ * request links. (The ONE_DOMAIN flag precedence and the flag-dependent
  * server links it used to check were removed with the flag, 2027-01-02.)
  *
  *   node scripts/check-one-domain-links.mjs
@@ -111,6 +112,19 @@ eq('refPublicPath /movie/62', sp.refPublicPath('/movie/62'), '/explore/connectio
 eq('hostKind request', sp.hostKind('request.surflix.my.id'), 'request');
 eq('hostKind www apex', sp.hostKind('www.surflix.my.id'), 'apex');
 eq('hostKind request.surdilamak', sp.hostKind('request.surdilamak.my.id'), 'legacy');
+
+// Notification / email / Telegram links are string literals since the flag went (2027-01-02): read the source so a
+// typo in one of them fails here instead of shipping. Each must hold the exact link once, with no double slash.
+for (const [file, needle] of [
+  ['lib/notifications.ts', ": '/me/requests';"],
+  ['lib/notif-messages.ts', "url: '/me/requests',"],
+  ['lib/email.ts', 'href="${APP_URL}/me/requests"'],
+  ['app/api/telegram/webhook/route.ts', '`Open: ${APP_URL}/admin/requests`'],
+]) {
+  const src = fs.readFileSync(path.join(root, file), 'utf8');
+  eq(`${file} links to ${needle.includes('admin') ? '/admin/requests' : '/me/requests'}`, src.includes(needle), true);
+  eq(`${file} has no double-slash requests link`, /\/\/(me|admin)\/requests/.test(src), false);
+}
 
 // safe `next` (return path after sign-in)
 for (const [raw, want] of [

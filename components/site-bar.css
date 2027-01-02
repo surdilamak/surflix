@@ -1,6 +1,6 @@
 /*
  * SiteBar + BottomTabs (IA stage 2). Self-contained tokens (sb-*), so the bar looks the same on the
- * Hub, on Reference (light pages, Schibsted body) and on the landing. Values from
+ * Hub, on Reference and on the landing. Values from
  * .geeky/CREATIVE-DIRECTION.md §3: one dark room, radius 4/6/8/full, accent = next action / you are
  * here, the top bar is the one glass exception, the tabs are solid.
  * The bell and its inbox keep their portal-bar.css styles; the --pb-* aliases below feed them.

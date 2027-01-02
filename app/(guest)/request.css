@@ -827,7 +827,7 @@ button.rq2-feature-title { min-height: 44px; padding-block: 8px; margin-block: -
   .rq3-ql-actions > * { width: auto; }
 }
 
-/* --- Catalog under ONE_DOMAIN (SITEWIDE-DIRECTION §6.1): .rq3c on the page root ------------------------------ */
+/* --- Catalog (SITEWIDE-DIRECTION §6.1): .rq3c on the page root ------------------------------ */
 /* one filter row from 1024: scope, type, Genre, Year, sort right; every control 40px, pill, on the surface;
    the active segment is raised with ink text, not orange (orange is for actions) */
 @media (min-width: 1024px) {

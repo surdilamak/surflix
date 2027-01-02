@@ -465,7 +465,7 @@ export const hubEn: Dict = {
   'hub.poster.yours': 'Your request: {status}',
   'hub.poster.movie': 'Movie',
 
-  // IA v3 (ONE_DOMAIN), copy deck .geeky/content/IA-V3-COPY.md §15 (EN)
+  // IA v3 (one-domain site), copy deck .geeky/content/IA-V3-COPY.md §15 (EN)
   'pb.nav.catalog': 'Catalog',
   'pb.acct.title': 'Account',
   'pb.acct.signedInAs': 'Signed in as',
@@ -1227,7 +1227,7 @@ export const hubId: Dict = {
   'hub.poster.yours': 'Request-mu: {status}',
   'hub.poster.movie': 'Film',
 
-  // IA v3 (ONE_DOMAIN), copy deck .geeky/content/IA-V3-COPY.md §15 (ID)
+  // IA v3 (one-domain site), copy deck .geeky/content/IA-V3-COPY.md §15 (ID)
   'pb.nav.catalog': 'Katalog',
   'pb.acct.title': 'Akun',
   'pb.acct.signedInAs': 'Masuk sebagai',

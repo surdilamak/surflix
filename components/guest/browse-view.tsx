@@ -367,7 +367,7 @@ function BrowseInner() {
       />
 
       {/* IA v3: search lives in the bar (131:59); the page field only shows while a query is active, to clear it */}
-      {(state.q) && (
+      {state.q && (
       <form role="search" className="rq2-browse-search" onSubmit={(e) => { e.preventDefault(); go({ q: field.trim().length >= 2 ? field.trim() : '' }); }}>
         <label htmlFor="rq2-browse-q" className="sr-only">{t('hub.browse3.search.label')}</label>
         <Search className="rq2-browse-search-glyph" aria-hidden="true" />
@@ -492,20 +492,20 @@ function BrowseInner() {
         )}
       </section>
 
-<Suspense fallback={null}>
-<OpenParamV3
- signedIn={viewer?.status === 'in'}
- known={!!viewer && viewer.status !== 'loading'}
- onOpen={async (type, id, request) => {
-   const got = await fetchTitleItem(type, id);
-   if (!got) return setToast({ message: t('hub.open.error'), variant: 'error' });
-   setSelected(got.item);
-   if (request && !got.houseRuleBlocked) setRequestOpen(true);
-   else setDetailOpen(true);
- }}
-/>
-</Suspense>
-            <DetailModal
+      <Suspense fallback={null}>
+        <OpenParamV3
+          signedIn={viewer?.status === 'in'}
+          known={!!viewer && viewer.status !== 'loading'}
+          onOpen={async (type, id, request) => {
+            const got = await fetchTitleItem(type, id);
+            if (!got) return setToast({ message: t('hub.open.error'), variant: 'error' });
+            setSelected(got.item);
+            if (request && !got.houseRuleBlocked) setRequestOpen(true);
+            else setDetailOpen(true);
+          }}
+        />
+      </Suspense>
+      <DetailModal
         item={selected}
         open={detailOpen}
         onClose={() => setDetailOpen(false)}

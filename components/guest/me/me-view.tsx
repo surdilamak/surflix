@@ -6,7 +6,7 @@
  * (localStorage guestId); Following and Watch later show one line and Sign in.
  * Long lists end in "Show {n} more" inline; nothing here has a "See all" (review S2).
  *
- * ONE_DOMAIN (SITEWIDE-DIRECTION §6.3, MeViewOne below):
+ * Layout (SITEWIDE-DIRECTION §6.3, MeViewOne below):
  *  - signed out: one panel on the room (a 5-poster mosaic, one heading as the h1, one sentence, Sign in + Get
  *    access; mosaic and words side by side from 1024), then Settings & help (no Account group: the panel holds
  *    the sign-in), with Help & contact out of its tile;

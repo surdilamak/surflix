@@ -126,6 +126,8 @@ docker-compose -f docker-compose.prod.yml up -d
 docker-compose -f docker-compose.prod.yml logs --tail 20
 ```
 
+**Rollback:** redeploy the previous image (in Dockge, pin the stack's image to the previous tag or digest, then Update); there are no env flags to switch the one-domain behaviour off any more (`ONE_DOMAIN`, `NAV_V2`, `LANDING_CINEMA` were removed on 2027-01-02; only `PLAY_HANDOFF` remains).
+
 ### 5. Database Operations
 
 ```bash

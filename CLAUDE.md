@@ -362,11 +362,11 @@ Import **never changes the status of rows that already exist**, so approvals/rej
 ## Fonts vendored into the repo (2026-10-22)
 All four layouts use `next/font/local`, not `next/font/google`. Fetching fonts at build time once broke CI **three times in a single day** (`TypeError: Cannot read properties of null` in `@next/font/dist/google/loader.js`), and the only remedy was pushing an empty commit to re-run the build. Now the build does not touch the network at all.
 
-- `public/fonts/bricolage-var-latin.woff2` (41 KB) → landing, Request Hub, admin. `weight: '400 600'`.
-- `public/fonts/schibsted-var-latin.woff2` (47 KB) → Reference. `weight: '400 800'`.
+- `public/fonts/bricolage-var-latin.woff2` (41 KB) → every surface (landing, Request Hub, Reference, admin). `weight: '400 600'`.
+- `schibsted-var-latin.woff2` (the old Reference font) was deleted on 2027-01-02: since the v2 chrome, Reference renders in Bricolage. The canvas labels in `components/connections/connection-graph.tsx` still name "Schibsted Grotesk", but that family never resolved (next/font hashes the family name), so they draw in the system fallback; left as is.
 - `bricolage-400.woff` / `bricolage-600.woff` **are still used** by `lib/og.tsx` (Satori needs static files). Do not delete them.
 
-**Variable-font axis trap.** Bricolage Grotesque has three axes (`opsz,wdth,wght`). If the Google Fonts URL is requested with a range `wdth@75..100`, the resulting file **defaults to wdth=75, i.e. condensed**, and the text renders 13% narrower without any error. Request **the weight axis only** (`:wght@400..600`). How to verify: measure the rendered width of sample text before and after the swap — it must be exactly the same (Reference 299px, landing/Hub 302px at 100px font-size for the word "Surflix").
+**Variable-font axis trap.** Bricolage Grotesque has three axes (`opsz,wdth,wght`). If the Google Fonts URL is requested with a range `wdth@75..100`, the resulting file **defaults to wdth=75, i.e. condensed**, and the text renders 13% narrower without any error. Request **the weight axis only** (`:wght@400..600`). How to verify: measure the rendered width of sample text before and after the swap — it must be exactly the same (302px at 100px font-size for the word "Surflix"; Reference measured 299px while it still used Schibsted).
 
 ## Tailwind 4 Notes (2026-10-21)
 - Utilities live in the `utilities` layer; hand-written CSS (`request.css`, `portal-bar.css`, `landing.css`, `referensi.css`) is unlayered and ALWAYS wins over utilities. Do not put `padding`/`margin` in overrides like `.rq-root .input-ios`, so that `pl-12` etc. still apply.

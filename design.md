@@ -86,7 +86,7 @@ Seven colors for seven connection types, used in the 3D map, Galaxy, and the Wat
 | Surface | Font |
 |---|---|
 | Landing, Request Hub | **Bricolage Grotesque** |
-| Surflix Reference | **Schibsted Grotesk** |
+| Surflix Reference | **Bricolage Grotesque** (Schibsted Grotesk until the v2 chrome; file removed 2027-01-02) |
 | PortalBar | inherits from its parent page |
 
 The two surfaces have **different characters, and that is deliberate**: landing is a tile board with a medium scale, Reference is an editorial portal with large display type. Do not "unify" them.
