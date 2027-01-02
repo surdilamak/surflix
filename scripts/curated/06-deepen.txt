@@ -144,8 +144,6 @@ Shoplifters (2018) > Tokyo Story (1953) | visual | m | Time Out's Geoff Andrew c
 Saint Maud (2019) > Taxi Driver (1976) | homage | m | Rose Glass has named Taxi Driver as a script influence, saying Maud and Travis Bickle have "a fair amount in common as neurotic antiheroes." || Rose Glass menyebut Taxi Driver sebagai pengaruh skenarionya, dengan mengatakan Maud dan Travis Bickle punya "a fair amount in common as neurotic antiheroes."
 Coherence (2014) > The Twilight Zone (1959) | inspired | h | Byrkit said Coherence grew into "a whole Twilight Zone type story"; critic Mike D'Angelo (The Dissolve) likened its power cut to The Monsters Are Due on Maple Street. || Byrkit bilang Coherence berkembang jadi cerita "bergaya Twilight Zone"; kritikus Mike D'Angelo (The Dissolve) menyamakan pemadaman listriknya dengan The Monsters Are Due on Maple Street.
 A Girl Walks Home Alone at Night (2014) > Eraserhead (1977) | visual | m | Jon Lisi (PopMatters, 2015) says the film's expressionist images recall Eraserhead; Amirpour has said she loves David Lynch and named Wild at Heart as her favourite of his films. || Jon Lisi (PopMatters, 2015) menilai gambar ekspresionis film ini mengingatkan pada Eraserhead; Amirpour sendiri mengaku mencintai David Lynch, dengan Wild at Heart sebagai film favoritnya.
-Modern Family (2009) > The Office (2005) | inspired | m | Modern Family adopts the mockumentary format, with talking-head interviews, that The Office popularised on American TV. || Modern Family memakai format mockumentary, dengan wawancara langsung ke kamera, yang dipopulerkan The Office di TV Amerika.
-KPop Demon Hunters (2025) > Spider-Man: Into the Spider-Verse (2018) | visual | m | Critics compare KPop Demon Hunters to Spider-Verse: both come out of Sony's animation studios and blend 3D with stylised, hand-drawn-style effects. || Kritikus membandingkan KPop Demon Hunters dengan Spider-Verse: keduanya lahir dari studio animasi Sony dan memadukan 3D dengan efek bergaya gambar tangan.
 
 # ---------- Studios and makers (second round) ----------
 Rainbow (2010) > Monster (2004) | talent | h | Both were animated at Madhouse and aired on Nippon TV. || Keduanya dianimasikan di Madhouse dan tayang di Nippon TV.
@@ -507,3 +505,164 @@ Fjord (2026) > Thunderbolts* (2025) | talent | h | Sebastian Stan plays Bucky Ba
 # ---- The King of Queens (1998 series) ----
 # The_King_of_Queens: Lou Ferrigno appears as himself, "the actor best known for his role as The Incredible Hulk," as the Heffernans' neighbor; The_Incredible_Hulk_(film): "Lou Ferrigno voices the Hulk." / "Ferrigno also has a cameo appearance in the film as a security guard whom Banner bribes with a pizza."
 The Incredible Hulk (2008) > The King of Queens (1998) | talent | h | Lou Ferrigno plays himself as the Heffernans' neighbour in The King of Queens, and voices the Hulk in The Incredible Hulk, with a cameo as a security guard. || Lou Ferrigno memerankan dirinya sendiri sebagai tetangga keluarga Heffernan di The King of Queens, dan mengisi suara Hulk di The Incredible Hulk, plus tampil sekilas sebagai satpam.
+
+# ---- Added 2027-01-02: zero-connection titles (zero-a) ----
+# 12_Angry_Men_(1957_film): "It stars an ensemble cast, featuring Henry Fonda (who also produced the film with Rose)"; Once_Upon_a_Time_in_the_West: "with Henry Fonda (cast against type as the villain)"
+Once Upon a Time in the West (1968) > 12 Angry Men (1957) | talent | h | Henry Fonda stars in both: the lone holdout juror he also produced in 12 Angry Men, then cast against type as Leone's villain. || Henry Fonda membintangi keduanya: juri yang bertahan sendirian di 12 Angry Men, yang juga ia produseri, lalu berperan melawan citranya sebagai penjahat dalam film Leone.
+# Lion_(2016_film): "The film stars Dev Patel, Sunny Pawar, Rooney Mara, David Wenham, and Nicole Kidman"; The_Green_Knight_(film): "it stars Dev Patel as Gawain"
+The Green Knight (2021) > Lion (2016) | talent | h | Dev Patel stars in both. || Dev Patel membintangi keduanya.
+# Carol_(film): "The historical film stars Cate Blanchett, Rooney Mara, Sarah Paulson"
+Lion (2016) > Carol (2015) | talent | h | Rooney Mara stars in both. || Rooney Mara membintangi keduanya.
+# The_Others_(2001_film): "starring Nicole Kidman, Fionnula Flanagan, Christopher Eccleston"
+Lion (2016) > The Others (2001) | talent | h | Nicole Kidman stars in both. || Nicole Kidman membintangi keduanya.
+# Paper_Moon_(film): "It stars the real-life father and daughter pairing of Ryan and Tatum O'Neal as protagonists Moze and Addie."; Barry_Lyndon: "starring Ryan O'Neal, Marisa Berenson"
+Barry Lyndon (1975) > Paper Moon (1973) | talent | h | Ryan O'Neal leads both, two years apart: con man Moze opposite his daughter Tatum, then Kubrick's Irish rogue. || Ryan O'Neal memerankan tokoh utama di keduanya, berselang dua tahun: penipu Moze bersama putrinya Tatum, lalu bajingan Irlandia dalam film Kubrick.
+# Mommy_(2014_film): "written, directed and edited by Xavier Dolan"; It_Chapter_Two: "Xavier Dolan and Taylor Frey appear as Adrian Mellon and Don Hagarty"
+It Chapter Two (2019) > Mommy (2014) | talent | h | Xavier Dolan wrote and directed Mommy, and plays Adrian Mellon in It Chapter Two. || Xavier Dolan menulis dan menyutradarai Mommy, dan memerankan Adrian Mellon di It Chapter Two.
+# The_Butterfly_Effect: "It stars Ashton Kutcher, Amy Smart, Eric Stoltz, William Lee Scott, Elden Henson, Logan Lerman, Ethan Suplee, and Melora Walters."; The_Perks_of_Being_a_Wallflower_(film): "Logan Lerman stars as a teenager named Charlie"
+The Perks of Being a Wallflower (2012) > THE BUTTERFLY EFFECT (2004) | talent | h | Logan Lerman is in the cast of both, and leads The Perks of Being a Wallflower. || Logan Lerman ada di pemeran keduanya, dan menjadi pemeran utama The Perks of Being a Wallflower.
+# Pulp_Fiction: "Eric Stoltz as Lance: Vincent's drug dealer."
+THE BUTTERFLY EFFECT (2004) > Pulp Fiction (1994) | talent | h | Eric Stoltz is in both; in Pulp Fiction he is Lance, Vincent's drug dealer. || Eric Stoltz tampil di keduanya; di Pulp Fiction ia memerankan Lance, pengedar narkoba Vincent.
+# Dekalog: "directed by Krzysztof Kieślowski and co-written by Kieślowski with Krzysztof Piesiewicz, with music by Zbigniew Preisner"; Three_Colours:_Blue: "co-written and directed by Polish filmmaker Krzysztof Kieślowski" + infobox writer "Krzysztof Piesiewicz", music "Zbigniew Preisner"
+Three Colors: Blue (1993) > Dekalog (1989) | talent | h | Krzysztof Kieślowski directed both and wrote them with Krzysztof Piesiewicz, and Zbigniew Preisner scored both. || Krzysztof Kieślowski menyutradarai keduanya dan menulisnya bersama Krzysztof Piesiewicz, dan Zbigniew Preisner menggarap musik keduanya.
+
+# ---- Added 2027-01-02: zero-connection titles (zero-b) ----
+# Lupin_(French_TV_series): "The show stars Omar Sy in the role of Assane Diop"; X-Men:_Days_of_Future_Past: "Omar Sy as Bishop: A mutant who can absorb energy and redirect it in kinetic blasts."
+Lupin (2021) > X-Men: Days of Future Past (2014) | talent | h | Omar Sy plays the mutant Bishop in Days of Future Past and Assane Diop in Lupin. || Omar Sy memerankan mutan Bishop di Days of Future Past dan Assane Diop di Lupin.
+# Lupin_(French_TV_series): "with Louis Leterrier directing the first three episodes"; The_Incredible_Hulk_(film): "It was directed by Louis Leterrier from a screenplay by Zak Penn"
+Lupin (2021) > The Incredible Hulk (2008) | talent | h | Louis Leterrier directed The Incredible Hulk and the first three episodes of Lupin. || Louis Leterrier menyutradarai The Incredible Hulk dan tiga episode pertama Lupin.
+
+# Dark_Matter_(2024_TV_series): "Joel Edgerton as Jason Dessen ... Jennifer Connelly as Daniela Dessen, Jason's wife"; A_Beautiful_Mind_(film): "In addition to Crowe, the film's cast features Ed Harris, Jennifer Connelly, Paul Bettany"
+Dark Matter (2024) > A Beautiful Mind (2001) | talent | h | Jennifer Connelly is in the cast of A Beautiful Mind and plays Daniela Dessen, the wife of Joel Edgerton's physicist, in Dark Matter. || Jennifer Connelly ada di pemeran A Beautiful Mind dan memerankan Daniela Dessen, istri fisikawan yang dimainkan Joel Edgerton, di Dark Matter.
+# Dark_Matter_(2024_TV_series): "Joel Edgerton as Jason Dessen, a physicist who unwillingly travels between alternate realities"; The_Green_Knight_(film): "It also stars Alicia Vikander (in a dual role), Joel Edgerton, Sarita Choudhury"
+Dark Matter (2024) > The Green Knight (2021) | talent | h | Joel Edgerton is in The Green Knight and leads Dark Matter as Jason Dessen, a physicist thrown between alternate versions of his life. || Joel Edgerton bermain di The Green Knight dan memimpin Dark Matter sebagai Jason Dessen, fisikawan yang terlempar di antara versi-versi lain hidupnya.
+
+# Invasion_(2021_TV_series): "Invasion is an American science fiction television series created by Simon Kinberg and David Weil"; Dark_Phoenix_(film): "Written and directed by Simon Kinberg"
+Invasion (2021) > Dark Phoenix (2019) | talent | h | Simon Kinberg wrote and directed Dark Phoenix and co-created Invasion. || Simon Kinberg menulis dan menyutradarai Dark Phoenix, lalu ikut menciptakan Invasion.
+# Invasion_(2021_TV_series): "Shamier Anderson as Trevante Cole"; John_Wick:_Chapter_4: "with Donnie Yen, Bill Skarsgård, Hiroyuki Sanada, Shamier Anderson, Rina Sawayama, Scott Adkins, and Clancy Brown appearing in new roles"
+John Wick: Chapter 4 (2023) > Invasion (2021) | talent | h | Shamier Anderson plays the soldier Trevante Cole in Invasion and joins John Wick: Chapter 4 in a new role. || Shamier Anderson memerankan tentara Trevante Cole di Invasion dan bergabung di John Wick: Chapter 4 dengan peran baru.
+
+# Modern_Family: "Ty Burrell as Philip Humphrey "Phil" Dunphy"; The_Incredible_Hulk_(film): "stars Edward Norton as Bruce Banner alongside Liv Tyler, Tim Roth, William Hurt, Tim Blake Nelson, Ty Burrell"
+Modern Family (2009) > The Incredible Hulk (2008) | talent | h | Ty Burrell is in the cast of The Incredible Hulk a year before becoming Phil Dunphy in Modern Family. || Ty Burrell ada di pemeran The Incredible Hulk, setahun sebelum menjadi Phil Dunphy di Modern Family.
+
+# Sherlock_(TV_series): "the show stars Benedict Cumberbatch as Sherlock Holmes and Martin Freeman as Doctor John Watson"; Doctor_Strange_(2016_film): "stars Benedict Cumberbatch as Dr. Stephen Strange"
+Doctor Strange (2016) > Sherlock (2010) | talent | h | Benedict Cumberbatch plays Sherlock Holmes in Sherlock and Stephen Strange in Doctor Strange. || Benedict Cumberbatch memerankan Sherlock Holmes di Sherlock dan Stephen Strange di Doctor Strange.
+# Sherlock_(TV_series): "Martin Freeman as Doctor John Watson"; The_Hobbit:_An_Unexpected_Journey: "An Unexpected Journey tells the tale of Bilbo Baggins (Martin Freeman)"
+The Hobbit: An Unexpected Journey (2012) > Sherlock (2010) | talent | h | Martin Freeman plays Doctor Watson in Sherlock and Bilbo Baggins in The Hobbit. || Martin Freeman memerankan Dokter Watson di Sherlock dan Bilbo Baggins di The Hobbit.
+# Sherlock_(TV_series): "Holmes's conflict with his archenemy, Jim Moriarty (Andrew Scott), is a recurring feature"; Fleabag: "Andrew Scott as The Priest (series 2), with whom Fleabag falls in love"
+Fleabag (2016) > Sherlock (2010) | talent | h | Andrew Scott plays Moriarty, Sherlock's archenemy, and the Priest Fleabag falls in love with in her second series. || Andrew Scott memerankan Moriarty, musuh bebuyutan Sherlock, dan sang Pastor yang membuat Fleabag jatuh cinta di musim keduanya.
+
+# The_White_Lotus: "Michael Imperioli, Aubrey Plaza, F. Murray Abraham, Adam DiMarco, Tom Hollander, and Haley Lu Richardson were confirmed to star in the second season"; Amadeus_(film): "Antonio Salieri (F. Murray Abraham)" / "Abraham and Hulce were both nominated for the Academy Award for Best Actor, with Abraham winning."
+The White Lotus (2021) > Amadeus (1984) | talent | h | F. Murray Abraham won the Academy Award for Best Actor as Salieri in Amadeus and stars in the second season of The White Lotus. || F. Murray Abraham memenangi Oscar Aktor Terbaik sebagai Salieri di Amadeus dan membintangi musim kedua The White Lotus.
+# The_White_Lotus: "Murray Bartlett also won an Emmy for his performance in the first season"; The_Last_of_Us_(TV_series): "Murray Bartlett as Frank, a survivalist living in an isolated town with Bill."
+The Last of Us (2023) > The White Lotus (2021) | talent | h | Murray Bartlett won an Emmy for the first season of The White Lotus and plays Frank, Bill's partner, in The Last of Us. || Murray Bartlett memenangi Emmy untuk musim pertama The White Lotus dan memerankan Frank, pasangan Bill, di The Last of Us.
+# The_White_Lotus: "Upon the limited series order announcement, Murray Bartlett, Connie Britton, Jennifer Coolidge, Alexandra Daddario, ... Sydney Sweeney, and Steve Zahn were cast."; Euphoria_(American_TV_series): "The ensemble cast includes Maude Apatow, ... Sydney Sweeney, Colman Domingo"
+The White Lotus (2021) > Euphoria (2019) | talent | h | Sydney Sweeney is in the Euphoria ensemble and in the first season of The White Lotus. || Sydney Sweeney ada di ansambel Euphoria dan di musim pertama The White Lotus.
+# The_White_Lotus: "In January 2024, it was announced that Leslie Bibb, Jason Isaacs, Michelle Monaghan, Parker Posey, ... had joined the cast" (season 3); The_OA: "Jason Isaacs as Hunter Aloysius "Hap" Percy / Dr. Percy"
+The White Lotus (2021) > The OA (2016) | talent | h | Jason Isaacs plays Dr. Hunter "Hap" Percy in The OA and joins the third season of The White Lotus. || Jason Isaacs memerankan Dr. Hunter "Hap" Percy di The OA dan bergabung di musim ketiga The White Lotus.
+# Titans_(2018_TV_series): "Titans is an American superhero television series created by Akiva Goldsman, Geoff Johns, and Greg Berlanti."; A_Beautiful_Mind_(film): "based on a screenplay by Akiva Goldsman"
+Titans (2018) > A Beautiful Mind (2001) | talent | h | Akiva Goldsman wrote the screenplay of A Beautiful Mind and co-created Titans. || Akiva Goldsman menulis skenario A Beautiful Mind dan ikut menciptakan Titans.
+# Titans_(2018_TV_series): "created by Akiva Goldsman, Geoff Johns, and Greg Berlanti" (premiered October 12, 2018); You_(TV_series): "It was developed by Greg Berlanti and Sera Gamble, produced by Berlanti Productions" (premiered September 2018)
+Titans (2018) > You (2018) | talent | h | Greg Berlanti co-created Titans and developed You with Sera Gamble; both premiered in autumn 2018. || Greg Berlanti ikut menciptakan Titans dan mengembangkan You bersama Sera Gamble; keduanya tayang perdana pada musim gugur 2018.
+# Titans_(2018_TV_series): "Iain Glen was cast as Bruce Wayne in April [2019]"; Game_of_Thrones: "exiled Westerosi knight Jorah Mormont (Iain Glen)"
+Titans (2018) > Game of Thrones (2011) | talent | h | Iain Glen plays Jorah Mormont in Game of Thrones and Bruce Wayne in Titans. || Iain Glen memerankan Jorah Mormont di Game of Thrones dan Bruce Wayne di Titans.
+# Madeline_Brewer: "her starring roles as Janine Lindo in the Hulu series The Handmaid's Tale (2017–2025) and Brontë in the Netflix series You (2025)"; You_(TV_series): "The season also stars Griffin Matthews, Anna Camp and Madeline Brewer." (fifth season)
+You (2018) > The Handmaid's Tale (2017) | talent | h | Madeline Brewer plays Janine in The Handmaid's Tale and Brontë in the final season of You. || Madeline Brewer memerankan Janine di The Handmaid's Tale dan Brontë di musim terakhir You.
+
+# The_OA: "Phyllis Smith as Betty "BBA" Broderick-Allen" (main cast); The_Office_(American_TV_series): "Ken Kwapis, the director of the pilot episode, liked the way Phyllis Smith, a casting associate, read with other actors auditioning so much that he cast her as Phyllis."
+The OA (2016) > The Office (2005) | talent | h | Phyllis Smith, a casting associate cast as Phyllis in The Office after reading with auditioning actors, plays Betty "BBA" Broderick-Allen in The OA. || Phyllis Smith, asisten casting yang justru dipilih menjadi Phyllis di The Office setelah membacakan dialog bersama para aktor yang ikut audisi, memerankan Betty "BBA" Broderick-Allen di The OA.
+# The_OA: "Kingsley Ben-Adir as Karim Washington (season 2)"; Bob_Marley:_One_Love: "based on the life of reggae singer and songwriter Bob Marley, played by Kingsley Ben-Adir"
+Bob Marley: One Love (2024) > The OA (2016) | talent | h | Kingsley Ben-Adir plays Karim Washington in the second part of The OA and Bob Marley in One Love. || Kingsley Ben-Adir memerankan Karim Washington di bagian kedua The OA dan Bob Marley di One Love.
+# Tales_from_the_Loop_(TV_series): "Shane Carruth as Adult Cole"; Primer_(film): "written, directed, produced, edited, and scored by Shane Carruth in his feature debut. The film stars Carruth and David Sullivan"
+Tales from the Loop (2020) > Primer (2004) | talent | h | Shane Carruth, who wrote, directed, scored and starred in Primer, plays the adult Cole in Tales from the Loop. || Shane Carruth, yang menulis, menyutradarai, membuat musik, dan membintangi Primer, memerankan Cole dewasa di Tales from the Loop.
+# Tales_from_the_Loop_(TV_series): "Jonathan Pryce as Russ, the founder of the Loop."; Brazil_(1985_film): "the film stars Jonathan Pryce, Robert De Niro, Katherine Helmond"
+Tales from the Loop (2020) > Brazil (1985) | talent | h | Jonathan Pryce leads Brazil and plays Russ, the founder of the Loop, in Tales from the Loop. || Jonathan Pryce memimpin Brazil dan memerankan Russ, pendiri Loop, di Tales from the Loop.
+# Tales_from_the_Loop_(TV_series): "Rebecca Hall as Loretta, the mother of Jakob and Cole. She works alongside her husband George as a physicist at the Loop."; The_Prestige_(film): "The supporting cast includes Michael Caine, Scarlett Johansson, Rebecca Hall"
+Tales from the Loop (2020) > The Prestige (2006) | talent | h | Rebecca Hall is in The Prestige and plays Loretta, a physicist at the Loop, in Tales from the Loop. || Rebecca Hall bermain di The Prestige dan memerankan Loretta, fisikawan di Loop, di Tales from the Loop.
+
+# The_Pitt: "The Pitt stars Wyle, Tracy Ifeachor, Patrick Ball"; Donnie_Darko: "It stars Jake Gyllenhaal, Jena Malone, Drew Barrymore, Maggie Gyllenhaal, Mary McDonnell, Katharine Ross, Patrick Swayze and Noah Wyle."
+The Pitt (2025) > Donnie Darko (2001) | talent | h | Noah Wyle is in the cast of Donnie Darko and leads The Pitt, which he also executive-produces. || Noah Wyle ada di pemeran Donnie Darko dan memimpin The Pitt, yang juga ia produseri sebagai produser eksekutif.
+
+# CSI:_Crime_Scene_Investigation: "Laurence Fishburne as Dr. Raymond "Ray" Langston, a CSI level II (regular: seasons 9 ... –11)"; John_Wick:_Chapter_2: "Common, Laurence Fishburne, Riccardo Scamarcio, Ruby Rose, Peter Stormare, and Franco Nero appear in new roles"
+John Wick: Chapter 2 (2017) > CSI: Crime Scene Investigation (2000) | talent | h | Laurence Fishburne joins CSI as Dr. Ray Langston for seasons 9 to 11 and appears in John Wick: Chapter 2. || Laurence Fishburne bergabung di CSI sebagai Dr. Ray Langston pada musim 9 sampai 11 dan tampil di John Wick: Chapter 2.
+# CSI:_Crime_Scene_Investigation: "Anthony Zuiker caught producer Jerry Bruckheimer's attention ... Bruckheimer agreed and began developing the series"; Top_Gun:_Maverick: "Cruise, along with co-producer Jerry Bruckheimer and director Tony Scott, were asked to return."
+Top Gun: Maverick (2022) > CSI: Crime Scene Investigation (2000) | talent | h | Jerry Bruckheimer developed CSI for television and returned to produce Top Gun: Maverick. || Jerry Bruckheimer mengembangkan CSI untuk televisi dan kembali memproduseri Top Gun: Maverick.
+
+# Lee_Byung-hun: "voiced Gwi-Ma in KPop Demon Hunters (2025). He appeared in a recurring role as the Front Man in season 1 and as part of the main cast of seasons 2 and 3 of the Netflix hit survival series Squid Game (2021–2025)."
+KPop Demon Hunters (2025) > Squid Game (2021) | talent | h | Lee Byung-hun plays the Front Man in Squid Game and voices the demon king Gwi-Ma in KPop Demon Hunters. || Lee Byung-hun memerankan Front Man di Squid Game dan mengisi suara raja iblis Gwi-Ma di KPop Demon Hunters.
+# KPop_Demon_Hunters plot: "demons preyed on humans, feeding their drained souls to their ruler, Gwi-Ma" (supports "demon king").
+
+# Tony_Todd: "William Bludworth in the Final Destination franchise (2000–2025)"; "Todd's films include ... The Man from Earth (2007)"; Final_Destination_Bloodlines: "Tony Todd as William Bludworth"
+Final Destination Bloodlines (2025) > The Man from Earth (2007) | talent | h | Tony Todd plays William Bludworth in the Final Destination films and appears in The Man from Earth. || Tony Todd memerankan William Bludworth di film-film Final Destination dan tampil di The Man from Earth.
+# Kyle_Soller: "He had a starring role as Syril Karn in the Disney+ show Andor (2022-2025). In 2023, he played a main role as 19th century Detective Inspector Hillinghead in Bodies."
+Bodies (2023) > Star Wars: Andor (2022) | talent | h | Kyle Soller plays Syril Karn in Andor and the Victorian detective Hillinghead in Bodies. || Kyle Soller memerankan Syril Karn di Andor dan detektif era Victoria, Hillinghead, di Bodies.
+# Bodies_(2023_TV_series): "Shira Haas, Jacob Fortune-Lloyd, Amaka Okafor, Kyle Soller, and Stephen Graham were cast as the four lead protagonists (Metropolitan Police detectives) and the lead antagonist, respectively."; Adolescence_(TV_series): "created by Jack Thorne and Stephen Graham" / "Stephen Graham as Eddie Miller"
+Adolescence (2025) > Bodies (2023) | talent | h | Stephen Graham plays the lead antagonist in Bodies, then co-created Adolescence and stars in it as Eddie Miller. || Stephen Graham memerankan antagonis utama di Bodies, lalu ikut menciptakan Adolescence dan membintanginya sebagai Eddie Miller.
+
+# ---- Added 2027-01-02: zero-connection titles (zero-c) ----
+# ---------- Zero-connection titles, batch C (2027-01-02) ----------
+# High_Society_(2018_film): "Park Hae-il as Jang Tae-joon" / Memories_of_Murder: "Park Hae-il as Park Hyeon-gyu, the third suspect"
+High Society (2018) > Memories of Murder (2003) | talent | h | Park Hae-il stars in both: the ambitious professor here, the third suspect in Memories of Murder. || Park Hae-il membintangi keduanya: profesor yang ambisius di sini, tersangka ketiga di Memories of Murder.
+# Decision_to_Leave: "Park Hae-il as Det. Jang Hae-jun"
+Decision to Leave (2022) > High Society (2018) | talent | h | Park Hae-il stars in both. || Park Hae-il membintangi keduanya.
+
+# Light_Shop: starring list includes Lee Jung-eun; Parasite_(2019_film): "Lee Jung-eun as Gook Moon-gwang, the Parks' housekeeper"
+Light Shop (2024) > Parasite (2019) | talent | h | Lee Jung-eun is in the main cast of both; in Parasite she is Moon-gwang, the Parks' housekeeper. || Lee Jung-eun masuk jajaran pemeran utama keduanya; di Parasite ia memerankan Moon-gwang, pengurus rumah keluarga Park.
+
+# Ergo_Proxy: "produced by Manglobe, directed by Shūkō Murase and written by Dai Satō" / Manglobe: "Manglobe made its name producing original shows such as Samurai Champloo and Ergo Proxy" / Dai_Satō: Samurai Champloo (2004), "script" (five episodes listed)
+Ergo Proxy (2006) > Samurai Champloo (2004) | talent | h | Both are Manglobe originals, and Dai Satō, Ergo Proxy's chief writer, scripted five episodes of Samurai Champloo. || Keduanya karya orisinal Manglobe, dan Dai Satō, penulis utama Ergo Proxy, menulis naskah lima episode Samurai Champloo.
+# Dai_Satō: Cowboy Bebop (1998–1999), "script, stage setting cooperation": "Jamming with Edward", "Bohemian Rhapsody", "Brain Scratch"
+Ergo Proxy (2006) > Cowboy Bebop (1998) | talent | h | Dai Satō, Ergo Proxy's chief writer, scripted three Cowboy Bebop episodes, including "Jamming with Edward". || Dai Satō, penulis utama Ergo Proxy, menulis naskah tiga episode Cowboy Bebop, termasuk "Jamming with Edward".
+# Shūkō_Murase: "noted for contributing the character designs and key animation to" Mobile Suit Gundam Wing; director of Ergo Proxy
+Ergo Proxy (2006) > Mobile Suit Gundam Wing (1995) | talent | h | Shūkō Murase directed Ergo Proxy a decade after designing the characters of Gundam Wing. || Shūkō Murase menyutradarai Ergo Proxy satu dekade setelah merancang tokoh-tokoh Gundam Wing.
+
+# tribecafilm.com (festival archive, Hideo Kojima: Connecting Worlds, 2023): "Featuring appearances from visionary artists Guillermo del Toro, Nicholas Winding Refn, Grimes, George Miller, Norman Reedus, Woodkid, Chvrches"
+Hideo Kojima: Connecting Worlds (2023) > The Shape of Water (2017) | talent | h | Guillermo del Toro appears in the documentary about Hideo Kojima. || Guillermo del Toro tampil di dokumenter tentang Hideo Kojima.
+Hideo Kojima: Connecting Worlds (2023) > Drive (2011) | talent | h | Nicolas Winding Refn, who directed Drive, appears in the documentary. || Nicolas Winding Refn, sutradara Drive, tampil di dokumenter ini.
+Hideo Kojima: Connecting Worlds (2023) > Mad Max (1979) | talent | h | George Miller, who made Mad Max, appears in the documentary. || George Miller, pembuat Mad Max, tampil di dokumenter ini.
+
+# ---- Added 2027-01-02: 13 new library titles (Avengers: Doomsday, MaXXXine, ...) ----
+# Avengers: Doomsday talent rows: none. Every notable returning actor is already covered by the universe rows above.
+
+# MaXXXine: "[[Mia Goth]] reprises her role as [[Maxine Minx]], starring alongside ... [[Giancarlo Esposito]], and [[Kevin Bacon]]."; "* [[Giancarlo Esposito]] as Teddy Knight, Esq."
+# (Better Call Saul: Esposito plays Gus Fring; metadata-level fact)
+MaXXXine (2024) > Better Call Saul (2015) | talent | h | Giancarlo Esposito is in both: Gus Fring in Better Call Saul, Maxine's lawyer Teddy Knight in MaXXXine. || Giancarlo Esposito bermain di keduanya: Gus Fring di Better Call Saul, dan Teddy Knight, pengacara Maxine, di MaXXXine.
+
+# Oasis:_Don't_Look_Back_in_Anger: "The film has been written by ''[[Peaky Blinders (TV series)|Peaky Blinders]]'' creator [[Steven Knight]]"
+Oasis: Don't Look Back in Anger (2026) > Peaky Blinders (2013) | talent | h | Steven Knight, who created Peaky Blinders, wrote the Oasis documentary. || Steven Knight, pencipta Peaky Blinders, menulis film dokumenter Oasis ini.
+
+# Tron:_Legacy: "French electronic music duo Daft Punk composed the film's musical score"; "Daft Punk, who composed the score for the film, cameo as disc jockey programs"
+# Interstella_5555: "It was written by Daft Punk and Cédric Hervet"; "consists of the entirety of ''Discovery''"
+TRON: Legacy (2010) > Interstella 5555: The 5tory of the 5ecret 5tar 5ystem (2003) | talent | h | Daft Punk made the music for both: their Discovery album is the entire soundtrack of Interstella 5555, and they scored TRON: Legacy, where they also cameo as DJ programs. || Daft Punk menggarap musik keduanya: album Discovery mereka menjadi seluruh isi suara Interstella 5555, dan mereka menggarap skor TRON: Legacy, tempat mereka juga muncul sebagai program DJ.
+
+# Hesher_(film): "He sent the [[Natalie Portman]] who he had met while making a behind-the-scenes video on the set of ''[[Star Wars: Episode II – Attack of the Clones]]'', and she signed on to play the female lead and as also work as producer for the first time."
+Hesher (2010) > Star Wars: Episode II - Attack of the Clones (2002) | talent | h | Spencer Susser met Natalie Portman while shooting a behind-the-scenes video on Attack of the Clones; years later she took Hesher's female lead and produced a film for the first time. || Spencer Susser berkenalan dengan Natalie Portman saat membuat video di balik layar Attack of the Clones; bertahun-tahun kemudian Portman memerankan tokoh perempuan utama Hesher dan untuk pertama kalinya menjadi produser.
+# Hesher_(film): "written, and directed by [[Spencer Susser]] ..., from a screenplay by Susser and [[David Michôd]]"  (The Rover: directed by David Michôd per library metadata)
+The Rover (2014) > Hesher (2010) | talent | h | David Michôd co-wrote Hesher with Spencer Susser and went on to direct The Rover. || David Michôd menulis Hesher bersama Spencer Susser, lalu menyutradarai The Rover.
+# Hesher_(film): "the film follows the titular rebellious metalhead (Gordon-Levitt)"
+Hesher (2010) > (500) Days of Summer (2009) | talent | h | Joseph Gordon-Levitt stars in both; in Hesher he is the title metalhead. || Joseph Gordon-Levitt membintangi keduanya; di Hesher ia memerankan metalhead yang menjadi judul film.
+
+# I_Saw_the_TV_Glow: "The film stars [[Justice Smith]] and [[Jack Haven]]"
+# Pokémon_Detective_Pikachu: "[[Justice Smith]] as Tim Goodman"
+I Saw the TV Glow (2024) > Pokémon Detective Pikachu (2019) | talent | h | Justice Smith stars in both. || Justice Smith membintangi keduanya.
+
+# Tony_(2026_film): "[[Emilia Jones]] as Nancy, Tony's love interest"
+# CODA_(2021_film): "[[Emilia Jones]] as Ruby Rossi"
+Tony (2026) > CODA (2021) | talent | h | Emilia Jones leads CODA as Ruby Rossi and plays Nancy, young Bourdain's love interest, in Tony. || Emilia Jones memerankan tokoh utama Ruby Rossi di CODA dan Nancy, kekasih Bourdain muda, di Tony.
+
+# Uncut_Gems: "[[LaKeith Stanfield]] as Demany, an intermediary who recruits clients for Howard"
+# Sorry_to_Bother_You: "[[LaKeith Stanfield]] as Cassius "Cash" Green"
+Uncut Gems (2019) > Sorry to Bother You (2018) | talent | h | LaKeith Stanfield stars in both: the lead, Cash Green, in Sorry to Bother You, and Howard's go-between Demany in Uncut Gems. || LaKeith Stanfield bermain di keduanya: tokoh utama Cash Green di Sorry to Bother You, dan Demany, perantara Howard, di Uncut Gems.
+# Marty_Supreme: "directed by [[Josh Safdie]], who co-wrote it with [[Ronald Bronstein]]"; "Cinematographer [[Darius Khondji]] shot on 35 mm film stock and Safdie's regular collaborator [[Daniel Lopatin]] composed the score"
+# Uncut_Gems: "directed by [[Josh and Benny Safdie]], who wrote it with [[Ronald Bronstein]]"; "[[Daniel Lopatin]] composed the score."; "The film was shot by [[Darius Khondji]], primarily on 35 mm film"
+Marty Supreme (2025) > Uncut Gems (2019) | talent | h | Josh Safdie directs both (Uncut Gems with his brother Benny) and writes both with Ronald Bronstein; Darius Khondji shot both on 35mm and Daniel Lopatin scored both. || Josh Safdie menyutradarai keduanya (Uncut Gems bersama adiknya, Benny) dan menulis keduanya bersama Ronald Bronstein; Darius Khondji merekam keduanya di film 35mm dan Daniel Lopatin menggarap musik keduanya.
+
+# ---- Piece by Piece (2024), after its year was fixed in Jellyfin ----
+
+# Piece_by_Piece_(2024_film): "It follows the life and career of American musician [[Pharrell Williams]], who stars in the film, through the lens of [[Lego]] animation"
+# 808_(film): "The film features appearances from ... [[Pharrell Williams]], [[Phil Collins]] ..."
+Piece by Piece (2024) > 808 (2015) | talent | h | Pharrell Williams is among the musicians in 808 and is the subject and star of Piece by Piece. || Pharrell Williams termasuk musisi yang tampil di 808 dan menjadi subjek sekaligus bintang Piece by Piece.
+
+# Piece_by_Piece_(2024_film): "Pharrell was able to make a comeback, collaborating with [[Daft Punk]] and [[Nile Rodgers]] on the single "Get Lucky""; "... [[Daft Punk]], [[Jimmy Iovine]], ... also make appearances as themselves."
+# Daft_Punk_Unchained: "interviews with Daft Punk's closest collaborators, including [[Pharrell Williams]], [[Giorgio Moroder]], [[Nile Rodgers]]"
+Piece by Piece (2024) > Daft Punk Unchained (2015) | talent | h | Pharrell is interviewed in Daft Punk Unchained as one of the duo's closest collaborators; in Piece by Piece, Daft Punk appear as themselves and "Get Lucky" marks his comeback. || Pharrell diwawancarai di Daft Punk Unchained sebagai salah satu kolaborator terdekat duo itu; di Piece by Piece, Daft Punk tampil sebagai diri mereka sendiri dan "Get Lucky" menandai kebangkitannya.

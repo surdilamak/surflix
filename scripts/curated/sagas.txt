@@ -119,8 +119,9 @@ Daredevil: Born Again (2025) | series | 2025-03 | 2026-2027 | Opens in October 2
 Captain America: Brave New World (2025) | films | 2025-02 | 2027
 Thunderbolts* (2025) | films | 2025-05 | 2027
 Wonder Man (2026) | series | 2026-01 | 2027-2028
-The Fantastic Four: First Steps (2025) | alt | 2025-07 | Earth-828, 1960s | A separate universe with its own advanced 1960s. The crossover with the main line is a later film, not this one. || Semesta terpisah dengan 1960-an majunya sendiri. Persinggungan dengan garis utama ada di film berikutnya, bukan di sini.
+The Fantastic Four: First Steps (2025) | alt | 2025-07 | Earth-828, 1960s | A separate universe with its own advanced 1960s. It meets the main line in Avengers: Doomsday. || Semesta terpisah dengan 1960-an majunya sendiri. Persinggungannya dengan garis utama terjadi di Avengers: Doomsday.
 Spider-Man: Brand New Day (2026) | films | 2026 | 2028 | Four years after the world forgot Peter Parker. || Empat tahun setelah dunia melupakan Peter Parker.
+Avengers: Doomsday (2026) | films | 2026-12 | 2028 | Picks up from the Thunderbolts* post-credits scene, which the wiki places in December 2028 along with Doom's first moves; a fan reconstruction, not an official date. || Melanjutkan adegan pasca-kredit Thunderbolts*, yang oleh wikinya ditempatkan pada Desember 2028 bersama langkah-langkah awal Doom; ini rekonstruksi penggemar, bukan tanggal resmi.
 VisionQuest (2026) | series | 2026 | | The wiki has not placed this one in the timeline yet, so no year is shown rather than a guess. || Wikinya belum menempatkan judul ini di garis waktu, jadi tahunnya tidak ditampilkan daripada menebak.
 A Marvel Television Special Presentation - The Punisher: One Last Kill (2026) | series | 2026-05 | | The wiki has not placed this one in the timeline yet, so no year is shown rather than a guess. || Wikinya belum menempatkan judul ini di garis waktu, jadi tahunnya tidak ditampilkan daripada menebak.
 Marvel Studios' The Fantastic Four: First Steps - World Premiere (2025) | outside | 2025-07 | Not the film | A recording of the red-carpet premiere event, not First Steps itself. || Rekaman acara pemutaran perdana di karpet merah, bukan film First Steps-nya.
@@ -391,13 +392,15 @@ Evangelion: 3.0+1.0 Thrice Upon a Time (2021) | rebuild | 2021-03
 # line through them. NOTE: Naked Gun and Scary Movie look like the same case but are NOT —
 # Naked Gun (2025) is Frank Drebin Jr., a sequel to the 1994 film, and Scary Movie (2026) is the
 # sixth entry with the original cast back. Both are correct as single auto lines; leave them.
-@saga kamen-rider | Kamen Rider | There is no watch order here. These three share a brand, not a story: a Heisei television series, and two separate modern reimaginings of the Showa-era originals. Start anywhere. || Tidak ada urutan tonton di sini. Ketiganya berbagi merek, bukan cerita: satu serial televisi era Heisei, dan dua penafsiran ulang modern yang terpisah dari karya era Showa. Mulai dari mana saja.
+@saga kamen-rider | Kamen Rider | There is no watch order here. These four share a brand, not a story: a Heisei television series, two separate modern reimaginings of the Showa-era originals, and an anime about grown men who wish the show were real. Start anywhere. || Tidak ada urutan tonton di sini. Keempatnya berbagi merek, bukan cerita: satu serial televisi era Heisei, dua penafsiran ulang modern yang terpisah dari karya era Showa, dan satu anime tentang pria dewasa yang berharap serialnya nyata. Mulai dari mana saja.
 @lane tv | Heisei television || Televisi era Heisei
 @lane new | Modern reimaginings || Penafsiran ulang modern | fork: Kamen Rider Ryuki (2002)
+@lane fans | About the fans || Tentang para penggemar | fork: Kamen Rider Ryuki (2002)
 
 Kamen Rider Ryuki (2002) | tv | 2002-02 | Self-contained | The third Heisei series, a Rider War that begins and ends inside itself. || Serial Heisei ketiga, Perang Rider yang mulai dan selesai di dalam dirinya sendiri.
 Kamen Rider Black Sun (2022) | new | 2022-10 | Reboots Black (1987) | An adult reboot of the 1987 series, made for Toei's fiftieth anniversary. || Reboot untuk penonton dewasa dari serial 1987, dibuat untuk ulang tahun kelima puluh Toei.
 Shin Kamen Rider (2023) | new | 2023-03 | Reimagines the 1971 original | Hideaki Anno's film, from the same anniversary push — and no more connected to Black Sun than to Ryuki. || Film Hideaki Anno, dari dorongan ulang tahun yang sama — dan tidak lebih terhubung ke Black Sun daripada ke Ryuki.
+Tojima Wants to Be a Kamen Rider (2025) | fans | 2025-10 | A fan's story | A forty-year-old fan trains to become a Rider and finds Shocker is real; made with Toei and Ishimori Production's cooperation. || Seorang penggemar berusia empat puluh tahun berlatih menjadi Rider dan mendapati Shocker ternyata nyata; dibuat dengan kerja sama Toei dan Ishimori Production.
 
 # ============ MOANA ============
 @saga moana | Moana | The two animated films are one story. The 2026 film is a live-action remake of the first one, not a third chapter. || Dua film animasinya satu cerita. Film 2026 adalah remake live-action dari yang pertama, bukan bab ketiga.

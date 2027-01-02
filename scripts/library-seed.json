@@ -130,6 +130,16 @@
     "directors": "Makoto Shinkai"
   },
   {
+    "tmdbId": 122278,
+    "mediaType": "movie",
+    "title": "808",
+    "originalTitle": null,
+    "year": 2015,
+    "jellyfinId": "5da0a06a3d0d44e999787b77738bb47d",
+    "genres": "Music, Documentary",
+    "directors": "Alex Dunn"
+  },
+  {
     "tmdbId": 453,
     "mediaType": "movie",
     "title": "A Beautiful Mind",
@@ -798,6 +808,16 @@
     "jellyfinId": "4575dc8a0309c81ffd5ad3eb617b48be",
     "genres": "Action, Adventure, Science Fiction",
     "directors": "Joss Whedon"
+  },
+  {
+    "tmdbId": 1003596,
+    "mediaType": "movie",
+    "title": "Avengers: Doomsday",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "a83ebde03587756873a5090a2ef128f7",
+    "genres": "Action, Adventure, Science Fiction",
+    "directors": "Joe Russo, Anthony Russo"
   },
   {
     "tmdbId": 299534,
@@ -2950,6 +2970,16 @@
     "directors": null
   },
   {
+    "tmdbId": 823219,
+    "mediaType": "movie",
+    "title": "Flow",
+    "originalTitle": "Straume",
+    "year": 2024,
+    "jellyfinId": "3d742151a4081ad6c38f3ae1934c2a1e",
+    "genres": "Adventure, Animation, Family, Fantasy",
+    "directors": "Gints Zilbalodis"
+  },
+  {
     "tmdbId": 359724,
     "mediaType": "movie",
     "title": "Ford v Ferrari",
@@ -3480,6 +3510,16 @@
     "directors": "Scott Beck, Bryan Woods"
   },
   {
+    "tmdbId": 44835,
+    "mediaType": "movie",
+    "title": "Hesher",
+    "originalTitle": null,
+    "year": 2010,
+    "jellyfinId": "8e7c185f9a42721082c3f72ba01d8bde",
+    "genres": "Drama",
+    "directors": "Spencer Susser"
+  },
+  {
     "tmdbId": 1125978,
     "mediaType": "movie",
     "title": "Hideo Kojima: Connecting Worlds",
@@ -3690,6 +3730,16 @@
     "directors": "Peter Farrelly"
   },
   {
+    "tmdbId": 858017,
+    "mediaType": "movie",
+    "title": "I Saw the TV Glow",
+    "originalTitle": null,
+    "year": 2024,
+    "jellyfinId": "b56385b9d79e20e35780ced4589f7e5e",
+    "genres": "Drama, Horror",
+    "directors": "Jane Schoenbrun"
+  },
+  {
     "tmdbId": 1317149,
     "mediaType": "movie",
     "title": "I Swear",
@@ -3808,6 +3858,16 @@
     "jellyfinId": "2e80b86970b5db57f8bc393e450cd16e",
     "genres": "Drama, Thriller, War",
     "directors": "Quentin Tarantino"
+  },
+  {
+    "tmdbId": 11049,
+    "mediaType": "movie",
+    "title": "Interstella 5555: The 5tory of the 5ecret 5tar 5ystem",
+    "originalTitle": "Interstella 5555: THE 5TORY OF THE 5ECRET 5TAR 5YSTEM",
+    "year": 2003,
+    "jellyfinId": "e1bdfefb445aa59772fb2d0ede57dbb1",
+    "genres": "Adventure, Anime, Drama, Music, Sci-Fi",
+    "directors": "Kazuhisa Takenouchi"
   },
   {
     "tmdbId": 157336,
@@ -4670,6 +4730,16 @@
     "directors": "Luc Besson"
   },
   {
+    "tmdbId": 1023922,
+    "mediaType": "movie",
+    "title": "MaXXXine",
+    "originalTitle": null,
+    "year": 2024,
+    "jellyfinId": "98cbd9b189cb0013c437f093c42368ac",
+    "genres": "Horror",
+    "directors": "Ti West"
+  },
+  {
     "tmdbId": 9659,
     "mediaType": "movie",
     "title": "Mad Max",
@@ -5490,6 +5560,16 @@
     "directors": null
   },
   {
+    "tmdbId": 1447853,
+    "mediaType": "movie",
+    "title": "Oasis: Don't Look Back in Anger",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "6b48ee78e5ac22b3f62731dd90dc3f6c",
+    "genres": "Documentary, Music",
+    "directors": "Dylan Southern, Will Lovelace"
+  },
+  {
     "tmdbId": 92830,
     "mediaType": "tv",
     "title": "Obi-Wan Kenobi",
@@ -6118,6 +6198,26 @@
     "jellyfinId": "a3beda5914fc821e136ed051f33c7e2e",
     "genres": "Drama, Mystery, Thriller",
     "directors": "Darren Aronofsky"
+  },
+  {
+    "tmdbId": 1236419,
+    "mediaType": "movie",
+    "title": "Piece by Piece",
+    "originalTitle": null,
+    "year": 2024,
+    "jellyfinId": "4ef325c245d2f46901be760f7846140a",
+    "genres": "Animation, Music, Documentary",
+    "directors": "Morgan Neville"
+  },
+  {
+    "tmdbId": 25771,
+    "mediaType": "movie",
+    "title": "Pink Floyd: Live at Pompeii",
+    "originalTitle": null,
+    "year": 1972,
+    "jellyfinId": "d4033635ac1aed35d143cd6ae15870c9",
+    "genres": "Music, Documentary",
+    "directors": "Adrian Maben"
   },
   {
     "tmdbId": 225171,
@@ -7750,6 +7850,16 @@
     "directors": "Bryan Singer"
   },
   {
+    "tmdbId": 412924,
+    "mediaType": "movie",
+    "title": "Supersonic",
+    "originalTitle": null,
+    "year": 2016,
+    "jellyfinId": "b66e5f73998ff218493253335a3067cb",
+    "genres": "Music, Documentary, History",
+    "directors": "Mat Whitecross"
+  },
+  {
     "tmdbId": 916224,
     "mediaType": "movie",
     "title": "Suzume",
@@ -8288,6 +8398,16 @@
     "jellyfinId": "0322c560458fc9d88c4a3472465cfbd6",
     "genres": "Action & Adventure, Drama, Sci-Fi & Fantasy",
     "directors": null
+  },
+  {
+    "tmdbId": 617126,
+    "mediaType": "movie",
+    "title": "The Fantastic 4: First Steps",
+    "originalTitle": null,
+    "year": 2025,
+    "jellyfinId": "8ff0ca5cc896aa749e541355993f1617",
+    "genres": "Science Fiction, Adventure, Action",
+    "directors": "Matt Shakman"
   },
   {
     "tmdbId": 600354,
@@ -9830,6 +9950,16 @@
     "directors": "Yasujirō Ozu"
   },
   {
+    "tmdbId": 1329016,
+    "mediaType": "movie",
+    "title": "Tony",
+    "originalTitle": null,
+    "year": 2026,
+    "jellyfinId": "4a9936b1497140c6c8c6d722bee77e7b",
+    "genres": "Drama, Comedy",
+    "directors": "Matt Johnson"
+  },
+  {
     "tmdbId": 361743,
     "mediaType": "movie",
     "title": "Top Gun: Maverick",
@@ -9998,6 +10128,16 @@
     "jellyfinId": "bfe0759be525bf6ef775439a2a532255",
     "genres": "Thriller, Drama, Mystery",
     "directors": "M. Night Shyamalan"
+  },
+  {
+    "tmdbId": 473033,
+    "mediaType": "movie",
+    "title": "Uncut Gems",
+    "originalTitle": null,
+    "year": 2019,
+    "jellyfinId": "d88fa9aa57c75d06f89813e723cdacc1",
+    "genres": "Drama, Thriller, Crime",
+    "directors": "Benny Safdie, Josh Safdie"
   },
   {
     "tmdbId": 396461,
