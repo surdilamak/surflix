@@ -78,6 +78,18 @@ export async function syncLibraryFromJellyfin() {
     had ? updated++ : created++;
   }
 
+  // Rows Jellyfin no longer has (deleted, or re-identified to another TMDB id) are removed, or a
+  // re-identified title would be listed twice forever. Guard: a Jellyfin answer that would remove
+  // more than 10% of the library is treated as a bad response and nothing is removed.
+  let pruned = 0;
+  const rows = await prisma.libraryTitle.findMany({ select: { id: true, tmdbId: true, mediaType: true } });
+  const stale = rows.filter((r) => !seen.has(`${r.mediaType}:${r.tmdbId}`));
+  if (stale.length && seen.size > 0 && stale.length <= Math.max(5, Math.floor(rows.length * 0.1))) {
+    pruned = (await prisma.libraryTitle.deleteMany({ where: { id: { in: stale.map((r) => r.id) } } })).count;
+  } else if (stale.length) {
+    console.warn(`[LibrarySync] ${stale.length} of ${rows.length} titles missing from Jellyfin; not pruning (guard)`);
+  }
+
   // Requests that are still "active" but whose title is now in the library become AVAILABLE
   let reconciled = 0;
   try {
@@ -88,7 +100,7 @@ export async function syncLibraryFromJellyfin() {
 
   await runNotificationHousekeeping(true);
 
-  return { total: seen.size, created, updated, reconciled };
+  return { total: seen.size, created, updated, pruned, reconciled };
 }
 
 // ── Auto-sync (triggered by the Jellyseerr MEDIA_AVAILABLE webhook) ──────────────────────
