@@ -8,6 +8,10 @@
  * Without WebGL (GPU blocklisted, hardware acceleration off, some in-app browsers) the renderer
  * cannot be created. Then the stage shows a static poster grid of the same titles instead; the
  * panel and everything else on the page keep working.
+ *
+ * From 1024 the panel floats over the right of the stage. Below 1024 a tapped case (or a fallback
+ * poster) opens the same panel content as a bottom sheet (RefSheet, shared with Watch order); the
+ * opened title's own case is selected on load but does not open the sheet by itself.
  */
 'use client';
 
@@ -20,6 +24,7 @@ import { REL_COLOR, REL_VAR } from '@/lib/portal-data';
 import { REL_ORDER } from '@/lib/i18n';
 import { ArrowRight, Minus, Plus } from 'lucide-react';
 import { useLang } from './lang-provider';
+import { RefSheet, SHEET_QUERY } from './ref-sheet';
 import { WatchButton } from './watch-link';
 import { useViewer } from './viewer-provider';
 
@@ -223,6 +228,24 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
   const [legendRel, setLegendRel] = useState<string | null>(null);
   const [pinRel, setPinRel] = useState<string | null>(null);
   const [fullStory, setFullStory] = useState(false);
+  // below 1024 the panel is a bottom sheet, opened by a tap on a case (never on load)
+  const [sheetMode, setSheetMode] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const openerRef = useRef<HTMLElement | null>(null);
+  // called by the ring after a tap selected a case (the effect below keeps its own closure)
+  const tappedCb = useRef<() => void>(() => {});
+  // re-fit the camera when the floating panel comes or goes (crossing 1024)
+  const refitRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    const mq = window.matchMedia(SHEET_QUERY);
+    const on = () => {
+      setSheetMode(mq.matches);
+      if (!mq.matches) setSheetOpen(false);
+    };
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
 
   const { t, rel, reason, story } = useLang();
   const viewer = useViewer();
@@ -333,6 +356,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
       camera.updateProjectionMatrix();
     };
     fitCamera();
+    refitRef.current = fitCamera;
 
     const world = new THREE.Group();
     scene.add(world);
@@ -581,7 +605,10 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
       if (touches.size < 2) pinchDist = 0;
       if (dragging && moved < 6) {
         const hit = pick(e.clientX, e.clientY);
-        if (hit) apply(hit.object.userData.nodeIndex);
+        if (hit) {
+          apply(hit.object.userData.nodeIndex);
+          tappedCb.current();
+        }
       }
       dragging = false;
       el.style.cursor = 'grab';
@@ -700,6 +727,20 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
     });
   }, [activeRel]);
   useEffect(() => setFullStory(false), [selected]);
+  useEffect(() => refitRef.current(), [sheetMode]);
+  // a tap only arms the sheet; it opens on the click that follows. Opening on pointerup put the dialog
+  // under the tap's own compat click, which then landed on the backdrop and closed it again (touch).
+  const tapArmed = useRef(false);
+  tappedCb.current = () => {
+    tapArmed.current = sheetMode;
+  };
+  const openFromTap = () => {
+    if (!tapArmed.current) return;
+    tapArmed.current = false;
+    // focus comes back to the stage on close (the canvas itself is not a keyboard target)
+    openerRef.current = mountRef.current;
+    setSheetOpen(true);
+  };
 
   if (nodes.length === 0) return null;
 
@@ -710,6 +751,65 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
   const storyText = edge ? story(edge) : null;
   const long = !!storyText && storyText.length > 360;
   const src = posterSrc(node, jellyfinUrl);
+  // the panel's content, shared by the floating panel (from 1024) and the bottom sheet (below)
+  const panelBody = (titleId?: string) => (
+    <>
+      <div className="rx-fm-panel-head">
+        <span className="rx-fm-poster">
+          {src && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={src} alt="" loading="lazy" decoding="async" />
+          )}
+        </span>
+        <div>
+          <p className="rx-fm-kicker">
+            {edge ? (
+              <>
+                <span className="rx-dot" style={{ '--c': REL_VAR[edge.relationship] } as React.CSSProperties} aria-hidden="true" />
+                {rel(edge.relationship, edge.direction, edge.kind)}
+              </>
+            ) : (
+              t('rx.fm.opened')
+            )}
+          </p>
+          <h3 className="rx-fm-name" id={titleId}>
+            {node.title}
+            {node.year ? <small>{node.year}</small> : null}
+          </h3>
+          {viewer.isWatched(node.mediaType, node.tmdbId) && (
+            <p className="rx-fm-seen">
+              <span aria-hidden="true">✓</span> {t('viewer.watched')}
+            </p>
+          )}
+        </div>
+      </div>
+      <p className="rx-fm-story" id="rx-fm-story" data-clamp={long && !fullStory ? '' : undefined}>
+        {/* round 2 QA m3: the kicker already says "The title you opened"; the body does not repeat it */}
+        {edge ? storyText ?? reason(edge) : t('rx.fm.openedBody')}
+      </p>
+      {(hasOwnMap || long || (node.jellyfinId && jellyfinUrl && viewer.status === 'in')) && (
+        <div className="rx-fm-actions">
+          {hasOwnMap && portalPath && (
+            <a className="btn btn--quiet" href={portalPath(`/${node.mediaType}/${node.tmdbId}`) || '/'}>
+              {t('rx.fm.open', { title: node.title })}
+              <ArrowRight aria-hidden="true" />
+            </a>
+          )}
+          {long && (
+            <button type="button" className="btn btn--quiet" aria-expanded={fullStory} aria-controls="rx-fm-story" onClick={() => setFullStory((v) => !v)}>
+              {fullStory ? t('rx.fm.less') : t('rx.fm.full')}
+            </button>
+          )}
+          {/* signed out the bar carries access; signed in a quiet Watch (the stage has no accent button) */}
+          {node.jellyfinId && jellyfinUrl && viewer.status === 'in' && (
+            <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)} className="btn btn--secondary" item={node.jellyfinId} arrow>
+              {t('detail.watch')}
+            </WatchButton>
+          )}
+        </div>
+      )}
+    </>
+  );
   return (
     <div className="rx-fm-stage">
       <div className="rx-fm-view">
@@ -719,7 +819,17 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
               const fsrc = posterSrc(n, jellyfinUrl);
               return (
                 <li key={n.id}>
-                  <button type="button" aria-pressed={i === selected} onClick={() => setSelected(i)}>
+                  <button
+                    type="button"
+                    aria-pressed={i === selected}
+                    onClick={(ev) => {
+                      setSelected(i);
+                      if (sheetMode) {
+                        openerRef.current = ev.currentTarget;
+                        setSheetOpen(true);
+                      }
+                    }}
+                  >
                     {fsrc ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={fsrc} alt="" width={150} height={210} loading="lazy" decoding="async" />
@@ -736,7 +846,7 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
             })}
           </ul>
         ) : (
-          <div ref={mountRef} className="rx-fm-canvas" />
+          <div ref={mountRef} className="rx-fm-canvas" tabIndex={-1} onClick={openFromTap} />
         )}
         {/* top-left: the how-to line; while a case is under the pointer it names that case's type */}
         {noGl ? (
@@ -794,63 +904,21 @@ export function ConnectionGraph({ data, jellyfinUrl, serverId, portalPath }: Con
         </div>
       </div>
 
-      <aside className="rx-fm-panel" ref={panelRef} aria-live="polite" aria-label={t('detail.why')}>
-        <p className="rx-fm-panel-label">{t('detail.why')}</p>
-        <div className="rx-fm-panel-head">
-          <span className="rx-fm-poster">
-            {src && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={src} alt="" loading="lazy" decoding="async" />
-            )}
-          </span>
-          <div>
-            <p className="rx-fm-kicker">
-              {edge ? (
-                <>
-                  <span className="rx-dot" style={{ '--c': REL_VAR[edge.relationship] } as React.CSSProperties} aria-hidden="true" />
-                  {rel(edge.relationship, edge.direction, edge.kind)}
-                </>
-              ) : (
-                t('rx.fm.opened')
-              )}
-            </p>
-            <h3 className="rx-fm-name">
-              {node.title}
-              {node.year ? <small>{node.year}</small> : null}
-            </h3>
-            {viewer.isWatched(node.mediaType, node.tmdbId) && (
-              <p className="rx-fm-seen">
-                <span aria-hidden="true">✓</span> {t('viewer.watched')}
-              </p>
-            )}
+      {!sheetMode && (
+        <aside className="rx-fm-panel" ref={panelRef} aria-live="polite" aria-label={t('detail.why')}>
+          <p className="rx-fm-panel-label">{t('detail.why')}</p>
+          {panelBody()}
+        </aside>
+      )}
+
+      {sheetMode && (
+        <RefSheet open={sheetOpen} onClose={() => setSheetOpen(false)} labelledBy="rx-fm-sheet-title" closeLabel={t('galaxy.close')} opener={openerRef}>
+          <div className="rx-fm-panel">
+            <p className="rx-fm-panel-label">{t('detail.why')}</p>
+            {panelBody('rx-fm-sheet-title')}
           </div>
-        </div>
-        <p className="rx-fm-story" id="rx-fm-story" data-clamp={long && !fullStory ? '' : undefined}>
-          {/* round 2 QA m3: the kicker already says "The title you opened"; the body does not repeat it */}
-          {edge ? storyText ?? reason(edge) : t('rx.fm.openedBody')}
-        </p>
-        {(hasOwnMap || long || (node.jellyfinId && jellyfinUrl && viewer.status === 'in')) && (
-          <div className="rx-fm-actions">
-            {hasOwnMap && portalPath && (
-              <a className="btn btn--quiet" href={portalPath(`/${node.mediaType}/${node.tmdbId}`) || '/'}>
-                {t('rx.fm.open', { title: node.title })}
-                <ArrowRight aria-hidden="true" />
-              </a>
-            )}
-            {long && (
-              <button type="button" className="btn btn--quiet" aria-expanded={fullStory} aria-controls="rx-fm-story" onClick={() => setFullStory((v) => !v)}>
-                {fullStory ? t('rx.fm.less') : t('rx.fm.full')}
-              </button>
-            )}
-            {/* signed out the bar carries access; signed in a quiet Watch (the stage has no accent button) */}
-            {node.jellyfinId && jellyfinUrl && viewer.status === 'in' && (
-              <WatchButton href={watchUrl(node.jellyfinId, jellyfinUrl, serverId)} className="btn btn--secondary" item={node.jellyfinId} arrow>
-                {t('detail.watch')}
-              </WatchButton>
-            )}
-          </div>
-        )}
-      </aside>
+        </RefSheet>
+      )}
     </div>
   );
 }

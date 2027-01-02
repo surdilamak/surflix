@@ -18,13 +18,13 @@
  * by a dashed line. Phones keep every lane compacted to its own first card, so instead of a cross-lane
  * fork line the lane opens with a short dashed marker and "Branches from {title}": no
  * line ever leaves its own lane band. Below 1024 (where the panel used to sit static under the stage)
- * a tapped card opens the panel as a bottom sheet (HubDialog, native <dialog>).
+ * a tapped card opens the panel as a bottom sheet (RefSheet, shared with the film map).
  */
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Minus, Plus, X } from 'lucide-react';
-import { HubDialog } from '@/components/ui/hub-dialog';
+import { ArrowLeft, ArrowRight, Minus, Plus } from 'lucide-react';
+import { RefSheet, SHEET_QUERY } from './ref-sheet';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { posterUrl, watchUrl } from '@/lib/jellyfin';
 import { useLang } from './lang-provider';
@@ -54,8 +54,6 @@ const GEO_V2_PHONE: Geo = { ...GEO_V2, laneH: GEO_V2.laneH + 28, label: 28, padL
 const GUTTER = 136;
 /** phones: height of the "Branches from {title}" row that opens a forked lane */
 const FORK_H = 24;
-/** swipe-down distance (px) on the sheet handle that closes the sheet */
-const SWIPE_CLOSE = 72;
 const MIN_K = 0.2;
 const MAX_K = 2.4;
 
@@ -102,7 +100,7 @@ export function SagaStage({
   const [sheetOpen, setSheetOpen] = useState(false);
   const openerRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 1023px)');
+    const mq = window.matchMedia(SHEET_QUERY);
     const on = () => {
       setSheetMode(mq.matches);
       if (!mq.matches) setSheetOpen(false);
@@ -706,72 +704,21 @@ export function SagaStage({
       </div>
 
       {sheetMode && (
-        <HubDialog
+        <RefSheet
           open={sheetOpen && !!selected}
           onClose={() => setSheetOpen(false)}
           labelledBy="rx-ssheet-title"
-          className="rx-ssheet"
+          closeLabel={t('galaxy.close')}
           opener={openerRef}
         >
-          <SheetHandle onClose={() => setSheetOpen(false)} />
-          <button type="button" className="rx-ssheet-close" onClick={() => setSheetOpen(false)} aria-label={t('galaxy.close')}>
-            <X aria-hidden="true" />
-          </button>
           {selected && (
             <div className="rx-spanel">
               <p className="rx-spanel-kicker">{t('rx.tl.selected')}</p>
               {panelBody(selected, 'rx-ssheet-title')}
             </div>
           )}
-        </HubDialog>
+        </RefSheet>
       )}
-    </div>
-  );
-}
-
-/**
- * The sheet's drag handle: swipe it down to close (pointer events, so mouse and touch both work). The dialog
- * follows the finger; past SWIPE_CLOSE it closes, otherwise it snaps back. Reduced motion: no snap animation.
- */
-function SheetHandle({ onClose }: { onClose: () => void }) {
-  const start = useRef<{ y: number; id: number } | null>(null);
-  const sheet = (el: HTMLElement) => el.closest('dialog') as HTMLElement | null;
-  return (
-    <div
-      className="rx-ssheet-handle"
-      aria-hidden="true"
-      onPointerDown={(ev) => {
-        start.current = { y: ev.clientY, id: ev.pointerId };
-        ev.currentTarget.setPointerCapture(ev.pointerId);
-        const d = sheet(ev.currentTarget);
-        if (d) d.style.transition = 'none';
-      }}
-      onPointerMove={(ev) => {
-        const s0 = start.current;
-        if (!s0 || s0.id !== ev.pointerId) return;
-        const d = sheet(ev.currentTarget);
-        if (d) d.style.transform = `translateY(${Math.max(0, ev.clientY - s0.y)}px)`;
-      }}
-      onPointerUp={(ev) => {
-        const s0 = start.current;
-        start.current = null;
-        const d = sheet(ev.currentTarget);
-        if (!s0 || !d) return;
-        const dy = ev.clientY - s0.y;
-        d.style.transition = '';
-        d.style.transform = '';
-        if (dy > SWIPE_CLOSE) onClose();
-      }}
-      onPointerCancel={(ev) => {
-        start.current = null;
-        const d = sheet(ev.currentTarget);
-        if (d) {
-          d.style.transition = '';
-          d.style.transform = '';
-        }
-      }}
-    >
-      <span />
     </div>
   );
 }

@@ -354,8 +354,9 @@
 }
 
 /* below 1024 the panel is the bottom sheet (.rx-ssheet); the static copy under the stage is not shown */
-@media (max-width: 1023px) { .ref-v2 .rx-sstage > .rx-spanel { display: none; } }
-/* Watch order sheet: a native <dialog> (HubDialog) flush with the bottom edge, over the stage */
+@media (max-width: 1023px) { .ref-v2 .rx-sstage > .rx-spanel, .ref-v2 .rx-fm-stage > .rx-fm-panel { display: none; } }
+/* Reference bottom sheet (components/connections/ref-sheet.tsx), shared by Watch order and the film map:
+   a native <dialog> (HubDialog) flush with the bottom edge, over the stage */
 .ref-v2 .rx-ssheet {
   position: fixed; margin: auto auto 0; padding: 0 0 env(safe-area-inset-bottom); border: 0;
   width: 100%; max-width: 640px; max-height: calc(100svh - 48px - env(safe-area-inset-top));
@@ -379,6 +380,10 @@
 .ref-v2 .rx-ssheet-close svg { width: 20px; height: 20px; }
 .ref-v2 .rx-ssheet .rx-spanel { margin: 0; padding: 0 24px 24px; border-radius: 0; background: none; }
 .ref-v2 .rx-ssheet .rx-spanel-kicker { margin-top: -4px; }
+.ref-v2 .rx-ssheet .rx-fm-panel { margin: 0; padding: 0 24px 24px; border-radius: 0; background: none; }
+.ref-v2 .rx-ssheet .rx-fm-panel-label { margin-top: -4px; }
+/* the stage only takes focus back from the sheet; it is not a keyboard target, so no ring */
+.ref-v2 .rx-fm-canvas:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .ref-v2 .rx-ssheet { transition: none; }
   .ref-v2 .rx-ssheet[open] { animation: none; }
@@ -568,6 +573,9 @@
 .ref-v2 .rx-fm-story[data-clamp] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 9; overflow: hidden; }
 .ref-v2 .rx-fm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 20px; }
 .ref-root.ref-v2 .rx-fm-panel .rx-fm-actions { margin-left: -12px; }
+/* "Open {title}" wraps instead of running past the panel edge with a long title (the arrow stays on the last line) */
+.ref-v2 .rx-fm-actions .btn--quiet { max-width: 100%; white-space: normal; text-align: left; }
+.ref-v2 .rx-fm-actions .btn--quiet svg { flex: none; }
 
 /* "All N connections" */
 .ref-v2 .rx-fm-all { margin-top: 48px; }
