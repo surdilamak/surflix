@@ -4,7 +4,9 @@
  *
  * - Done steps and the current step are lit in accent ("you are here"); the last step is green.
  * - Partly ready lights the last step green as the current step.
- * - Declined ends the track at step 2 with a problem mark; Delayed marks step 3 (it stalls after approval).
+ * - Declined ends the track at step 2 with a problem mark; Delayed marks step 3 (it stalls after approval). A
+ *   problem stop is terminal: the steps after it are not drawn at all (UX audit 2027-01 M5), so the track does not
+ *   read as "declined for now, still in the pipe". The grid keeps four columns, so the steps stay where they were.
  * - The one celebratory gesture of the product: when the status turns AVAILABLE while the track is
  *   mounted, the last segment fills green once (400ms). Off under prefers-reduced-motion.
  *
@@ -69,13 +71,18 @@ export function StatusTrack({ status, className }: StatusTrackProps) {
     return 'todo';
   };
 
+  // terminal stops (REJECTED, FAILED) end the track at their own step
+  const steps = problem ? STEPS.slice(0, at + 1) : STEPS;
+
   return (
     <ol
       className={cn('rq2-track', celebrate && 'rq2-track--celebrate', className)}
       aria-label={t('hub.track.label')}
     >
-      {STEPS.map((step, i) => {
+      {steps.map((step, i) => {
         const state = stateOf(i);
+        // the track's end: no line after it (a problem stop or Ready to watch)
+        const end = i === steps.length - 1;
         const last = i === STEPS.length - 1;
         // a declined or delayed stop, and a partly ready last step, show their own word
         const label =
@@ -91,7 +98,7 @@ export function StatusTrack({ status, className }: StatusTrackProps) {
           >
             <span className="rq2-track-rail" aria-hidden="true">
               <span className="rq2-track-dot" />
-              {!last && (
+              {!end && (
                 <span className="rq2-track-line">
                   <span className="rq2-track-fill" />
                 </span>
