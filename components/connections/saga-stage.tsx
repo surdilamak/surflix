@@ -12,11 +12,19 @@
  * is outlined in accent; the panel is the dark "Selected" panel whose one accent is Watch ↗ (or
  * Request it for a title not on Surflix); the first view centres the selected title. The camera
  * maths gains a left inset for the gutter (0 in v1, so v1 is unchanged).
+ *
+ * Lines (owner, 2027-01-02): each lane has a thin rail through its cards in the current order (the watch
+ * path, at poster mid-height, under the posters); a lane that forks off another is joined to its parent
+ * by a dashed line. Phones keep every lane compacted to its own first card, so instead of a cross-lane
+ * fork line the lane opens with "Branches from {title}" and a short dashed stub into its first card: no
+ * line ever leaves its own lane band. Below 1024 (where the panel used to sit static under the stage)
+ * a tapped card opens the panel as a bottom sheet (HubDialog, native <dialog>).
  */
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Minus, Plus, X } from 'lucide-react';
+import { HubDialog } from '@/components/ui/hub-dialog';
 import { usePortal } from '@/lib/hooks/use-portal';
 import { posterUrl, watchUrl } from '@/lib/jellyfin';
 import { useLang } from './lang-provider';
@@ -37,6 +45,10 @@ const GEO_V2: Geo = { col: 112, cw: 92, ph: 138, rail: 69, laneH: 138 + 10 + 40 
 const GEO_V2_PHONE: Geo = { ...GEO_V2, laneH: GEO_V2.laneH + 28, label: 28, padL: 16, top: 8 };
 /** v2 desktop: width of the fixed lane-label gutter on the left of the stage */
 const GUTTER = 136;
+/** phones: height of the "Branches from {title}" row that opens a forked lane */
+const FORK_H = 24;
+/** swipe-down distance (px) on the sheet handle that closes the sheet */
+const SWIPE_CLOSE = 72;
 const MIN_K = 0.2;
 const MAX_K = 2.4;
 
@@ -78,6 +90,20 @@ export function SagaStage({
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);
+  // below 1024 the panel is a bottom sheet opened by a tap (the breakpoint where .rx-spanel stops floating)
+  const [sheetMode, setSheetMode] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const openerRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const on = () => {
+      setSheetMode(mq.matches);
+      if (!mq.matches) setSheetOpen(false);
+    };
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
   const geo = (phone ? GEO_V2_PHONE : GEO_V2);
   // spacing between titles widens when the saga is short, so the path fills the stage (measured after mount)
   const [col, setCol] = useState(geo.col);
@@ -92,6 +118,22 @@ export function SagaStage({
   const ordered = useMemo(() => [...saga.entries].sort((a, b) => index(a) - index(b)), [saga.entries, index]);
 
   const laneOf = useCallback((id: string) => Math.max(0, saga.lanes.findIndex((l) => l.id === id)), [saga.lanes]);
+  const byKey = useMemo(() => new Map(saga.entries.map((e) => [e.key, e])), [saga.entries]);
+  /** lanes whose fork parent is in this saga and that have cards of their own */
+  const forked = useMemo(
+    () => saga.lanes.map((l) => !!(l.fork && byKey.has(l.fork) && saga.entries.some((e) => e.lane === l.id))),
+    [saga.lanes, saga.entries, byKey]
+  );
+  /** top of each lane band; on phones a forked lane is FORK_H taller for its "Branches from" row */
+  const lanes = useMemo(() => {
+    const top: number[] = [];
+    let y = geo.top;
+    saga.lanes.forEach((_, i) => {
+      top.push(y);
+      y += geo.laneH + (phone && forked[i] ? FORK_H : 0);
+    });
+    return { top, bottom: y };
+  }, [saga.lanes, geo, phone, forked]);
   /**
    * Phones (UX audit 2027-01 M2): each lane starts at the left edge with its own first card, so no lane opens as an
    * empty band whose cards sit far right on the shared axis. Cards keep their order inside the lane; the shared
@@ -109,15 +151,21 @@ export function SagaStage({
   }, [ordered]);
   const slots = phone ? laneRank.longest : saga.entries.length;
   const world = useMemo(
-    () => ({ w: geo.padL + geo.padR + (slots - 1) * col + geo.cw, h: geo.top + saga.lanes.length * geo.laneH }),
-    [slots, saga.lanes.length, col, geo]
+    () => ({ w: geo.padL + geo.padR + (slots - 1) * col + geo.cw, h: Math.max(lanes.bottom, geo.top + geo.laneH) }),
+    [slots, lanes.bottom, col, geo]
   );
   const cardX = useCallback(
     (e: SagaEntry) => geo.padL + (phone ? laneRank.rank.get(e.key) ?? 0 : index(e)) * col,
     [index, col, geo, phone, laneRank]
   );
-  // v2 phones: the card sits under its lane label
-  const cardY = useCallback((e: SagaEntry) => geo.top + laneOf(e.lane) * geo.laneH + geo.label, [laneOf, geo]);
+  // v2 phones: the card sits under its lane label (and under the "Branches from" row of a forked lane)
+  const cardY = useCallback(
+    (e: SagaEntry) => {
+      const i = laneOf(e.lane);
+      return (lanes.top[i] ?? geo.top) + geo.label + (phone && forked[i] ? FORK_H : 0);
+    },
+    [laneOf, geo, lanes, phone, forked]
+  );
 
   // title targeted from outside (film map / search)
   const wanted = film ? saga.entries.find((e) => e.tmdbId && `${e.mediaType}:${e.tmdbId}` === film) : undefined;
@@ -251,6 +299,11 @@ export function SagaStage({
     },
     [cardX, cardY, glide, insetOf, usableH, leftOf, geo, clamp, apply, settle]
   );
+
+  const centerOnRef = useRef(centerOn);
+  useEffect(() => {
+    centerOnRef.current = centerOn;
+  }, [centerOn]);
 
   const zoomBy = useCallback(
     (factor: number) => {
@@ -412,11 +465,15 @@ export function SagaStage({
     return () => ro.disconnect();
   }, [apply, centerOn, clamp, settle, wanted, world, slots, geo, leftOf, start, col, phoneKnown]);
 
-  const choose = (e: SagaEntry) => {
+  const choose = (e: SagaEntry, el: HTMLElement) => {
     const view = viewRef.current;
     if (view?.dataset.dragged === '') return; // just dragged, not selecting
     setPicked(e.key);
     centerOn(e);
+    if (sheetMode) {
+      openerRef.current = el;
+      setSheetOpen(true);
+    }
   };
 
   // switching order: cards move on their own, the camera follows the selected title
@@ -426,7 +483,8 @@ export function SagaStage({
     const idx = (x: SagaEntry) => (m === 'story' ? x.story : x.rel);
     const inNew = [...saga.entries].sort((a, b) => idx(a) - idx(b));
     const e = picked || wanted ? selected : inNew.find((x) => x.lane === saga.lanes[0]?.id) ?? inNew[0];
-    if (e) requestAnimationFrame(() => setTimeout(() => centerOn(e), 60));
+    // through the ref: the centerOn of this render still holds the old order's card positions
+    if (e) requestAnimationFrame(() => setTimeout(() => centerOnRef.current(e), 60));
   };
 
   const released = (r: string) => {
@@ -436,12 +494,55 @@ export function SagaStage({
       : String(y);
   };
 
-  const byKey = new Map(saga.entries.map((e) => [e.key, e]));
   const pos = selected ? index(selected) + 1 : 0;
   const mapHref = (e: SagaEntry) => (e.count > 0 && e.tmdbId ? portalPath(`/${e.mediaType}/${e.tmdbId}`) || '/' : null);
 
   const selFilm = selected?.tmdbId && selected.mediaType ? `${selected.mediaType}:${selected.tmdbId}` : undefined;
   const selMap = selected ? mapHref(selected) : null;
+  // the panel's content, shared by the floating panel (from 1024) and the bottom sheet (below)
+  const panelBody = (selected: SagaEntry, titleId?: string) => (
+    <>
+      <div className="rx-spanel-head">
+        <span className="rx-spanel-poster">
+          {selected.jellyfinId && jellyfinUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={posterUrl(selected.jellyfinId, jellyfinUrl, 160)} alt="" />
+          ) : null}
+        </span>
+        <div>
+          <h2 className="rx-spanel-title" id={titleId}>{selected.title}</h2>
+          <p className="rx-spanel-meta">
+            {[selected.year, selected.mediaType === 'tv' ? t('tl.series') : t('rx.movie'), t(mode === 'story' ? 'tl.posStory' : 'tl.posRelease', { n: pos, total: saga.total })]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+          {mode === 'story' && selected.when && <p className="rx-spanel-meta">{t('rx.tl.setIn', { when: selected.when })}</p>}
+          {!selected.jellyfinId && <p className="rx-spanel-meta">{t('tl.missing')}</p>}
+        </div>
+      </div>
+      {selected.note && <p className="rx-spanel-note">{selected.note[loc]}</p>}
+      <div className="rx-spanel-actions">
+        {selected.jellyfinId ? (
+          <WatchButton href={watchUrl(selected.jellyfinId, jellyfinUrl, serverId)} className={mainCls} item={selected.jellyfinId} arrow>
+            {t('tl.watch')}
+          </WatchButton>
+        ) : (
+          // not on Surflix: Request it is the panel's one accent (review Q3); signed out the bar's Get access is
+          <a className={mainCls} href={`/catalog?q=${encodeURIComponent(selected.title)}`}>
+            {t('tl.request')}
+          </a>
+        )}
+        {selMap && (
+          // README: the title page (stage 3) does not exist yet, so this opens the film map
+          <a className="btn btn--quiet" href={selMap}>
+            {t('tl.map')}
+            <ArrowRight aria-hidden="true" />
+          </a>
+        )}
+      </div>
+    </>
+  );
+
   return (
     <div className="rx-page rx-page--one rx-saga-page">
       <PageHeader
@@ -488,26 +589,51 @@ export function SagaStage({
 
         <div className="rx-sview" ref={viewRef}>
           <div className="rx-strack" ref={trackRef} style={{ width: world.w, height: world.h }}>
-            <svg className="rx-sforks" width={world.w} height={world.h} aria-hidden="true">
-              {saga.lanes.map((l) => {
-                const own = ordered.filter((e) => e.lane === l.id);
-                const parent = l.fork ? byKey.get(l.fork) : undefined;
-                // phones: lanes are compacted to their own first card (M2), so a fork line would cross other lanes
-                if (phone || !own.length || !parent) return null;
-                const x = Math.min(cardX(parent), cardX(own[0])) - 11;
-                const y1 = cardY(parent) + geo.ph / 2;
-                const y2 = cardY(own[0]) + geo.ph / 2;
+            <svg className="rx-slines" width={world.w} height={world.h} aria-hidden="true">
+              {/* keyed by order and layout: the lines fade in again once the cards have moved (no fade with reduced motion) */}
+              <g key={`${mode}-${phone ? 'p' : 'd'}-${col}`} className="rx-slines-g">
+                {saga.lanes.map((l, i) => {
+                  const own = ordered.filter((e) => e.lane === l.id);
+                  if (!own.length) return null;
+                  const first = own[0];
+                  const last = own[own.length - 1];
+                  const y = cardY(first) + geo.ph / 2;
+                  const parent = forked[i] && l.fork ? byKey.get(l.fork) : undefined;
+                  let fork: string | null = null;
+                  if (parent && phone) {
+                    // stub: from beside the "Branches from" row, down into the first card's top edge
+                    const my = cardY(first) - FORK_H / 2 - 2;
+                    fork = `M${cardX(first) + 12} ${my} H${cardX(first) + 4} V${cardY(first) + 10}`;
+                  } else if (parent) {
+                    const x = Math.min(cardX(parent), cardX(first)) - 11;
+                    fork = `M${cardX(parent)} ${cardY(parent) + geo.ph / 2} H${x} V${y} H${cardX(first)}`;
+                  }
+                  return (
+                    <g key={l.id}>
+                      {own.length > 1 && <path className="rx-srail" data-lane={l.id} d={`M${cardX(first) + geo.cw / 2} ${y} H${cardX(last) + geo.cw / 2}`} />}
+                      {fork && <path className={phone ? 'rx-sfork rx-sfork--stub' : 'rx-sfork'} data-lane={l.id} d={fork} />}
+                    </g>
+                  );
+                })}
+              </g>
+            </svg>
+
+            {/* phones: a forked lane opens with where it branches from (the fork line itself would cross lanes) */}
+            {phone &&
+              saga.lanes.map((l, i) => {
+                const parent = forked[i] && l.fork ? byKey.get(l.fork) : undefined;
+                const first = ordered.find((e) => e.lane === l.id);
+                if (!parent || !first) return null;
                 return (
-                  <path
+                  <span
                     key={l.id}
-                    d={`M${cardX(parent)} ${y1} H${x} V${y2} H${cardX(own[0])}`}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.5}
-                  />
+                    className="rx-sbranch"
+                    style={{ transform: `translate3d(${cardX(first) + 16}px, ${cardY(first) - FORK_H - 2}px, 0)`, height: FORK_H, maxWidth: world.w - cardX(first) - 16 - geo.padR / 2 }}
+                  >
+                    {t('tl.branchesFrom', { title: parent.title })}
+                  </span>
                 );
               })}
-            </svg>
 
             {ordered.map((e) => {
               const when = e.jellyfinId ? (mode === 'story' ? e.when ?? released(e.release) : released(e.release)) : t('tl.missing');
@@ -517,13 +643,14 @@ export function SagaStage({
                 key={e.key}
                 type="button"
                 className="rx-scard"
+                data-lane={e.lane}
                 data-sel={selected?.key === e.key ? '' : undefined}
                 data-missing={e.jellyfinId ? undefined : ''}
                 aria-pressed={selected?.key === e.key}
                 // the card shows a short label (M4); the accessible name keeps the full title
                 aria-label={[e.title, when, seen ? t('viewer.watched') : ''].filter(Boolean).join(', ')}
                 style={{ width: geo.cw, transform: `translate3d(${cardX(e)}px, ${cardY(e)}px, 0)` }}
-                onClick={() => choose(e)}
+                onClick={(ev) => choose(e, ev.currentTarget)}
                 onFocus={() => centerOn(e)}
               >
                 <span className="rx-sposter" style={{ height: geo.ph }}>
@@ -549,7 +676,7 @@ export function SagaStage({
             <div className="rx-slabels" data-phone={phone ? '' : undefined} aria-hidden="true">
               <div ref={labelsRef} className="rx-slabels-in">
                 {saga.lanes.map((l, i) => (
-                  <span key={l.id} style={{ ['--y' as string]: `${geo.top + i * geo.laneH + (phone ? 0 : geo.ph / 2 - 12)}px` }}>
+                  <span key={l.id} style={{ ['--y' as string]: `${(lanes.top[i] ?? geo.top) + (phone ? 0 : geo.ph / 2 - 12)}px` }}>
                     {l.label[loc]}
                   </span>
                 ))}
@@ -559,50 +686,81 @@ export function SagaStage({
           <p className="rx-shint">{t('rx.tl.hint')}</p>
         </div>
 
-        {selected && (
+        {selected && !sheetMode && (
           <aside className="rx-spanel" ref={panelRef} aria-live="polite" aria-label={t('rx.tl.selected')}>
             <p className="rx-spanel-kicker">{t('rx.tl.selected')}</p>
-            <div className="rx-spanel-head">
-              <span className="rx-spanel-poster">
-                {selected.jellyfinId && jellyfinUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={posterUrl(selected.jellyfinId, jellyfinUrl, 160)} alt="" />
-                ) : null}
-              </span>
-              <div>
-                <h2 className="rx-spanel-title">{selected.title}</h2>
-                <p className="rx-spanel-meta">
-                  {[selected.year, selected.mediaType === 'tv' ? t('tl.series') : t('rx.movie'), t(mode === 'story' ? 'tl.posStory' : 'tl.posRelease', { n: pos, total: saga.total })]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-                {mode === 'story' && selected.when && <p className="rx-spanel-meta">{t('rx.tl.setIn', { when: selected.when })}</p>}
-                {!selected.jellyfinId && <p className="rx-spanel-meta">{t('tl.missing')}</p>}
-              </div>
-            </div>
-            {selected.note && <p className="rx-spanel-note">{selected.note[loc]}</p>}
-            <div className="rx-spanel-actions">
-              {selected.jellyfinId ? (
-                <WatchButton href={watchUrl(selected.jellyfinId, jellyfinUrl, serverId)} className={mainCls} item={selected.jellyfinId} arrow>
-                  {t('tl.watch')}
-                </WatchButton>
-              ) : (
-                // not on Surflix: Request it is the panel's one accent (review Q3); signed out the bar's Get access is
-                <a className={mainCls} href={`/catalog?q=${encodeURIComponent(selected.title)}`}>
-                  {t('tl.request')}
-                </a>
-              )}
-              {selMap && (
-                // README: the title page (stage 3) does not exist yet, so this opens the film map
-                <a className="btn btn--quiet" href={selMap}>
-                  {t('tl.map')}
-                  <ArrowRight aria-hidden="true" />
-                </a>
-              )}
-            </div>
+            {panelBody(selected)}
           </aside>
         )}
       </div>
+
+      {sheetMode && (
+        <HubDialog
+          open={sheetOpen && !!selected}
+          onClose={() => setSheetOpen(false)}
+          labelledBy="rx-ssheet-title"
+          className="rx-ssheet"
+          opener={openerRef}
+        >
+          <SheetHandle onClose={() => setSheetOpen(false)} />
+          <button type="button" className="rx-ssheet-close" onClick={() => setSheetOpen(false)} aria-label={t('galaxy.close')}>
+            <X aria-hidden="true" />
+          </button>
+          {selected && (
+            <div className="rx-spanel">
+              <p className="rx-spanel-kicker">{t('rx.tl.selected')}</p>
+              {panelBody(selected, 'rx-ssheet-title')}
+            </div>
+          )}
+        </HubDialog>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The sheet's drag handle: swipe it down to close (pointer events, so mouse and touch both work). The dialog
+ * follows the finger; past SWIPE_CLOSE it closes, otherwise it snaps back. Reduced motion: no snap animation.
+ */
+function SheetHandle({ onClose }: { onClose: () => void }) {
+  const start = useRef<{ y: number; id: number } | null>(null);
+  const sheet = (el: HTMLElement) => el.closest('dialog') as HTMLElement | null;
+  return (
+    <div
+      className="rx-ssheet-handle"
+      aria-hidden="true"
+      onPointerDown={(ev) => {
+        start.current = { y: ev.clientY, id: ev.pointerId };
+        ev.currentTarget.setPointerCapture(ev.pointerId);
+        const d = sheet(ev.currentTarget);
+        if (d) d.style.transition = 'none';
+      }}
+      onPointerMove={(ev) => {
+        const s0 = start.current;
+        if (!s0 || s0.id !== ev.pointerId) return;
+        const d = sheet(ev.currentTarget);
+        if (d) d.style.transform = `translateY(${Math.max(0, ev.clientY - s0.y)}px)`;
+      }}
+      onPointerUp={(ev) => {
+        const s0 = start.current;
+        start.current = null;
+        const d = sheet(ev.currentTarget);
+        if (!s0 || !d) return;
+        const dy = ev.clientY - s0.y;
+        d.style.transition = '';
+        d.style.transform = '';
+        if (dy > SWIPE_CLOSE) onClose();
+      }}
+      onPointerCancel={(ev) => {
+        start.current = null;
+        const d = sheet(ev.currentTarget);
+        if (d) {
+          d.style.transition = '';
+          d.style.transform = '';
+        }
+      }}
+    >
+      <span />
     </div>
   );
 }

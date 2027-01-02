@@ -155,6 +155,7 @@ const en: Dict = {
   'tl.posStory': '{n} of {total} in story order',
   'tl.posRelease': '{n} of {total} by release',
   'tl.released': 'Released {when}',
+  'tl.branchesFrom': 'Branches from {title}',
 
   // just added
   'new.h1': 'Just added',
@@ -493,6 +494,7 @@ const id: Dict = {
   'tl.posStory': 'Ke-{n} dari {total} di urutan cerita',
   'tl.posRelease': 'Ke-{n} dari {total} di urutan rilis',
   'tl.released': 'Rilis {when}',
+  'tl.branchesFrom': 'Bercabang dari {title}',
 
   'new.h1': 'Baru masuk',
   'new.sub': 'Film dan serial terbaru di Surflix. Judul yang petanya sudah jadi langsung membukanya; sisanya masih menunggu peta.',
