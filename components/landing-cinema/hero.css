@@ -17,7 +17,6 @@
 }
 .lc-display { margin: 0; font-size: var(--lc-display); line-height: 1; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
 .lc-h2 { margin: 0; font-size: var(--lc-h2); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
-.lc-heading { margin: 0; font-size: var(--lc-heading); line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
 .lc-lead { margin: 0; font-size: var(--lc-lead); line-height: 1.4; }
 .lc-body { margin: 0; font-size: 16px; line-height: 1.5; color: var(--rq-muted); }
 .lc-small { margin: 0; font-size: 14px; line-height: 1.45; color: var(--rq-muted); }

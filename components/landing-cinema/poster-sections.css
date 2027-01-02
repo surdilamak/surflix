@@ -1,7 +1,7 @@
 /*
  * Cinematic landing · poster sections (PLAN §3 M5; LC-10 shelf, LC-11 Explore band, LC-07 final band).
  * Shares the type scale and buttons from hero.css and the section padding from text-sections.css (.lc-sec).
- * Relationship colours are the landing's existing ones (landing-v2.css --lp2-rel-*). Motion: MOTION §4, §7, §9.
+ * Relationship colours are the landing's existing ones (the old landing-v2.css --lp2-rel-* values). Motion: MOTION §4, §7, §9.
  */
 .lc-explore, .lc-final {
   --lc-rel-homage: #f7941d;

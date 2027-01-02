@@ -1,5 +1,5 @@
 /*
- * Home v3 (IA v3, ONE_DOMAIN): the pieces landing-v2.css (lp2-*) and request.css (rq2-*) do not have.
+ * Home v3 (IA v3): the pieces request.css (rq2-*) does not have.
  * Figma 127:5367 / 128:5037 (signed out), 129:588 / 129:2370 (signed in), build notes 134:3574.
  */
 .rq3-home { display: block; }
@@ -9,33 +9,12 @@
 .rq3-wide-only { display: none; }
 @media (min-width: 1024px) { .rq3-narrow-only { display: none; } .rq3-wide-only { display: inline; } }
 
-/* signed-out content sits inside the hub chrome: no full-screen height of its own */
-.lp-root.rq3-out { min-height: 0; background: transparent; }
-.rq3-out .lp2 { padding-bottom: 64px; }
-
-/* Explore door: its three parts as small links above the stretched card link (F2) */
-.rq3-door-links { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 0 8px; margin: 8px 0 0 -12px; }
-.rq3-door-links a {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--r, 8px);
-  color: var(--ink); font-size: 15px; font-weight: 500;
-}
-.rq3-door-links a:hover { background: var(--surface-2); }
-.rq3-door-links a:focus-visible { outline: 3px solid var(--accent); outline-offset: 0; }
-@media (min-width: 768px) and (max-width: 1023px) { .rq3-door-links { grid-column: 2; } }
-
-/* Watch door: a button that opens Get access, plus the Account needed chip */
-.rq3-door-h { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.lp-root .rq3-door-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
-/* 44px tall target, same line box: padding given back by margin (QA m1) */
-.lp-root .rq3-door-btn { display: inline-flex; align-items: center; min-height: 44px; padding-block: 8px; margin-block: -8px; }
+/* Watch door: the Account needed chip */
 .rq3-chip {
   position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 2px 8px; border-radius: 4px;
   background: var(--surface-2); color: var(--ink); font-size: 13px; font-weight: 500; line-height: 16px; letter-spacing: 0;
 }
 .rq3-chip svg { width: 14px; height: 14px; }
-
-.rq3-out-rail .rq2-shead { margin-bottom: 16px; }
-.rq3-figures { margin-top: 24px; }
 
 /* phone rails: 150px cards, 12px gap, so ~2.3 show and the next one peeks (F17) */
 @media (max-width: 767px) {

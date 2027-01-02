@@ -50,34 +50,10 @@
 
 .ref-v2 .rx-head { display: grid; gap: 16px; align-items: end; }
 .ref-v2 .rx-head-copy { min-width: 0; }
-.ref-v2 .rx-kicker {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -12px 0 0;
-  font-size: var(--rx-small); font-weight: 500; color: var(--ink);
-}
-.ref-v2 .rx-kicker svg { width: 16px; height: 16px; }
 .ref-v2 .rx-title { margin: 0; font-size: var(--rx-title); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
-.ref-v2 .rx-sub { margin: 4px 0 0; font-size: var(--rx-lead); line-height: 1.4; color: var(--muted); text-wrap: pretty; }
-.ref-v2 .rx-meta { margin: 6px 0 0; font-size: var(--rx-small); color: var(--muted); }
 @media (min-width: 768px) {
   .ref-v2 .rx-head { grid-template-columns: minmax(0, 1fr) auto; gap: 24px; }
 }
-
-/* Lens switch: one control on every Explore page (frames 75 / 105 / 106 / 107 / 109) */
-.ref-v2 .rx-lens {
-  display: flex; gap: 4px; padding: 4px; border-radius: var(--rx-r); background: var(--surface);
-  overflow-x: auto; scrollbar-width: none;
-}
-.ref-v2 .rx-lens::-webkit-scrollbar { display: none; }
-.ref-v2 .rx-lens > * {
-  flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: 0 16px; border-radius: 6px;
-  font-size: var(--rx-body); font-weight: 500; white-space: nowrap; color: var(--muted);
-  transition: background-color 0.15s, color 0.15s;
-}
-.ref-root.ref-v2 .rx-lens a { color: var(--muted); }
-.ref-root.ref-v2 .rx-lens a:hover { color: var(--ink); background: var(--raised); }
-.ref-v2 .rx-lens [aria-current='page'] { background: var(--raised-hover); color: var(--ink); }
-@media (min-width: 768px) { .ref-v2 .rx-lens > * { flex: none; } }
 
 .ref-v2 .rx-section { margin-top: 64px; }
 @media (min-width: 768px) { .ref-v2 .rx-section { margin-top: 80px; } }
@@ -85,21 +61,6 @@
 .ref-v2 .rx-h2-sub { margin: 6px 0 0; font-size: var(--rx-small); color: var(--muted); }
 
 .ref-v2 .rx-tile { border-radius: var(--rx-r); background: var(--surface); }
-
-.ref-root.ref-v2 .rx-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--rx-r); cursor: pointer;
-  font: inherit; font-size: var(--rx-body); font-weight: 500; white-space: nowrap;
-  background: var(--raised); color: var(--ink);
-  transition: background-color 0.15s;
-}
-.ref-root.ref-v2 .rx-btn:hover { background: var(--raised-hover); }
-.ref-root.ref-v2 .rx-btn--primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.ref-root.ref-v2 .rx-btn--primary:hover { background: var(--accent-hover); }
-.ref-root.ref-v2 .rx-btn--primary:active { background: var(--accent-active); }
-.ref-root.ref-v2 .rx-btn--text { background: none; padding: 0 12px; }
-.ref-root.ref-v2 .rx-btn--text:hover { background: var(--raised); }
-.ref-root.ref-v2 .rx-btn svg { width: 16px; height: 16px; flex: none; }
 
 .ref-v2 .rx-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--muted)); }
 .ref-v2 .rx-sr {
@@ -132,10 +93,6 @@
   position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 8px);
   margin: 0; padding: 8px; list-style: none;
   border-radius: var(--rx-r); background: var(--raised); color: var(--ink);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ref-v2 .rx-lens > *, .ref-root.ref-v2 .rx-btn { transition: none; }
 }
 
 /* ── 3. Connections index (105:3650 / 105:3923) ────────────────────────── */
@@ -200,12 +157,6 @@
 .ref-root.ref-v2 .rx-stretch:focus-visible { outline: none; } /* the ring is drawn on the card */
 .ref-v2 .rx-stretch::after { content: ''; position: absolute; inset: 0; border-radius: var(--rx-r); }
 .ref-v2 .rx-saga-card:has(.rx-stretch:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ref-v2 .rx-phone-only { display: inline; }
-.ref-v2 .rx-desk-only { display: none; }
-@media (min-width: 768px) {
-  .ref-v2 .rx-phone-only { display: none; }
-  .ref-v2 .rx-desk-only { display: inline; }
-}
 
 /* ── 4a. Watch in order index (106:3796 / 106:3975) ────────────────────── */
 .ref-v2 .rx-sagas { margin-top: 32px; }
@@ -216,16 +167,6 @@
 .ref-v2 .rx-saga-card:hover { background: color-mix(in srgb, var(--surface) 60%, var(--raised)); }
 .ref-v2 .rx-saga-name { margin: 0; font-size: var(--rx-h2); font-weight: 500; line-height: 1.2; }
 .ref-v2 .rx-saga-count { margin: 6px 0 0; font-size: var(--rx-small); color: var(--muted); }
-.ref-v2 .rx-saga-shelf { display: flex; gap: var(--rx-gap); margin-top: 16px; }
-.ref-v2 .rx-saga-poster, .ref-v2 .rx-saga-rest {
-  position: relative; flex: none; width: 64px; height: 96px; overflow: hidden;
-  border-radius: 4px; background: var(--raised);
-}
-.ref-v2 .rx-saga-poster img { width: 100%; height: 100%; object-fit: cover; }
-.ref-v2 .rx-saga-poster[data-desk-only] { display: none; }
-@media (min-width: 768px) { .ref-v2 .rx-saga-poster[data-desk-only] { display: block; } }
-.ref-v2 .rx-saga-rest { display: inline-flex; align-items: center; justify-content: center; font-size: var(--rx-small); font-weight: 500; border-radius: var(--rx-r); }
-.ref-v2 .rx-saga-ghost { position: absolute; inset: auto 4px 4px; font-size: 10px; line-height: 1.2; color: var(--muted); }
 .ref-v2 .rx-pairs { margin-top: 32px; }
 .ref-v2 .rx-pairs-h { margin: 0; font-size: var(--rx-body); font-weight: 500; }
 .ref-v2 .rx-pairs ul { display: grid; gap: 0 24px; margin: 8px 0 0; padding: 0; list-style: none; }
@@ -241,15 +182,6 @@
 @media (prefers-reduced-motion: reduce) { .ref-v2 .rx-saga-card { transition: none; } }
 
 /* ── 4b. One saga (107:3983 / 107:4157) ────────────────────────────────── */
-.ref-v2 .rx-saga-tip { margin: 12px 0 0; max-width: 36em; color: var(--muted); line-height: 1.5; text-wrap: pretty; }
-.ref-v2 .rx-saga-controls { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
-@media (min-width: 768px) { .ref-v2 .rx-saga-controls { align-items: flex-end; align-self: start; } }
-/* Story / Release: the lens switch's shape, buttons instead of links */
-.ref-root.ref-v2 .rx-seg { align-self: flex-start; }
-@media (min-width: 768px) { .ref-root.ref-v2 .rx-seg { align-self: flex-end; } }
-.ref-root.ref-v2 .rx-seg button { border: 0; background: none; font: inherit; cursor: pointer; }
-.ref-root.ref-v2 .rx-seg button:hover { color: var(--ink); background: var(--raised); }
-.ref-root.ref-v2 .rx-seg button[aria-pressed='true'] { background: var(--raised-hover); color: var(--ink); }
 
 .ref-v2 .rx-sstage {
   position: relative; margin-top: 24px; border-radius: var(--rx-r); background: var(--surface);
@@ -334,8 +266,6 @@
 .ref-v2 .rx-spanel-meta { margin: 6px 0 0; font-size: var(--rx-small); color: var(--muted); }
 .ref-v2 .rx-spanel-note { margin: 20px 0 0; font-size: 1.125rem; line-height: 1.5; max-width: 65ch; }
 .ref-v2 .rx-spanel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 20px; }
-/* the panel's main button keeps one size whether it is orange (signed in) or secondary (signed out, see v2/accent.ts) */
-.ref-root.ref-v2 .rx-spanel-actions .rx-btn--main { min-height: 48px; padding: 0 24px; font-weight: 600; }
 @media (max-width: 767px) {
   .ref-v2 .rx-spanel-actions { flex-direction: column; align-items: stretch; }
 }
@@ -391,9 +321,6 @@
 
 /* phone fixes (frame 107:4157 / 105:3923): the lens fits in 358px; the panel is its own tile under the stage */
 .ref-v2 .rx-head > * { min-width: 0; }
-@media (max-width: 767px) {
-  .ref-v2 .rx-lens > * { padding: 0 12px; }
-}
 @media (max-width: 1023px) {
   .ref-v2 .rx-sstage { background: none; }
   .ref-v2 .rx-szoom { padding: 16px 16px 0; border-radius: var(--rx-r) var(--rx-r) 0 0; background: var(--surface); }
@@ -435,7 +362,6 @@
 }
 .ref-v2 .rx-gx-empty-h { margin: 0; font-size: 1.25rem; font-weight: 500; }
 .ref-v2 .rx-gx-empty p { margin: 8px 0 12px; color: var(--muted); line-height: 1.5; }
-.ref-root.ref-v2 .rx-gx-empty .rx-btn--text { margin-left: -12px; }
 
 .ref-v2 .rx-gx-foot {
   position: absolute; z-index: 3; left: var(--margin); bottom: 16px;
@@ -447,10 +373,6 @@
 .ref-v2 .rx-gx-count { margin-left: 4px; font-size: var(--rx-small); color: var(--muted); }
 .ref-v2 .rx-gx-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: var(--rx-small); color: var(--muted); }
 .ref-v2 .rx-gx-extra label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
-.ref-root.ref-v2 .rx-gx-link {
-  min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: var(--ink);
-  text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
-}
 
 .ref-v2 .rx-gx-panel {
   position: absolute; z-index: 5; left: 16px; right: 16px; bottom: 16px;
@@ -595,7 +517,6 @@
 /* no map yet */
 .ref-v2 .rx-fm-nomap { margin-top: 24px; padding: 24px; }
 .ref-v2 .rx-fm-nomap-body { margin: 8px 0 0; max-width: 60ch; color: var(--muted); }
-.ref-root.ref-v2 .rx-fm-nomap .rx-btn--main { min-height: 48px; padding: 0 24px; }
 
 @media (min-width: 768px) {
   .ref-v2 .rx-fm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -618,9 +539,6 @@
 }
 
 /* ── 7. Targets ≥44px (Arka QA m4) ──────────────────────────────────────── */
-/* Reference footer links were 23px tall on desktop (44px only under pointer: coarse) */
-.ref-root.ref-v2 .ref-footer nav { align-items: center; gap: 0 8px; }
-.ref-root.ref-v2 .ref-footer nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 8px; }
 /* the sheet handle on the Galaxy (phone and tablet): the bar stays thin, the button is 44px tall */
 .ref-root.ref-v2 .rx-gx-handle { height: 44px; margin: -20px 0 -8px; }
 

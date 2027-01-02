@@ -80,7 +80,6 @@
 }
 .ad-top-title { flex: 1; font-size: 15px; font-weight: 600; }
 .ad-main { padding: 16px 16px 64px; min-width: 0; }
-.ad-narrow { max-width: 640px; }
 @media (min-width: 1024px) {
   .ad-shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); }
   .ad-side {
@@ -142,10 +141,6 @@
 /* ── Tiles and stat tiles (§3.2) ── */
 .ad-tile { background: var(--c-surface); border-radius: var(--ad-r); padding: 16px; }
 .ad-tile--flush { padding: 0; }
-.ad-tile--link { display: block; transition: background var(--dur-quick) var(--ease-standard); }
-.ad-tile--link:hover { background: var(--c-raised); }
-.ad-label { font-size: 0.875rem; color: var(--c-muted); margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
-.ad-label svg { width: 16px; height: 16px; }
 .ad-stat {
   position: relative; display: flex; flex-direction: column; min-height: 112px; padding: 16px;
   border-radius: var(--ad-r); background: var(--c-surface);
@@ -162,17 +157,16 @@ a.ad-stat:hover { background: var(--c-raised); }
 .ad-bar i { display: block; height: 100%; background: var(--c-ink); }
 
 /* ── Status pill (§3.2): colour only in the dot ── */
-.ad-status, .ad-badge {
+.ad-status {
   display: inline-flex; align-items: center; gap: 8px; min-height: 24px; padding: 0 10px; border-radius: 999px;
   background: var(--c-raised); color: var(--c-ink); font-size: 13px; font-weight: 500; line-height: 1.2; white-space: nowrap;
 }
-.ad-status::before, .ad-badge::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c-muted); }
-.ad-status[data-tone='green']::before, .ad-badge[data-tone='green']::before { background: var(--ad-green); }
-.ad-status[data-tone='blue']::before, .ad-badge[data-tone='blue']::before { background: var(--ad-blue); }
-.ad-status[data-tone='yellow']::before, .ad-badge[data-tone='yellow']::before { background: var(--ad-yellow); }
-.ad-status[data-tone='red']::before, .ad-badge[data-tone='red']::before { background: var(--ad-red); }
-.ad-status[data-tone='done']::before, .ad-badge[data-tone='done']::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c-muted); }
-.ad-badge svg { width: 12px; height: 12px; }
+.ad-status::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c-muted); }
+.ad-status[data-tone='green']::before { background: var(--ad-green); }
+.ad-status[data-tone='blue']::before { background: var(--ad-blue); }
+.ad-status[data-tone='yellow']::before { background: var(--ad-yellow); }
+.ad-status[data-tone='red']::before { background: var(--ad-red); }
+.ad-status[data-tone='done']::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c-muted); }
 /* the plain tag (relationship, "Series"): no dot */
 .ad-tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; background: var(--c-raised); color: var(--c-ink); font-size: 13px; font-weight: 500; white-space: nowrap; }
 
@@ -246,7 +240,6 @@ select.ad-field { appearance: none; background-image: url("data:image/svg+xml,%3
 .ad-table .ad-act > * { position: relative; z-index: 1; }
 .ad-act-row { display: inline-flex; align-items: center; gap: 4px; }
 .ad-table .ad-sub { display: block; margin-top: 2px; font-size: 13px; color: var(--c-muted); }
-.ad-table .ad-m { display: none; }
 .ad-cell-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ad-cell-title > div { min-width: 0; }
 .ad-cell-title strong { font-weight: 500; }
@@ -259,7 +252,6 @@ select.ad-field { appearance: none; background-image: url("data:image/svg+xml,%3
 .ad-table tbody tr.ad-expand:hover { background: transparent; }
 .ad-table-foot { display: grid; gap: 8px; justify-items: center; padding: 16px; }
 .ad-table-foot .ad-micro { color: var(--c-muted); }
-.ad-table-state { padding: 24px 16px; border-top: 1px solid var(--ad-line); }
 .ad-skel-row { height: 52px; border-top: 1px solid var(--ad-line); padding: 14px 16px; }
 .ad-skel-row > i { display: block; height: 24px; border-radius: 4px; background: var(--c-raised); animation: ad-pulse 1.4s ease-in-out infinite; }
 /* below 1024 (phones and the 768 tablet, where six columns do not fit): a list of two-line rows, no surface per
@@ -274,7 +266,6 @@ select.ad-field { appearance: none; background-image: url("data:image/svg+xml,%3
   .ad-table td.ad-main-cell { flex: 1 1 auto; min-width: 0; }
   .ad-table td.ad-act { width: auto; flex: none; }
   .ad-table .ad-cell-title > div { flex: 1 1 auto; min-width: 0; }
-  .ad-table .ad-m { display: inline; }
   .ad-table .ad-m-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .ad-table .ad-m-line > strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ad-table .ad-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

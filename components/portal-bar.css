@@ -3,21 +3,6 @@
  * Pill = fully rounded shape; the active one is orange (#ff5200) with dark ink. No hairlines, no glass.
  * Inherits the host site's font; colors via --pb-*.
  */
-.pb-bar {
-  position: sticky; top: 0; z-index: 60;
-  background: transparent; /* the glass layer below fades in once the page scrolls */
-  color: var(--pb-ink, #fff);
-  view-transition-name: pb-bar; /* the bar stays put while the page crossfades on navigation */
-  font-size: 14px; line-height: 1.2; font-weight: 500; letter-spacing: 0;
-}
-/* Glass layer: invisible at the top of the page, 90% of the site colour with a blur once scrolled. */
-.pb-bar::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: color-mix(in srgb, var(--pb-bg, #0d0d0f) 90%, transparent);
-  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
-  opacity: 0; transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.pb-bar[data-scrolled]::before, .pb-bar[data-open]::before { opacity: 1; }
 
 /* Page-to-page navigation: a short crossfade of the content (browsers without support just load the page). */
 @view-transition { navigation: auto; }
@@ -27,129 +12,18 @@
    desktop only (>= 1024); the landing names the clicked poster the same way (poster-sections.tsx) */
 @media (min-width: 1024px) { [data-tp-poster] { view-transition-name: tp-poster; } }
 
-.pb-in {
-  display: flex; align-items: center; gap: 12px;
-  width: 100%; max-width: var(--pb-max, none); margin-inline: auto;
-  min-height: 56px; padding: 4px var(--pb-pad, 16px);
-}
-.pb-bar a, .pb-bar button { color: inherit; text-decoration: none; font: inherit; }
-.pb-logo { display: inline-flex; align-items: center; min-height: 44px; flex: none; } /* the brand mark never shrinks (Arka D1) */
-.pb-bar .pb-wordmark { display: none; height: 24px; width: auto; }
-.pb-bar .pb-mark { display: block; height: 24px; width: auto; }
-.pb-name { display: none; flex: none; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-
-/* local links (Home/Trending…, All maps/Galaxy) */
-.pb-bar .pb-nav { display: none; gap: 2px; align-items: center; margin-left: 8px; }
-.pb-nav a {
-  display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 8px;
-  color: var(--pb-muted, #a3a3ab); white-space: nowrap; transition: background 0.18s, color 0.18s;
-}
-.pb-nav a:hover { color: var(--pb-ink, #fff); background: var(--pb-hover, rgba(255, 255, 255, 0.06)); }
-.pb-nav a[aria-current='page'] { color: var(--pb-ink, #fff); background: var(--pb-raised, #232327); font-weight: 600; }
-
-/* pill: three sites */
-.pb-switch {
-  display: flex; gap: 2px; padding: 4px; margin-left: auto;
-  background: var(--pb-raised, #232327); border-radius: 999px;
-}
-.pb-switch a {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 40px; padding: 0 16px; border-radius: 999px;
-  color: var(--pb-muted, #a3a3ab); white-space: nowrap;
-  transition: background 0.18s, color 0.18s;
-}
-.pb-switch a:hover { color: var(--pb-ink, #fff); }
-.pb-ext { flex: none; margin-left: 4px; opacity: 0.8; }
-.pb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.pb-switch a[aria-current='page'] { background: var(--pb-accent, #ff5200); color: #0d0d0f; font-weight: 600; }
-.pb-full { display: none; }
-
-/* pill: language */
-.pb-lang { display: inline-flex; gap: 2px; padding: 4px; background: var(--pb-raised, #232327); border-radius: 999px; }
-.pb-lang button {
-  min-width: 40px; min-height: 40px; padding: 0 8px; border: 0; border-radius: 999px;
-  background: transparent; color: var(--pb-muted, #a3a3ab); cursor: pointer;
-  font-size: 13px; font-weight: 600; letter-spacing: 0.02em;
-  transition: background 0.18s, color 0.18s;
-}
-.pb-lang button:hover { color: var(--pb-ink, #fff); }
-.pb-lang button[aria-pressed='true'] { background: var(--pb-ink, #fff); color: var(--pb-bg, #0d0d0f); }
-.pb-bar :focus-visible { outline: 2px solid var(--pb-accent, #ff5200); outline-offset: 2px; }
-
-@media (min-width: 768px) {
-  .pb-in { min-height: 0; padding-block: 16px; padding-inline: var(--pb-pad, 24px); gap: 16px; } /* 8-point grid: 16 above and 16 below */
-  .pb-bar .pb-wordmark { display: block; }
-  .pb-bar .pb-mark { display: none; }
-  .pb-name { display: inline; }
-  .pb-bar .pb-nav { display: flex; }
-  .pb-switch a { min-height: 36px; }
-  .pb-lang button { min-width: 36px; min-height: 36px; }
-  .pb-logo { min-height: 36px; }
-  .pb-short { display: none; }
-  .pb-full { display: inline; }
-}
 /* narrow laptop: long local links (the Request Hub's five, plus the My requests badge) move to their own
    line. Up to 1279px they cannot share one row with the logo, the portal name, the site pill and a
    signed-in account without crushing the logo (Arka D1). 768-1023 is handled below for every site. */
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .pb-in:has(> .pb-nav--long) { flex-wrap: wrap; row-gap: 0; }
-  .pb-bar .pb-in > .pb-nav--long { order: 5; flex-basis: 100%; margin: 0 -12px 8px; }
-}
 /* 1280-1439 with the long links on one row: the site pill uses its short label (the portal name next to the
    logo already says "Request Hub") and a signed-in account shows as its avatar, the name stays readable to
    screen readers. Measured at 1280, signed in, Indonesian: 17px of slack. */
-@media (min-width: 1280px) and (max-width: 1439px) {
-  .pb-in:has(> .pb-nav--long) { gap: 12px; }
-  .pb-in:has(> .pb-nav--long) .pb-short { display: inline; }
-  .pb-in:has(> .pb-nav--long) .pb-full { display: none; }
-  .pb-in:has(> .pb-nav--long) > .pb-account .pb-account-name {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-  }
-  .pb-in:has(> .pb-nav--long) > .pb-account .pb-account-btn--user > svg { display: none; }
-  .pb-in:has(> .pb-nav--long) > .pb-account .pb-account-btn--user { padding: 0 4px; }
-}
-/* 1440-1599: everything is full size again; a long account name is capped so it cannot push the row over */
-@media (min-width: 1440px) and (max-width: 1599px) {
-  .pb-in:has(> .pb-nav--long) > .pb-account .pb-account-name { max-width: 88px; }
-}
 /* 768-1023: exactly two rows on every site. Row 1 = logo, site pill (short labels), language, bell and
    the account as an avatar; row 2 = the local links. The portal name is dropped here because the active
    site pill already says it. Without this the bar wrapped to three rows (Arka N3). */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .pb-in { flex-wrap: wrap; row-gap: 8px; }
-  .pb-name { display: none; }
-  .pb-short { display: inline; }
-  .pb-full { display: none; }
-  .pb-bar .pb-in > .pb-nav { order: 5; flex-basis: 100%; margin: 0 -12px; }
-  /* account as an avatar: the name stays readable to screen readers (visually hidden, not removed) */
-  .pb-in > .pb-account .pb-account-name {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-  }
-  .pb-in > .pb-account .pb-account-btn--user > svg { display: none; }
-  .pb-in > .pb-account .pb-account-btn--user { padding: 0 4px; }
-}
 /* phone: site pill + hamburger; logo, name, local links, and language move into the menu */
-.pb-burger {
-  display: none; flex: 0 0 auto; align-items: center; justify-content: center;
-  width: 48px; height: 48px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
-  background: var(--pb-raised, #232327); color: var(--pb-ink, #fff);
-}
-.pb-panel, .pb-scrim { display: none; }
+.pb-panel { display: none; }
 @media (max-width: 767px) {
-  .pb-in {
-    position: relative; z-index: 2; gap: 8px;
-    padding-top: calc(env(safe-area-inset-top, 0px) + 16px); padding-bottom: 16px;
-    min-height: 0;
-  }
-  .pb-bar .pb-logo, .pb-name, .pb-in > .pb-nav, .pb-in > .pb-lang { display: none; }
-  .pb-switch { margin-left: 0; flex: 1; justify-content: space-between; }
-  .pb-switch a { flex: 1; padding: 0 4px; font-size: 13px; min-height: 40px; }
-  .pb-ext { width: 8px; height: 8px; margin-left: 3px; } /* keeps the pill inside 360px screens */
-  .pb-burger { display: inline-flex; }
-  .pb-scrim {
-    display: block; position: fixed; inset: 0; z-index: 1; border: 0; padding: 0; cursor: default;
-    background: rgba(0, 0, 0, 0.55);
-  }
   .pb-panel {
     display: flex; flex-direction: column; gap: 4px;
     position: absolute; left: 0; right: 0; top: 100%; z-index: 2;
@@ -157,110 +31,13 @@
     padding: 4px var(--pb-pad, 16px) 20px;
     background: var(--pb-bg, #0d0d0f);
   }
-  .pb-bar .pb-panel .pb-nav { display: flex; flex-direction: column; align-items: stretch; gap: 2px; margin: 0; }
-  .pb-panel .pb-nav a { min-height: 48px; padding: 0 12px; font-size: 17px; border-radius: 8px; }
-  .pb-panel-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
   .pb-lang--panel { display: inline-flex; }
-  .pb-home-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--pb-muted, #a3a3ab); }
-}
-/* 360 and below: the arrow goes, the hidden "(opens in a new tab)" stays, so the pills keep their side room (Arka D7) */
-@media (max-width: 360px) {
-  .pb-ext { display: none; }
-}
-/* phone: the site's most-used links as a compact second row under the bar (Request Hub: Home, Browse,
-   My requests), so they do not hide behind the hamburger. Same 8px-radius tabs as the desktop links,
-   which keeps them apart from the round site pill above. */
-.pb-row { display: none; }
-.pb-row-wrap { display: contents; }
-@media (max-width: 767px) {
-  .pb-bar[data-row] .pb-in { padding-bottom: 4px; }
-  /* the row collapses (grid 1fr -> 0fr) while scrolling down; the sticky bar shrinks with it (Arka D3).
-     The links stay focusable: focus moving in reopens the row (historically portal-bar.tsx). */
-  .pb-row-wrap {
-    display: grid; grid-template-rows: 1fr; position: relative; z-index: 2;
-    transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .pb-row-in { min-height: 0; overflow: hidden; }
-  .pb-bar[data-row-hidden] .pb-row-wrap { grid-template-rows: 0fr; }
-  .pb-bar[data-row][data-row-hidden] .pb-in { padding-bottom: 16px; } /* the same bar height as a site without the row */
-  .pb-bar[data-row] .pb-in { transition: padding-bottom 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-  .pb-row {
-    position: relative; z-index: 2; display: flex; gap: 4px;
-    padding: 4px var(--pb-pad, 16px) 8px; /* 4px on top keeps the focus ring inside the clip */
-  }
-  .pb-row a {
-    flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    min-height: 44px; padding: 0 8px; border-radius: 8px;
-    color: var(--pb-muted, #a3a3ab); font-size: 14px; white-space: nowrap;
-    transition: background 0.18s, color 0.18s;
-  }
-  .pb-row a[aria-current='page'] { color: var(--pb-ink, #fff); background: var(--pb-raised, #232327); font-weight: 600; }
-  .pb-bar[data-open] .pb-row { display: none; }
-  .pb-bar[data-row] .pb-toast-wrap { top: calc(env(safe-area-inset-top, 0px) + 140px); } /* below the second row */
-  .pb-bar[data-row][data-row-hidden] .pb-toast-wrap { top: calc(env(safe-area-inset-top, 0px) + 92px); }
-}
-.pb-count {
-  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
-  background: var(--pb-accent, #ff5200); color: #0d0d0f; font-size: 12px; font-weight: 700; line-height: 1;
-}
-.pb-nav .pb-count { margin-left: 8px; }
-
-/* coarse pointers: the site pill, language buttons and local links reach 44px (UX-21) */
-@media (pointer: coarse) {
-  .pb-bar .pb-switch a { min-height: 44px; }
-  .pb-bar .pb-lang button { min-width: 44px; min-height: 44px; }
-  .pb-nav a { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pb-row a, .pb-row-wrap, .pb-bar[data-row] .pb-in { transition: none; }
-  .pb-switch a, .pb-lang button, .pb-nav a, .pb-bar::before { transition: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   [data-tp-poster] { view-transition-name: none; } /* no flight, no shared element: a plain swap */
 }
-
-/* account entry (Reference): far right of the bar, set apart from the page links */
-.pb-account { position: relative; display: none; flex: 0 0 auto; }
-.pb-account--wait { display: none; width: 96px; height: 40px; }
-.pb-account-btn {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px;
-  border: 1px solid var(--pb-line, rgba(255, 255, 255, 0.28)); background: transparent; color: var(--pb-ink, #fff);
-  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
-  transition: background 0.18s, border-color 0.18s;
-}
-.pb-account-btn:hover { background: var(--pb-hover, rgba(255, 255, 255, 0.08)); border-color: var(--pb-ink, #fff); }
-.pb-account-btn--user { padding-left: 4px; }
-.pb-account-avatar {
-  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
-  background: var(--pb-accent, #ff5200); color: #0d0d0f; font-size: 14px; font-weight: 800;
-}
-.pb-account-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
-.pb-account-pop {
-  position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; min-width: 200px; padding: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; background: var(--pb-raised, #232327);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-}
-.pb-account-who { margin: 0; padding: 8px 12px; font-size: 13px; color: var(--pb-muted, #a3a3ab); }
-.pb-account-pop button {
-  display: block; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: none;
-  color: var(--pb-ink, #fff); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
-}
-.pb-account-pop a {
-  display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; color: var(--pb-ink, #fff);
-  font-size: 14px; text-decoration: none;
-}
-.pb-account-pop a:hover { background: var(--pb-hover, rgba(255, 255, 255, 0.08)); }
-.pb-account-note { margin: 0; padding: 4px 12px 8px; font-size: 12px; line-height: 1.4; color: var(--pb-muted, #a3a3ab); }
-a.pb-account-btn { text-decoration: none; }
-.pb-account-pop button:hover { background: var(--pb-hover, rgba(255, 255, 255, 0.08)); }
-@media (min-width: 768px) {
-  .pb-in > .pb-account { display: block; }
-  .pb-in > .pb-account--wait { display: block; }
-}
-/* inside the phone menu */
-.pb-account--inline { display: block; padding: 4px 0 8px; }
-.pb-account--inline .pb-account-btn { width: 100%; min-height: 48px; justify-content: flex-start; font-size: 16px; }
-.pb-account--inline .pb-account-who { padding: 4px 12px 8px; font-size: 14px; }
 
 /* ── Notification bell + inbox + in-tab toast (components/notify-bell.tsx) ─────────────────────── */
 .pb-bell {

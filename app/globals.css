@@ -154,13 +154,11 @@ html[data-js-reveal] .lc-root [data-rv][data-instant] [data-rv-item] {
   --c-accent-hover: #ff6a26;
   --c-accent-active: #e04800;
 }
-.t-display { margin: 0; font-size: var(--type-display); line-height: 1; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
 .t-title { margin: 0; font-size: var(--type-title); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
 .t-heading { margin: 0; font-size: var(--type-heading); line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
 .t-lead { margin: 0; font-size: var(--type-lead); line-height: 1.4; }
 .t-body { margin: 0; font-size: 16px; line-height: 1.5; }
 .t-small { margin: 0; font-size: 14px; line-height: 1.45; }
-.t-micro { margin: 0; font-size: 13px; line-height: 1.35; font-weight: 500; }
 html[data-one-domain] .rq2-title { font-size: var(--type-title); line-height: 1.05; letter-spacing: -0.03em; }
 
 /*

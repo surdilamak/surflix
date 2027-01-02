@@ -18,7 +18,7 @@
  * not matter which one the middleware picks. Every title tile is a real link to `/title/{type}/{id}`; a
  * plain left-click opens the quick-look instead. `/?open=` is redirected to the title page by the
  * middleware (site-paths), so OpenParamV3 here only catches a client-side `?open=` that skipped it.
- * Styles: landing-v2.css (lp2-*, signed-out content inside .lp-root), request.css (rq2-*), home-v3.css (rq3-*).
+ * Styles: landing.css (.lp-root tokens), request.css (rq2-*), home-v3.css (rq3-*).
  */
 'use client';
 
@@ -51,7 +51,6 @@ import { OpenParamV3, fetchTitleItem } from './open-param';
 const LandingCinema = dynamic(() => import('@/components/landing-cinema/landing-cinema').then((m) => m.LandingCinema));
 import type { CinemaData } from '@/lib/landing-cinema';
 import '@/app/landing/landing.css';
-import '@/app/landing/landing-v2.css';
 import './home-v3.css';
 
 /** The day the one-domain site went live for everyone (YYYY-MM-DD); the "Menus moved" note counts from it. */
