@@ -48,6 +48,8 @@ export function FilmMapPage() {
       jellyfinUrl={config?.jellyfinUrl}
       serverId={config?.jellyfinServerId}
       ready={!!config}
+      type={params.type}
+      id={params.id}
     />
   );
 }

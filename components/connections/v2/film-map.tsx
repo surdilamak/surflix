@@ -21,6 +21,7 @@ import { useViewer } from '../viewer-provider';
 import { WatchButton } from '../watch-link';
 import { ExploreLens } from './explore-lens';
 import { PageHeader } from '@/components/guest/page-header';
+import { useTitleFacts } from '../title-facts';
 
 const ConnectionGraph = dynamic(() => import('../connection-graph').then((m) => m.ConnectionGraph), {
   ssr: false,
@@ -45,6 +46,8 @@ export function FilmMapV2({
   jellyfinUrl,
   serverId,
   ready,
+  type,
+  id,
 }: {
   data: (GraphData & { saga?: SagaHere | null }) | null;
   lib: LibTitle | null;
@@ -52,11 +55,18 @@ export function FilmMapV2({
   jellyfinUrl?: string;
   serverId?: string;
   ready: boolean;
+  /** this title's type and TMDB id: the way on from a map with no connections is its title page (UX audit 2027-01 m4) */
+  type?: string;
+  id?: string;
 }) {
   const { t, rel, reason } = useLang();
   const { portalPath } = usePortal();
   const viewer = useViewer();
   const [all, setAll] = useState(false);
+  // m4: a title that is not in the library has no name here except from its facts (already prefetched by the page)
+  const facts = useTitleFacts(type ?? 'movie', id ?? '0');
+  const titleHref = type && id ? `/title/${type}/${id}` : null;
+  const titleName = lib?.title || (facts?.title ?? '');
   const home = portalPath('') || '/';
   // round 2, C2.4/C2.5: the shared control family
   const btn2 = 'btn btn--secondary';
@@ -126,6 +136,12 @@ export function FilmMapV2({
               <WatchButton href={watchUrl(lib.jellyfinId, jellyfinUrl, serverId)} className="btn btn--primary btn--lg" item={lib.jellyfinId} arrow>
                 {t('detail.watch')}
               </WatchButton>
+            )}
+            {/* the way on (m4): the title page, where it can be requested, watched or followed */}
+            {titleHref && (
+              <a className="btn btn--secondary btn--lg" href={titleHref}>
+                {titleName ? t('detail.openTitle', { title: titleName }) : t('rx.fm.openTitle')}
+              </a>
             )}
             <a className={quiet} href={home}>
               {t('rx.tl.browse')}

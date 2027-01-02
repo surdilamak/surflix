@@ -89,6 +89,10 @@ const en: Dict = {
   'rx.tl.setIn': 'Set in {when}',
   'rx.tl.fit': 'Fit',
   'rx.tl.browse': 'Browse connections',
+  // UX audit 2027-01 m4 (Nadia's deck): the film map's dead end links to the title page; openTitle is the fallback
+  // while the title's name is unknown (facts not loaded or failed)
+  'detail.openTitle': 'Open {title}',
+  'rx.fm.openTitle': 'Open the title page',
   'rx.gx.hint': 'Drag to move. Scroll to zoom.',
   'rx.gx.hintTouch': 'Drag to move. Pinch to zoom.',
   'rx.gx.count': '{n} titles · {m} connections',
@@ -425,6 +429,9 @@ const id: Dict = {
   'rx.tl.setIn': 'Berlatar {when}',
   'rx.tl.fit': 'Pas',
   'rx.tl.browse': 'Telusuri koneksi',
+  // UX audit 2027-01 m4
+  'detail.openTitle': 'Buka {title}',
+  'rx.fm.openTitle': 'Buka halaman judul',
   'rx.gx.hint': 'Seret untuk bergerak. Scroll untuk zoom.',
   'rx.gx.hintTouch': 'Seret untuk bergerak. Cubit untuk zoom.',
   'rx.gx.count': '{n} judul · {m} koneksi',

@@ -35,6 +35,11 @@ export function prefetchTitleFacts(type: string, id: string | number): void {
   void load(type, id);
 }
 
+/** the same cached facts (one request per title); the film map's dead end reads the title's name from it (m4) */
+export function useTitleFacts(type: string, id: string | number): Facts | null | undefined {
+  return useFacts(type, id);
+}
+
 function useFacts(type: string, id: string | number): Facts | null | undefined {
   const [facts, setFacts] = useState<Facts | null | undefined>(undefined);
   useEffect(() => {
