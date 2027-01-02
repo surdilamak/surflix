@@ -83,11 +83,15 @@ export function AnnouncementPreview({
   // phone clamp (UX audit 2027-01 M3): a hidden 390-wide copy of the banner is measured whatever device is shown,
   // so the editor can warn before the admin ever switches to Phone
   const probeRef = useRef<HTMLDivElement>(null);
+  const [clamped, setClamped] = useState(false);
   useLayoutEffect(() => {
-    if (!onPhoneClamp) return;
+    const report = (v: boolean) => {
+      setClamped(v);
+      onPhoneClamp?.(v);
+    };
     const text = probeRef.current?.querySelector<HTMLElement>('.ann-bar-text');
-    if (!item || item.format !== 'banner' || !text) return onPhoneClamp(false);
-    const check = () => onPhoneClamp(text.scrollHeight > text.clientHeight + 1);
+    if (!item || item.format !== 'banner' || !text) return report(false);
+    const check = () => report(text.scrollHeight > text.clientHeight + 1);
     check();
     // the webfont can land after the first measure and change the wrap
     document.fonts?.ready.then(check).catch(() => {});
@@ -169,6 +173,10 @@ export function AnnouncementPreview({
           </div>
         )}
       </div>
+      {/* next to what the admin is looking at: the Phone frame, when its banner is cut (M3) */}
+      {device === 'phone' && clamped && item?.format === 'banner' && !hidden && (
+        <p className="ad-fld-warn" style={{ marginTop: 8 }}>The phone banner cuts this text after 4 lines.</p>
+      )}
       {item && item.format === 'banner' && (
         <div ref={probeRef} className="ap-probe" aria-hidden="true" inert style={{ ['--rq-margin' as string]: '16px' }}>
           <AnnouncementBanner key={`probe-${item.key}-${lang}`} item={item} lang={lang} preview />

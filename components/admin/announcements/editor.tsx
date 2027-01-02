@@ -580,12 +580,12 @@ export function AnnouncementEditor({ id }: { id: string | null }) {
                 max={LIMITS.body}
                 error={errs.bodyEn}
                 warn={
+                  // UX audit 2027-01 M3 (Nadia's deck): the measured phone clamp first, then the laptop length
                   form.format === 'banner'
                     ? phoneClamp
-                      ? // PLACEHOLDER copy (Nadia, phase B): the phone preview clamps
-                        `On a phone this is cut after four lines. Shorten the title or the message so the key fact shows.`
+                      ? `${soft} characters with the title. Too long for a phone: the banner cuts the text after 4 lines. Shorten it, or use a pop-up.`
                       : soft > LIMITS.bannerSoft
-                        ? `Title and message are ${soft} characters. On a laptop this is cut at about 110; on a phone it wraps to up to four lines.`
+                        ? `${soft} characters with the title. On a laptop it is cut at about ${LIMITS.bannerSoft}. On a phone it shows up to 4 lines.`
                         : undefined
                     : undefined
                 }
@@ -602,7 +602,7 @@ export function AnnouncementEditor({ id }: { id: string | null }) {
                 )}
               </Field>
               {form.format === 'banner' && soft <= LIMITS.bannerSoft && !phoneClamp && (
-                <p className="ad-fld-help" style={{ marginTop: -8, marginBottom: 16 }}>{soft} of about 110 with the title. Fits one line on a laptop.</p>
+                <p className="ad-fld-help" style={{ marginTop: -8, marginBottom: 16 }}>{soft} characters with the title. Laptop: one line up to about {LIMITS.bannerSoft}. Phone: up to 4 lines, about {LIMITS.bannerPhone}.</p>
               )}
             </div>
           </fieldset>

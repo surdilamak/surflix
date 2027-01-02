@@ -4,7 +4,9 @@
  */
 import { fromWibInput, span, toWibInput, wibLong, wibShort } from '@/lib/admin-format';
 
-export const LIMITS = { title: 80, body: 400, cta: 30, url: 500, alt: 120, bannerSoft: 110 } as const;
+// bannerPhone: title + message that fit the phone banner's 4 lines at 390px, measured 2027-01-02 (EN 134, ID 130,
+// a one-word title 139; the lowest is used). The editor still trusts the measured clamp of the preview first.
+export const LIMITS = { title: 80, body: 400, cta: 30, url: 500, alt: 120, bannerSoft: 110, bannerPhone: 130 } as const;
 
 export type Format = 'banner' | 'modal';
 export type Audience = 'everyone' | 'signed_in' | 'signed_out';
