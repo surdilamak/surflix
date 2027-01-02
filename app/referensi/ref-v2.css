@@ -625,7 +625,11 @@
   --chips-bleed: var(--margin); max-width: none; width: calc(100% + var(--margin) * 2);
 }
 @media (max-width: 1023px) {
-  .ref-v2 .rx-gx-chips1 { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+  /* m8 (UX audit 2027-01): a wider fade, so a chip cut at the edge reads as "more this way", not as a clipped label */
+  .ref-v2 .rx-gx-chips1 {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 80px), transparent calc(100% - 8px));
+    mask-image: linear-gradient(to right, #000 calc(100% - 80px), transparent calc(100% - 8px));
+  }
 }
 @media (min-width: 1024px) { .ref-v2 .rx-gx-top > .rx-gx-chips1 { width: auto; } }
 

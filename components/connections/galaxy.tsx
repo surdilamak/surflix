@@ -503,14 +503,16 @@ export function Galaxy({
       }
 
       // cluster names: appear when zooming out, disappear when zooming in (opposite of title labels).
-      // Drawn after the dots, on a plate, so no dot crosses them (Arka D2).
+      // Drawn after the dots, on a plate, so no dot crosses them (Arka D2). Their boxes are kept for the title labels
+      // below: a smaller label that would collide with a cluster name is dropped (UX audit 2027-01 m8).
+      const taken: Array<[number, number, number, number]> = [];
       if (groupAlpha > 0.03) {
         ctx.save();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.font = `600 ${Math.round(14 + 4 * groupAlpha)}px ${font}`;
         // names that overlap each other, the copy, or the edge are skipped (greedy), same as title labels
-        const taken: Array<[number, number, number, number]> = [];
+        ctx.lineJoin = 'round';
         for (const g of groupsRef.current) {
           const [x, y] = toScreen(g.x, g.y);
           const label = fitText(g.label, Math.min(220, w - 32));
@@ -523,6 +525,10 @@ export function Galaxy({
           // a plate in the sky colour, then near-white text: readable over coloured dots
           plate(box, 0.86 * groupAlpha);
           ctx.globalAlpha = 0.92 * groupAlpha;
+          // halo (paint order: stroke, then fill) where the plate's edge meets a bright dot
+          ctx.strokeStyle = BG;
+          ctx.lineWidth = 3;
+          ctx.strokeText(label, x, y);
           ctx.fillStyle = '#fff';
           ctx.fillText(label, x, y);
         }
@@ -566,9 +572,15 @@ export function Galaxy({
         if (!label || label === '…') continue;
         const box: [number, number, number, number] = [lx - 4, y - 9, lx + tw + 4, y + 9];
         if (i !== focus && placed.some((p) => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1])) continue;
+        // a cluster name is the larger label: the title label gives way (m8)
+        if (i !== focus && taken.some((p) => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1])) continue;
         if (i !== focus && overCopy(box)) continue;
         placed.push(box);
         plate(box, 0.82);
+        // halo first (paint order: stroke, then fill), so dots that poke past the plate never touch the letters (m8)
+        ctx.strokeStyle = BG;
+        ctx.lineWidth = 3;
+        ctx.strokeText(label, lx, y);
         ctx.fillStyle = i === focus ? '#fff' : '#e3e6ee';
         ctx.fillText(label, lx, y);
       }
