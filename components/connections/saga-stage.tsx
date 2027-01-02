@@ -61,6 +61,13 @@ const MAX_K = 2.4;
 const FIT_PEEK = 64;
 /** px kept clear at the top and bottom of the first, fitted view: the how-to line sits over the stage's top edge */
 const FIT_HINT = 48;
+/** the first view never opens below this zoom: under 0.55 the captions are hidden (`data-far`), see apply() */
+const FIT_MIN_K = 0.55;
+/**
+ * From 1024 (the floating panel is there) a path taller than the stage may be dragged this far below the stage's
+ * top, so the first lane is never under the how-to line at the top-left corner
+ */
+const HINT_PAD = 24;
 
 /**
  * The saga tip under the title (owner 2027-01-02): two lines, then "More" / "Less". The button only shows when
@@ -276,7 +283,7 @@ export function SagaStage({
     const w = world.w * c.k;
     const h = world.h * c.k;
     c.x = w <= vw ? L + (vw - w) / 2 : Math.min(L, Math.max(L + vw - w, c.x));
-    c.y = h <= vh ? (vh - h) / 2 : Math.min(0, Math.max(vh - h, c.y));
+    c.y = h <= vh ? (vh - h) / 2 : Math.min(insetOf() > 0 ? HINT_PAD : 0, Math.max(vh - h, c.y));
     return c;
   }, [world, insetOf, usableH, leftOf]);
 
@@ -491,11 +498,12 @@ export function SagaStage({
       if (first.current) {
         first.current = false;
         // v2: the first view always centres the selected title (the targeted one, else the start). From 1024
-        // (owner 2027-01-02) it opens at the zoom that fits every lane into the stage's height, so no lane starts
-        // below the fold; a saga that then still fits the width sits centred, a longer one starts at its title.
+        // (owner 2027-01-02) it opens at the zoom that fits every lane into the stage's height, but never below
+        // FIT_MIN_K; a saga that then still fits the width sits centred, a longer one starts at its title.
         // The centre is the usable area (left of the floating panel: insetOf), so no card opens under the panel.
-        // (the top FIT_HINT px stay clear for the how-to line over the stage's top-left corner)
-        const k0 = window.matchMedia(FIT_QUERY).matches ? Math.max(MIN_K, Math.min(1, (usableH() - FIT_HINT) / world.h)) : 1;
+        // (the top FIT_HINT px stay clear for the how-to line over the stage's top-left corner). The floor keeps the
+        // captions readable (owner, 2027-01-02 follow-up); lanes that do not fit are one drag away.
+        const k0 = window.matchMedia(FIT_QUERY).matches ? Math.max(FIT_MIN_K, Math.min(1, (usableH() - FIT_HINT) / world.h)) : 1;
         if (wanted) centerOn(wanted, k0, true);
         else if (start) centerOn(start, k0, true);
         else {
